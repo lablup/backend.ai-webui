@@ -3,29 +3,29 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Session Page - Backend.AI WebUI User Guide - English</title>
+  <title>Sessions - Backend.AI WebUI User Guide - English</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="In Backend.AI, a session represents an isolated compute environment where users can run code, train models, or perform data analysis using allocated…" />
+  <meta name="description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/session_page.html" />
   <meta property="og:type" content="article" />
-  <meta property="og:title" content="Session Page" />
-  <meta property="og:description" content="In Backend.AI, a session represents an isolated compute environment where users can run code, train models, or perform data analysis using allocated…" />
+  <meta property="og:title" content="Sessions" />
+  <meta property="og:description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/session_page.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Session Page" />
-  <meta name="twitter:description" content="In Backend.AI, a session represents an isolated compute environment where users can run code, train models, or perform data analysis using allocated…" />
+  <meta name="twitter:title" content="Sessions" />
+  <meta name="twitter:description" content="On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Session Page","inLanguage":"en","description":"In Backend.AI, a session represents an isolated compute environment where users can run code, train models, or perform data analysis using allocated…","dateModified":"2026-12-28T02:12:58.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sessions","inLanguage":"en","description":"On the Sessions page you find your compute sessions, see what they use, read their logs, and rename or terminate them.","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/en/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (15fc297)">v26.11.0-alpha.0 (15fc297)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (80b197ce)">v26.11.0-alpha.0 (80b197ce)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -61,7 +61,7 @@
     <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
   </div>
 </header>
-<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./session_page.html" aria-current="page">Workloads</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./user_settings.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html" aria-current="true">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
 <script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
 <div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
   <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
@@ -122,20 +122,26 @@
   </div>
   <div class="doc-sidebar__scroll">
     <details class="doc-sidebar-sections">
-      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Workloads</span></summary>
-      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./session_page.html" aria-current="page">Workloads</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./user_settings.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Sessions</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="true">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li>
-        <div class="doc-tree__row"><a class="doc-tree__link" href="./session_page.html" aria-current="page">Session Page</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="Pages under Session Page"></button></div>
-        <ul class="doc-tree__sub" id="doc-tree-branch-0">
-          <li><a class="doc-tree__link" href="./sessions_all.html">Compute Sessions</a></li>
-          <li><a class="doc-tree__link" href="./cluster_session.html">Cluster Session</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html">Start a New Session</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html" aria-current="page">Sessions</a></li>
+      <li><a class="doc-tree__link" href="./session_apps.html">Apps in a Session</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP Connection</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under SSH / SFTP Connection"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./ssh_client_package.html">SSH with the Client Package</a></li>
         </ul>
       </li>
-      <li><a class="doc-tree__link" href="./deployment.html">Deployments</a></li>
-      <li><a class="doc-tree__link" href="./chat.html">Chat</a></li>
-      <li><a class="doc-tree__link" href="./my_environments.html">My Environments</a></li></ul>
+      <li><a class="doc-tree__link" href="./cluster_session.html">Cluster Sessions</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">Idle Sessions</a></li>
+      <li><a class="doc-tree__link" href="./my_environments.html">My Environments</a></li>
+      <li><a class="doc-tree__link" href="./start_from_url.html">Start From URL</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPU Sharing and Scheduling</a></li>
+      <li><a class="doc-tree__link" href="./agent_summary.html">Agent Summary</a></li>
+      <li><a class="doc-tree__link" href="./statistics.html">Statistics</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -147,97 +153,199 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
   <ol class="breadcrumb__list">
     <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
-    <li class="breadcrumb__item breadcrumb__item--category">Workloads</li>
-    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Session Page</li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./sessions_all.html">Sessions</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Sessions</li>
   </ol>
 </nav>
     <section class="chapter" id="chapter-session_page">
 <p><a id="session-page"></a></p>
-<h1 data-bai-block="0" id="session_page-session-page">Session Page<a class="hash-link" href="#session_page-session-page" aria-label="Direct link to Session Page">#</a></h1>
-<p data-bai-block="1">In Backend.AI, a <code>session</code> represents an isolated compute environment where users can run code, train models, or perform data analysis using allocated resources.
-Each session is created based on user-defined configurations such as runtime image, resource size, and environment settings.
-Once started, the session provides access to interactive applications, terminals, and logs, allowing users to manage and monitor their workloads efficiently.</p>
-<p><figure data-bai-block="2" class="doc-figure"><img src="./images/sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 8.1</figcaption></figure>
+<h1 data-bai-block="0" id="session_page-sessions">Sessions<a class="hash-link" href="#session_page-sessions" aria-label="Direct link to Sessions">#</a></h1>
+<p data-bai-block="1">On the <strong>Sessions</strong> page you find your compute sessions, see what they use, read their logs, and rename or terminate them. To create one, see <a href="./sessions_all.html#start-a-new-session">Start a new session</a>.</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 10.1</figcaption></figure>
 </p>
+<p data-bai-block="3">The page lists only your own sessions in the project selected in the top bar, whatever your role is. Project admins see everyone&#39;s sessions under <a href="./project_admin.html#project-admin-features">Project Settings</a>, and superadmins on the <a href="./admin_sessions.html#unified-view-for-pending-sessions">admin Sessions page</a>.</p>
 <p><a id="resource-summary-panels"></a></p>
-<h2 data-bai-block="3" id="session_page-resource-summary-panels">Resource summary panels<a class="hash-link" href="#session_page-resource-summary-panels" aria-label="Direct link to Resource summary panels">#</a></h2>
-<p data-bai-block="4">At the top of the &#39;Sessions&#39; page, you can find panels displaying your computing resources such as CPU, RAM, and AI Accelerators.
-Different panel views — <strong>My Total Resource Usage</strong>, <strong>My Resources in Resource Group</strong>, and <strong>Total Resources in Resource Group</strong> — can be selected depending on
-the information needed. Click the settings (gear) icon in the panel header and pick a view under <strong>Panel Settings</strong>.</p>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/panel_settings.webp" alt="" class="doc-image" style="width:250px" loading="lazy" decoding="async" width="500" height="264" /><figcaption>Figure 8.2</figcaption></figure>
+<h2 data-bai-block="4" id="session_page-see-how-much-you-use">See how much you use<a class="hash-link" href="#session_page-see-how-much-you-use" aria-label="Direct link to See how much you use">#</a></h2>
+<p data-bai-block="5">The panel at the top shows the CPU, memory and AI accelerators in use. To choose what it counts, click the gear icon on the panel and select a view:</p>
+<ul>
+<li data-bai-block="6"><strong>My Total Resource Usage</strong>: what you use in all projects together. Hover over the bar below a number to see your limit. If limits for the domain, the project and your access key (keypair) all apply, the strictest one counts, so the limit can differ from project to project. To get more, ask your administrator.</li>
+<li data-bai-block="7"><strong>My Resources in Resource Group</strong>: what you use in one resource group of the selected project.</li>
+<li data-bai-block="8"><strong>Total Resources in Resource Group</strong>: what everyone uses in that group. Your administrator decides whether you see it.</li>
+</ul>
+<p data-bai-block="9">The <a href="./dashboard.html#dashboard">dashboard</a> explains the numbers.</p>
+<p><a id="session-list"></a>
+<a id="session-list-view-and-refresh"></a></p>
+<h2 data-bai-block="10" id="session_page-find-a-session">Find a session<a class="hash-link" href="#session_page-find-a-session" aria-label="Direct link to Find a session">#</a></h2>
+<ol>
+<li data-bai-block="11">Select a type: <strong>All</strong>, <strong>Interactive</strong>, <strong>Batch</strong>, <strong>Inference</strong> or <strong>Upload Sessions</strong>.</li>
+<li data-bai-block="12">Select <strong>Running</strong> or <strong>Finished</strong>. Sessions that wait for resources are under <strong>Running</strong>.</li>
+<li data-bai-block="13">To narrow the list, add a filter, such as <strong>Session Name</strong> or <strong>Resource Group</strong>.</li>
+</ol>
+<p data-bai-block="14">The list refreshes by itself every 15 seconds. You can choose another interval in the menu next to the refresh button.</p>
+<p data-bai-block="15">To show, hide or reorder columns, click <strong>Table Settings</strong> below the table.</p>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/session_table_settings.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1096" /><figcaption>Figure 10.2</figcaption></figure>
 </p>
-<p data-bai-block="6">The <strong>My Total Resource Usage</strong> panel shows the resources you are currently using across all projects.
-To check the limit that applies to a resource, hover over the status bar below its number. When several limits apply
-(domain, project, or keypair), the most restrictive one takes effect.</p>
-<p data-bai-block="7">For more detailed information about resource panels and their metrics, please refer to the <a href="./dashboard.html#dashboard-dashboard">dashboard</a> page.</p>
-<p><a id="session-list"></a></p>
-<h2 data-bai-block="8" id="session_page-session-list">Session list<a class="hash-link" href="#session_page-session-list" aria-label="Direct link to Session list">#</a></h2>
-<p data-bai-block="9">The personal Sessions page displays only your own active and completed compute sessions.
-You can filter sessions by type — <code>All</code>, <code>Interactive</code>, <code>Batch</code>, <code>Inference</code>, or <code>Upload Sessions</code> — and switch between
-<code>Running</code> and <code>Finished</code> tabs to manage sessions.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="11">The personal Sessions page shows only the sessions of the project selected with the project selector in the top bar — its address is
-<code>/project/&lt;project name&gt;/session</code> — and it always shows only your own sessions, regardless of your role.
-To view and manage sessions across all users in a project, use the <strong>Sessions</strong> page under
-<strong>Project Settings</strong> in the sidebar.</p>
-</div></div>
-
-
-<p data-bai-block="12">By default, you can view the following columns: session name, status, allocated resources (AI Accelerators, CPU, Memory),
-and elapsed time.
-Additional columns can be shown or specific ones hidden by clicking the <code>Settings</code> button at the bottom right of the table to customize the view.
-Within the column settings dialog, you can also drag columns to change the order in which they appear in the table.</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/session_table_settings.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1096" /><figcaption>Figure 8.3</figcaption></figure>
+<p><a id="export-sessions"></a></p>
+<h3 data-bai-block="17" id="session_page-export-the-list-to-a-csv-file">Export the list to a CSV file<a class="hash-link" href="#session_page-export-the-list-to-a-csv-file" aria-label="Direct link to Export the list to a CSV file">#</a></h3>
+<p data-bai-block="18">Click <strong>Export CSV</strong> below the table. The file holds your own sessions, limited by the type tab and by your choice of <strong>Running</strong> or <strong>Finished</strong>. It ignores the selected project and the filters above the list. To export past sessions, select <strong>Finished</strong> first.</p>
+<p><a id="session-resource-grid"></a></p>
+<h3 data-bai-block="19" id="session_page-compare-sessions-in-a-grid">Compare sessions in a grid<a class="hash-link" href="#session_page-compare-sessions-in-a-grid" aria-label="Direct link to Compare sessions in a grid">#</a></h3>
+<p data-bai-block="20">The grid shows at a glance which sessions use their resources and which sit idle. It is an <a href="./user_settings.html#experimental-features">experimental feature</a>: turn on <strong>Session resource grid view</strong> in the user settings. Then select <strong>Grid</strong> next to the refresh button.</p>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/session_resource_grid.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="582" /><figcaption>Figure 10.3</figcaption></figure>
 </p>
-<div class="admonition admonition-tip">
-<div data-bai-block="14" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>TIP</div>
+<p data-bai-block="22">Each session is a block of cells. The color shows how busy it is: neutral below 50%, warning colors from 50%, red from 80%. Gray means that there is no data. A dashed outline means the resources are requested but not allocated yet. Hover over a block for a summary, or click it to open the session.</p>
+<table>
+<thead>
+<tr data-bai-block="23">
+<th>Control</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="24">
+<td><strong>Grid mode</strong></td>
+<td><strong>Resource</strong>: one cell is one CPU core, one unit of memory or one accelerator. <strong>Kernel</strong>: one cell is one container.</td>
+</tr>
+<tr data-bai-block="25">
+<td><strong>Resource</strong></td>
+<td>The resource to show. An accelerator can have two entries: <strong>util</strong> for its load and <strong>mem</strong> for its memory.</td>
+</tr>
+<tr data-bai-block="26">
+<td><strong>Memory unit</strong></td>
+<td>How much memory one cell stands for, from 1 to 8 GiB.</td>
+</tr>
+<tr data-bai-block="27">
+<td><strong>Metric</strong></td>
+<td>In <strong>Kernel</strong> mode, the measurement that sets the color.</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>Layout</strong></td>
+<td><strong>Serpentine</strong> keeps the cells of a session connected across rows. <strong>Word-wrap</strong> starts every row at the left.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="29">The grid draws at most 100 sessions. In <strong>Resource</strong> mode it leaves out sessions that have none of the selected resource. A notice above the grid tells you when that happens.</p>
+<p><a id="session-detail-panel"></a></p>
+<h2 data-bai-block="30" id="session_page-see-the-details-of-a-session">See the details of a session<a class="hash-link" href="#session_page-see-the-details-of-a-session" aria-label="Direct link to See the details of a session">#</a></h2>
+<p data-bai-block="31">Click a session name. The session detail panel shows the environment, the mounted folders, the allocated resources and their usage, and the containers under <strong>Kernels</strong>.</p>
+<p><figure data-bai-block="32" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>Figure 10.4</figcaption></figure>
+</p>
+<p data-bai-block="33">The buttons at the top right <a href="./session_apps.html#use_session">open apps</a>, show the logs and terminate the session. While an <a href="./session_idle_checks.html#idleness-checks">idleness check</a> applies to a running session, <strong>Reclamation Status</strong> shows the time left until the session is terminated, or how close it is to the threshold. A warning appears if the session got fewer resources than you requested.</p>
+<p><a id="session-scheduling-history"></a></p>
+<h3 data-bai-block="34" id="session_page-see-in-the-scheduling-history-why-a-session-does-not-start">See in the scheduling history why a session does not start<a class="hash-link" href="#session_page-see-in-the-scheduling-history-why-a-session-does-not-start" aria-label="Direct link to See in the scheduling history why a session does not start">#</a></h3>
+<p data-bai-block="35">A session that stays in <strong>PENDING</strong> or fails to start leaves the reason in its scheduling history.</p>
+<ol>
+<li data-bai-block="36">Click the clock icon next to the session status. <strong>Session Scheduling History</strong> opens.</li>
+<li data-bai-block="37">Look at the top row, which is the latest step. <strong>Phase</strong> and <strong>Message</strong> say what the scheduler tried and what stopped it.</li>
+<li data-bai-block="38">Look at the sub-steps below the row. They show which one failed, with its <strong>Error Code</strong>. If you see none and the row has an arrow at its left, click the arrow.</li>
+</ol>
+<p data-bai-block="39">If resources are short, wait, or start a session with fewer. If you do not understand a message, send it to your administrator.</p>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/session_scheduling_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 10.5</figcaption></figure>
+</p>
+<p data-bai-block="41"><strong>Result</strong> tells you how a step ended. Apart from <strong>SUCCESS</strong> and <strong>FAILURE</strong>, you can see:</p>
+<table>
+<thead>
+<tr data-bai-block="42">
+<th>Result</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="43">
+<td><strong>NEED_RETRY</strong></td>
+<td>The step has to be tried again.</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>EXPIRED</strong></td>
+<td>The attempt took too long.</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>GIVE_UP</strong></td>
+<td>The step failed too many times. Depending on the step, the session is terminated or goes back to the queue, where its priority may be lower.</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>STALE</strong></td>
+<td>The record is out of date.</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>SKIPPED</strong></td>
+<td>The step was not tried this time, for example because there were not enough free resources. The session keeps waiting.</td>
+</tr>
+</tbody></table>
+<p><a id="preemption-statuses"></a></p>
+<h3 data-bai-block="48" id="session_page-sessions-that-give-or-take-resources-by-priority">Sessions that give or take resources by priority<a class="hash-link" href="#session_page-sessions-that-give-or-take-resources-by-priority" aria-label="Direct link to Sessions that give or take resources by priority">#</a></h3>
+<p data-bai-block="49">When a job with a higher priority needs resources, the scheduler can take them from a running session. You then see these statuses on the sessions involved:</p>
+<ul>
+<li data-bai-block="50"><strong>RESERVED</strong>: this session has the higher priority. It has reserved resources and waits until the other sessions release them.</li>
+<li data-bai-block="51"><strong>PREEMPTED</strong>: the session was chosen to give up its resources. Depending on the server settings, it is then terminated or put back in the queue. Either way your running work stops, and files outside a mounted folder are lost.</li>
+<li data-bai-block="52"><strong>RESCHEDULING</strong>: the session gave up its resources and is back in the queue. It is scheduled again automatically.</li>
+</ul>
+<p data-bai-block="53">These sessions are listed under <strong>Running</strong>. Hover over the status to read the reason.</p>
+<p><a id="session-audit-log"></a></p>
+<h3 data-bai-block="54" id="session_page-see-who-did-what">See who did what<a class="hash-link" href="#session_page-see-who-did-what" aria-label="Direct link to See who did what">#</a></h3>
+<p data-bai-block="55">The <strong>Audit Log</strong> tab at the bottom of the panel lists the actions on the session: when they happened, who triggered them, from which IP address, and the result. <strong>Denied</strong> means that a policy refused the action, not that it failed.</p>
+<p data-bai-block="56">You can filter the list by <strong>Result</strong>, <strong>Action</strong>, <strong>Operation</strong>, <strong>Triggered By</strong> (the ID of the user) and <strong>Time</strong>. Depending on the settings of your administrator, the IP address is partly hidden or missing.</p>
+<p data-bai-block="57">You need read permission for the session to see these records. By default you have it for your own sessions.</p>
+<p><a id="query-compute-session-log"></a></p>
+<h2 data-bai-block="58" id="session_page-read-the-logs">Read the logs<a class="hash-link" href="#session_page-read-the-logs" aria-label="Direct link to Read the logs">#</a></h2>
+<ol>
+<li data-bai-block="59">In the session detail panel, click <strong>See Container Logs</strong>.</li>
+<li data-bai-block="60">If the session has several containers, select one at the top of the dialog.</li>
+</ol>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>Figure 10.6</figcaption></figure>
+</p>
+<p data-bai-block="62">You can search in the log and download it as a text file. The log refreshes every 10 seconds until you choose another interval. To go straight to the log of one container, click the log icon beside its hostname under <strong>Kernels</strong>.</p>
+<p data-bai-block="63">There is no log until the resources of the session are allocated and its containers start. The log stays after the session has ended. If your administrator has old sessions removed automatically, their logs are removed too, so download a log you want to keep. To see why a session does not start, read its <a href="#session-scheduling-history">scheduling history</a>.</p>
+<p><a id="rename-running-session"></a></p>
+<h2 data-bai-block="64" id="session_page-rename-a-session">Rename a session<a class="hash-link" href="#session_page-rename-a-session" aria-label="Direct link to Rename a session">#</a></h2>
+<p data-bai-block="65">You can rename your own sessions, but only while they are <strong>RUNNING</strong>.</p>
+<ol>
+<li data-bai-block="66">In the session detail panel, click the pencil icon next to the name.</li>
+<li data-bai-block="67">Enter a name that follows the <a href="./sessions_all.html#session-naming-rule">naming rule</a> and press <code>Enter</code>. To cancel, press <code>Esc</code>.</li>
+</ol>
+<p><a id="delete_session"></a></p>
+<h2 data-bai-block="68" id="session_page-terminate-sessions">Terminate sessions<a class="hash-link" href="#session_page-terminate-sessions" aria-label="Direct link to Terminate sessions">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
 <div class="admonition-content">
 
-<p data-bai-block="15">You can view the detailed scheduling history for each session from the
-session detail panel. This helps you understand scheduling decisions, delays, and failures. For more details,
-refer to <a href="./sessions_all.html#session-scheduling-history">Session Scheduling History</a>.</p>
+<p data-bai-block="70">Files outside mounted folders are deleted when the session ends. Move what you want to keep to a <a href="./sessions_all.html#data-and-storage">mounted folder</a> first.</p>
 </div></div>
 
 
-<div class="admonition admonition-note">
-<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<ol>
+<li data-bai-block="71">Select the sessions in the list, then click the power icon (<strong>Terminate Session</strong>) that appears above it. For a single session, you can also click the power button in its detail panel.</li>
+<li data-bai-block="72">In the dialog, click <strong>Terminate</strong>.</li>
+</ol>
+<p><figure data-bai-block="73" class="doc-figure"><img src="./images/session_destroy_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="504" /><figcaption>Figure 10.7</figcaption></figure>
+</p>
+<p><a id="force-terminate-a-session"></a></p>
+<h3 data-bai-block="74" id="session_page-force-a-stuck-session-to-end">Force a stuck session to end<a class="hash-link" href="#session_page-force-a-stuck-session-to-end" aria-label="Direct link to Force a stuck session to end">#</a></h3>
+<p data-bai-block="75">Click the normal <strong>Terminate</strong> first and wait, because removing the containers can take a while. Force the session to end only if its status still does not change for an unusually long time, and ask your administrator first. For a session in <strong>PENDING</strong>, which only waits for resources, the normal <strong>Terminate</strong> is enough. A session in <strong>ERROR</strong> has already ended and cannot be force-terminated.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="76" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="17">The <strong>Launch</strong> button on the session launcher creates one session by default.
-To launch several sessions with the same configuration in one go, click the
-more (<code>...</code>) icon next to the <strong>Launch</strong> button to open its dropdown menu and
-select <strong>Launch Multiple Sessions</strong>. See <a href="./sessions_all.html#confirm-and-launch">Confirm and Launch</a>
-for details.</p>
+<p data-bai-block="77">The session is ended without waiting for its containers, which can stay on the agent, the server that ran them. Tell your administrator, who may have to remove them by hand.</p>
 </div></div>
 
 
-<div class="admonition admonition-note">
-<div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="19">You can export the session list as a CSV file using the download button in the session list toolbar.
-Exporting is available to every user, not only to administrators — each user can export their own session history.
-The CSV export from the personal Sessions page always includes only your own sessions.</p>
-</div></div>
-
+<ol>
+<li data-bai-block="78">Select the session in the list and click the power icon above it. If the session is stuck in <strong>TERMINATING</strong>, the button in its detail panel is disabled.</li>
+<li data-bai-block="79">In the dialog, select the <strong>Force Terminate</strong> checkbox and click <strong>Force Terminate</strong>.</li>
+</ol>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/session_page/session_page.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 28, 2026</span>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
-  <a class="pagination-nav__link pagination-nav__link--prev" href="./dashboard.html">
-        <div class="pagination-nav__sublabel">Previous &middot; Getting Started</div>
-        <div class="pagination-nav__label">&laquo; Dashboard</div>
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./sessions_all.html">
+        <div class="pagination-nav__sublabel">Previous</div>
+        <div class="pagination-nav__label">&laquo; Start a New Session</div>
       </a>
-  <a class="pagination-nav__link pagination-nav__link--next" href="./sessions_all.html">
+  <a class="pagination-nav__link pagination-nav__link--next" href="./session_apps.html">
         <div class="pagination-nav__sublabel">Next</div>
-        <div class="pagination-nav__label">Compute Sessions &raquo;</div>
+        <div class="pagination-nav__label">Apps in a Session &raquo;</div>
       </a>
 </nav>
     </div>
@@ -246,8 +354,18 @@ The CSV export from the personal Sessions page always includes only your own ses
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-resource-summary-panels" data-toc-target="session_page-resource-summary-panels">Resource summary panels</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-session-list" data-toc-target="session_page-session-list">Session list</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-see-how-much-you-use" data-toc-target="session_page-see-how-much-you-use">See how much you use</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-find-a-session" data-toc-target="session_page-find-a-session">Find a session</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-export-the-list-to-a-csv-file" data-toc-target="session_page-export-the-list-to-a-csv-file">Export the list to a CSV file</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-compare-sessions-in-a-grid" data-toc-target="session_page-compare-sessions-in-a-grid">Compare sessions in a grid</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-see-the-details-of-a-session" data-toc-target="session_page-see-the-details-of-a-session">See the details of a session</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-see-in-the-scheduling-history-why-a-session-does-not-start" data-toc-target="session_page-see-in-the-scheduling-history-why-a-session-does-not-start">See in the scheduling history why a session does not start</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-sessions-that-give-or-take-resources-by-priority" data-toc-target="session_page-sessions-that-give-or-take-resources-by-priority">Sessions that give or take resources by priority</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-see-who-did-what" data-toc-target="session_page-see-who-did-what">See who did what</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-read-the-logs" data-toc-target="session_page-read-the-logs">Read the logs</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-rename-a-session" data-toc-target="session_page-rename-a-session">Rename a session</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#session_page-terminate-sessions" data-toc-target="session_page-terminate-sessions">Terminate sessions</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#session_page-force-a-stuck-session-to-end" data-toc-target="session_page-force-a-stuck-session-to-end">Force a stuck session to end</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -297,5 +415,6 @@ The CSV export from the personal Sessions page always includes only your own ses
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"session_page-resource-summary-panels":"#resource-summary-panels","session_page-session-list":"#session-list"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>
