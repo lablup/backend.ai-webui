@@ -112,7 +112,6 @@ allowBuilds:
   bufferutil: true
   core-js: true
   core-js-pure: true
-  electron: true
   es5-ext: true
   esbuild: true
   sharp: true

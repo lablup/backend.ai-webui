@@ -485,8 +485,8 @@ importers:
         specifier: ^2.8.6
         version: 2.8.6
       electron:
-        specifier: ^41.10.7
-        version: 41.10.7(supports-color@5.5.0)
+        specifier: ^44.10.0
+        version: 44.10.0(supports-color@5.5.0)
       eslint:
         specifier: 'catalog:'
         version: 9.39.5(jiti@2.7.0)(supports-color@5.5.0)
@@ -6411,8 +6411,8 @@ packages:
   electron-to-chromium@1.5.402:
     resolution: {integrity: sha512-/oOpMaPT6Yg+6/1XQhyIPlzgj7Ye9zf+nNM2Uh6OcE2G2oNptWazFa+qB2Pdqqbsc9KnIDzgAntoYN0dbwOXwA==}
 
-  electron@41.10.7:
-    resolution: {integrity: sha512-AqIiefddlf5i+HYCGatr8VlBuEbWJpad4/yloBFYcMB2r57j7xhW1ogiJ+BfA5kxQyfmSs5yjwy54Me+wJn1jw==}
+  electron@44.10.0:
+    resolution: {integrity: sha512-ss4pCfrQKV4TWkuVYtWB4HmeysPZgB96cSYNKYZv1UVCRP4vQMGNW5oopFbvx6Bbfce1XtP5pm5RDuKehp0svQ==}
     engines: {node: '>= 22.12.0'}
     hasBin: true
 
@@ -16986,7 +16986,7 @@ snapshots:
 
   electron-to-chromium@1.5.402: {}
 
-  electron@41.10.7(supports-color@5.5.0):
+  electron@44.10.0(supports-color@5.5.0):
     dependencies:
       '@electron-internal/extract-zip': 1.0.5
       '@electron/get': 5.1.0(supports-color@5.5.0)
@@ -23001,7 +23001,7 @@ time:
   dayjs@1.11.21: '2026-05-26T05:46:12.427Z'
   dompurify@3.5.0: '2026-11-22T14:32:04.961Z'
   dotenv@16.6.1: '2025-06-27T16:45:01.088Z'
-  electron@41.10.7: '2026-08-25T00:38:19.980Z'
+  electron@44.10.0: '2026-10-27T18:06:18.693Z'
   es-toolkit@1.53.1: '2026-10-30T15:12:21.840Z'
   eslint-config-google@0.14.0: '2019-09-02T19:10:47.693Z'
   eslint-config-prettier@9.1.2: '2025-07-18T19:19:03.251Z'
