@@ -128,7 +128,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
 
   return (
     <>
-      <BAIFlex gap="xs">
+      <BAIFlex gap="xs" wrap="wrap">
         {/* Other addresses of the app may serve, so no state turns it off. */}
         {canShare ? (
           <BAIButton icon={<Share2Icon />} onClick={toggleShare}>

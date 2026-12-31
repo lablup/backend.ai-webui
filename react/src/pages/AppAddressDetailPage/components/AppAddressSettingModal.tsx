@@ -184,6 +184,7 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
                 <BAIAlert
                   type="info"
                   showIcon
+                  style={{ marginBottom: 'var(--spacing-4)' }}
                   title={
                     isMoveBack
                       ? t('appAddress.MoveBackNotice')

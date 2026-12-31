@@ -184,7 +184,12 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
                   {note ? (
                     <BAIText
                       type="secondary"
-                      style={{ display: 'block', whiteSpace: 'normal' }}
+                      style={{
+                        display: 'block',
+                        maxWidth: 320,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                      }}
                     >
                       {note}
                     </BAIText>
@@ -254,7 +259,12 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
                   {record.state === 'FAILED' && record.failureReason ? (
                     <BAIText
                       type="danger"
-                      style={{ display: 'block', whiteSpace: 'normal' }}
+                      style={{
+                        display: 'block',
+                        maxWidth: 320,
+                        whiteSpace: 'normal',
+                        overflowWrap: 'anywhere',
+                      }}
                     >
                       {record.failureReason}
                     </BAIText>

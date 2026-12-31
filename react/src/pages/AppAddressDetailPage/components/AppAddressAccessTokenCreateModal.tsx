@@ -203,7 +203,8 @@ const AppAddressAccessTokenCreateModal: React.FC<
             name={appField ? 'ingressId' : undefined}
             label={t('appAddress.App')}
             extra={t('appAddress.TokenAppScope')}
-            required={!!appField}
+            // Never optional; on the fixed app it only keeps the mark off.
+            required
             rules={
               appField
                 ? [
@@ -223,6 +224,8 @@ const AppAddressAccessTokenCreateModal: React.FC<
             <BAIFormItem
               name="usage"
               label={t('appAddress.TokenUse')}
+              // Always set: `required` only keeps the "(Optional)" mark off.
+              required
               extra={
                 getFieldValue('usage') === 'personal'
                   ? t('appAddress.TokenUsePersonalHelp')

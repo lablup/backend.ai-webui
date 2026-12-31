@@ -175,7 +175,11 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
           port: frontend.port,
         }}
       >
-        <BAIFormItem label={t('appAddress.CurrentGroup')}>
+        <BAIFormItem
+          label={t('appAddress.CurrentGroup')}
+          // Read-only: `required` only keeps the "(Optional)" mark off.
+          required
+        >
           <BAIText>
             {compact([
               openGroup.ingressGatewayGroupName,

@@ -20,6 +20,7 @@ import {
 import BAIFormItem from './BAIFormItem';
 import IngressGatewayGroupField from './IngressGatewayGroupField';
 import { Button } from '@lablup/ui-common/Button';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIFlex,
   BAINumberInput,
@@ -30,6 +31,11 @@ import {
 } from 'backend.ai-ui';
 import { uniq } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
+
+// A narrow dialog moves a segment to the next line instead of cutting it.
+const styles = stylex.create({
+  access: { flexWrap: 'wrap' },
+});
 
 interface DeploymentPortAccessFieldProps {
   projectId: string;
@@ -100,6 +106,7 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
           <BAIFlex direction="column" align="stretch" gap="xxs">
             <BAIText strong>{title}</BAIText>
             <BAISegmentedControl
+              xstyle={styles.access}
               aria-label={label ?? `${t('appAddress.Access')} ${title}`}
               value={isInherited ? '' : access}
               onChange={(next) => {
