@@ -3,7 +3,10 @@
 import { createAdminApiContext } from '../../../utils/admin-api';
 import { createPrometheusPresetViaApi } from '../../../utils/api/admin-deployments';
 import { createTestResources } from '../../../utils/test-resources';
-import { loginAsAdmin } from '../../../utils/test-util';
+import {
+  getSortableColumnHeader,
+  loginAsAdmin,
+} from '../../../utils/test-util';
 import { test, expect, Page } from '@playwright/test';
 
 const PRESET_TAB_PATH = 'admin/deployments?tab=prometheus-preset';
@@ -17,15 +20,6 @@ function presetDataRows(page: Page) {
   return page
     .getByRole('row')
     .filter({ hasNot: page.getByRole('columnheader') });
-}
-
-// The sortable "Name" header is named by its sort button; match its exact
-// text so "Metric Name" does not match too.
-function presetColumnHeader(page: Page, label: string) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return page
-    .getByRole('columnheader')
-    .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
 /**
@@ -138,7 +132,7 @@ test.describe(
     }) => {
       await loginAsAdmin(page, request, { path: PRESET_TAB_PATH });
       await expect(page.getByRole('table')).toBeVisible({ timeout: 60000 });
-      const nameHeader = presetColumnHeader(page, 'Name');
+      const nameHeader = getSortableColumnHeader(page, 'Name');
       await nameHeader.click();
       await expect(nameHeader).toHaveAttribute('aria-sort', 'ascending', {
         timeout: 10000,

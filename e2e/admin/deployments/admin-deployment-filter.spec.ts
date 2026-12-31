@@ -251,7 +251,8 @@ test.describe(
       // The table keeps the previous rows on screen until the refetch lands.
       await expect(async () => {
         await expect(ownerCells.first()).toBeVisible();
-        for (const owner of await ownerCells.allTextContents()) {
+        // Not `allTextContents`: it adds the hidden copy of the cell's tooltip.
+        for (const owner of await ownerCells.allInnerTexts()) {
           expect(owner.trim()).toBe(userInfo.admin.email);
         }
       }).toPass({ timeout: 30000 });
@@ -265,7 +266,7 @@ test.describe(
       await expect(filterGroup).toContainText(userInfo.user.email);
       await expect(createdRow).toBeHidden({ timeout: 30000 });
       await expect(async () => {
-        for (const owner of await ownerCells.allTextContents()) {
+        for (const owner of await ownerCells.allInnerTexts()) {
           expect(owner.trim()).not.toBe(userInfo.admin.email);
         }
       }).toPass({ timeout: 30000 });

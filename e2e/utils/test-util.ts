@@ -892,21 +892,27 @@ export function getTableRefreshButton(page: Page) {
 }
 
 /**
- * A BAITable column header's accessible NAME is overridden by its sort
- * button's aria-label ("Sort by <field>", using the raw field key rather than
- * the display label) for sortable columns; match the header's visible TEXT
- * instead. Anchored exactly (`^...$`) so a short label doesn't substring-match
- * a longer header sharing a prefix. See
- * `e2e/admin/deployments/prometheus-preset/preset-crud.spec.ts` (`presetColumnHeader`) /
- * `e2e/environment/registry.spec.ts` (`registryColumnHeader`) for the
- * original pattern (ledger id
- * `e2e/*::sortable-column-header-accessible-name-override`).
+ * The elements with a visible piece of text that is exactly `text`. Unlike
+ * `getByText(text, { exact: true })`, it finds a label that also holds hidden
+ * text: since Astryx 0.7.36 a tooltip keeps a hidden copy of its content next
+ * to its trigger, and a sortable header starts with a hidden sort hint.
+ */
+export function exactText(page: Page, text: string) {
+  return page.locator(
+    `xpath=descendant-or-self::*[not(ancestor-or-self::*[@hidden])][text()[normalize-space()="${text}"]]`,
+  );
+}
+
+/**
+ * A table column header by its exact label, so "Name" does not match
+ * "Metric Name". Its accessible name is no use here: it also holds the label of
+ * a help button, and before Astryx 0.7.36 it is "Sort by <field>".
  */
 export function getSortableColumnHeader(scope: Page | Locator, label: string) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const page = 'page' in scope ? scope.page() : scope;
   return scope
     .getByRole('columnheader')
-    .filter({ hasText: new RegExp(`^${escaped}$`) });
+    .filter({ has: exactText(page, label) });
 }
 
 /**
