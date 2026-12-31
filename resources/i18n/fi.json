@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Se toimii vanhenemiseen asti, vaikka luojan oikeudet muuttuisivat. Valitse se palvelusta tehtäviin kutsuihin.",
     "TokenUser": "Käyttäjä",
     "TokensKept": "Käyttötunnukset toimivat edelleen.",
-    "Updated": "Sovellusosoite päivitetty.",
-    "UserSearchFailed": "Käyttäjien haku epäonnistui. Kirjoita sähköpostiosoite."
+    "Updated": "Sovellusosoite päivitetty."
   },
   "auditLog": {
     "Action": "Toiminnon nimi",

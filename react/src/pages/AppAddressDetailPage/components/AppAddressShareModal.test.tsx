@@ -487,7 +487,7 @@ describe('AppAddressShareModal', () => {
     ).toEqual([]);
   });
 
-  it('keeps the dialog when the user search fails', async () => {
+  it('keeps the dialog and the list when the user search fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { environment, user } = await renderModal();
     await resolveQueries(environment);
@@ -497,21 +497,15 @@ describe('AppAddressShareModal', () => {
       await findOperation(environment, 'BAIScopedUserSelectPaginatedQuery'),
     );
 
+    // The invite area alone shows the error.
+    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
     expect(
-      await screen.findByText('appAddress.UserSearchFailed'),
+      screen.getByRole('button', { name: 'errorBoundary.ReloadPage' }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'data.folders.Invite' }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText('qwen3, 8000')).toBeInTheDocument();
     expect(screen.getByText('user01@example.com')).toBeInTheDocument();
-    expect(
-      screen.getByRole('combobox', { name: 'data.folders.SharePermission' }),
-    ).toBeInTheDocument();
-    await user.type(
-      screen.getByRole('textbox', { name: 'general.E-Mail' }),
-      'noaccount@example.com',
-    );
-    await invite(user);
-    expect((await answerShare(environment)).recipient).toEqual({
-      email: 'noaccount@example.com',
-    });
   });
 });

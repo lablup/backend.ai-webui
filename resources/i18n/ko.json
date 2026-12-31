@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "공용 토큰은 만든 사용자의 권한이 바뀌어도 만료일까지 쓸 수 있습니다. 서비스에서 호출할 때 고르세요.",
     "TokenUser": "사용자",
     "TokensKept": "접근 토큰은 그대로 쓸 수 있습니다.",
-    "Updated": "앱 주소를 수정했습니다.",
-    "UserSearchFailed": "사용자를 검색하지 못했습니다. 이메일을 입력하세요."
+    "Updated": "앱 주소를 수정했습니다."
   },
   "auditLog": {
     "Action": "액션",

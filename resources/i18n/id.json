@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Tetap berlaku sampai kedaluwarsa meskipun izin pembuatnya berubah. Pilih ini untuk panggilan dari layanan.",
     "TokenUser": "Pengguna",
     "TokensKept": "Token akses tetap berlaku.",
-    "Updated": "Alamat aplikasi diperbarui.",
-    "UserSearchFailed": "Tidak dapat mencari pengguna. Masukkan alamat email."
+    "Updated": "Alamat aplikasi diperbarui."
   },
   "auditLog": {
     "Action": "Tindakan",

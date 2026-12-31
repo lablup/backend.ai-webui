@@ -27,7 +27,6 @@ import {
 } from 'backend.ai-ui';
 import { compact, uniq } from 'lodash-es';
 import { useRef, useState } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
@@ -136,24 +135,6 @@ const AppAddressShareForm: React.FC<AppAddressShareFormProps> = ({
       },
     },
   ];
-  // Without a search of the users, the address is typed.
-  const emailField = (extra?: string) => (
-    <BAIFormItem
-      name="user"
-      label={t('general.E-Mail')}
-      extra={extra}
-      getValueFromEvent={(typed: string) =>
-        typed ? { value: typed.trim(), label: typed.trim() } : undefined
-      }
-      getValueProps={(option?: BAIScopedUserSelectOption) => ({
-        value: option?.value ?? '',
-      })}
-      rules={userRules}
-    >
-      <BAITextInput aria-label={t('general.E-Mail')} />
-    </BAIFormItem>
-  );
-
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       {failure ? <BAIAlert type="error" showIcon title={failure} /> : null}
@@ -203,38 +184,46 @@ const AppAddressShareForm: React.FC<AppAddressShareFormProps> = ({
                 />
               </BAIFormItem>
             ) : scopeProjectIds.length === 0 ? (
-              emailField()
-            ) : (
-              // A failed search leaves the rest of the dialog, and typing.
-              <ErrorBoundary
-                fallbackRender={() =>
-                  emailField(t('appAddress.UserSearchFailed'))
+              // Without a project to search, the address is typed.
+              <BAIFormItem
+                name="user"
+                label={t('general.E-Mail')}
+                getValueFromEvent={(typed: string) =>
+                  typed
+                    ? { value: typed.trim(), label: typed.trim() }
+                    : undefined
                 }
+                getValueProps={(option?: BAIScopedUserSelectOption) => ({
+                  value: option?.value ?? '',
+                })}
+                rules={userRules}
               >
-                <BAIFormItem
-                  name="user"
+                <BAITextInput aria-label={t('general.E-Mail')} />
+              </BAIFormItem>
+            ) : (
+              <BAIFormItem
+                name="user"
+                label={t('general.E-Mail')}
+                getValueFromEvent={(_value, option) => option}
+                getValueProps={(option?: BAIScopedUserSelectOption) => ({
+                  value: option?.value ?? null,
+                })}
+                rules={userRules}
+              >
+                <BAIScopedUserSelect
+                  scope={{ projectIds: scopeProjectIds }}
+                  allowCustomSelect
+                  allowClear
+                  filter={
+                    currentUser.email
+                      ? { email: { notEquals: currentUser.email } }
+                      : undefined
+                  }
                   label={t('general.E-Mail')}
-                  getValueFromEvent={(_value, option) => option}
-                  getValueProps={(option?: BAIScopedUserSelectOption) => ({
-                    value: option?.value ?? null,
-                  })}
-                  rules={userRules}
-                >
-                  <BAIScopedUserSelect
-                    scope={{ projectIds: scopeProjectIds }}
-                    allowCustomSelect
-                    allowClear
-                    filter={
-                      currentUser.email
-                        ? { email: { notEquals: currentUser.email } }
-                        : undefined
-                    }
-                    label={t('general.E-Mail')}
-                    isLabelHidden
-                    placeholder={t('data.folders.SearchUser')}
-                  />
-                </BAIFormItem>
-              </ErrorBoundary>
+                  isLabelHidden
+                  placeholder={t('data.folders.SearchUser')}
+                />
+              </BAIFormItem>
             )
           }
         </Form.Item>

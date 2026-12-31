@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Continua funcionando até expirar, mesmo que as permissões de quem o criou mudem. Escolha-o para chamadas de um serviço.",
     "TokenUser": "Usuário",
     "TokensKept": "Os tokens de acesso continuam funcionando.",
-    "Updated": "Endereço do aplicativo atualizado.",
-    "UserSearchFailed": "Não foi possível pesquisar usuários. Digite o endereço de e-mail."
+    "Updated": "Endereço do aplicativo atualizado."
   },
   "auditLog": {
     "Action": "Ação",

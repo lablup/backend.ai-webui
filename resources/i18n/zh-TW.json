@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "即使建立者的權限有所變更，到期前仍然可用。從服務呼叫時請選擇此項。",
     "TokenUser": "使用者",
     "TokensKept": "存取權杖仍可使用。",
-    "Updated": "應用程式位址已更新。",
-    "UserSearchFailed": "無法搜尋使用者。請輸入電子郵件地址。"
+    "Updated": "應用程式位址已更新。"
   },
   "auditLog": {
     "Action": "操作名稱",

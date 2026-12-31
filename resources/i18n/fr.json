@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Il fonctionne jusqu’à son expiration, même si les droits de son créateur changent. Choisissez-le pour les appels depuis un service.",
     "TokenUser": "Utilisateur",
     "TokensKept": "Les jetons d’accès restent valables.",
-    "Updated": "Adresse de l’application mise à jour.",
-    "UserSearchFailed": "Impossible de rechercher les utilisateurs. Saisissez l’adresse e-mail."
+    "Updated": "Adresse de l’application mise à jour."
   },
   "auditLog": {
     "Action": "Action",

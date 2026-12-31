@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Oluşturanın izinleri değişse bile süresi dolana kadar çalışır. Bir hizmetten yapılan çağrılar için seçin.",
     "TokenUser": "Kullanıcı",
     "TokensKept": "Erişim belirteçleri çalışmaya devam eder.",
-    "Updated": "Uygulama adresi güncellendi.",
-    "UserSearchFailed": "Kullanıcılar aranamadı. E-posta adresini girin."
+    "Updated": "Uygulama adresi güncellendi."
   },
   "auditLog": {
     "Action": "Eylem",

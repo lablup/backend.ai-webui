@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Działa do wygaśnięcia, nawet jeśli zmienią się uprawnienia twórcy. Wybierz go do wywołań z usługi.",
     "TokenUser": "Użytkownik",
     "TokensKept": "Tokeny dostępu nadal działają.",
-    "Updated": "Zaktualizowano adres aplikacji.",
-    "UserSearchFailed": "Nie udało się wyszukać użytkowników. Wpisz adres e-mail."
+    "Updated": "Zaktualizowano adres aplikacji."
   },
   "auditLog": {
     "Action": "Akcja",

@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Mã vẫn dùng được đến khi hết hạn dù quyền của người tạo thay đổi. Chọn loại này để gọi từ một dịch vụ.",
     "TokenUser": "Người dùng",
     "TokensKept": "Mã thông báo truy cập vẫn dùng được.",
-    "Updated": "Đã cập nhật địa chỉ ứng dụng.",
-    "UserSearchFailed": "Không thể tìm người dùng. Hãy nhập địa chỉ email."
+    "Updated": "Đã cập nhật địa chỉ ứng dụng."
   },
   "auditLog": {
     "Action": "Hành động",

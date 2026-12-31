@@ -435,8 +435,7 @@
     "TokenUseSharedHelp": "Sigue funcionando hasta que caduca aunque cambien los permisos de quien lo creó. Elíjalo para llamadas desde un servicio.",
     "TokenUser": "Usuario",
     "TokensKept": "Los tokens de acceso siguen funcionando.",
-    "Updated": "Dirección de la aplicación actualizada.",
-    "UserSearchFailed": "No se pudieron buscar usuarios. Introduzca la dirección de correo."
+    "Updated": "Dirección de la aplicación actualizada."
   },
   "auditLog": {
     "Action": "Acción",

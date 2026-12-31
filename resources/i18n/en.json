@@ -422,8 +422,7 @@
     "TokenUseSharedHelp": "It keeps working until it expires even if the permissions of its creator change. Choose it for calls from a service.",
     "TokenUser": "User",
     "TokensKept": "Access tokens keep working.",
-    "Updated": "App address updated.",
-    "UserSearchFailed": "Could not search the users. Enter the email address."
+    "Updated": "App address updated."
   },
   "auditLog": {
     "Action": "Action",

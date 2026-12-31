@@ -63,13 +63,16 @@ const AppAddressShareModal: React.FC<AppAddressShareModalProps> = ({
             {t('appAddress.ShareScope')}
           </BAIText>
         </BAIFlex>
-        <Suspense fallback={<BAISkeleton />}>
-          <AppAddressShareForm
-            ingressId={ingressId}
-            projectId={projectId}
-            onShared={updateFetchKey}
-          />
-        </Suspense>
+        {/* A failed user search stays here: the list stays usable. */}
+        <BAIErrorBoundary>
+          <Suspense fallback={<BAISkeleton />}>
+            <AppAddressShareForm
+              ingressId={ingressId}
+              projectId={projectId}
+              onShared={updateFetchKey}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
         {/* A refused read answers `data: null`, so it is not asked for. */}
         {canReadShares ? (
           // A failed read stays here: the invite fields stay usable.
