@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ストレージホストとクォータ - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。 Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
+  <meta name="description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_storage.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="ストレージホストとクォータ" />
-  <meta property="og:description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。 Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
+  <meta property="og:description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_storage.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="ja" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="ストレージホストとクォータ" />
-  <meta name="twitter:description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。 Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
+  <meta name="twitter:description" content="ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージホストとクォータ","inLanguage":"ja","description":"ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。 Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージホストとクォータ","inLanguage":"ja","description":"ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/ プロジェクトごとのクォータ設定を提供しています。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3758d2a)">v26.11.0-alpha.0 (3758d2a)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (33167c4)">v26.11.0-alpha.0 (33167c4)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -184,33 +184,21 @@
 <h1 data-bai-block="0" id="admin_storage-ストレージホストとクォータ">ストレージホストとクォータ<a class="hash-link" href="#admin_storage-ストレージホストとクォータ" aria-label="Direct link to ストレージホストとクォータ">#</a></h1>
 <p><a id="storages"></a></p>
 <h2 data-bai-block="1" id="admin_storage-ストレージ">ストレージ<a class="hash-link" href="#admin_storage-ストレージ" aria-label="Direct link to ストレージ">#</a></h2>
-<p data-bai-block="2">ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。
-Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/
-プロジェクトごとのクォータ設定を提供しています。この機能を使用すると、管理者は
-ユーザーおよびプロジェクト単位のフォルダのストレージ使用量を簡単に管理およびモニター
-できます。</p>
+<p data-bai-block="2">ストレージタブでは、どのようなマウントボリューム（通常はNFS）が存在するかを確認できます。Backend.AIは、クォータ管理をサポートするストレージに対してユーザーごと/
+プロジェクトごとのクォータ設定を提供しています。この機能を使用すると、管理者はユーザーおよびプロジェクト単位のフォルダのストレージ使用量を簡単に管理およびモニターできます。</p>
 <p><figure data-bai-block="3" class="doc-figure"><img src="./images/storage_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 47.1</figcaption></figure>
 </p>
-<p data-bai-block="4">ストレージホストを管理するには、ストレージ一覧でストレージホスト名をクリックします。
-すると、容量（クォータ）とフォルダ権限を構成する<strong>ストレージホスト詳細ドロワー</strong>が
-開きます。</p>
+<p data-bai-block="4">ストレージホストを管理するには、ストレージ一覧でストレージホスト名をクリックします。すると、容量（クォータ）とフォルダ権限を構成する<strong>ストレージホスト詳細ドロワー</strong>が開きます。</p>
 <p><a id="storage-host-detail-drawer"></a></p>
 <h3 data-bai-block="5" id="admin_storage-ストレージホスト詳細ドロワー">ストレージホスト詳細ドロワー<a class="hash-link" href="#admin_storage-ストレージホスト詳細ドロワー" aria-label="Direct link to ストレージホスト詳細ドロワー">#</a></h3>
-<p data-bai-block="6">ストレージホスト詳細ドロワーは、ストレージホストを確認し管理するための単一の場所です。
-ストレージ一覧でホスト名をクリックすると開きます。上部にはホストの基本情報が表示され、
-下部にはフォルダ権限と容量（クォータ）を構成するためのタブが用意されています。</p>
+<p data-bai-block="6">ストレージホスト詳細ドロワーは、ストレージホストを確認し管理するための単一の場所です。ストレージ一覧でホスト名をクリックすると開きます。上部にはホストの基本情報が表示され、下部にはフォルダ権限と容量（クォータ）を構成するためのタブが用意されています。</p>
 <p><figure data-bai-block="7" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="2392" /><figcaption>図 47.2</figcaption></figure>
 </p>
 <p data-bai-block="8">ドロワーには次のタブがあります。</p>
 <ul>
-<li data-bai-block="9"><strong>プロジェクトフォルダーの権限 (Project Folder Permissions)</strong>: どのドメインとプロジェクトが
-ホストのプロジェクトフォルダにアクセスできるかを確認し管理します。以下の
-<a href="#project-folder-permission">プロジェクトフォルダーの権限</a>セクションを参照してください。</li>
-<li data-bai-block="10"><strong>ユーザーフォルダーの権限 (User Folder Permissions)</strong>: ホストのユーザーフォルダに適用される
-権限を確認し管理します。ユーザーフォルダの権限は、ユーザーのメインアクセスキーに紐付く
-キーペアリソースポリシーによって決定されます。</li>
-<li data-bai-block="11"><strong>容量</strong>: ユーザーごと・プロジェクトごとのストレージクォータを構成します。クォータをサポートしていない
-ストレージホストでは、サポートしていない旨のメッセージのみがこのタブに表示されます。</li>
+<li data-bai-block="9"><strong>プロジェクトフォルダーの権限 (Project Folder Permissions)</strong>: どのドメインとプロジェクトがホストのプロジェクトフォルダにアクセスできるかを確認し管理します。以下の<a href="#project-folder-permission">プロジェクトフォルダーの権限</a>セクションを参照してください。</li>
+<li data-bai-block="10"><strong>ユーザーフォルダーの権限 (User Folder Permissions)</strong>: ホストのユーザーフォルダに適用される権限を確認し管理します。ユーザーフォルダの権限は、ユーザーのメインアクセスキーに紐付くキーペアリソースポリシーによって決定されます。</li>
+<li data-bai-block="11"><strong>容量</strong>: ユーザーごと・プロジェクトごとのストレージクォータを構成します。クォータをサポートしていないストレージホストでは、サポートしていない旨のメッセージのみがこのタブに表示されます。</li>
 </ul>
 <p><a id="project-folder-permission"></a></p>
 <h3 data-bai-block="12" id="admin_storage-プロジェクトフォルダーの権限">プロジェクトフォルダーの権限<a class="hash-link" href="#admin_storage-プロジェクトフォルダーの権限" aria-label="Direct link to プロジェクトフォルダーの権限">#</a></h3>
@@ -233,16 +221,11 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <p><a id="quota-settings"></a></p>
 <h3 data-bai-block="22" id="admin_storage-クォータ設定">クォータ設定<a class="hash-link" href="#admin_storage-クォータ設定" aria-label="Direct link to クォータ設定">#</a></h3>
 <p data-bai-block="23">クォータ設定はクォータ設定を提供するストレージ（例：XFS、CephFS、NetApp、Purestorage
-など）でのみ利用可能である点にご注意ください。ストレージホストの使用量は、クォータを
-サポートしているかどうかに関係なく、ドロワーの上部に表示されます。</p>
+など）でのみ利用可能である点にご注意ください。ストレージホストの使用量は、クォータをサポートしているかどうかに関係なく、ドロワーの上部に表示されます。</p>
 <p><a id="set-user-quota"></a></p>
 <h3 data-bai-block="24" id="admin_storage-ユーザークォータの設定">ユーザークォータの設定<a class="hash-link" href="#admin_storage-ユーザークォータの設定" aria-label="Direct link to ユーザークォータの設定">#</a></h3>
 <p data-bai-block="25">Backend.AIには、ユーザーが作成するvfolderと管理者が作成するvfolder（プロジェクト）の
-2種類があります。このセクションでは、ユーザーごとの現在のクォータ設定を確認する方法と、
-その設定方法を示します。まず、容量タブで使用可能量の設定パネルのアクティブなサブタブが
-<code>ユーザー</code>であることを確認してください。次に、クォータを確認および編集したいユーザーを選択します。すでに
-クォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている
-構成をテーブルで確認できます。</p>
+2種類があります。このセクションでは、ユーザーごとの現在のクォータ設定を確認する方法と、その設定方法を示します。まず、容量タブで使用可能量の設定パネルのアクティブなサブタブが<code>ユーザー</code>であることを確認してください。次に、クォータを確認および編集したいユーザーを選択します。すでにクォータを設定している場合は、ユーザーIDに対応するクォータIDと、すでに設定されている構成をテーブルで確認できます。</p>
 <p><figure data-bai-block="26" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="496" /><figcaption>図 47.5</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_user_quota.webp — needs update. -->
@@ -254,19 +237,14 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 
 <p><a id="set-project-quota"></a></p>
 <h3 data-bai-block="29" id="admin_storage-プロジェクトクォータの設定">プロジェクトクォータの設定<a class="hash-link" href="#admin_storage-プロジェクトクォータの設定" aria-label="Direct link to プロジェクトクォータの設定">#</a></h3>
-<p data-bai-block="30">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。
-唯一の違いは、使用可能量の設定パネルのアクティブなサブタブを <code>プロジェクト</code> にしてから、
-下の画像のようにプロジェクトを選択することです。その他は同じです。</p>
+<p data-bai-block="30">プロジェクトフォルダにクォータを設定する方法は、ユーザークォータの設定と似ています。唯一の違いは、使用可能量の設定パネルのアクティブなサブタブを <code>プロジェクト</code> にしてから、下の画像のようにプロジェクトを選択することです。その他は同じです。</p>
 <p><figure data-bai-block="31" class="doc-figure"><img src="./images/per_project_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="534" /><figcaption>図 47.7</figcaption></figure>
 </p>
 <!-- TODO: Re-capture per_project_quota.webp — needs update. -->
 
 <p><a id="unset-quota"></a></p>
 <h3 data-bai-block="32" id="admin_storage-クォータの解除">クォータの解除<a class="hash-link" href="#admin_storage-クォータの解除" aria-label="Direct link to クォータの解除">#</a></h3>
-<p data-bai-block="33">クォータを解除することもできます。可用量範囲ID列の<code>初期化</code>ボタンをクリックして確認します。クォータ設定が
-削除され、ユーザーまたはプロジェクトには再びデフォルトクォータが適用されます。デフォルトクォータは、
-<a href="./admin_resource_policies.html#user-resource-policy">ユーザーリソースポリシー</a>または<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトリソースポリシー</a>の
-<strong>最大フォルダサイズ</strong> です。</p>
+<p data-bai-block="33">クォータを解除することもできます。可用量範囲ID列の<code>初期化</code>ボタンをクリックして確認します。クォータ設定が削除され、ユーザーまたはプロジェクトには再びデフォルトクォータが適用されます。デフォルトクォータは、<a href="./admin_resource_policies.html#user-resource-policy">ユーザーリソースポリシー</a>または<a href="./admin_resource_policies.html#project-resource-policy">プロジェクトリソースポリシー</a>の<strong>最大フォルダサイズ</strong> です。</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/unset_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1750" height="434" /><figcaption>図 47.8</figcaption></figure>
 </p>
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
@@ -275,25 +253,21 @@ Backend.AIは、クォータ管理をサポートするストレージに対し�
 <div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="36">ユーザーまたはプロジェクトに独自のクォータ設定がない場合は、そのリソースポリシーの <strong>最大フォルダサイズ</strong> の値が
-デフォルト値として使用されます。</p>
+<p data-bai-block="36">ユーザーまたはプロジェクトに独自のクォータ設定がない場合は、そのリソースポリシーの <strong>最大フォルダサイズ</strong> の値がデフォルト値として使用されます。</p>
 </div></div>
 
 
 <p><a id="admin-storage-folders"></a></p>
 <h2 data-bai-block="37" id="admin_storage-すべてのプロジェクトのストレージフォルダの管理">すべてのプロジェクトのストレージフォルダの管理<a class="hash-link" href="#admin_storage-すべてのプロジェクトのストレージフォルダの管理" aria-label="Direct link to すべてのプロジェクトのストレージフォルダの管理">#</a></h2>
-<p data-bai-block="38">管理者サイドバーメニューから <strong>データ</strong> を選択すると、クラスター内のすべてのユーザーとプロジェクトのストレージフォルダを
-確認できます。ユーザーコンソールのデータページには、自分のプロジェクトでアクセスできるフォルダのみが表示されます。</p>
-<p data-bai-block="39">フォルダは <strong>アクティブ</strong>、<strong>ゴミ箱</strong>、<strong>削除完了</strong> の各タブに表示されます。フォルダを探すには、<strong>名前</strong>、<strong>ロケーション</strong>、
-<strong>状態</strong> などのプロパティフィルターを使用します。フォルダをゴミ箱に移動したり、ゴミ箱にあるフォルダを復元または
-完全に削除したりできます。各操作の詳細については、<a href="./vfolder.html#vfolders">データページ</a>の章を参照してください。</p>
+<p data-bai-block="38">管理者サイドバーメニューから <strong>データ</strong> を選択すると、クラスター内のすべてのユーザーとプロジェクトのストレージフォルダを確認できます。ユーザーコンソールのデータページには、自分のプロジェクトでアクセスできるフォルダのみが表示されます。</p>
+<p data-bai-block="39">フォルダは <strong>アクティブ</strong>、<strong>ゴミ箱</strong>、<strong>削除完了</strong> の各タブに表示されます。フォルダを探すには、<strong>名前</strong>、<strong>ロケーション</strong>、<strong>状態</strong> などのプロパティフィルターを使用します。フォルダをゴミ箱に移動したり、ゴミ箱にあるフォルダを復元または完全に削除したりできます。各操作の詳細については、<a href="./vfolder.html#vfolders">データページ</a>の章を参照してください。</p>
 <p data-bai-block="40">このページからデプロイメントを作成することはできません。代わりにプロジェクトのデータページを使用してください。</p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_storage/admin_storage.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resources.html">
