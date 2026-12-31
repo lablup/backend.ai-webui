@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<39f4e25819d53671217043caf5429b1f>>
+ * @generated SignedSource<<a74c63710d4ccc0088000c9bc26a8d94>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -197,6 +197,7 @@ return {
                 "name": "projectId",
                 "storageKey": null
               },
+              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -277,6 +278,7 @@ return {
             "name": "currentRevision",
             "plural": false,
             "selections": [
+              (v1/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -309,6 +311,13 @@ return {
                   },
                   (v6/*: any*/)
                 ],
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "revisionNumber",
                 "storageKey": null
               },
               {
@@ -498,7 +507,37 @@ return {
                         "name": "presetId",
                         "storageKey": null
                       },
-                      (v7/*: any*/)
+                      (v7/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "RuntimeVariantPreset",
+                        "kind": "LinkedField",
+                        "name": "preset",
+                        "plural": false,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "PresetTargetSpec",
+                            "kind": "LinkedField",
+                            "name": "targetSpec",
+                            "plural": false,
+                            "selections": [
+                              {
+                                "alias": null,
+                                "args": null,
+                                "kind": "ScalarField",
+                                "name": "key",
+                                "storageKey": null
+                              }
+                            ],
+                            "storageKey": null
+                          },
+                          (v1/*: any*/)
+                        ],
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
@@ -695,8 +734,7 @@ return {
                   }
                 ],
                 "storageKey": null
-              },
-              (v1/*: any*/)
+              }
             ],
             "storageKey": null
           }
@@ -706,7 +744,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "65364b6e9b7ad8af81115988cded0191",
+    "cacheID": "cc7c8c2f6c82125350b5a980d85ec057",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -885,6 +923,20 @@ return {
           "plural": true,
           "type": "RuntimeVariantPresetValue"
         },
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "RuntimeVariantPreset"
+        },
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.id": (v11/*: any*/),
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.targetSpec": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "PresetTargetSpec"
+        },
+        "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.preset.targetSpec.key": (v9/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.presetId": (v10/*: any*/),
         "deployment.currentRevision.modelRuntimeConfig.runtimeVariantPresetValues.value": (v9/*: any*/),
         "deployment.currentRevision.resourceConfig": {
@@ -920,6 +972,7 @@ return {
           "type": "Decimal"
         },
         "deployment.currentRevision.resourceSlots.slotName": (v9/*: any*/),
+        "deployment.currentRevision.revisionNumber": (v12/*: any*/),
         "deployment.currentRevision.revisionPresetId": {
           "enumValues": null,
           "nullable": true,
@@ -934,6 +987,7 @@ return {
           "plural": false,
           "type": "ModelDeploymentMetadata"
         },
+        "deployment.metadata.name": (v9/*: any*/),
         "deployment.metadata.projectId": (v11/*: any*/),
         "deployment.metadata.projectV2": {
           "enumValues": null,
@@ -977,7 +1031,7 @@ return {
     },
     "name": "DeploymentRevisionHistoryTabTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentRevisionHistoryTabTestQuery {\n  deployment(id: \"deployment-0000\") {\n    id\n    ...DeploymentRevisionHistoryTab_deployment\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    resourceGroupName\n    projectId\n    projectV2 {\n      basicInfo {\n        name\n        type\n      }\n      id\n    }\n  }\n  creator {\n    entityId\n    basicInfo {\n      email\n    }\n    id\n  }\n  currentRevision {\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n\nfragment DeploymentRevisionHistoryTab_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    status\n    projectId\n  }\n  ...DeploymentAddRevisionModal_deployment\n}\n"
+    "text": "query DeploymentRevisionHistoryTabTestQuery {\n  deployment(id: \"deployment-0000\") {\n    id\n    ...DeploymentRevisionHistoryTab_deployment\n  }\n}\n\nfragment DeploymentAddRevisionModal_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    name\n    resourceGroupName\n    projectId\n    projectV2 {\n      basicInfo {\n        name\n        type\n      }\n      id\n    }\n  }\n  creator {\n    entityId\n    basicInfo {\n      email\n    }\n    id\n  }\n  currentRevision {\n    id\n    modelMountConfig {\n      vfolderId\n    }\n    ...DeploymentAddRevisionModal_revisionSource\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  id\n  revisionNumber\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n\nfragment DeploymentRevisionHistoryTab_deployment on ModelDeployment {\n  id\n  entityId\n  metadata {\n    status\n    projectId\n  }\n  ...DeploymentAddRevisionModal_deployment\n}\n"
   }
 };
 })();

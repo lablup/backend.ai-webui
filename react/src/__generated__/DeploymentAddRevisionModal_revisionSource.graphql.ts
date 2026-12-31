@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<054d724adf13d80a349e9537b08db3ca>>
+ * @generated SignedSource<<406fcb1f42c39bdad1e8d313c4b93982>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,6 +24,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     } | null | undefined;
     readonly vfolderId: string;
   }>;
+  readonly id: string;
   readonly imageV2: {
     readonly id: string;
     readonly identity: {
@@ -79,6 +80,11 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     } | null | undefined;
     readonly runtimeVariantId: string;
     readonly runtimeVariantPresetValues: ReadonlyArray<{
+      readonly preset: {
+        readonly targetSpec: {
+          readonly key: string;
+        };
+      } | null | undefined;
       readonly presetId: string;
       readonly value: string;
     }>;
@@ -95,6 +101,7 @@ export type DeploymentAddRevisionModal_revisionSource$data = {
     readonly quantity: any;
     readonly slotName: string;
   }> | null | undefined;
+  readonly revisionNumber: number;
   readonly revisionPresetId: string | null | undefined;
   readonly " $fragmentType": "DeploymentAddRevisionModal_revisionSource";
 };
@@ -108,46 +115,46 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "name",
+  "name": "id",
   "storageKey": null
 },
 v1 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "name",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "value",
   "storageKey": null
 },
-v2 = [
-  (v0/*: any*/),
-  (v1/*: any*/)
+v3 = [
+  (v1/*: any*/),
+  (v2/*: any*/)
 ],
-v3 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "vfolderId",
   "storageKey": null
 },
-v4 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "mountDestination",
   "storageKey": null
 },
-v5 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "subpath",
-  "storageKey": null
-},
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "id",
+  "name": "subpath",
   "storageKey": null
 };
 return {
@@ -156,6 +163,14 @@ return {
   "metadata": null,
   "name": "DeploymentAddRevisionModal_revisionSource",
   "selections": [
+    (v0/*: any*/),
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "revisionNumber",
+      "storageKey": null
+    },
     {
       "alias": null,
       "args": null,
@@ -211,7 +226,7 @@ return {
               "kind": "LinkedField",
               "name": "entries",
               "plural": true,
-              "selections": (v2/*: any*/),
+              "selections": (v3/*: any*/),
               "storageKey": null
             }
           ],
@@ -253,7 +268,7 @@ return {
       "name": "extraMounts",
       "plural": true,
       "selections": [
-        (v3/*: any*/),
+        (v4/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -262,12 +277,12 @@ return {
           "name": "vfolder",
           "plural": false,
           "selections": [
-            (v0/*: any*/)
+            (v1/*: any*/)
           ],
           "storageKey": null
         },
-        (v4/*: any*/),
-        (v5/*: any*/)
+        (v5/*: any*/),
+        (v6/*: any*/)
       ],
       "storageKey": null
     },
@@ -294,7 +309,7 @@ return {
           "name": "runtimeVariant",
           "plural": false,
           "selections": [
-            (v0/*: any*/),
+            (v1/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -320,7 +335,7 @@ return {
               "kind": "LinkedField",
               "name": "entries",
               "plural": true,
-              "selections": (v2/*: any*/),
+              "selections": (v3/*: any*/),
               "storageKey": null
             }
           ],
@@ -341,7 +356,36 @@ return {
               "name": "presetId",
               "storageKey": null
             },
-            (v1/*: any*/)
+            (v2/*: any*/),
+            {
+              "alias": null,
+              "args": null,
+              "concreteType": "RuntimeVariantPreset",
+              "kind": "LinkedField",
+              "name": "preset",
+              "plural": false,
+              "selections": [
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "PresetTargetSpec",
+                  "kind": "LinkedField",
+                  "name": "targetSpec",
+                  "plural": false,
+                  "selections": [
+                    {
+                      "alias": null,
+                      "args": null,
+                      "kind": "ScalarField",
+                      "name": "key",
+                      "storageKey": null
+                    }
+                  ],
+                  "storageKey": null
+                }
+              ],
+              "storageKey": null
+            }
           ],
           "storageKey": null
         }
@@ -356,7 +400,7 @@ return {
       "name": "modelMountConfig",
       "plural": false,
       "selections": [
-        (v3/*: any*/),
+        (v4/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -365,12 +409,12 @@ return {
           "name": "vfolder",
           "plural": false,
           "selections": [
-            (v6/*: any*/),
-            (v0/*: any*/)
+            (v0/*: any*/),
+            (v1/*: any*/)
           ],
           "storageKey": null
         },
-        (v4/*: any*/),
+        (v5/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -378,7 +422,7 @@ return {
           "name": "definitionPath",
           "storageKey": null
         },
-        (v5/*: any*/)
+        (v6/*: any*/)
       ],
       "storageKey": null
     },
@@ -398,7 +442,7 @@ return {
           "name": "models",
           "plural": true,
           "selections": [
-            (v0/*: any*/),
+            (v1/*: any*/),
             {
               "alias": null,
               "args": null,
@@ -544,7 +588,7 @@ return {
       "name": "imageV2",
       "plural": false,
       "selections": [
-        (v6/*: any*/),
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -579,6 +623,6 @@ return {
 };
 })();
 
-(node as any).hash = "cef2a2de72d7e91cdf0c4bcd06a13925";
+(node as any).hash = "3dad7311079164d5f7dc5fe0047138f7";
 
 export default node;

@@ -4,12 +4,15 @@
  */
 import type { DeploymentAddRevisionModal_revisionSource$key } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import type { DeploymentStartupDiagnosisQuery } from '../../../__generated__/DeploymentStartupDiagnosisQuery.graphql';
+import type { RevisionSettingGroup } from '../helper/revisionSettingsDiff';
 import { useActivateDeploymentRevision } from '../hooks/useActivateDeploymentRevision';
 import DeploymentReplicaStartup from './DeploymentReplicaStartup';
 import { Button } from '@lablup/ui-common/Button';
 import { Heading } from '@lablup/ui-common/Heading';
 import { List, ListItem } from '@lablup/ui-common/List';
 import { Text } from '@lablup/ui-common/Text';
+import { typeScaleVars } from '@lablup/ui-common/theme/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIFlex,
   BAIPopconfirm,
@@ -19,6 +22,14 @@ import {
 import React, { Suspense, useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
+
+// The theme's level 6 heading is 10px; a sub-section title takes the label size.
+const styles = stylex.create({
+  sectionTitle: {
+    fontSize: typeScaleVars['--text-label-size'],
+    lineHeight: typeScaleVars['--text-label-leading'],
+  },
+});
 
 export interface DeploymentStartupDiagnosisProps {
   /** Relay global id of the deployment. */
@@ -32,6 +43,7 @@ export interface DeploymentStartupDiagnosisProps {
   addRevisionDisabledReason?: string;
   onAddRevisionFrom: (
     source: DeploymentAddRevisionModal_revisionSource$key,
+    group?: RevisionSettingGroup,
   ) => void;
   onRevisionApplied: () => void;
   onOpenRevisionHistory: () => void;
@@ -154,7 +166,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.CheckRuntimeParameters')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t(
                 'deployment.startupDiagnosis.CheckRuntimeParametersDescription',
                 { revisionNumber: revision.revisionNumber },
@@ -168,7 +180,9 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
               // The modal suspends on its preloaded preset count (ADR 0053).
-              clickAction={async () => onAddRevisionFrom(startingRevision)}
+              clickAction={async () =>
+                onAddRevisionFrom(startingRevision, 'modelAndRuntime')
+              }
             />
           }
         />
@@ -178,7 +192,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.CheckResources')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.CheckResourcesDescription', {
                 revisionNumber: revision.revisionNumber,
               })}
@@ -191,7 +205,9 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
               isDisabled={!!addRevisionDisabledReason}
               tooltip={addRevisionDisabledReason}
               // The modal suspends on its preloaded preset count (ADR 0053).
-              clickAction={async () => onAddRevisionFrom(startingRevision)}
+              clickAction={async () =>
+                onAddRevisionFrom(startingRevision, 'environmentAndResources')
+              }
             />
           }
         />
@@ -203,7 +219,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
             revisionNumber: previousRevision.revisionNumber,
           })}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.GoBackToRevisionDescription', {
                 failedRevisionNumber: revision.revisionNumber,
               })}
@@ -245,7 +261,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
         <ListItem
           label={t('deployment.startupDiagnosis.ApplyAnotherRevision')}
           description={
-            <Text type="supporting">
+            <Text color="secondary">
               {t(
                 'deployment.startupDiagnosis.ApplyAnotherRevisionDescription',
                 { revisionNumber: previousRevision.revisionNumber },
@@ -306,7 +322,7 @@ const DeploymentStartupDiagnosis: React.FC<DeploymentStartupDiagnosisProps> = ({
           </BAIFlex>
           {thingsToTry && (
             <BAIFlex direction="column" align="stretch" gap="xs">
-              <Heading level={6}>
+              <Heading level={6} xstyle={styles.sectionTitle}>
                 {t('deployment.startupDiagnosis.ThingsToTry')}
               </Heading>
               <List hasDividers density="compact" edge="flush">

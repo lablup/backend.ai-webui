@@ -21,6 +21,8 @@ import { Heading } from '@lablup/ui-common/Heading';
 import { List, ListItem } from '@lablup/ui-common/List';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
 import { Text } from '@lablup/ui-common/Text';
+import { typeScaleVars } from '@lablup/ui-common/theme/tokens.stylex';
+import * as stylex from '@stylexjs/stylex';
 import {
   badgeVariantForStatus,
   BAIAlert,
@@ -40,6 +42,14 @@ const HISTORY_LIMIT = 100;
 
 // A relative time ("3 minutes ago") is worked out again this often.
 const RELATIVE_TIME_TICK_MS = 30_000;
+
+// The theme's level 6 heading is 10px; a sub-section title takes the label size.
+const styles = stylex.create({
+  sectionTitle: {
+    fontSize: typeScaleVars['--text-label-size'],
+    lineHeight: typeScaleVars['--text-label-leading'],
+  },
+});
 
 interface DeploymentReplicaStartupProps {
   /** Replica (route) UUID. */
@@ -319,13 +329,13 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
             <BAIFlex gap="xs" align="center" wrap="wrap">
               {detail.errorCode && <Code>{detail.errorCode}</Code>}
               {detail.attempts > 1 && (
-                <Text type="supporting">
+                <Text color="secondary">
                   {t('deployment.startupDiagnosis.Attempts', {
                     attempts: detail.attempts,
                   })}
                 </Text>
               )}
-              <Text type="supporting">
+              <Text color="secondary">
                 <BAIIntervalView
                   callback={() =>
                     t('deployment.startupDiagnosis.LastRecorded', {
@@ -342,7 +352,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
       )}
       <BAIFlex direction="column" align="stretch" gap="xs">
         <BAIFlex justify="between" align="center" gap="xs">
-          <Heading level={6}>
+          <Heading level={6} xstyle={styles.sectionTitle}>
             {t('deployment.startupDiagnosis.LastLogLines')}
           </Heading>
           {hasContainer && (
@@ -375,7 +385,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
               label={t('deployment.startupDiagnosis.LoadLastLogLines')}
               onClick={() => setTailSessionId(session.entityId)}
             />
-            <Text type="supporting">
+            <Text color="secondary">
               {t('deployment.startupDiagnosis.LoadLastLogLinesNote')}
             </Text>
           </BAIFlex>
@@ -383,7 +393,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
       </BAIFlex>
       {(hints.length > 0 || thingsToTry) && (
         <BAIFlex direction="column" align="stretch" gap="xs">
-          <Heading level={6}>
+          <Heading level={6} xstyle={styles.sectionTitle}>
             {t('deployment.startupDiagnosis.ThingsToTry')}
           </Heading>
           <List hasDividers density="compact" edge="flush">
@@ -392,7 +402,7 @@ const DeploymentReplicaStartup: React.FC<DeploymentReplicaStartupProps> = ({
                 key={hint}
                 label={hintTexts[hint].label}
                 description={
-                  <Text type="supporting">{hintTexts[hint].description}</Text>
+                  <Text color="secondary">{hintTexts[hint].description}</Text>
                 }
                 endContent={
                   onEditSettings && (

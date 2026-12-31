@@ -152,7 +152,6 @@ const DeploymentRecentReplicasCard: React.FC<
           <AutoUpdateFetchKeyButton
             settingId="deployment-recent-replicas"
             defaultAutoUpdateDelay={10_000}
-            size="small"
             loading={deferredFetchKey !== listKey}
             value={fetchKey}
             onChange={(key) => updateFetchKey(key)}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bcd5f3a7f330c18a369a66b40f8c2091>>
+ * @generated SignedSource<<c97c9a1aeb2da2d6d0285c13587fd46b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -643,7 +643,37 @@ return {
                                 "name": "presetId",
                                 "storageKey": null
                               },
-                              (v14/*: any*/)
+                              (v14/*: any*/),
+                              {
+                                "alias": null,
+                                "args": null,
+                                "concreteType": "RuntimeVariantPreset",
+                                "kind": "LinkedField",
+                                "name": "preset",
+                                "plural": false,
+                                "selections": [
+                                  {
+                                    "alias": null,
+                                    "args": null,
+                                    "concreteType": "PresetTargetSpec",
+                                    "kind": "LinkedField",
+                                    "name": "targetSpec",
+                                    "plural": false,
+                                    "selections": [
+                                      {
+                                        "alias": null,
+                                        "args": null,
+                                        "kind": "ScalarField",
+                                        "name": "key",
+                                        "storageKey": null
+                                      }
+                                    ],
+                                    "storageKey": null
+                                  },
+                                  (v5/*: any*/)
+                                ],
+                                "storageKey": null
+                              }
                             ],
                             "storageKey": null
                           }
@@ -892,12 +922,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3d19990febba9ad5287a69b2ef581a43",
+    "cacheID": "c9b7b89ce52a637fd98f3a40ad867516",
     "id": null,
     "metadata": {},
     "name": "DeploymentStartupDiagnosisQuery",
     "operationKind": "query",
-    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    currentRevision {\n      id\n      fieldId\n      revisionNumber\n    }\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
+    "text": "query DeploymentStartupDiagnosisQuery(\n  $deploymentId: ID!\n  $revisionId: UUID!\n  $revisionNumber: Int!\n) {\n  deployment(id: $deploymentId) {\n    entityId\n    currentRevisionId\n    deployingRevisionId\n    currentRevision {\n      id\n      fieldId\n      revisionNumber\n    }\n    revisionHistory(filter: {revisionNumber: {lessThanOrEqual: $revisionNumber}}, orderBy: [{field: REVISION_NUMBER, direction: DESC}], limit: 2, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          revisionNumber\n          ...DeploymentAddRevisionModal_revisionSource\n        }\n      }\n    }\n    replicas(filter: {revisionId: {equals: $revisionId}}, orderBy: [{field: CREATED_AT, direction: DESC}], limit: 1, offset: 0) {\n      edges {\n        node {\n          id\n          fieldId\n          status\n          sessionV2 {\n            id\n            entityId\n            metadata {\n              accessKey\n            }\n            lifecycle {\n              status\n            }\n          }\n        }\n      }\n    }\n    id\n  }\n}\n\nfragment DeploymentAddRevisionModal_revisionSource on ModelRevision {\n  id\n  revisionNumber\n  revisionPresetId\n  clusterConfig {\n    mode\n    size\n  }\n  resourceConfig {\n    resourceOpts {\n      entries {\n        name\n        value\n      }\n    }\n  }\n  resourceSlots {\n    slotName\n    quantity\n  }\n  extraMounts {\n    vfolderId\n    vfolder {\n      name\n      id\n    }\n    mountDestination\n    subpath\n  }\n  modelRuntimeConfig {\n    runtimeVariantId\n    runtimeVariant {\n      name\n      readsVfolderConfigFiles\n      id\n    }\n    environ {\n      entries {\n        name\n        value\n      }\n    }\n    runtimeVariantPresetValues {\n      presetId\n      value\n      preset {\n        targetSpec {\n          key\n        }\n        id\n      }\n    }\n  }\n  modelMountConfig {\n    vfolderId\n    vfolder {\n      id\n      name\n    }\n    mountDestination\n    definitionPath\n    subpath\n  }\n  modelDefinition {\n    models {\n      name\n      modelPath\n      service {\n        command\n        shell\n        startCommand\n        port\n        preStartActions {\n          action\n          args\n        }\n        healthCheck {\n          enable\n          path\n          maxRetries\n          initialDelay\n          interval\n          maxWaitTime\n          expectedStatusCode\n        }\n      }\n    }\n  }\n  imageV2 {\n    id\n    identity {\n      canonicalName\n      architecture\n    }\n  }\n}\n"
   }
 };
 })();

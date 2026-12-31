@@ -489,6 +489,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           {t('deployment.RevisionNumberWithID')}
           <BAIQuestionIconWithTooltip
             title={t('deployment.RevisionNumberTooltip')}
+            focusable={false}
           />
         </BAIFlex>
       ),
@@ -714,6 +715,7 @@ const DeploymentRevisionHistoryTab: React.FC<
           {t('deployment.ClusterMode')}
           <BAIQuestionIconWithTooltip
             title={t('deployment.ClusterModeTooltip')}
+            focusable={false}
           />
         </BAIFlex>
       ),

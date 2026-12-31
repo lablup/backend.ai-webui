@@ -197,7 +197,15 @@ const DeploymentSummaryCard: React.FC<DeploymentSummaryCardProps> = ({
   // TODO(needs-backend): the manager has no `activatedAt` on a revision and no
   // served-model-name field, so the summary shows neither (#12028).
   return (
-    <BAICard data-testid="deployment-summary">
+    <BAICard
+      data-testid="deployment-summary"
+      // Stat draws its label and description at the supporting size (12px).
+      style={
+        {
+          '--text-supporting-size': 'var(--text-body-size)',
+        } as React.CSSProperties
+      }
+    >
       <BAIRowWrapWithDividers itemStyle={{ flex: '1 1 200px', minWidth: 0 }}>
         <Stat
           size="sm"

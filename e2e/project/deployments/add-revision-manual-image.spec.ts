@@ -29,12 +29,12 @@ const UUID_RE =
 const UNREGISTERED_IMAGE = 'cr.backend.ai/nonexistent/nope-fr3278:0.0.0@x86_64';
 
 /**
- * Opens the Add Revision modal on a deployment, switches it to Advanced mode by
- * loading the current revision (which prefills every required field), and waits
- * until the manual image field is interactable. Returns the modal and the
- * manual-image input.
+ * Opens the settings editor on a deployment that has a current revision (the
+ * Revision card's "Edit Settings"; the editor starts filled from that
+ * revision) and waits until the manual image field is interactable. Returns
+ * the editor and the manual-image input.
  */
-async function openAdvancedAddRevisionWithManualImage(
+async function openSettingsEditorWithManualImage(
   page: Page,
   request: APIRequestContext,
   deploymentId: string,
@@ -47,52 +47,43 @@ async function openAdvancedAddRevisionWithManualImage(
     path: `deployments/${deploymentId}?tab=revision`,
   });
   await page
-    .getByRole('button', { name: 'Add Revision', exact: true })
+    .getByRole('button', { name: 'Edit Settings', exact: true })
     .first()
     .click();
 
-  const modal = page.getByRole('dialog', { name: /Add Revision/ });
+  const modal = page.getByRole('dialog', { name: /Edit settings/ });
   await expect(modal).toBeVisible({ timeout: 20_000 });
 
-  // Switches to Advanced mode and prefills every required field.
-  await modal.getByRole('button', { name: 'Load current revision' }).click();
-  await expect(
-    page.getByText('Current revision configuration loaded'),
-  ).toBeVisible({ timeout: 15_000 });
-
-  // The resource fields mount under Suspense; wait for the prefilled CPU value
-  // so the submitted form carries the resource configuration.
+  // The resource fields mount under Suspense, in a group that is not the open
+  // one; wait for the prefilled CPU value so the applied revision carries it.
   const cpuSpin = modal
     .locator('.uic-form-item')
     .filter({
       has: page.locator('.uic-form-item__label', { hasText: /^CPU$/ }),
     })
     .locator('.uic-form-item__control-input')
-    .getByRole('spinbutton')
+    .getByRole('spinbutton', { includeHidden: true })
     .first();
-  await expect(cpuSpin).toBeVisible({ timeout: 30_000 });
   await expect(cpuSpin).toHaveValue(/\d/, { timeout: 30_000 });
 
   const manualImageInput = modal.getByLabel('Image Name (Manual)');
   await manualImageInput.waitFor({ state: 'visible' });
 
-  // Do not spin up a replica.
-  const autoApply = modal.getByRole('checkbox', {
-    name: 'Apply immediately after adding',
-  });
-  if (await autoApply.isChecked()) {
-    await autoApply.uncheck();
-  }
-
   return { modal, manualImageInput };
+}
+
+/** Goes to the review step and applies; the deployment has zero replicas, so nothing is scheduled. */
+async function applyAsNewRevision(modal: Locator) {
+  await modal.getByRole('button', { name: 'Skip to Review' }).click();
+  await modal.getByRole('button', { name: 'Apply as New Revision' }).click();
 }
 
 test.describe(
   'Model Serving — Add Revision with manual image name (FR-3278)',
   { tag: ['@serving', '@deploy', '@functional', '@regression'] },
   () => {
-    // A zero-replica `e2e-gh11213-*` deployment with a current revision, so
-    // "Load current revision" has something to prefill and nothing is scheduled.
+    // A zero-replica `e2e-gh11213-*` deployment with a current revision, so the
+    // editor has something to start from and nothing is scheduled.
     let deployment: { id: string; imageReference: string } | undefined;
     let deploymentId: string | undefined;
     let folderName: string | undefined;
@@ -137,13 +128,18 @@ test.describe(
     }) => {
       const { id, imageReference } = deployment!;
       const { modal, manualImageInput } =
-        await openAdvancedAddRevisionWithManualImage(page, request, id);
+        await openSettingsEditorWithManualImage(page, request, id);
 
       // Replace the dropdown-selected image with a manually typed reference.
       // Typing into the manual field clears the dropdown image selection, so the
       // only image the form carries is the manual string — the exact scenario
       // that used to fail with "Image is required.".
       await manualImageInput.fill(imageReference);
+      // The same image as the source is no difference, and the editor applies
+      // only a change: move the model mount as well.
+      await modal
+        .getByLabel('Mount Destination For Model Folder')
+        .fill('/data');
 
       // Submitting must dispatch the revision mutation carrying an image id
       // resolved from the manual reference — proving the manual entry is treated
@@ -155,9 +151,7 @@ test.describe(
           (req.postData() ?? '').includes('addModelRevision'),
         { timeout: 30_000 },
       );
-      await modal
-        .getByRole('button', { name: 'Add Revision', exact: true })
-        .click();
+      await applyAsNewRevision(modal);
 
       // The manual image never trips the false "Image is required." validation.
       await expect(modal.getByText('Image is required.')).toHaveCount(0);
@@ -177,16 +171,10 @@ test.describe(
       request,
     }) => {
       const { modal, manualImageInput } =
-        await openAdvancedAddRevisionWithManualImage(
-          page,
-          request,
-          deployment!.id,
-        );
+        await openSettingsEditorWithManualImage(page, request, deployment!.id);
 
       await manualImageInput.fill(UNREGISTERED_IMAGE);
-      await modal
-        .getByRole('button', { name: 'Add Revision', exact: true })
-        .click();
+      await applyAsNewRevision(modal);
 
       // The not-found error is surfaced on the "Image Name (Manual)" form item
       // (not the version dropdown, and not a generic toast): the manual field's

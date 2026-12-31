@@ -41,6 +41,7 @@ import {
   ChartTooltip,
   useChartColors,
 } from '@lablup/ui-common/lab';
+import { typeScaleVars } from '@lablup/ui-common/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
 import {
   BAIUnmountAfterClose,
@@ -65,6 +66,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 const styles = stylex.create({
   tile: { flex: '1 1 420px', minWidth: 0 },
+  // The theme's level 6 is 10px, smaller than the empty state under it.
+  tileTitle: {
+    fontSize: typeScaleVars['--text-label-size'],
+    lineHeight: typeScaleVars['--text-label-leading'],
+  },
 });
 
 interface MetricSource {
@@ -222,14 +228,14 @@ const DeploymentMetricChart: React.FC<{
   return (
     <StackItem xstyle={styles.tile}>
       <VStack align="stretch" gap={2}>
-        <Heading level={6}>{title}</Heading>
+        <Heading level={6} xstyle={styles.tileTitle}>
+          {title}
+        </Heading>
         {body}
         {/* One of two metrics has no preset: said under the chart, the failure or the empty state alike. */}
         {missing.length > 0 && missing.length < sources.length && (
           <HStack align="center" gap={2} wrap="wrap">
-            <Text type="supporting" color="secondary">
-              {missingText}
-            </Text>
+            <Text color="secondary">{missingText}</Text>
             {createPresetButton}
           </HStack>
         )}

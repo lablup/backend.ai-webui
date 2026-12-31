@@ -8,6 +8,7 @@ import {
   FormItemProps,
   FormListProps,
 } from '../../../form-engine';
+import { isSensitiveEnv } from '../../../helper/sensitiveEnv';
 import { isQuotedEnvValue } from '../../DeploymentDetailPage/helper/runtimeParameterArgs';
 import { usePopover } from '@lablup/ui-common/Popover';
 import {
@@ -298,7 +299,8 @@ const EnvVarNameInput: React.FC<EnvVarNameInputProps> = ({
         }}
         onBlur={(e) => {
           onBlur?.();
-          if (!popover.isOpen) return;
+          // No `isOpen` check: it lags a list this same focus opened, as when a
+          // dialog hands focus back and takes it again (the list then covered it).
           const next = e.relatedTarget as Node | null;
           const popoverEl = document.getElementById(popover.id);
           if (next && popoverEl?.contains(next)) return;
@@ -617,33 +619,6 @@ const EnvVarFormList: React.FC<EnvVarFormListProps> = ({
     </Form.List>
   );
 };
-
-const sensitivePatterns = [
-  /AUTH/i,
-  /ACCESS/i,
-  /SECRET/i,
-  /_KEY/i,
-  /PASSWORD/i,
-  /PASSWD/i,
-  /PWD/i,
-  /TOKEN/i,
-  /PRIVATE/i,
-  /CREDENTIAL/i,
-  /JWT/i,
-  /KEYPAIR/i,
-  /CERTIFICATE/i,
-  /SSH/i,
-  /ENCRYPT/i,
-  /SIGNATURE/i,
-  /SALT/i,
-  /PIN/i,
-  /PASSPHRASE/i,
-  /OAUTH/i,
-];
-
-function isSensitiveEnv(key: string) {
-  return _.some(sensitivePatterns, (pattern) => pattern.test(key));
-}
 
 export function sanitizeSensitiveEnv(envs: EnvVarFormListValue[]) {
   return _.map(envs, (env) => {

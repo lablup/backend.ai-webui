@@ -7,6 +7,7 @@ import type { DeploymentRevisionDetailTestQuery } from '../__generated__/Deploym
 import DeploymentRevisionDetail from './DeploymentRevisionDetail';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Suspense, type ComponentProps } from 'react';
 import {
   graphql,
@@ -27,7 +28,9 @@ vi.mock('../hooks/useWebUIConfig', async (importOriginal) => ({
   useEffectiveLoginConfig: () => effective,
 }));
 vi.mock('./FolderLink', () => ({ default: () => null }));
-vi.mock('./SourceCodeView', () => ({ default: () => null }));
+vi.mock('./SourceCodeView', () => ({
+  default: ({ children }: { children: string }) => <pre>{children}</pre>,
+}));
 
 type RevisionStatus = ComponentProps<typeof DeploymentRevisionDetail>['status'];
 
@@ -47,12 +50,16 @@ const TestRenderer = ({ status }: { status?: RevisionStatus }) => {
   ) : null;
 };
 
-const renderDetail = (status?: RevisionStatus) => {
+const renderDetail = (
+  status?: RevisionStatus,
+  revision: Record<string, unknown> = {},
+) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
     MockPayloadGenerator.generate(operation, {
       ModelRevision: () => ({
         modelMountConfig: { definitionPath: 'custom-definition.yaml' },
+        ...revision,
       }),
     }),
   );
@@ -105,5 +112,27 @@ describe('DeploymentRevisionDetail status badge', () => {
     renderDetail('current');
     expect(await screen.findByText('deployment.Current')).toBeInTheDocument();
     expect(screen.queryByText('deployment.Applying')).not.toBeInTheDocument();
+  });
+});
+
+describe('DeploymentRevisionDetail environment variables', () => {
+  it('hides a credential-like value until the user asks for it', async () => {
+    renderDetail(undefined, {
+      modelRuntimeConfig: {
+        environ: {
+          entries: [
+            { name: 'LOG_LEVEL', value: 'info' },
+            { name: 'HF_TOKEN', value: 'hf_secret' },
+          ],
+        },
+      },
+    });
+    expect(await screen.findByText(/LOG_LEVEL=info/)).toBeInTheDocument();
+    expect(screen.queryByText(/hf_secret/)).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole('switch', { name: 'deployment.CompareRevealValues' }),
+    );
+    expect(screen.getByText(/HF_TOKEN=hf_secret/)).toBeInTheDocument();
   });
 });

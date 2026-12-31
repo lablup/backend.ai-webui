@@ -4,6 +4,7 @@
  */
 import type { DeploymentRevisionDetail_revision$key } from '../__generated__/DeploymentRevisionDetail_revision.graphql';
 import { formatShellCommand } from '../helper/parseCliCommand';
+import { isSensitiveEnv } from '../helper/sensitiveEnv';
 import { useFormatSlotAmount } from '../hooks/useFormatSlotAmount';
 import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 // Co-located CSS (P17): keeps long values (model paths, image refs, shell
@@ -25,6 +26,7 @@ import {
   BAIImageNodeSimpleTagV2,
   BAIMetadataList,
   BAIResourceNumberWithIcon,
+  BAISwitch,
   BAIText,
   BAITextHighlighter,
   filterOutEmpty,
@@ -35,7 +37,7 @@ import {
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { LoaderCircle } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
@@ -79,6 +81,8 @@ const startCommandText = (service: {
         : service.startCommand
           ? JSON.stringify(service.startCommand)
           : '';
+
+const MASKED_VALUE = '••••••';
 
 const DeploymentRevisionDetail: React.FC<{
   revisionFrgmt: DeploymentRevisionDetail_revision$key;
@@ -221,6 +225,18 @@ const DeploymentRevisionDetail: React.FC<{
   const namedEnvironEntries = environEntries.filter(
     (entry): entry is typeof entry & { name: string } => !!entry.name,
   );
+  const [revealsSecrets, setRevealsSecrets] = useState(false);
+  const hasSensitiveEnv = namedEnvironEntries.some((entry) =>
+    isSensitiveEnv(entry.name),
+  );
+  // A value under a credential-like name is hidden until asked for, and never searched.
+  const shownEnvironEntries = namedEnvironEntries.map((entry) => ({
+    name: entry.name,
+    value:
+      isSensitiveEnv(entry.name) && !revealsSecrets
+        ? MASKED_VALUE
+        : (entry.value ?? ''),
+  }));
   // The label resolves as the Add Revision form's (`displayName ?? name`), then
   // falls back to the argument key or the preset id.
   const presetValues = (runtimeConfig?.runtimeVariantPresetValues ?? []).map(
@@ -568,17 +584,24 @@ const DeploymentRevisionDetail: React.FC<{
       key: 'environ',
       label: t('deployment.Environ'),
       group: 'environmentAndResources',
-      searchText: namedEnvironEntries
-        .map((entry) => `${entry.name}=${entry.value ?? ''}`)
+      searchText: shownEnvironEntries
+        .map((entry) => `${entry.name}=${entry.value}`)
         .join(' '),
       children:
         namedEnvironEntries.length > 0 ? (
-          <SourceCodeView language="shell">
-            {namedEnvironEntries
-              // The value as stored: no quotes or escapes added (#12022).
-              .map((entry) => `${entry.name}=${entry.value ?? ''}`)
-              .join('\n')}
-          </SourceCodeView>
+          <BAIFlex direction="column" align="stretch" gap="xs">
+            <SourceCodeView language="shell">
+              {shownEnvironEntries
+                // The value as stored: no quotes or escapes added (#12022).
+                .map((entry) => `${entry.name}=${entry.value}`)
+                .join('\n')}
+            </SourceCodeView>
+            {hasSensitiveEnv && (
+              <BAISwitch value={revealsSecrets} onChange={setRevealsSecrets}>
+                {t('deployment.CompareRevealValues')}
+              </BAISwitch>
+            )}
+          </BAIFlex>
         ) : (
           renderFallback()
         ),

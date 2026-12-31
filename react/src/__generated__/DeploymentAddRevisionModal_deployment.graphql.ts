@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0736548fd22142ed5da5ec73d07cd611>>
+ * @generated SignedSource<<69152012cbeb5ecc84c18029553ce987>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,6 +19,7 @@ export type DeploymentAddRevisionModal_deployment$data = {
     readonly entityId: string;
   } | null | undefined;
   readonly currentRevision: {
+    readonly id: string;
     readonly modelMountConfig: {
       readonly vfolderId: string;
     } | null | undefined;
@@ -27,6 +28,7 @@ export type DeploymentAddRevisionModal_deployment$data = {
   readonly entityId: string;
   readonly id: string;
   readonly metadata: {
+    readonly name: string;
     readonly projectId: string;
     readonly projectV2: {
       readonly basicInfo: {
@@ -48,7 +50,21 @@ var v0 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "entityId",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "name",
   "storageKey": null
 };
 return {
@@ -57,14 +73,8 @@ return {
   "metadata": null,
   "name": "DeploymentAddRevisionModal_deployment",
   "selections": [
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "id",
-      "storageKey": null
-    },
     (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -73,6 +83,7 @@ return {
       "name": "metadata",
       "plural": false,
       "selections": [
+        (v2/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -103,13 +114,7 @@ return {
               "name": "basicInfo",
               "plural": false,
               "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                },
+                (v2/*: any*/),
                 {
                   "alias": null,
                   "args": null,
@@ -134,7 +139,7 @@ return {
       "name": "creator",
       "plural": false,
       "selections": [
-        (v0/*: any*/),
+        (v1/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -164,6 +169,7 @@ return {
       "name": "currentRevision",
       "plural": false,
       "selections": [
+        (v0/*: any*/),
         {
           "alias": null,
           "args": null,
@@ -196,6 +202,6 @@ return {
 };
 })();
 
-(node as any).hash = "eff2aff130416b378ae0db3cf6deb13e";
+(node as any).hash = "653118dff2926d80d62ce88180cc29c4";
 
 export default node;
