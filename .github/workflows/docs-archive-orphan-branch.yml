@@ -20,6 +20,11 @@
 #   2. release (published, non-prerelease) — seeds/refreshes the tag's
 #      minor at publish time (fires even if no docs push landed).
 #   3. workflow_dispatch — manual backfill / dry run of any ref + minor.
+#   1 and 2 snapshot the tip of the release branch when the job runs, not
+#   the event's commit; 3 snapshots exactly the ref it is given.
+#
+#   A push or release event runs the copy of this file on the release
+#   branch or tag, so a change here reaches those events by a backport.
 #
 # Output: a `docs-archive/<minor>` branch containing ONLY:
 #   src/                          # markdown + book.config.yaml
@@ -70,38 +75,23 @@ on:
 permissions:
   contents: write
 
-# Serialize per target (branch / release tag / input minor) so a slower
-# older run can't force-push a stale `docs-archive/<minor>` over a newer
-# one; distinct targets still run in parallel. (The release key is the full
-# tag since GitHub expressions can't split `v26.5.0` into `26.5` — fine, a
-# same-minor push/release overlap is rare and near-identical.)
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref_name || github.event_name == 'release' && github.event.release.tag_name || inputs.minor_label }}
-  cancel-in-progress: true
-
 jobs:
-  build-and-archive:
+  # A job of its own because the lock below needs the minor, and expressions
+  # can't cut `v26.5.0` to `26.5`.
+  target:
     # Skip pre-releases (rc/alpha/beta) on the `release` trigger; push and
-    # dispatch always run.
+    # dispatch always run. A skipped job also skips `build-and-archive`.
     if: ${{ github.event_name != 'release' || github.event.release.prerelease == false }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    # Git LFS: the archive keeps each image blob exactly as the source ref stores
-    # it, a pointer or raw bytes, and never downloads or re-cleans anything:
-    #   - checkout skips the smudge of the runner's preinstalled git-lfs (no
-    #     downloads); the staged src/ copy is for the dry-run listing only;
-    #   - the archive commit reuses the source tree's blobs (`read-tree`) and
-    #     hashes the two added files with `--no-filters`, so no clean filter runs;
-    #   - when the source tree holds pointers, the archive root gets a
-    #     `.gitattributes` marking exactly those paths `filter=lfs`, so the
-    #     Amplify worktree (pull-docs-images.sh, `git lfs pull`) can smudge them.
-    #     A source with raw images gets no `.gitattributes`, as before;
-    #   - the push skips git-lfs uploads: the objects are already on the server.
-    env:
-      GIT_LFS_SKIP_SMUDGE: "1"
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      minor_label: ${{ steps.target.outputs.minor_label }}
+      source_ref: ${{ steps.target.outputs.source_ref }}
+      dry_run: ${{ steps.target.outputs.dry_run }}
     steps:
       - name: Resolve archive parameters (push / release / manual dispatch)
-        id: resolve
+        id: target
         # Map each trigger to (minor, source_ref): push → (branch, SHA),
         # release → (tag's MAJOR.MINOR, tag), dispatch → operator inputs.
         # Values pass via env vars (not inline interpolation) to avoid
@@ -143,7 +133,7 @@ jobs:
         # only, never patches. Inputs flow through env vars (NOT shell
         # interpolation) to avoid command injection from malicious input.
         env:
-          MINOR_LABEL: ${{ steps.resolve.outputs.minor_label }}
+          MINOR_LABEL: ${{ steps.target.outputs.minor_label }}
         run: |
           if [[ "$MINOR_LABEL" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
             echo "ERROR: minor_label '$MINOR_LABEL' looks like a patch."
@@ -155,11 +145,63 @@ jobs:
             exit 1
           fi
 
+  build-and-archive:
+    needs: target
+    # One lock per minor for every trigger. No job is cancelled, running or
+    # waiting: a cancel between the archive push and the webhook would leave the
+    # site stale, and a mistyped manual run must not replace a waiting push. A
+    # dry run pushes nothing, so it has its own lock.
+    concurrency:
+      group: ${{ github.workflow }}-${{ needs.target.outputs.minor_label }}${{ needs.target.outputs.dry_run == 'true' && '-dry-run' || '' }}
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Git LFS: the archive keeps each image blob exactly as the source ref stores
+    # it, a pointer or raw bytes, and never downloads or re-cleans anything:
+    #   - checkout skips the smudge of the runner's preinstalled git-lfs (no
+    #     downloads); the staged src/ copy is for the dry-run listing only;
+    #   - the archive commit reuses the source tree's blobs (`read-tree`) and
+    #     hashes the two added files with `--no-filters`, so no clean filter runs;
+    #   - when the source tree holds pointers, the archive root gets a
+    #     `.gitattributes` marking exactly those paths `filter=lfs`, so the
+    #     Amplify worktree (pull-docs-images.sh, `git lfs pull`) can smudge them.
+    #     A source with raw images gets no `.gitattributes`, as before;
+    #   - the push skips git-lfs uploads: the objects are already on the server.
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
       - name: Checkout source ref
         uses: actions/checkout@v7
         with:
-          ref: ${{ steps.resolve.outputs.source_ref }}
+          ref: ${{ needs.target.outputs.source_ref }}
           fetch-depth: 0
+
+      - name: Move to the newest docs source
+        id: resolve
+        # Runs under the lock, so the last run of a minor always archives the
+        # branch tip, even when its own commit or tag is older. A tag that is
+        # not on the branch, or has no branch, is archived as it is.
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          MINOR_LABEL: ${{ needs.target.outputs.minor_label }}
+          SOURCE_REF: ${{ needs.target.outputs.source_ref }}
+          DRY_RUN: ${{ needs.target.outputs.dry_run }}
+        run: |
+          if [ "$EVENT_NAME" != "workflow_dispatch" ]; then
+            TIP="$(git rev-parse --verify --quiet "refs/remotes/origin/$MINOR_LABEL^{commit}" || true)"
+            if [ -n "$TIP" ] && [ "$TIP" != "$(git rev-parse HEAD)" ] && git merge-base --is-ancestor HEAD "$TIP"; then
+              echo "$SOURCE_REF is behind $MINOR_LABEL; archiving the branch tip $TIP."
+              git checkout --quiet --detach "$TIP"
+              SOURCE_REF="$TIP"
+            fi
+          fi
+          {
+            echo "minor_label=$MINOR_LABEL"
+            echo "source_ref=$SOURCE_REF"
+            echo "dry_run=$DRY_RUN"
+          } >> "$GITHUB_OUTPUT"
+          echo "Archiving: minor_label=$MINOR_LABEL source_ref=$SOURCE_REF commit=$(git rev-parse HEAD)"
 
       - name: Verify docs source exists at source ref
         run: |
