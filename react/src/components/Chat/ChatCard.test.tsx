@@ -6,6 +6,10 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import ChatCard from './ChatCard';
 import type { ChatData } from './ChatModel';
+import {
+  getCustomEndpointApiKey,
+  setCustomEndpointApiKey,
+} from './customEndpointKeyStore';
 import '@testing-library/jest-dom';
 import {
   act,
@@ -14,12 +18,18 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import { Suspense } from 'react';
+import * as _ from 'lodash-es';
+import { Suspense, useState } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 
-// The `ai` package reads it at import time.
-vi.hoisted(() => vi.stubGlobal('TransformStream', class {}));
+// jsdom has no web streams; the `ai` package reads them at import time.
+vi.hoisted(() => {
+  const streams = process.getBuiltinModule('node:stream/web');
+  vi.stubGlobal('ReadableStream', streams.ReadableStream);
+  vi.stubGlobal('TransformStream', streams.TransformStream);
+  vi.stubGlobal('TextDecoderStream', streams.TextDecoderStream);
+});
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -28,6 +38,10 @@ vi.mock('react-i18next', () => ({
 
 const aiAgent = vi.hoisted(() => ({
   binding: undefined as { endpoint_url?: string } | undefined,
+  bindings: {} as Record<
+    string,
+    { endpoint_url?: string; endpoint_id?: string }
+  >,
 }));
 
 const appMessage = vi.hoisted(() => ({ error: vi.fn() }));
@@ -38,8 +52,8 @@ vi.mock('../../app-shim', () => ({
 
 vi.mock('../../hooks/useAIAgent', () => ({
   useAIAgent: () => ({
-    agents: [{ id: 'agent-1' }],
-    getEndpointBinding: () => aiAgent.binding,
+    agents: [{ id: 'agent-1' }, { id: 'agent-2' }, { id: 'agent-3' }],
+    getEndpointBinding: (id: string) => aiAgent.bindings[id] ?? aiAgent.binding,
   }),
 }));
 
@@ -53,17 +67,54 @@ const models = vi.hoisted(() => ({
     | undefined,
 }));
 
-vi.mock('../../hooks/reactQueryAlias', () => ({
-  useTanQuery: () => ({ data: models.result, isLoading: false }),
-}));
+// Sends the model list request once per query key; the answer is `models.result`.
+vi.mock('../../hooks/reactQueryAlias', async () => {
+  const { useEffect, useEffectEvent } = await import('react');
+  return {
+    useTanQuery: ({
+      queryKey,
+      queryFn,
+    }: {
+      queryKey: unknown[];
+      queryFn: () => Promise<unknown>;
+    }) => {
+      const send = useEffectEvent(() => void queryFn());
+      const key = JSON.stringify(queryKey);
+      useEffect(() => send(), [key]);
+      return { data: models.result, isLoading: false };
+    },
+  };
+});
 
-vi.mock('./ChatHeader', () => ({ default: () => null }));
+vi.mock('./ChatHeader', () => ({
+  default: ({
+    onChangeAgent,
+  }: {
+    onChangeAgent: (agent: { id: string }) => void;
+  }) => (
+    <>
+      {['agent-1', 'agent-2', 'agent-3'].map((id) => (
+        <button key={id} onClick={() => onChangeAgent({ id })}>
+          {id}
+        </button>
+      ))}
+    </>
+  ),
+}));
 vi.mock('./ChatMessages', () => ({ default: () => null }));
 vi.mock('./ChatInput', () => ({
-  default: ({ disabled }: { disabled?: boolean }) => (
+  default: ({
+    disabled,
+    onSendMessage,
+  }: {
+    disabled?: boolean;
+    onSendMessage: (content: string) => void;
+  }) => (
     <>
       <input aria-label="draft" />
-      <button disabled={disabled}>send</button>
+      <button disabled={disabled} onClick={() => onSendMessage('hello')}>
+        send
+      </button>
     </>
   ),
 }));
@@ -96,20 +147,28 @@ const renderCard = (
       }),
     }),
   );
+  const StatefulChatCard = () => {
+    const [chat, setChat] = useState<ChatData>({
+      id: 'chat-1',
+      sync: false,
+      usingParameters: false,
+      parameters: {} as ChatData['parameters'],
+      messages: [],
+      provider: { deploymentId, agentId },
+    });
+    return (
+      <ChatCard
+        project={null}
+        chat={chat}
+        fetchOnClient
+        onUpdateChat={(data) => setChat((prev) => _.merge({}, prev, data))}
+      />
+    );
+  };
   const tree = () => (
     <RelayEnvironmentProvider environment={environment}>
       <Suspense fallback={null}>
-        <ChatCard
-          project={null}
-          chat={{
-            id: 'chat-1',
-            sync: false,
-            usingParameters: false,
-            parameters: {} as ChatData['parameters'],
-            messages: [],
-            provider: { deploymentId, agentId },
-          }}
-        />
+        <StatefulChatCard />
       </Suspense>
     </RelayEnvironmentProvider>
   );
@@ -119,10 +178,21 @@ const renderCard = (
   });
 };
 
+const fetchMock = vi.fn<typeof fetch>();
+const requestsTo = (origin: string, path: string) =>
+  fetchMock.mock.calls
+    .filter(([input]) => String(input).startsWith(`${origin}${path}`))
+    .map(([, init]) => new Headers(init?.headers).get('authorization'));
+
 beforeEach(() => {
   appMessage.error.mockClear();
   aiAgent.binding = undefined;
+  aiAgent.bindings = {};
   models.result = undefined;
+  setCustomEndpointApiKey('chat-1', undefined);
+  fetchMock.mockReset();
+  fetchMock.mockImplementation(async () => new Response('', { status: 401 }));
+  vi.stubGlobal('fetch', fetchMock);
 });
 
 describe('ChatCard without a base URL', () => {
@@ -289,5 +359,103 @@ describe('ChatCard of a deployment that lists no model', () => {
       await screen.findByLabelText('modelService.Token'),
     ).toBeInTheDocument();
     expect(screen.getByText('chatui.CannotFindModel')).toBeInTheDocument();
+  });
+});
+
+describe('ChatCard changing its AI agent', () => {
+  const A = 'https://a.example.com';
+  const B = 'https://b.example.com';
+  const DEPLOYMENT = '00000000-0000-4000-8000-000000000001';
+
+  const keyInput = () => screen.getByLabelText('modelService.Token');
+  const changeAgent = (id: string) =>
+    fireEvent.click(screen.getByRole('button', { name: id }));
+  // Types a key on an agent that lists no model, then lets the models arrive.
+  const enterKey = async (key: string) => {
+    fireEvent.change(await screen.findByLabelText('modelService.Token'), {
+      target: { value: key },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
+    );
+    await waitFor(() => expect(getCustomEndpointApiKey('chat-1')).toBe(key));
+  };
+  const sendTo = async (origin: string) => {
+    models.result = { data: [{ id: 'model-1' }] };
+    const before = requestsTo(origin, '/chat/completions').length;
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    await waitFor(() =>
+      expect(requestsTo(origin, '/chat/completions').length).toBeGreaterThan(
+        before,
+      ),
+    );
+  };
+
+  beforeEach(() => {
+    aiAgent.bindings = {
+      'agent-1': { endpoint_url: A },
+      'agent-2': { endpoint_url: B },
+      'agent-3': { endpoint_id: DEPLOYMENT },
+    };
+    models.result = { data: [] };
+  });
+
+  it('sends no key of the previous agent, both ways', async () => {
+    renderCard(undefined, { agentId: 'agent-1' });
+    await enterKey('key-of-a');
+    await waitFor(() =>
+      expect(requestsTo(A, '/models')).toContain('Bearer key-of-a'),
+    );
+
+    changeAgent('agent-2');
+
+    await waitFor(() => expect(requestsTo(B, '/models')).not.toEqual([]));
+    expect(requestsTo(B, '/models').join()).not.toContain('key-of-a');
+    expect(keyInput()).toHaveValue('');
+    await sendTo(B);
+    expect(requestsTo(B, '/chat/completions').join()).not.toContain('key-of-a');
+
+    fetchMock.mockClear();
+    models.result = { data: [] };
+    changeAgent('agent-1');
+
+    await waitFor(() => expect(requestsTo(A, '/models')).not.toEqual([]));
+    expect(requestsTo(A, '/models').join()).not.toContain('key-of-a');
+    expect(keyInput()).toHaveValue('');
+    await sendTo(A);
+    expect(requestsTo(A, '/chat/completions').join()).not.toContain('key-of-a');
+  });
+
+  it('clears the key for an agent bound to a deployment', async () => {
+    // Answers the first query, which is the one of the deployment.
+    renderCard(undefined, { agentId: 'agent-1', url: B });
+    await enterKey('key-of-a');
+
+    changeAgent('agent-3');
+
+    await waitFor(() => expect(requestsTo(B, '/models')).not.toEqual([]));
+    expect(getCustomEndpointApiKey('chat-1')).toBeUndefined();
+    expect(requestsTo(B, '/models').join()).not.toContain('key-of-a');
+  });
+
+  it('drops typed text for an agent at the same address', async () => {
+    aiAgent.bindings['agent-2'] = { endpoint_url: A };
+    renderCard(undefined, { agentId: 'agent-1' });
+    fireEvent.change(await screen.findByLabelText('modelService.Token'), {
+      target: { value: 'key-of-a' },
+    });
+
+    changeAgent('agent-2');
+
+    await waitFor(() => expect(keyInput()).toHaveValue(''));
+  });
+
+  it('keeps the key when the agent in use is picked again', async () => {
+    renderCard(undefined, { agentId: 'agent-1' });
+    await enterKey('key-of-a');
+
+    changeAgent('agent-1');
+
+    expect(getCustomEndpointApiKey('chat-1')).toBe('key-of-a');
   });
 });
