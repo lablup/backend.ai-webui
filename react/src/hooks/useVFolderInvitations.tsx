@@ -15,7 +15,7 @@ import { mutationOptions, useCurrentUserRole } from './backendai';
 import { useTanMutation } from './reactQueryAlias';
 import { useIsPersonalProject } from './useAccessibleProjects';
 import { useMutationWithPromise } from 'backend.ai-ui';
-import { useAtom } from 'jotai';
+import { atom, useAtom, useSetAtom } from 'jotai';
 import { atomFamily } from 'jotai-family';
 import { atomWithDefault } from 'jotai/utils';
 import * as _ from 'lodash-es';
@@ -27,6 +27,9 @@ export type InvitationTargetType = 'vfolder' | 'ingress';
 const PROJECT_ENTITY_TYPE = 'project';
 // The v2 share search takes at most 100 recipient projects.
 const MAX_RECIPIENT_PROJECTS = 100;
+
+/** Counts the app invitations accepted, for a list of accepted apps to read again. */
+export const acceptedAppShareCountAtom = atom(0);
 
 /** A pending folder or app share offered to the current user or to the project the page is on. */
 export interface InvitationItem {
@@ -361,6 +364,8 @@ export const useVFolderInvitations = (
     vFolderInvitationsAtomFamily({ targetType, scope }),
   );
 
+  const countAcceptedAppShare = useSetAtom(acceptedAppShareCountAtom);
+
   const updateInvitations = async () => {
     const invitations = await loadInvitations(targetType, scope);
     // A failed read keeps what an earlier one answered.
@@ -391,6 +396,7 @@ export const useVFolderInvitations = (
       return acceptShare({ id: values.inv_id });
     },
     onSuccess: () => {
+      if (targetType === 'ingress') countAcceptedAppShare((count) => count + 1);
       updateInvitations();
     },
   });

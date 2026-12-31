@@ -5,12 +5,13 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import FolderInvitationResponseModalOpener from '../../../components/FolderInvitationResponseModalOpener';
+import { acceptedAppShareCountAtom } from '../../../hooks/useVFolderInvitations';
 import AppAddressInvitationAlert from './AppAddressInvitationAlert';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Provider } from 'jotai';
+import { createStore, Provider } from 'jotai';
 import { useQueryState } from 'nuqs';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode, Suspense, useState } from 'react';
@@ -51,6 +52,9 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
 }));
 vi.mock('../../../hooks/useAccessibleProjects', () => ({
   useIsPersonalProject: (id?: string) => id === 'personal',
+}));
+vi.mock('../../../hooks/useRouteScope', () => ({
+  useProjectPath: () => (key: string) => `/project/p/${key}`,
 }));
 vi.mock('../../../hooks/useUrlProjectValidity', () => ({
   useUrlProjectValidity: () => ({ resolvedId: urlProject.id }),
@@ -192,10 +196,11 @@ const renderInvitations = async (
     environment.mock.queueOperationResolver((operation) => answer(operation));
   }
 
+  const store = createStore();
   // The reads suspend, so React has to be let to retry them.
   await act(async () => {
     render(
-      <Provider>
+      <Provider store={store}>
         <QueryClientProvider client={new QueryClient()}>
           <RelayEnvironmentProvider environment={environment}>
             <NuqsTestingAdapter searchParams={searchParams} hasMemory>
@@ -212,7 +217,7 @@ const renderInvitations = async (
       </Provider>,
     );
   });
-  return { operations };
+  return { operations, store };
 };
 
 const openModal = async () => {
@@ -287,7 +292,7 @@ describe('app invitations of the app addresses page', () => {
     ['summary.Accept', 'useVFolderInvitationsAcceptMutation'],
     ['summary.Decline', 'useVFolderInvitationsRejectMutation'],
   ])('answers with %s and reads the invitations again', async (label, name) => {
-    const { operations } = await renderInvitations({});
+    const { operations, store } = await renderInvitations({});
     await openModal();
     await userEvent.click(screen.getByRole('button', { name: label }));
 
@@ -300,14 +305,31 @@ describe('app invitations of the app addresses page', () => {
     expect(
       screen.queryByText(/appAddress\.PendingInvitations/),
     ).not.toBeInTheDocument();
+    // What the list of shared apps reads again on.
+    expect(store.get(acceptedAppShareCountAtom)).toBe(
+      label === 'summary.Accept' ? 1 : 0,
+    );
     if (label === 'summary.Accept') {
       expect(upsertNotification).toHaveBeenCalledWith({
         key: 'app-invitation-success-share-app',
         message:
           'qwen3-chat:8000: data.invitation.SuccessfullyAcceptedInvitation',
+        toText: 'appAddress.OpenSharedApps',
+        to: '/project/p/app-addresses?tab=shared',
         open: true,
       });
     }
+  });
+
+  it('does not count an accepted folder invitation as an app one', async () => {
+    header.projectId = 'personal';
+    const { store } = await renderInvitations({}, '?invitation=true');
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'summary.Accept' }),
+    );
+
+    await waitFor(() => expect(message.success).toHaveBeenCalled());
+    expect(store.get(acceptedAppShareCountAtom)).toBe(0);
   });
 
   it.each(['summary.Accept', 'summary.Decline'])(
