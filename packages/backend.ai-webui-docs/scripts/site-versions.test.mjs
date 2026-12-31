@@ -403,6 +403,15 @@ test("a build is requested after every stable release, and otherwise only for a 
   }
 });
 
+test("a pending release run is replaced only by a newer release", () => {
+  const group = (event_name) =>
+    SYNC.concurrency.group.replace(/\$\{\{.*\}\}/, (part) => holds(part, { github: { event_name } }));
+  assert.equal(group("workflow_run"), "docs-site-sync-release");
+  for (const event_name of ["push", "schedule", "workflow_dispatch"]) {
+    assert.equal(group(event_name), "docs-site-sync");
+  }
+});
+
 test("the workflow waits for the build only after its request was sent", () => {
   const wait = SYNC.steps.at(-1);
   assert.match(wait.run, /site-versions\.mjs wait 30 "\$INPUTS" "\$REQUESTED_AT"$/);

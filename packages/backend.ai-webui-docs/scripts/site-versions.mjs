@@ -345,8 +345,8 @@ async function readExpected() {
  * failed.
  *
  * `waitFor` is the `hashInputs` the build was requested for. When `main` has
- * other inputs, the push that changed them has a run of its own, which cannot
- * start before this one ends. So the wait then ends without drift, but only
+ * other inputs, the push that changed them has a run of its own, which may be
+ * waiting for this one to end. So the wait then ends without drift, but only
  * after `handoverMs`, longer than a build takes: ending during a healthy build
  * would request the same build twice.
  */

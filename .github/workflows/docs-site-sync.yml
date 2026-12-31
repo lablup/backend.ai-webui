@@ -42,9 +42,11 @@ jobs:
     # a dry run that attaches nothing. A failed run counts: a desktop build can
     # fail after the PDFs are attached.
     if: ${{ github.event_name != 'workflow_run' || (github.event.workflow_run.event == 'release' && !contains(github.event.workflow_run.head_branch, '-')) }}
-    # On the job, so that a skipped run never replaces a pending one.
+    # On the job, so that a skipped run never replaces a pending one. Releases
+    # have their own group: GitHub keeps only the newest pending run, and a push
+    # that changes nothing must not replace a release's build.
     concurrency:
-      group: docs-site-sync
+      group: docs-site-sync${{ github.event_name == 'workflow_run' && '-release' || '' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 45
