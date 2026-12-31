@@ -351,6 +351,8 @@ const ONE_PORT: Port[] = [[8000, 'HTTP']];
 interface ButtonState {
   /** One item per address of the deployment. */
   apps?: Array<{ ingressId: string; targetPort: number | null }>;
+  /** The apps the search gives: those the caller may read. */
+  ingresses?: ButtonState['apps'];
   /** Ports of the current and of the target revision; `null` is none. */
   current?: Port[] | null;
   target?: Port[] | null;
@@ -367,6 +369,7 @@ const revision = (id: string, ports: Port[] | null) =>
 
 const buttonData = ({
   apps = ONE_APP,
+  ingresses = apps,
   current = PORTS,
   target = current,
   state = 'READY',
@@ -382,6 +385,13 @@ const buttonData = ({
         target === current ? 'revision-1' : 'revision-2',
         target,
       ),
+      ingresses: {
+        items: ingresses.map(({ ingressId, targetPort }) => ({
+          id: `node-of-${ingressId}`,
+          entityId: ingressId,
+          targetPort,
+        })),
+      },
       ingressFrontends: { items: apps },
     },
   },
@@ -527,13 +537,15 @@ describe('DeploymentDetailPage adding an address', () => {
   it('asks for every permission in one request', async () => {
     const page = renderPage();
     await page.answer(TABLE, tabData(ADDRESSES));
-    // Two addresses of one app are one item.
+    // An app of both lists, with two addresses, is one item.
     const items = await answerButton(page, {
       apps: [...ONE_APP, ...ONE_APP],
+      ingresses: [...ONE_APP, { ingressId: 'ingress-2', targetPort: 9000 }],
     });
 
     expect(items).toEqual([
       { scopeType: 'ingress', scopeId: 'ingress-1', entityType: 'ingress' },
+      { scopeType: 'ingress', scopeId: 'ingress-2', entityType: 'ingress' },
       {
         scopeType: 'deployment',
         scopeId: DEPLOYMENT,
@@ -686,6 +698,39 @@ describe('DeploymentDetailPage adding an address', () => {
 
     const mutation = await submit();
     expect(mutation.request.variables).toEqual({ ingressId, input: input() });
+  });
+
+  it.each([
+    ['the port', ONE_APP, 'ingress-1'],
+    ['the first port', FIRST_PORT_APP, 'ingress-0'],
+  ])(
+    'adds to an app of %s that no listed address has',
+    async (_name, ingresses, ingressId) => {
+      const { pickPort, submit } = await openForm(undefined, {
+        apps: [],
+        ingresses,
+      });
+      await pickPort(8000);
+
+      const mutation = await submit();
+      expect(mutation.request.variables).toEqual({
+        ingressId,
+        input: input(),
+      });
+    },
+  );
+
+  it('turns off the port of an app the search leaves out', async () => {
+    const { user, portSelect } = await openForm(undefined, {
+      ingresses: [],
+      held: { 'ingress-1': [] },
+    });
+    await user.click(portSelect());
+    const [taken, free] = await screen.findAllByRole('option');
+
+    expect(taken).toHaveAttribute('aria-disabled', 'true');
+    expect(taken).toHaveTextContent('appAddress.NoAppUpdatePermission');
+    expect(free).not.toHaveAttribute('aria-disabled', 'true');
   });
 
   it('makes an app for a port the first port app does not have', async () => {

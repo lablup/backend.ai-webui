@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d0588a7a7add37c33a6e2e98899ded5c>>
+ * @generated SignedSource<<e9b385ff5ea0a405179ba8cab79fcaa5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,6 +21,7 @@ export type AppAddressActionsQuery$variables = {
 export type AppAddressActionsQuery$data = {
   readonly deployment: {
     readonly desiredState: DeploymentDesiredState;
+    readonly name: string;
     readonly projectId: string;
     readonly state: DeploymentState;
   } | null | undefined;
@@ -72,24 +73,41 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "projectId",
+  "name": "name",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "state",
+  "name": "projectId",
   "storageKey": null
 },
 v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "desiredState",
+  "name": "state",
   "storageKey": null
 },
 v8 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "desiredState",
+  "storageKey": null
+},
+v9 = {
+  "kind": "Variable",
+  "name": "scopeId",
+  "variableName": "ingressId"
+},
+v10 = {
+  "kind": "Literal",
+  "name": "scopeType",
+  "value": "ingress"
+},
+v11 = {
   "alias": null,
   "args": [
     {
@@ -103,19 +121,24 @@ v8 = {
                   "name": "entityType",
                   "value": "ingress"
                 },
-                {
-                  "kind": "Variable",
-                  "name": "scopeId",
-                  "variableName": "ingressId"
-                },
-                {
-                  "kind": "Literal",
-                  "name": "scopeType",
-                  "value": "ingress"
-                }
+                (v9/*: any*/),
+                (v10/*: any*/)
               ],
               "kind": "ObjectValue",
               "name": "items.0"
+            },
+            {
+              "fields": [
+                {
+                  "kind": "Literal",
+                  "name": "entityType",
+                  "value": "entity_share"
+                },
+                (v9/*: any*/),
+                (v10/*: any*/)
+              ],
+              "kind": "ObjectValue",
+              "name": "items.1"
             }
           ],
           "kind": "ListValue",
@@ -152,7 +175,7 @@ v8 = {
   ],
   "storageKey": null
 },
-v9 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -202,13 +225,14 @@ return {
           "selections": [
             (v5/*: any*/),
             (v6/*: any*/),
-            (v7/*: any*/)
+            (v7/*: any*/),
+            (v8/*: any*/)
           ],
           "storageKey": null
         },
         "to": "NULL"
       },
-      (v8/*: any*/)
+      (v11/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -245,7 +269,7 @@ return {
             "name": "httpsPorts",
             "storageKey": null
           },
-          (v9/*: any*/)
+          (v12/*: any*/)
         ],
         "storageKey": null
       },
@@ -260,24 +284,25 @@ return {
           (v5/*: any*/),
           (v6/*: any*/),
           (v7/*: any*/),
-          (v9/*: any*/)
+          (v8/*: any*/),
+          (v12/*: any*/)
         ],
         "storageKey": null
       },
-      (v8/*: any*/)
+      (v11/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "02afc19b8d75a55da3692c3d3942b817",
+    "cacheID": "b12adec9a81451e83f33fd5db9062740",
     "id": null,
     "metadata": {},
     "name": "AppAddressActionsQuery",
     "operationKind": "query",
-    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $ingressId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    projectId\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
+    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $ingressId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    name\n    projectId\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}, {scopeType: \"ingress\", scopeId: $ingressId, entityType: \"entity_share\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9e44a05f6f6b318c6ef0dbc07c7775e3";
+(node as any).hash = "18fad1e8fbabce6824698ab2e787306c";
 
 export default node;
