@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e6b546bee499047827c93b655995d054>>
+ * @generated SignedSource<<ddb4a3f493c0180a3170f110164fd55f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -273,8 +273,26 @@ return {
                   {
                     "alias": null,
                     "args": null,
-                    "kind": "ScalarField",
-                    "name": "openToPublic",
+                    "concreteType": "PresetIngressFrontend",
+                    "kind": "LinkedField",
+                    "name": "ingressFrontends",
+                    "plural": true,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "targetPort",
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "kind": "ScalarField",
+                        "name": "ingressGatewayGroupId",
+                        "storageKey": null
+                      }
+                    ],
                     "storageKey": null
                   },
                   {
@@ -310,12 +328,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dd1dd119f7a09aebdeaab80a9556b129",
+    "cacheID": "ca897d3adc48c7474878d73b22aa5a77",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetTableTestQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetTableTestQuery {\n  adminDeploymentRevisionPresets {\n    items {\n      ...AdminDeploymentPresetTableFragment\n      id\n    }\n  }\n}\n\nfragment AdminDeploymentPresetTableFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  description\n  rank\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  startupCommand\n  imageId\n  image {\n    id\n    name\n    architecture\n  }\n  deploymentDefaults {\n    replicaCount\n    strategy\n    openToPublic\n    revisionHistoryLimit\n  }\n  createdAt\n  updatedAt\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetTableTestQuery {\n  adminDeploymentRevisionPresets {\n    items {\n      ...AdminDeploymentPresetTableFragment\n      id\n    }\n  }\n}\n\nfragment AdminDeploymentPresetTableFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  entityLabels(orderBy: [{key: ASC}], limit: 100) {\n    ...BAIEntityLabelTokensFragment\n    ...BAIEntityLabelSettingModalFragment\n  }\n  description\n  rank\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  startupCommand\n  imageId\n  image {\n    id\n    name\n    architecture\n  }\n  deploymentDefaults {\n    replicaCount\n    strategy\n    ingressFrontends {\n      targetPort\n      ingressGatewayGroupId\n    }\n    revisionHistoryLimit\n  }\n  createdAt\n  updatedAt\n}\n\nfragment BAIEntityLabelSettingModalFragment on EntityLabelPage {\n  items {\n    fieldId\n    key\n    value\n    id\n  }\n}\n\nfragment BAIEntityLabelTokensFragment on EntityLabelPage {\n  items {\n    key\n    value\n    id\n  }\n}\n"
   }
 };
 })();

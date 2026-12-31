@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a8e401b8c0b552171c5ff8f688db4372>>
+ * @generated SignedSource<<becf5c3e1b9bb0f0cbeb4a7d85d59762>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -361,8 +361,26 @@ return {
                       {
                         "alias": null,
                         "args": null,
-                        "kind": "ScalarField",
-                        "name": "openToPublic",
+                        "concreteType": "PresetIngressFrontend",
+                        "kind": "LinkedField",
+                        "name": "ingressFrontends",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "targetPort",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "ingressGatewayGroupId",
+                            "storageKey": null
+                          }
+                        ],
                         "storageKey": null
                       },
                       {
@@ -415,12 +433,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "b7c61777566df2a16e145091d1b7501e",
+    "cacheID": "9ea79cd0e8876593795ab5a4062fe939",
     "id": null,
     "metadata": {},
     "name": "ModelCardDrawerQuery",
     "operationKind": "query",
-    "text": "query ModelCardDrawerQuery(\n  $id: UUID!\n) {\n  modelCard(id: $id) {\n    ...ModelCardDrawerFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment ModelCardDrawerFragment on ModelCard {\n  id\n  entityId\n  name\n  title\n  author\n  description\n  task\n  category\n  architecture\n  framework\n  label\n  license\n  modelVersion\n  resourceRequirements {\n    slotName\n    minQuantity\n  }\n  readme\n  createdAt\n  updatedAt\n  vfolder {\n    id\n    entityId\n    name\n    ...VFolderNodeIdenticonV2Fragment\n  }\n  ...ModelCardDeployModalFragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n"
+    "text": "query ModelCardDrawerQuery(\n  $id: UUID!\n) {\n  modelCard(id: $id) {\n    ...ModelCardDrawerFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    ingressFrontends {\n      targetPort\n      ingressGatewayGroupId\n    }\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n}\n\nfragment ModelCardDrawerFragment on ModelCard {\n  id\n  entityId\n  name\n  title\n  author\n  description\n  task\n  category\n  architecture\n  framework\n  label\n  license\n  modelVersion\n  resourceRequirements {\n    slotName\n    minQuantity\n  }\n  readme\n  createdAt\n  updatedAt\n  vfolder {\n    id\n    entityId\n    name\n    ...VFolderNodeIdenticonV2Fragment\n  }\n  ...ModelCardDeployModalFragment\n}\n\nfragment VFolderNodeIdenticonV2Fragment on VFolder {\n  entityId\n}\n"
   }
 };
 })();

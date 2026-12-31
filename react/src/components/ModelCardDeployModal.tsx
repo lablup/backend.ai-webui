@@ -485,6 +485,7 @@ const ModelCardDeployModal: React.FC<ModelCardDeployModalProps> = ({
       <Suspense fallback={null}>
         <DeploymentPresetDetailModal
           open={!!presetDetailId}
+          projectId={projectId}
           presetFrgmt={
             presetDetailId
               ? availablePresets.find((p) => p.entityId === presetDetailId)

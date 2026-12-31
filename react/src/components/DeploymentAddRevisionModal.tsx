@@ -379,8 +379,9 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
 // directly to `DeploymentPresetDetailModal`.
 const PresetDetailLoader: React.FC<{
   presetId: string;
+  projectId: string | null | undefined;
   onCancel: () => void;
-}> = ({ presetId, onCancel }) => {
+}> = ({ presetId, projectId, onCancel }) => {
   'use memo';
   const data = useLazyLoadQuery<DeploymentAddRevisionModalPresetDetailQuery>(
     graphql`
@@ -395,6 +396,7 @@ const PresetDetailLoader: React.FC<{
   return (
     <DeploymentPresetDetailModal
       open
+      projectId={projectId}
       presetFrgmt={data.deploymentRevisionPreset}
       onCancel={onCancel}
     />
@@ -2889,6 +2891,7 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
         {presetDetailId && (
           <PresetDetailLoader
             presetId={presetDetailId}
+            projectId={deploymentProject?.id ?? deployment?.projectId}
             onCancel={() => setPresetDetailId(null)}
           />
         )}

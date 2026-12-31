@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<18c78af6bf8850852b427496a18590af>>
+ * @generated SignedSource<<8b9080d951934cada99fcabd9ce41efd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -36,11 +36,15 @@ export type RuntimeVariantPresetValueInput = {
   value: string;
 };
 export type PresetDeploymentDefaultsInput = {
-  openToPublic?: boolean | null | undefined;
+  ingressFrontends?: ReadonlyArray<PresetIngressFrontendInput> | null | undefined;
   replicaCount?: number | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
+};
+export type PresetIngressFrontendInput = {
+  ingressGatewayGroupId: string;
+  targetPort?: number | null | undefined;
 };
 export type AdminDeploymentPresetSettingPageCreateMutation$variables = {
   input: CreateDeploymentRevisionPresetInput;
@@ -243,8 +247,26 @@ return {
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "openToPublic",
+                "concreteType": "PresetIngressFrontend",
+                "kind": "LinkedField",
+                "name": "ingressFrontends",
+                "plural": true,
+                "selections": [
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "targetPort",
+                    "storageKey": null
+                  },
+                  {
+                    "alias": null,
+                    "args": null,
+                    "kind": "ScalarField",
+                    "name": "ingressGatewayGroupId",
+                    "storageKey": null
+                  }
+                ],
                 "storageKey": null
               },
               {
@@ -309,12 +331,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3f76636bd8ef6d2332e06056c9e4db18",
+    "cacheID": "cd88983179cbbd1105f1aa88b58b7a74",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageCreateMutation",
     "operationKind": "mutation",
-    "text": "mutation AdminDeploymentPresetSettingPageCreateMutation(\n  $input: CreateDeploymentRevisionPresetInput!\n) {\n  adminCreateDeploymentRevisionPreset(input: $input) {\n    id\n    name\n    ...AdminDeploymentPresetSettingPageContent_preset\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  clusterMode\n  clusterSize\n  imageId\n  startupCommand\n  bootstrapScript\n  environ\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n}\n"
+    "text": "mutation AdminDeploymentPresetSettingPageCreateMutation(\n  $input: CreateDeploymentRevisionPresetInput!\n) {\n  adminCreateDeploymentRevisionPreset(input: $input) {\n    id\n    name\n    ...AdminDeploymentPresetSettingPageContent_preset\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_preset on DeploymentRevisionPreset {\n  id\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    name\n    id\n  }\n  clusterMode\n  clusterSize\n  imageId\n  startupCommand\n  bootstrapScript\n  environ\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    ingressFrontends {\n      targetPort\n      ingressGatewayGroupId\n    }\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  presetValues {\n    runtimeVariantPresetId\n    value\n  }\n  modelDefinition\n}\n"
   }
 };
 })();

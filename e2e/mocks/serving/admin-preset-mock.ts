@@ -205,7 +205,7 @@ export function buildCreatedPreset(): Record<string, unknown> {
     resourceOpts: {},
     resourceSlots: [],
     deploymentDefaults: {
-      openToPublic: false,
+      ingressFrontends: null,
       replicaCount: 1,
       revisionHistoryLimit: null,
       strategy: 'ROLLING',

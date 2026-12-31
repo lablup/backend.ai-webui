@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { AdminDeploymentPresetFormValue } from '../../../components/AdminDeploymentPresetFormTypes';
+import { AdminPresetIngressFrontends } from '../../../components/PresetIngressFrontends';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
 import SourceCodeView from '../../../components/SourceCodeView';
 import type { FormInstance } from '../../../form-engine';
@@ -18,12 +19,13 @@ import {
   BAICard,
   BAIFlex,
   BAIMetadataList,
+  BAISkeleton,
   BAIText,
   useBAIResourceSlots,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { CircleX } from 'lucide-react';
-import React from 'react';
+import React, { Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 
 // ---------------------------------------------------------------------------
@@ -372,12 +374,14 @@ const PresetReviewSummary: React.FC<PresetReviewSummaryProps> = ({
           >
             {values.revisionHistoryLimit ?? '-'}
           </MetadataListItem>
-          <MetadataListItem label={t('adminDeploymentPreset.OpenToPublic')}>
-            {values.openToPublic == null
-              ? '-'
-              : values.openToPublic
-                ? t('button.Yes')
-                : t('button.No')}
+          <MetadataListItem
+            label={t('ingressGatewayGroup.IngressGatewayGroup')}
+          >
+            <Suspense fallback={<BAISkeleton variant="input" />}>
+              <AdminPresetIngressFrontends
+                frontends={values.ingressFrontends}
+              />
+            </Suspense>
           </MetadataListItem>
         </BAIMetadataList>
       </BAICard>

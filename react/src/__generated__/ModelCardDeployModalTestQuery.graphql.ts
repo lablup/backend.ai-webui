@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f44061d479d75a1b579d4aad6a8e8f93>>
+ * @generated SignedSource<<8f52a738a012d55c7f2d5be3b4008262>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -60,15 +60,21 @@ v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "String"
+  "type": "UUID"
 },
 v6 = {
   "enumValues": null,
-  "nullable": false,
+  "nullable": true,
   "plural": false,
-  "type": "UUID"
+  "type": "Int"
 },
 v7 = {
+  "enumValues": null,
+  "nullable": false,
+  "plural": false,
+  "type": "String"
+},
+v8 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
@@ -256,8 +262,26 @@ return {
                       {
                         "alias": null,
                         "args": null,
-                        "kind": "ScalarField",
-                        "name": "openToPublic",
+                        "concreteType": "PresetIngressFrontend",
+                        "kind": "LinkedField",
+                        "name": "ingressFrontends",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "targetPort",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "ingressGatewayGroupId",
+                            "storageKey": null
+                          }
+                        ],
                         "storageKey": null
                       },
                       {
@@ -310,7 +334,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "19e54f0df1723ca4c0f477fbf4dfcdc9",
+    "cacheID": "b214653852a29731b795b9b0f415367f",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -348,43 +372,40 @@ return {
           "plural": false,
           "type": "PresetDeploymentDefaults"
         },
-        "modelCard.availablePresets.items.deploymentDefaults.openToPublic": {
+        "modelCard.availablePresets.items.deploymentDefaults.ingressFrontends": {
           "enumValues": null,
           "nullable": true,
-          "plural": false,
-          "type": "Boolean"
+          "plural": true,
+          "type": "PresetIngressFrontend"
         },
+        "modelCard.availablePresets.items.deploymentDefaults.ingressFrontends.ingressGatewayGroupId": (v5/*: any*/),
+        "modelCard.availablePresets.items.deploymentDefaults.ingressFrontends.targetPort": (v6/*: any*/),
         "modelCard.availablePresets.items.deploymentDefaults.replicaCount": (v4/*: any*/),
-        "modelCard.availablePresets.items.deploymentDefaults.revisionHistoryLimit": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "Int"
-        },
-        "modelCard.availablePresets.items.deploymentDefaults.strategy": (v5/*: any*/),
+        "modelCard.availablePresets.items.deploymentDefaults.revisionHistoryLimit": (v6/*: any*/),
+        "modelCard.availablePresets.items.deploymentDefaults.strategy": (v7/*: any*/),
         "modelCard.availablePresets.items.description": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "String"
         },
-        "modelCard.availablePresets.items.entityId": (v6/*: any*/),
-        "modelCard.availablePresets.items.id": (v7/*: any*/),
+        "modelCard.availablePresets.items.entityId": (v5/*: any*/),
+        "modelCard.availablePresets.items.id": (v8/*: any*/),
         "modelCard.availablePresets.items.image": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "Image"
         },
-        "modelCard.availablePresets.items.image.id": (v7/*: any*/),
-        "modelCard.availablePresets.items.image.name": (v5/*: any*/),
+        "modelCard.availablePresets.items.image.id": (v8/*: any*/),
+        "modelCard.availablePresets.items.image.name": (v7/*: any*/),
         "modelCard.availablePresets.items.modelDefinition": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "JSON"
         },
-        "modelCard.availablePresets.items.name": (v5/*: any*/),
+        "modelCard.availablePresets.items.name": (v7/*: any*/),
         "modelCard.availablePresets.items.resourceOpts": {
           "enumValues": null,
           "nullable": false,
@@ -403,26 +424,26 @@ return {
           "plural": false,
           "type": "Decimal"
         },
-        "modelCard.availablePresets.items.resourceSlots.slotName": (v5/*: any*/),
+        "modelCard.availablePresets.items.resourceSlots.slotName": (v7/*: any*/),
         "modelCard.availablePresets.items.runtimeVariant": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "RuntimeVariant"
         },
-        "modelCard.availablePresets.items.runtimeVariant.id": (v7/*: any*/),
-        "modelCard.availablePresets.items.runtimeVariant.name": (v5/*: any*/),
-        "modelCard.availablePresets.items.runtimeVariantId": (v6/*: any*/),
+        "modelCard.availablePresets.items.runtimeVariant.id": (v8/*: any*/),
+        "modelCard.availablePresets.items.runtimeVariant.name": (v7/*: any*/),
+        "modelCard.availablePresets.items.runtimeVariantId": (v5/*: any*/),
         "modelCard.availablePresets.totalCount": (v4/*: any*/),
-        "modelCard.entityId": (v6/*: any*/),
-        "modelCard.id": (v7/*: any*/),
-        "modelCard.name": (v5/*: any*/),
-        "modelCard.vfolderId": (v6/*: any*/)
+        "modelCard.entityId": (v5/*: any*/),
+        "modelCard.id": (v8/*: any*/),
+        "modelCard.name": (v7/*: any*/),
+        "modelCard.vfolderId": (v5/*: any*/)
       }
     },
     "name": "ModelCardDeployModalTestQuery",
     "operationKind": "query",
-    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    openToPublic\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n}\n"
+    "text": "query ModelCardDeployModalTestQuery {\n  modelCard(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...ModelCardDeployModalFragment\n    id\n  }\n}\n\nfragment DeploymentPresetDetailModalFragment on DeploymentRevisionPreset {\n  id\n  entityId\n  name\n  description\n  runtimeVariantId\n  runtimeVariant {\n    id\n    name\n  }\n  clusterMode\n  clusterSize\n  image {\n    id\n    name\n  }\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  deploymentDefaults {\n    ingressFrontends {\n      targetPort\n      ingressGatewayGroupId\n    }\n    replicaCount\n    revisionHistoryLimit\n    strategy\n  }\n  modelDefinition\n}\n\nfragment ModelCardDeployModalFragment on ModelCard {\n  id\n  entityId\n  name\n  vfolderId\n  availablePresets(orderBy: [{rank: ASC}], limit: 100) {\n    items {\n      id\n      entityId\n      name\n      runtimeVariantId\n      runtimeVariant {\n        name\n        id\n      }\n      ...DeploymentPresetDetailModalFragment\n    }\n    totalCount\n  }\n}\n"
   }
 };
 })();

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9e8a9e0bb11d95ffefdb01a32baf17ef>>
+ * @generated SignedSource<<239ad5b27b7a2b921a39eb29bc76e688>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -164,15 +164,57 @@ return {
                     "alias": null,
                     "args": null,
                     "kind": "ScalarField",
-                    "name": "openToPublic",
+                    "name": "replicaCount",
                     "storageKey": null
                   },
                   {
                     "alias": null,
-                    "args": null,
-                    "kind": "ScalarField",
-                    "name": "replicaCount",
-                    "storageKey": null
+                    "args": [
+                      {
+                        "kind": "Literal",
+                        "name": "limit",
+                        "value": 100
+                      }
+                    ],
+                    "concreteType": "IngressFrontendPage",
+                    "kind": "LinkedField",
+                    "name": "ingressFrontends",
+                    "plural": false,
+                    "selections": [
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "IngressFrontend",
+                        "kind": "LinkedField",
+                        "name": "items",
+                        "plural": true,
+                        "selections": [
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "targetPort",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "ingressGatewayGroupId",
+                            "storageKey": null
+                          },
+                          {
+                            "alias": null,
+                            "args": null,
+                            "kind": "ScalarField",
+                            "name": "state",
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": "ingressFrontends(limit:100)"
                   }
                 ],
                 "storageKey": null
@@ -245,12 +287,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "84e5e8c7b65d134b0561610244330e8b",
+    "cacheID": "fbaa2d869940ae124c8b07c8b73005c1",
     "id": null,
     "metadata": {},
     "name": "AdminDeploymentPresetSettingPageSourceRevisionQuery",
     "operationKind": "query",
-    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      managedBy\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  environ\n  deployment {\n    name\n    managedBy\n    openToPublic\n    replicaCount\n    id\n  }\n}\n"
+    "text": "query AdminDeploymentPresetSettingPageSourceRevisionQuery(\n  $id: UUID!\n  $skip: Boolean!\n) {\n  deploymentRevision(id: $id) @skip(if: $skip) {\n    id\n    revisionNumber\n    deployment {\n      name\n      managedBy\n      id\n    }\n    ...AdminDeploymentPresetSettingPageContent_sourceRevision\n  }\n}\n\nfragment AdminDeploymentPresetSettingPageContent_sourceRevision on DeploymentRevision {\n  revisionNumber\n  imageId\n  clusterMode\n  clusterSize\n  resourceOpts\n  resourceSlots {\n    slotName\n    quantity\n  }\n  environ\n  deployment {\n    name\n    managedBy\n    replicaCount\n    ingressFrontends(limit: 100) {\n      items {\n        targetPort\n        ingressGatewayGroupId\n        state\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();

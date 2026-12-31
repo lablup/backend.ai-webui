@@ -26,6 +26,7 @@ const rows = [
     email: 'first@example.com',
     scopeType: 'PROJECT',
     allowedClientIps: [],
+    deploymentDefaults: { ingressFrontends: null, replicaCount: 1 },
     entityLabels: { items: [label('label-1', 'env', 'one')] },
   },
   {
@@ -35,6 +36,7 @@ const rows = [
     email: 'second@example.com',
     scopeType: 'PROJECT',
     allowedClientIps: [],
+    deploymentDefaults: { ingressFrontends: null, replicaCount: 1 },
     entityLabels: { items: [label('label-2', 'env', 'two')] },
   },
 ];

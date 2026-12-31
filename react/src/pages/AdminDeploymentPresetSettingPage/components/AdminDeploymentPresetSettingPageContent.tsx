@@ -52,6 +52,7 @@ import {
 } from './AdminDeploymentPresetResourceFields';
 import PresetReviewSummary from './AdminDeploymentPresetReviewSummary';
 import PresetValidationTour from './AdminDeploymentPresetValidationTour';
+import PresetIngressGatewayGroupField from './PresetIngressGatewayGroupField';
 import { Button } from '@lablup/ui-common/Button';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
 import { useTheme } from '@lablup/ui-common/theme';
@@ -63,7 +64,6 @@ import {
   BAISkeleton,
   useBAIBreakpoint,
   useDebounceFn,
-  BAICheckboxInput,
   BAIDynamicList,
   BAINumberInput,
   BAISelect,
@@ -286,7 +286,10 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           quantity
         }
         deploymentDefaults {
-          openToPublic
+          ingressFrontends {
+            targetPort
+            ingressGatewayGroupId
+          }
           replicaCount
           revisionHistoryLimit
           strategy
@@ -316,8 +319,14 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
         deployment {
           name
           managedBy
-          openToPublic
           replicaCount
+          ingressFrontends(limit: 100) {
+            items {
+              targetPort
+              ingressGatewayGroupId
+              state
+            }
+          }
         }
       }
     `,
@@ -519,7 +528,12 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
           value: e.value,
         })),
         resourceOpts: jsonToEntries(preset.resourceOpts),
-        openToPublic: preset.deploymentDefaults.openToPublic ?? undefined,
+        ingressFrontends: preset.deploymentDefaults.ingressFrontends?.map(
+          (f) => ({
+            targetPort: f.targetPort ?? null,
+            ingressGatewayGroupId: f.ingressGatewayGroupId,
+          }),
+        ),
         replicaCount: preset.deploymentDefaults.replicaCount,
         revisionHistoryLimit:
           preset.deploymentDefaults.revisionHistoryLimit ?? undefined,
@@ -1218,13 +1232,13 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
               </BAIFormItem>
             </BAIFlex>
             <BAIFormItem
-              name="openToPublic"
-              valuePropName="checked"
-              tooltip={t('adminDeploymentPreset.OpenToPublicTooltip')}
+              name="ingressFrontends"
+              label={t('ingressGatewayGroup.IngressGatewayGroup')}
+              extra={t('adminDeploymentPreset.IngressFrontendsHelp')}
             >
-              <BAICheckboxInput>
-                {t('adminDeploymentPreset.OpenToPublic')}
-              </BAICheckboxInput>
+              <PresetIngressGatewayGroupField
+                storedFrontends={initialValues.ingressFrontends}
+              />
             </BAIFormItem>
           </BAICard>
 

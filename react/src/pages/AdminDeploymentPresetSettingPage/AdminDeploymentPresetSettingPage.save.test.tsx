@@ -7,7 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import AdminDeploymentPresetSettingPage from './AdminDeploymentPresetSettingPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Suspense, useSyncExternalStore } from 'react';
@@ -21,6 +21,30 @@ const PARAM_ID = '22222222-3333-4444-8555-666666666666';
 
 const OTHER_PARAM_ID = '33333333-4444-4555-8666-777777777777';
 const UNREAD_PARAM_ID = '44444444-5555-4666-8777-888888888888';
+
+const PARTNER_ID = '55555555-6666-4777-8888-999999999999';
+const OPEN_ID = '66666666-7777-4888-9999-aaaaaaaaaaaa';
+const GROUPS = [
+  {
+    id: 'g1',
+    entityId: PARTNER_ID,
+    name: 'partner-auth',
+    purpose: 'AUTHENTICATED',
+  },
+  { id: 'g2', entityId: OPEN_ID, name: 'open', purpose: 'PUBLIC' },
+];
+
+// jsdom has no layout; the open group list scrolls to its active option.
+Element.prototype.scrollIntoView = vi.fn();
+
+// Found by the name search only: not among the first 100 groups.
+const FAR_ID = '77777777-8888-4999-aaaa-bbbbbbbbbbbb';
+const FAR_GROUP = {
+  id: 'g3',
+  entityId: FAR_ID,
+  name: 'far',
+  purpose: 'PUBLIC',
+};
 
 const slotLoading = vi.hoisted(() => {
   const listeners = new Set<() => void>();
@@ -79,6 +103,10 @@ interface Options {
   defaultValue?: string | null;
   /** `false` leaves the preset definitions unread. */
   definitions?: 'loaded' | 'loading' | 'failed';
+  ingressFrontends?: Array<{
+    targetPort: number | null;
+    ingressGatewayGroupId: string;
+  }> | null;
 }
 
 const renderPage = ({
@@ -87,6 +115,7 @@ const renderPage = ({
   presetValues = [{ runtimeVariantPresetId: PARAM_ID, value: '2' }],
   definitions = 'loaded',
   defaultValue = null,
+  ingressFrontends = null,
 }: Options = {}) => {
   const environment = createMockEnvironment();
   const inputs: Array<Record<string, any>> = [];
@@ -103,6 +132,9 @@ const renderPage = ({
     if (name === 'AdminDeploymentPresetSettingPageUpdateMutation') {
       inputs.push(operation.request.variables.input);
     }
+    const isNameSearch =
+      name === 'PresetIngressGatewayGroupSelectQuery' &&
+      !!operation.request.variables.filter;
     return MockPayloadGenerator.generate(operation, {
       DeploymentRevisionPreset: () => ({
         name: 'preset',
@@ -121,7 +153,7 @@ const renderPage = ({
         ],
         presetValues,
         deploymentDefaults: {
-          openToPublic: false,
+          ingressFrontends,
           replicaCount: 1,
           revisionHistoryLimit: 10,
           strategy: null,
@@ -151,6 +183,9 @@ const renderPage = ({
         },
       }),
       Query: () => ({
+        adminIngressGatewayGroups: isNameSearch
+          ? { totalCount: 1, items: [FAR_GROUP] }
+          : { totalCount: 2, items: GROUPS },
         adminRuntimeVariants: {
           items: [
             {
@@ -174,7 +209,7 @@ const renderPage = ({
       }),
     });
   };
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 40; i++) {
     environment.mock.queueOperationResolver((operation) => {
       // Leaves the request pending.
       if (
@@ -370,4 +405,153 @@ describe('AdminDeploymentPresetSettingPage save', () => {
       expect((await save(inputs)).presetValues).toBeNull();
     },
   );
+
+  const toggleGroup = async (name: RegExp) => {
+    const trigger = await screen.findByRole('combobox', {
+      name: 'ingressGatewayGroup.IngressGatewayGroup',
+      hidden: true,
+    });
+    if (trigger.getAttribute('aria-expanded') !== 'true') {
+      await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    }
+    await userEvent.click(
+      await screen.findByRole('option', { name, hidden: true }),
+      { pointerEventsCheck: 0 },
+    );
+  };
+  const partner = { targetPort: 8000, ingressGatewayGroupId: PARTNER_ID };
+
+  it('leaves the groups out when they did not change', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await userEvent.type(
+      await screen.findByRole('textbox', {
+        name: 'adminDeploymentPreset.Description',
+        hidden: true,
+      }),
+      ' after',
+      { pointerEventsCheck: 0 },
+    );
+
+    expect((await save(inputs)).deploymentDefaults).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('keeps the stored port when a public group is added', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await toggleGroup(/open/);
+
+    expect(
+      await screen.findByText('appAddress.PublicNotice'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toEqual([
+      partner,
+      { targetPort: null, ingressGatewayGroupId: OPEN_ID },
+    ]);
+  });
+
+  it('shows the saved public group as selected', async () => {
+    renderPage({
+      ingressFrontends: [{ targetPort: null, ingressGatewayGroupId: OPEN_ID }],
+    });
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('combobox', {
+          name: 'ingressGatewayGroup.IngressGatewayGroup',
+          hidden: true,
+        }),
+      ).toHaveTextContent('open'),
+    );
+    expect(screen.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+  });
+
+  it('sends null when every group is removed', async () => {
+    const inputs = renderPage({ ingressFrontends: [partner] });
+    await toggleGroup(/partner-auth/);
+
+    expect(
+      await screen.findByText('adminDeploymentPreset.IngressFrontendsNotSet'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toBeNull();
+  });
+
+  it('keeps a preset that makes no address', async () => {
+    const inputs = renderPage({ ingressFrontends: [] });
+
+    expect(
+      await screen.findByText('adminDeploymentPreset.IngressFrontendsNone'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('ingressGatewayGroup.NoAddress'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  const ports = [partner, { ...partner, targetPort: 9000 }];
+  const partnerRow =
+    'partner-auth, ingressGatewayGroup.Authenticated, appAddress.PortNumber';
+
+  it('gives a group picked again its stored ports', async () => {
+    const inputs = renderPage({ ingressFrontends: ports });
+    await toggleGroup(/partner-auth/);
+    await toggleGroup(/partner-auth/);
+
+    await waitFor(() =>
+      expect(screen.getAllByText(partnerRow)).toHaveLength(2),
+    );
+    expect((await save(inputs)).deploymentDefaults).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('keeps those ports when another group is added', async () => {
+    const inputs = renderPage({ ingressFrontends: ports });
+    await toggleGroup(/partner-auth/);
+    await toggleGroup(/partner-auth/);
+    await toggleGroup(/open/);
+
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toEqual([
+      ...ports,
+      { targetPort: null, ingressGatewayGroupId: OPEN_ID },
+    ]);
+  });
+
+  it('keeps the name of a searched group after the search is cleared', async () => {
+    const inputs = renderPage();
+    const trigger = await screen.findByRole('combobox', {
+      name: 'ingressGatewayGroup.IngressGatewayGroup',
+      hidden: true,
+    });
+    await userEvent.click(trigger, { pointerEventsCheck: 0 });
+    // Every searchable select on the page has one; take the open list's.
+    const option = await screen.findByRole('option', {
+      name: /partner-auth/,
+      hidden: true,
+    });
+    const popover = option.closest<HTMLElement>('[popover]')!;
+    const search = () =>
+      within(popover).getByRole('combobox', {
+        name: 'Search options',
+        hidden: true,
+      });
+    await userEvent.type(search(), 'far', { pointerEventsCheck: 0 });
+    await userEvent.click(
+      await screen.findByRole('option', { name: /far/, hidden: true }),
+      { pointerEventsCheck: 0 },
+    );
+    await userEvent.clear(search());
+    await screen.findByRole('option', { name: /partner-auth/, hidden: true });
+
+    expect(trigger).toHaveTextContent('far');
+    expect(screen.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+    expect(
+      screen.getByText('far, ingressGatewayGroup.Public'),
+    ).toBeInTheDocument();
+    expect((await save(inputs)).deploymentDefaults.ingressFrontends).toEqual([
+      { targetPort: null, ingressGatewayGroupId: FAR_ID },
+    ]);
+  });
 });

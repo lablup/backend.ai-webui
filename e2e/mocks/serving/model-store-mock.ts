@@ -272,7 +272,7 @@ function buildPresetNode(
     resourceOpts: {},
     resourceSlots: [],
     deploymentDefaults: {
-      openToPublic: false,
+      ingressFrontends: null,
       replicaCount: 1,
       revisionHistoryLimit: 5,
       strategy: 'ROLLING',

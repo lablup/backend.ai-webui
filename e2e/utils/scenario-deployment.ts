@@ -355,7 +355,6 @@ export async function createRevisionPreset(cleanup: Cleanup) {
         ],
         deploymentDefaults: {
           replicaCount: 1,
-          openToPublic: false,
           strategy: 'rolling',
         },
       },
