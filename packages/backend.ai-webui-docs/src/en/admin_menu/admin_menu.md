@@ -308,9 +308,9 @@ If some of the selected users cannot be permanently deleted, a failure dialog li
 user's email together with the error message, while the remaining users are purged normally.
 
 :::danger
-Purging a user is **irreversible**. The user's virtual folders, kernel history,
-and related keypairs are also deleted. Only shared folders that another user has accepted can
-be kept, by leaving **Delete shared virtual folders as well?** unchecked. If the invitation is
+Purging a user is **irreversible**. The user's virtual folders and related keypairs
+are also deleted. Only shared folders that another user has accepted can be kept, by leaving
+**Delete shared virtual folders as well?** unchecked. If the invitation is
 still unanswered, the folder is deleted. Make sure you have selected the correct
 users before confirming.
 :::
