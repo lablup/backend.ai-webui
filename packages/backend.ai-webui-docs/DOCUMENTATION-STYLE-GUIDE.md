@@ -793,7 +793,7 @@ omit it.
 
 - Directory and file names: `snake_case`
 - Pattern: `feature_name/feature_name.md`
-- Examples: `vfolder/vfolder.md`, `session_page/session_page.md`, `admin_menu/admin_menu.md`
+- Examples: `vfolder/vfolder.md`, `session_page/session_page.md`, `admin_users/admin_users.md`
 
 ### Adding New Pages
 

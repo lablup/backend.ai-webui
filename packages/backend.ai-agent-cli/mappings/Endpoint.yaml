@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=./schema.json
 type: Endpoint
 concept: endpoint
-docs: deployment#deployment-detail-page
+docs: deployment_manage#deployment-detail-page
 meaning: One model deployment — the served endpoint a model is reachable at, plus the replicas behind it.
 fields:
   name:
@@ -9,7 +9,7 @@ fields:
     docs: deployment#deployments-page
   status:
     meaning: Health and lifecycle of the deployment as a whole, aggregated over its replicas.
-    docs: deployment#basic-information
+    docs: deployment_manage#basic-information
     values:
       PENDING:
         label: Pending
@@ -60,20 +60,20 @@ fields:
     label: Endpoint URL
     meaning: The address clients send inference requests to, served through the App Proxy.
     concept: app-proxy
-    docs: deployment#accessing-your-deployment
+    docs: deployment_access#accessing-your-deployment
   routings:
     label: Routings
     meaning: The routes traffic is spread across, one per replica session behind the endpoint.
     concept: replica
-    docs: deployment#replicas
+    docs: deployment_manage#replicas
   replicas:
     meaning: How many replica sessions the deployment is asked to keep running.
     concept: replica
-    docs: deployment#replicas
+    docs: deployment_manage#replicas
   open_to_public:
     label: Open To Public
     meaning: Whether the endpoint answers without an authentication token.
-    docs: deployment#generating-tokens
+    docs: deployment_access#generating-tokens
   runtime_variant:
     label: Runtime Variant
     meaning: The inference runtime serving the model, such as vLLM or a custom command.
@@ -85,8 +85,8 @@ fields:
   resource_group:
     meaning: The resource group whose agents the endpoint's replica sessions run on.
     concept: resource-group
-    docs: admin_menu#resource-group
+    docs: admin_scheduler#resource-group
   errors:
     label: Errors
     meaning: The failures reported by replica sessions that could not start, shown as the deployment's alerts.
-    docs: deployment#deployment-alerts
+    docs: deployment_manage#deployment-alerts

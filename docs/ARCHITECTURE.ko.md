@@ -76,6 +76,7 @@
 | [0069 — Route code preloading](adr/0069-route-code-preloading.ko.md) | 각 메뉴 page는 코드 다운로드를 route `handle`의 `preload`로 선언하고, link에 닿을 때, browser가 한가할 때, sign-in 뒤 URL이 가리키는 page에 대해 시작한다. preload는 매니저에 요청을 보내지 않는다. ADR 0048의 preload set을 바꾼다. |
 | [0071 — Opt-in site settings in the docs toolkit](adr/0071-opt-in-site-settings-in-the-docs-toolkit.ko.md) | 일부 docs site에만 필요한 동작은 `docs-toolkit.config.yaml`의 설정이고 기본값은 꺼짐이며, 설정이 없는 site는 같은 파일로 build된다. |
 | [0072 — Optional page parts in the docs toolkit](adr/0072-optional-page-parts-in-the-docs-toolkit.ko.md) | docs site는 welcome page, sidebar의 3단, footer, question panel을 더할 수 있고, 각 부분은 쓸 때만 자기 asset을 만든다. panel은 배포가 정한 server의 얇은 client다. |
+| [0073 — Forwards from old manual addresses](adr/0073-forwards-from-old-manual-addresses.ko.md) | docs site는 옮겨진 page와 heading의 주소를 유지한다. `src/addresses.json`이 그 목록이고, build는 목록의 section을 찾아 forward를 만들며, `src/moved.yaml`에는 예외를 적고, 목록의 주소가 갈 곳이 없으면 `docs-toolkit check:addresses`가 실패한다. |
 | [0074 — Store updates after a Relay mutation](adr/0074-store-updates-after-a-relay-mutation.ko.md) | Relay store에 이미 있는 entity의 field나 상태를 바꾸는 mutation은 그 field를 선택하고 refetch를 보내지 않는다. 목록에 행을 넣거나 빼는 동작은 목록을 refetch한다. ADR 0053의 mutation 뒤 reload를 좁힌다. |
 
 ## 새 ADR을 적는 방법

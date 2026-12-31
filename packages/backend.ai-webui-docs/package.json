@@ -42,6 +42,7 @@
     "check:terminology-md": "node scripts/generate-terminology.mjs --check",
     "check:nav-titles": "node scripts/check-nav-titles.mjs",
     "report:prose": "node scripts/report-prose.mjs",
+    "check:addresses": "pnpm run build:toolkit && docs-toolkit check:addresses",
     "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
   "devDependencies": {

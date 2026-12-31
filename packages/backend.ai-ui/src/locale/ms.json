@@ -1706,7 +1706,7 @@
     },
     "modal": {
       "DeleteForeverDesc": "Amaran: Item terpilih akan dipadamkan selama -lamanya dan tidak akan dipulihkan.",
-      "ItemSelectedWithCount": "{{Count}} Item dipilih.",
+      "ItemSelectedWithCount": "{{count}} Item dipilih.",
       "PleaseTypeToConfirm": "Sila taipkan {{ confirmText }} untuk mengesahkan."
     },
     "validation": {
