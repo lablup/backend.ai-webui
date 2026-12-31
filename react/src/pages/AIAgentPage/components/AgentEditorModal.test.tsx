@@ -180,4 +180,35 @@ describe('AgentEditorModal saved token', () => {
 
     expect((await save()).endpoint_token).toBeUndefined();
   });
+
+  it('is emptied after it was cleared and entered again', async () => {
+    renderEditor(saved);
+
+    typeKey('');
+    typeKey('saved-token');
+    typeURL(B);
+
+    expect((await save()).endpoint_token).toBeUndefined();
+  });
+
+  it('entered for another address is the saved one back at its own', async () => {
+    renderEditor(saved);
+    typeURL(B);
+    typeKey('saved-token');
+
+    typeURL(A);
+    typeURL(B);
+
+    expect((await save()).endpoint_token).toBeUndefined();
+  });
+
+  it('leaves another typed token when the address is put back', async () => {
+    renderEditor(saved);
+    typeURL(B);
+    typeKey('token-of-b');
+
+    typeURL(A);
+
+    expect((await save()).endpoint_token).toBe('token-of-b');
+  });
 });

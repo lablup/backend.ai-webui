@@ -289,16 +289,20 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
           // The saved token belongs to the saved address.
           const isSavedURL =
             form.getFieldValue('endpointUrl') === existingBinding.endpoint_url;
+          const isSavedToken = form.getFieldValue('apiKey') === savedToken;
           if (
+            isSavedURL &&
+            (tokenSourceRef.current === 'emptied' || isSavedToken)
+          ) {
+            tokenSourceRef.current = 'saved';
+            form.setFieldsValue({ apiKey: savedToken });
+          } else if (
             !isSavedURL &&
             tokenSourceRef.current === 'saved' &&
-            form.getFieldValue('apiKey') === savedToken
+            isSavedToken
           ) {
             tokenSourceRef.current = 'emptied';
             form.setFieldsValue({ apiKey: '' });
-          } else if (isSavedURL && tokenSourceRef.current === 'emptied') {
-            tokenSourceRef.current = 'saved';
-            form.setFieldsValue({ apiKey: savedToken });
           }
         }}
       >
