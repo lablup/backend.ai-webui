@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f14a3159e127456a731f7a8f55c2468e>>
+ * @generated SignedSource<<890fe5e970e625855baa0d375c8b1d3f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -23,6 +23,7 @@ export type AppAddressOverview_frontend$data = {
   readonly previousAddress: {
     readonly ingressGatewayGroupName: string;
     readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+    readonly port: number;
   } | null | undefined;
   readonly state: IngressFrontendState;
   readonly targetPort: number | null | undefined;
@@ -47,6 +48,13 @@ v1 = {
   "args": null,
   "kind": "ScalarField",
   "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "port",
   "storageKey": null
 };
 return {
@@ -85,13 +93,7 @@ return {
     },
     (v0/*: any*/),
     (v1/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "port",
-      "storageKey": null
-    },
+    (v2/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -122,7 +124,8 @@ return {
       "plural": false,
       "selections": [
         (v0/*: any*/),
-        (v1/*: any*/)
+        (v1/*: any*/),
+        (v2/*: any*/)
       ],
       "storageKey": null
     }
@@ -132,6 +135,6 @@ return {
 };
 })();
 
-(node as any).hash = "c74c05739ee8db620e94433a9f77d88c";
+(node as any).hash = "38a6c5fb868e9d4c26f29a3464454f7d";
 
 export default node;

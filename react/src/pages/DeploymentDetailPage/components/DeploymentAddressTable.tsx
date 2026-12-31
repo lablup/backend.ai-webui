@@ -12,6 +12,7 @@ import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { Pagination } from '@lablup/ui-common/Pagination';
 import { Token } from '@lablup/ui-common/Token';
+import { useTranslator } from '@lablup/ui-common/i18n';
 import {
   BAIBadge,
   BAIFlex,
@@ -91,6 +92,7 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
+  const translate = useTranslator();
   const buildProjectPath = useProjectPath();
 
   const { deployment } = useLazyLoadQuery<DeploymentAddressTableQuery>(
@@ -107,22 +109,22 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
   });
 
   // An address being replaced takes two lines: the open one, then the new one.
+  // A releasing one is replaced no more, so it has the open one alone.
   const rows = (deployment?.ingressFrontends.items ?? []).flatMap((item) => {
     const { previousAddress } = item;
     const row = { ...item, rowKey: item.fieldId, line: 'only' };
-    return previousAddress
-      ? [
-          {
-            ...row,
-            rowKey: `${item.fieldId}:previous`,
-            line: 'previous',
-            ingressGatewayGroupName: previousAddress.ingressGatewayGroupName,
-            ingressGatewayGroupPurpose:
-              previousAddress.ingressGatewayGroupPurpose,
-          },
+    if (!previousAddress) return [row];
+    const open = {
+      ...row,
+      ingressGatewayGroupName: previousAddress.ingressGatewayGroupName,
+      ingressGatewayGroupPurpose: previousAddress.ingressGatewayGroupPurpose,
+    };
+    return item.state === 'RELEASING'
+      ? [open]
+      : [
+          { ...open, rowKey: `${item.fieldId}:previous`, line: 'previous' },
           { ...row, line: 'new', url: null },
-        ]
-      : [row];
+        ];
   });
   const totalCount = deployment?.ingressFrontends.totalCount ?? 0;
   const { current, pageSize } = page.tablePaginationOption;
@@ -157,7 +159,7 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
                   ? '-'
                   : (record.url ?? t('ingressGatewayGroup.NoAddress'));
               const note =
-                record.line === 'only' || record.state === 'RELEASING'
+                record.line === 'only'
                   ? null
                   : record.line === 'new'
                     ? t('appAddress.ReplacesAddressAbove')
@@ -273,7 +275,15 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
         }
       />
       {isCutByTable ? (
-        <BAIFlex justify="end">
+        <BAIFlex justify="end" gap="xs" wrap="wrap">
+          {/* The text the table's own pager shows. */}
+          <BAIText type="secondary">
+            {translate('@astryx.pagination.count', {
+              from: (current - 1) * pageSize + 1,
+              to: Math.min(current * pageSize, totalCount),
+              total: totalCount,
+            })}
+          </BAIText>
           <Pagination
             variant="pages"
             size="sm"

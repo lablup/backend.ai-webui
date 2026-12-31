@@ -78,6 +78,9 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
         appName
         targetPort
         ingressGatewayGroupPurpose
+        previousAddress {
+          ingressGatewayGroupPurpose
+        }
       }
     `,
     frontendFrgmt,
@@ -260,7 +263,10 @@ const AppAddressAccessTokensTab: React.FC<AppAddressAccessTokensTabProps> = ({
           ? t('appAddress.TokenNoticePersonal')
           : t('appAddress.TokenNotice')}
       </BAIText>
-      {frontend.ingressGatewayGroupPurpose === 'PUBLIC' ? (
+      {/* While it is replaced, the open address and the new one both count. */}
+      {frontend.ingressGatewayGroupPurpose === 'PUBLIC' &&
+      frontend.previousAddress?.ingressGatewayGroupPurpose !==
+        'AUTHENTICATED' ? (
         <BAIAlert
           type="info"
           showIcon

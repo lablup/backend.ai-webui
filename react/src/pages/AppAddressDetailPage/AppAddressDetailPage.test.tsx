@@ -78,6 +78,7 @@ interface PageState {
   entityType?: 'deployment' | 'session';
   state?: 'PENDING' | 'APPLIED' | 'FAILED' | 'RELEASING';
   url?: string | null;
+  subdomain?: string;
   isGroupReadable?: boolean;
   isDeploymentReadable?: boolean;
   isMissing?: boolean;
@@ -1765,6 +1766,82 @@ describe('AppAddressDetailPage', () => {
     expect(dialog.getByText('appAddress.MoveBackNotice')).toBeInTheDocument();
     expect(dialog.queryByText('appAddress.MoveNotice')).not.toBeInTheDocument();
     expect(dialog.queryByText(/SignInNeededAfterMove/)).not.toBeInTheDocument();
+  });
+
+  it('says in the edit dialog that typing the open name back keeps the address', async () => {
+    const user = userEvent.setup();
+    await renderPage({
+      state: 'PENDING',
+      subdomain: 'qwen3-new',
+      previousAddress: { ...PREVIOUS, ingressGatewayGroupId: ADDRESS_ID },
+    });
+    const edit = await openDialog(user, /button.Edit/);
+    expect(
+      edit.getByText('appAddress.PreviousAddressNotice'),
+    ).toBeInTheDocument();
+
+    const input = edit.getByRole('textbox', { name: 'appAddress.AddressName' });
+    await user.clear(input);
+    await user.type(input, PREVIOUS.subdomain);
+
+    expect(
+      await edit.findByText('appAddress.MoveBackNotice'),
+    ).toBeInTheDocument();
+    expect(
+      edit.queryByText('appAddress.PreviousAddressNotice'),
+    ).not.toBeInTheDocument();
+  });
+
+  it('shows the open address, not a new one, while releasing', async () => {
+    await renderPage({
+      state: 'RELEASING',
+      previousAddress: { ...PREVIOUS, port: 10001 },
+    });
+
+    expect(
+      await screen.findByText('appAddress.PreviousAddressOf'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/appAddress\.NewAddressValues/),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('ingressGatewayGroup.Public')).toBeInTheDocument();
+    expect(screen.getByText('10001')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['AUTHENTICATED' as const, false],
+    ['PUBLIC' as const, true],
+  ])(
+    'says a public address needs no token only if the %s open one is public too',
+    async (purpose, isShown) => {
+      await renderPage(
+        {
+          purpose: 'PUBLIC',
+          state: 'PENDING',
+          previousAddress: {
+            ...PREVIOUS,
+            ingressGatewayGroupPurpose: purpose,
+          },
+        },
+        { tab: 'access-tokens' },
+      );
+
+      expect(await screen.findByRole('table')).toBeInTheDocument();
+      expect(!!screen.queryByText('appAddress.TokenPublicNotice')).toBe(
+        isShown,
+      );
+    },
+  );
+
+  it('names the open group as the current one in the move dialog', async () => {
+    const { dialog } = await openMoveDialog({
+      state: 'PENDING',
+      previousAddress: PREVIOUS,
+    });
+
+    expect(
+      dialog.getByText('partner-public, ingressGatewayGroup.Public'),
+    ).toBeInTheDocument();
   });
 
   it('keeps the page when the groups are refused', async () => {

@@ -15,6 +15,7 @@ import {
   BAIMetadataList,
   BAIText,
 } from 'backend.ai-ui';
+import { compact } from 'lodash-es';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -45,6 +46,7 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         previousAddress {
           ingressGatewayGroupName
           ingressGatewayGroupPurpose
+          port
         }
       }
     `,
@@ -52,8 +54,11 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
   );
   const isDeployment = frontend.entityType === 'deployment';
   const { previousAddress } = frontend;
-  // The group of the address that is open; the values below are the new one's.
+  // The group of the address that is open.
   const openPurpose = (previousAddress ?? frontend).ingressGatewayGroupPurpose;
+  // The values below are the new address's, unless a release dropped it.
+  const isReleasing = frontend.state === 'RELEASING';
+  const shown = isReleasing ? (previousAddress ?? frontend) : frontend;
 
   const { deployment, session } = useLazyLoadQuery<AppAddressOverviewQuery>(
     graphql`
@@ -78,15 +83,14 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         <BAIAlert
           type={frontend.state === 'FAILED' ? 'warning' : 'info'}
           showIcon
-          // A releasing address is not being replaced any more.
           title={
             frontend.state === 'FAILED'
               ? t('appAddress.ChangeNotAppliedPreviousKept')
-              : frontend.state === 'RELEASING'
+              : isReleasing
                 ? undefined
                 : t('appAddress.PreviousAddressNotice')
           }
-          description={[
+          description={compact([
             t('appAddress.PreviousAddressOf', {
               group: previousAddress.ingressGatewayGroupName,
               access:
@@ -94,10 +98,11 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
                   ? t('ingressGatewayGroup.Public')
                   : t('ingressGatewayGroup.Authenticated'),
             }),
-            t('appAddress.NewAddressValues', {
-              group: frontend.ingressGatewayGroupName,
-            }),
-          ].join(' ')}
+            !isReleasing &&
+              t('appAddress.NewAddressValues', {
+                group: frontend.ingressGatewayGroupName,
+              }),
+          ]).join(' ')}
         />
       ) : null}
       {/* A write fails without an edit too, so reachability is not claimed. */}
@@ -148,19 +153,19 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         <MetadataListItem label={t('appAddress.Access')}>
           <Token
             color={
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              shown.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? 'yellow'
                 : 'default'
             }
             label={
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              shown.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? t('ingressGatewayGroup.Public')
                 : t('ingressGatewayGroup.Authenticated')
             }
           />
         </MetadataListItem>
         <MetadataListItem label={t('appAddress.Port')}>
-          {frontend.port}
+          {shown.port}
         </MetadataListItem>
         <MetadataListItem label={t('ingressGatewayGroup.Status')}>
           {t(`ingressGatewayGroup.State_${frontend.state}`)}

@@ -68,6 +68,7 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         ingressGatewayGroupNetwork
         previousAddress {
           ingressGatewayGroupId
+          ingressGatewayGroupName
           ingressGatewayGroupPurpose
           subdomain
           port
@@ -76,6 +77,15 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
     `,
     frontendFrgmt,
   );
+
+  // The group of the address that is open. A previous one carries no network.
+  const openGroup = frontend.previousAddress ?? frontend;
+  const openNetwork =
+    !frontend.previousAddress ||
+    frontend.previousAddress.ingressGatewayGroupId ===
+      frontend.ingressGatewayGroupId
+      ? frontend.ingressGatewayGroupNetwork
+      : null;
 
   const [commitMove, isMoving] = useMutation<AppAddressMoveModalMutation>(
     graphql`
@@ -165,13 +175,14 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         <BAIFormItem label={t('appAddress.CurrentGroup')}>
           <BAIText>
             {compact([
-              frontend.ingressGatewayGroupName,
-              frontend.ingressGatewayGroupPurpose === 'PUBLIC'
+              openGroup.ingressGatewayGroupName,
+              openGroup.ingressGatewayGroupPurpose === 'PUBLIC'
                 ? t('ingressGatewayGroup.Public')
                 : t('ingressGatewayGroup.Authenticated'),
-              frontend.ingressGatewayGroupNetwork === 'INTERNAL'
-                ? t('ingressGatewayGroup.Internal')
-                : t('ingressGatewayGroup.External'),
+              openNetwork &&
+                (openNetwork === 'INTERNAL'
+                  ? t('ingressGatewayGroup.Internal')
+                  : t('ingressGatewayGroup.External')),
             ]).join(', ')}
           </BAIText>
         </BAIFormItem>
@@ -277,8 +288,7 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
                   description={
                     compact([
                       frontend.url && t('appAddress.TokensKept'),
-                      (previousAddress ?? frontend)
-                        .ingressGatewayGroupPurpose === 'PUBLIC' &&
+                      openGroup.ingressGatewayGroupPurpose === 'PUBLIC' &&
                         group?.purpose === 'AUTHENTICATED' &&
                         t('appAddress.SignInNeededAfterMove'),
                     ]).join(' ') || undefined

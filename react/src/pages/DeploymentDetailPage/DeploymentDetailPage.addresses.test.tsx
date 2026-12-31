@@ -304,6 +304,36 @@ describe('DeploymentDetailPage addresses tab', () => {
     },
   );
 
+  it('shows a releasing address on one line, as the open one', async () => {
+    const { answer } = renderPage(`${PATH}?tab=addresses`);
+    await answer(
+      'DeploymentAddressTableQuery',
+      tabData([
+        {
+          ...MOVING,
+          state: 'RELEASING',
+          purpose: 'PUBLIC',
+        },
+      ]),
+    );
+
+    expect(bodyRows()).toHaveLength(1);
+    const cell = cellsOf(bodyRows()[0]);
+    expect(cell('ingressGatewayGroup.Address')).toHaveTextContent(
+      /^https:\/\/qwen3\.apps\.example\.com$/,
+    );
+    expect(cell('ingressGatewayGroup.IngressGatewayGroup')).toHaveTextContent(
+      'old-auth',
+    );
+    expect(cell('appAddress.Access')).toHaveTextContent(
+      'ingressGatewayGroup.Authenticated',
+    );
+    expect(cell('ingressGatewayGroup.Status')).toHaveTextContent(
+      'ingressGatewayGroup.State_RELEASING',
+    );
+    expect(cell('appAddress.AccessTokens')).toHaveTextContent('2');
+  });
+
   it('keeps every address of a full page with one being replaced', async () => {
     const { answer } = renderPage(`${PATH}?tab=addresses`);
     const others = Array.from({ length: 9 }, (_, i) => ({
@@ -314,6 +344,8 @@ describe('DeploymentDetailPage addresses tab', () => {
     await answer('DeploymentAddressTableQuery', tabData([MOVING, ...others]));
 
     expect(bodyRows()).toHaveLength(11);
+    // The count is of the addresses, not of the lines.
+    expect(screen.getByText('1–10 of 10')).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'https://other-8.example.com' }),
     ).toBeInTheDocument();

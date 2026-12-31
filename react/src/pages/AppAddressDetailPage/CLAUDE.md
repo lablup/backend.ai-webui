@@ -10,8 +10,9 @@
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
 - Edit (name and port, only changed values), move and release show only for a deployment's address, to a caller holding `UPDATE` on its ingress (`myHeldPermissions`), not on the deployment; all are off while releasing or while a readable deployment stops.
 - Move (`moveIngressFrontend`) picks a group usable by the deployment's project, so it is also off when the deployment cannot be read. It always sends the name and port, so that a value in use names its field. Its previous-address notice needs a URL.
-- `previousAddress` is the address still open while it is being replaced (a move, or a new name or port), a failed one included, and `url` is it. It, not the state, decides the previous-address notice of the overview and which group asks for a sign-in: the previous one while there is one, in the overview, the move and edit dialogs and `helper/ingressTokenFetch`. The values under the URL are the new address's.
-- A move to the previous group, name and port drops the replacement, so the move dialog says the open address stays.
+- `previousAddress` is the address still open while it is being replaced (a move, or a new name or port), a failed one included, and `url` is it. It, not the state, decides the previous-address notice of the overview and which group asks for a sign-in: the previous one while there is one, in the overview, the move and edit dialogs and `helper/ingressTokenFetch`. The values under the URL are the new address's; a releasing one shows the open address's group, access and port.
+- A move to the previous group, name and port drops the replacement, so the move and edit dialogs say the open address stays. The move dialog names the open group as the current one.
+- The token tab says the address needs no token only when the open and the new address are both public.
 - While the group of a moved address is read, the edit dialog gets no group.
 - The group field and its select are `DeploymentDetailPage/components/IngressGatewayGroupField`.
 - A failed address with a URL and no `previousAddress` says the change was not applied and the URL is the last one applied; it claims no reachability.

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2997287410597125fa08571c900d0046>>
+ * @generated SignedSource<<d5b63ee8961775b54f1919008503327c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,6 +21,7 @@ export type AppAddressMoveModal_frontend$data = {
   readonly port: number;
   readonly previousAddress: {
     readonly ingressGatewayGroupId: string;
+    readonly ingressGatewayGroupName: string;
     readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
     readonly port: number;
     readonly subdomain: string;
@@ -60,6 +61,13 @@ v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
+  "name": "ingressGatewayGroupName",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
   "name": "ingressGatewayGroupPurpose",
   "storageKey": null
 };
@@ -86,14 +94,8 @@ return {
       "storageKey": null
     },
     (v2/*: any*/),
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "ingressGatewayGroupName",
-      "storageKey": null
-    },
     (v3/*: any*/),
+    (v4/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -111,6 +113,7 @@ return {
       "selections": [
         (v2/*: any*/),
         (v3/*: any*/),
+        (v4/*: any*/),
         (v0/*: any*/),
         (v1/*: any*/)
       ],
@@ -122,6 +125,6 @@ return {
 };
 })();
 
-(node as any).hash = "a444ac69a07419fd10e293b12606ad6d";
+(node as any).hash = "a4ff9839ec6fbde429d2063be85287e8";
 
 export default node;

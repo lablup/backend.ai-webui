@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b3682ec6728d135121c0b723452a91bd>>
+ * @generated SignedSource<<d43f20b3f2da36144772f8d363390984>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,10 +13,14 @@ export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future a
 import { FragmentRefs } from "relay-runtime";
 export type AppAddressSettingModal_frontend$data = {
   readonly fieldId: string;
+  readonly ingressGatewayGroupId: string;
   readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
   readonly port: number;
   readonly previousAddress: {
+    readonly ingressGatewayGroupId: string;
     readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+    readonly port: number;
+    readonly subdomain: string;
   } | null | undefined;
   readonly subdomain: string;
   readonly url: string | null | undefined;
@@ -29,6 +33,27 @@ export type AppAddressSettingModal_frontend$key = {
 
 const node: ReaderFragment = (function(){
 var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "subdomain",
+  "storageKey": null
+},
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "port",
+  "storageKey": null
+},
+v2 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupId",
+  "storageKey": null
+},
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -48,20 +73,8 @@ return {
       "name": "fieldId",
       "storageKey": null
     },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "subdomain",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
-      "name": "port",
-      "storageKey": null
-    },
+    (v0/*: any*/),
+    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -69,7 +82,8 @@ return {
       "name": "url",
       "storageKey": null
     },
-    (v0/*: any*/),
+    (v2/*: any*/),
+    (v3/*: any*/),
     {
       "alias": null,
       "args": null,
@@ -78,7 +92,10 @@ return {
       "name": "previousAddress",
       "plural": false,
       "selections": [
-        (v0/*: any*/)
+        (v2/*: any*/),
+        (v3/*: any*/),
+        (v0/*: any*/),
+        (v1/*: any*/)
       ],
       "storageKey": null
     }
@@ -88,6 +105,6 @@ return {
 };
 })();
 
-(node as any).hash = "d8207f05d38e3f3df5d6f4d67dcb9c88";
+(node as any).hash = "9a3d54928afd1c36b0a7a9d21ba33f1f";
 
 export default node;
