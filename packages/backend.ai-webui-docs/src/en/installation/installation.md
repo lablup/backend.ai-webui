@@ -4,30 +4,38 @@ navTitle: Installation
 
 # Installation
 
-Backend.AI WebUI can be used in two different forms.
-It can be used as a web service by connecting to a separate web address provided by the admins,
-or as a stand-alone desktop app, Backend.AI Desktop, for Windows, macOS, and Linux.
+You can use the WebUI in your browser, with nothing to install, or as a desktop app. They do almost the same work, but some connections work only in the desktop app, for example [SSH and SFTP](#ssh-sftp-container) on servers that allow them only from the app.
 
-With web-based form of WebUI, users just need the latest versions of web browsers, no need to install platform-dependent desktop applications.
+<a id="supported-browsers"></a>
 
-- Supported browsers: Chrome 123 or later, Edge 123 or later, Safari 17.5 or later, Firefox 125 or later
-- Requirement: Any machine that runs web browser (2 cores, 4 GiB memory)
+## Use it in your browser
 
+Open the address that your administrator gave you. Your browser needs at least this version:
 
-:::note
-When you open the WebUI in a browser older than the supported versions, the loading screen shows a message that the browser is not supported, with the list of supported browsers, and the WebUI does not load. Update the browser or use one of the supported browsers. To use the WebUI in that browser anyway, click **Use anyway** under the message and then **Continue** in the confirmation dialog. Normal behavior is not guaranteed, and the message appears again when you open the WebUI in a new tab (not a duplicated one) or after you log out.
+| Browser | Version |
+|---|---|
+| Chrome | 123 |
+| Edge | 123 |
+| Safari | 17.5 |
+| Firefox | 125 |
 
-Microsoft Internet Explorer is not supported, because it is deprecated and does not support up-to-date browser features.
+In an older browser, a message appears instead of the WebUI. Update the browser. If you cannot, click **Use anyway**, then **Continue**, but parts of the WebUI may not work.
 
-The stand-alone WebUI app ships with its own browser engine, so this check does not apply to it.
-:::
+<a id="install-the-desktop-app"></a>
 
-The stand-alone WebUI app can be downloaded from following link:
-https://github.com/lablup/backend.ai-webui/releases
+## Install the desktop app
 
-Release files are named `backend.ai-desktop-<version>-<os>-<arch>`. Download the file for your operating system.
+1. Get the file. If you can log in with a browser, use [Downloads](#download-the-app) in the user menu. Otherwise take the latest version from the [release page](https://github.com/lablup/backend.ai-webui/releases). If the latest app cannot log in because [your server is older](#unsupported-manager-version), ask your administrator which version fits.
+2. If you use the release page, pick the file for your computer. Its name starts with `backend.ai-desktop`.
 
+   | Operating system | Name contains | File type |
+   |---|---|---|
+   | Windows | `win` | `.zip` |
+   | macOS | `macos` | `.dmg` |
+   | Linux | `linux` | `.deb` or `.zip` |
 
-:::note
-Depending on the security settings of the Operating System, our installer may be recognized as an unsigned executable file. Permission check may be required.
-:::
+   Choose `arm64` for Apple silicon and other ARM processors, and `x64` for Intel and AMD.
+
+3. Open the `.dmg` or `.deb` file and install the app, or unpack the `.zip` file.
+4. Start **Backend.AI Desktop**. Your computer may warn that it does not know the developer. If the file came from one of the two places above, allow it in the security settings of your computer.
+5. If the app asks for a **Login Endpoint**, enter the [address of the server](#api-endpoint). Then [log in](#log-in-to-the-webui).

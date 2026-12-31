@@ -124,7 +124,6 @@ navigation:
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: disclaimer.md
-        - path: references/references.md
   ja:
     - section: はじめに
       items:
@@ -204,7 +203,6 @@ navigation:
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: disclaimer.md
-        - path: references/references.md
   ko:
     - section: 시작하기
       items:
@@ -284,7 +282,6 @@ navigation:
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: disclaimer.md
-        - path: references/references.md
   th:
     - section: เริ่มต้นใช้งาน
       items:
@@ -364,4 +361,3 @@ navigation:
         - path: appendix/appendix.md
         - path: license_agreement/license_agreement.md
         - path: disclaimer.md
-        - path: references/references.md
