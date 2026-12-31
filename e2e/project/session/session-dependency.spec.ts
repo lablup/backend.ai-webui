@@ -3,6 +3,10 @@
 // Sessions are created via globalThis.backendaiclient API, not through the launcher UI,
 // because the session launcher page intentionally has no dependency UI.
 import { createAccountApiContext } from '../../utils/admin-api';
+import {
+  computeSessionBlocker,
+  findInstalledSessionImage,
+} from '../../utils/api/session';
 import { SessionAPIHelper } from '../../utils/classes/session/SessionAPIHelper';
 import { loginAsUser, navigateTo, userInfo } from '../../utils/test-util';
 import {
@@ -10,31 +14,114 @@ import {
   waitForAccountSettingsWrite,
   writeAccountSettingViaApi,
 } from '../../utils/user-settings-util';
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+// Scheduling plus image preparation can keep a fresh session in PREPARED past
+// two minutes on the nightly target, so the RUNNING waits get a wider bound.
+const RUNNING_TIMEOUT = 300000;
+const TERMINATE_TIMEOUT = 120000;
+
+// Two tests change the same account setting of the shared user, so the file
+// runs in one worker (the config is fullyParallel).
+test.describe.configure({ mode: 'default' });
+
+// The session list columns are an account setting of the shared user (ADR 0035).
+const COLUMNS_SETTING = 'table_column_overrides.ComputeSessionListPage';
+
+/**
+ * Terminates the sessions newest first (dependents before what they depend
+ * on), force-terminating (as admin) any that will not go, so a later test or
+ * repeat does not compete with them for the same resources. Throws if a
+ * session is still left after that.
+ */
+async function terminateAll(helper: SessionAPIHelper, names: string[]) {
+  const failures: unknown[] = [];
+  for (const name of [...names].reverse()) {
+    try {
+      await helper.terminate(name, TERMINATE_TIMEOUT);
+    } catch (error) {
+      console.log(`Force-terminating session ${name}:`, error);
+      await helper
+        .forceTerminate(name, TERMINATE_TIMEOUT)
+        .catch((forcedError) => failures.push(forcedError));
+    }
+  }
+  if (failures.length > 0) throw failures[0];
+}
+
+/**
+ * Remembers the shared user's session-list columns and returns a function
+ * that writes them back over the API, so a failed run cannot leave a column
+ * toggled for the next test.
+ */
+async function rememberColumns(): Promise<() => Promise<void>> {
+  const api = await createAccountApiContext(userInfo.user, 'User');
+  let original: unknown;
+  try {
+    original = await readAccountSettingViaApi(api, COLUMNS_SETTING);
+  } catch (error) {
+    await api.dispose();
+    throw error;
+  }
+  return async () => {
+    try {
+      await writeAccountSettingViaApi(api, COLUMNS_SETTING, original);
+    } finally {
+      await api.dispose();
+    }
+  };
+}
+
+/**
+ * Drops settings writes the page still has pending (leaving it flushes them on
+ * pagehide) so none can land after `restore`, then runs `restore`.
+ */
+async function restoreColumnsAfterLeaving(
+  page: Page,
+  restore: () => Promise<void>,
+) {
+  await page
+    .route('**/admin/gql', (route) =>
+      (route.request().postData() ?? '').includes(
+        'useAppConfigMyUpsertMutation',
+      )
+        ? route.abort()
+        : route.fallback(),
+    )
+    .catch(() => undefined);
+  await page.goto('about:blank').catch(() => undefined);
+  await restore();
+}
 
 test.describe(
   'Session Dependency via API',
   { tag: ['@critical', '@session', '@functional', '@requires-session'] },
   () => {
     let createdSessionNames: string[] = [];
+    let restoreColumns: (() => Promise<void>) | undefined;
 
     test.beforeEach(async ({ page, request }) => {
       createdSessionNames = [];
+      const blocker = await computeSessionBlocker();
+      test.skip(!!blocker, `Needs a session that reaches RUNNING: ${blocker}`);
       await loginAsUser(page, request);
     });
 
     test.afterEach(async ({ page }) => {
-      const helper = new SessionAPIHelper(page);
-      for (const name of createdSessionNames) {
-        await helper.terminate(name);
+      const restore = restoreColumns;
+      restoreColumns = undefined;
+      try {
+        // Needs the signed-in page, so it runs before the page is left below.
+        await terminateAll(new SessionAPIHelper(page), createdSessionNames);
+      } finally {
+        if (restore) await restoreColumnsAfterLeaving(page, restore);
       }
     });
 
-    // Not yet run against today's UI; it needs sessions that reach RUNNING.
-    test.fixme('Creates batch + interactive session with dependency, waits for RUNNING, verifies dependency relationships, then terminates', async ({
+    test('Creates batch + interactive session with dependency, waits for RUNNING, verifies dependency relationships, then terminates', async ({
       page,
     }) => {
-      test.setTimeout(600000);
+      test.setTimeout(900000);
       const helper = new SessionAPIHelper(page);
 
       // Navigate to session page first to ensure backendaiclient is ready
@@ -47,13 +134,17 @@ test.describe(
       const batchName = `e2e-dep-batch-${timestamp}`;
       const interactiveName = `e2e-dep-interactive-${timestamp}`;
 
+      const image = await findInstalledSessionImage();
+
       // ── Step 1: Create a batch session (dependency target) ──────────
       // Batch session auto-terminates when startupCommand finishes,
-      // which unblocks the dependent interactive session
+      // which unblocks the dependent interactive session. It runs longer than
+      // the status poll interval (10 s) so the RUNNING step cannot miss it.
       const batchResult = await helper.create({
         sessionName: batchName,
         sessionType: 'batch',
-        startupCommand: 'sleep 10',
+        startupCommand: 'sleep 30',
+        image,
       });
       createdSessionNames.push(batchName);
       console.log(`Batch session created: ${batchResult.sessionId}`);
@@ -63,6 +154,7 @@ test.describe(
         sessionName: interactiveName,
         sessionType: 'interactive',
         dependencies: [batchResult.sessionId],
+        image,
       });
       createdSessionNames.push(interactiveName);
       console.log(
@@ -70,14 +162,14 @@ test.describe(
       );
 
       // ── Step 3: Wait for batch session to reach RUNNING ─────────────
-      await helper.waitForStatus(batchName, ['RUNNING']);
+      await helper.waitForStatus(batchName, ['RUNNING'], RUNNING_TIMEOUT);
 
       // ── Step 4: Wait for batch to auto-terminate ──────────────────
       // Dependent sessions start only after their dependency terminates
       await helper.waitForStatus(batchName, ['TERMINATED'], 120000);
 
       // ── Step 5: Wait for interactive session to reach RUNNING ───────
-      await helper.waitForStatus(interactiveName, ['RUNNING'], 180000);
+      await helper.waitForStatus(interactiveName, ['RUNNING'], RUNNING_TIMEOUT);
 
       // ── Step 6: Verify dependency display in session detail ─────────
       await navigateTo(page, 'session');
@@ -107,6 +199,10 @@ test.describe(
       await expect(interactiveDetail).not.toBeVisible({ timeout: 5000 });
 
       // ── Step 8: Verify Dependencies column in session list ──────────
+      // Toggling the column writes the shared account setting; afterEach
+      // writes the original back over the API even if a step below fails.
+      restoreColumns = await rememberColumns();
+
       const settingButton = page.getByRole('button', {
         name: 'Table Settings',
       });
@@ -117,51 +213,51 @@ test.describe(
       });
       await expect(settingModal).toBeVisible({ timeout: 5000 });
 
+      // SessionNodes always defines the column (hidden by default).
       const depCheckbox = settingModal.getByRole('checkbox', {
         name: /Dependencies/i,
       });
-      const hasDepCheckbox = await depCheckbox
-        .isVisible({ timeout: 3000 })
-        .catch(() => false);
+      await expect(depCheckbox).toBeVisible({ timeout: 5000 });
+      await depCheckbox.check();
+      await settingModal.getByRole('button', { name: 'Apply' }).click();
+      await expect(settingModal).not.toBeVisible({ timeout: 5000 });
 
-      if (hasDepCheckbox) {
-        await depCheckbox.check();
-        await settingModal.getByRole('button', { name: 'Apply' }).click();
-        await expect(settingModal).not.toBeVisible({ timeout: 5000 });
+      const dependenciesHeader = page.getByRole('columnheader', {
+        name: 'Dependencies',
+      });
+      await expect(dependenciesHeader).toBeVisible({ timeout: 5000 });
 
-        const dependenciesHeader = page.getByRole('columnheader', {
-          name: 'Dependencies',
-        });
-        await expect(dependenciesHeader).toBeVisible({ timeout: 5000 });
-
-        // Find column index and verify cell content
-        const headers = page.getByRole('columnheader');
-        const headerCount = await headers.count();
-        let depColIndex = -1;
-        for (let i = 0; i < headerCount; i++) {
-          const text = await headers.nth(i).textContent();
-          if (text?.includes('Dependencies')) {
-            depColIndex = i;
-            break;
-          }
+      // Find column index and verify cell content
+      const headers = page.getByRole('columnheader');
+      const headerCount = await headers.count();
+      let depColIndex = -1;
+      for (let i = 0; i < headerCount; i++) {
+        const text = await headers.nth(i).textContent();
+        if (text?.includes('Dependencies')) {
+          depColIndex = i;
+          break;
         }
-
-        if (depColIndex >= 0) {
-          const depCell = interactiveRow.getByRole('cell').nth(depColIndex);
-          await expect(depCell).toContainText(batchName, { timeout: 5000 });
-        }
-
-        // Revert column setting
-        await settingButton.click();
-        await expect(settingModal).toBeVisible({ timeout: 5000 });
-        await settingModal
-          .getByRole('checkbox', { name: /Dependencies/i })
-          .uncheck();
-        await settingModal.getByRole('button', { name: 'Apply' }).click();
-        await expect(settingModal).not.toBeVisible({ timeout: 5000 });
-      } else {
-        await settingModal.getByRole('button', { name: /Cancel/i }).click();
       }
+      expect(depColIndex).toBeGreaterThanOrEqual(0);
+
+      const depCell = interactiveRow.getByRole('cell').nth(depColIndex);
+      await expect(depCell).toContainText(batchName, { timeout: 5000 });
+
+      // Hide it again and wait for the write, so it lands before the restore.
+      await settingButton.click();
+      await expect(settingModal).toBeVisible({ timeout: 5000 });
+      await settingModal
+        .getByRole('checkbox', { name: /Dependencies/i })
+        .uncheck();
+      const hidden = waitForAccountSettingsWrite(page, (settings) => {
+        const overrides = settings[COLUMNS_SETTING] as
+          Record<string, { hidden?: boolean }> | undefined;
+        return !!overrides && overrides.dependencies?.hidden !== false;
+      });
+      await settingModal.getByRole('button', { name: 'Apply' }).click();
+      await expect(settingModal).not.toBeVisible({ timeout: 5000 });
+      await hidden;
+      await expect(dependenciesHeader).not.toBeVisible();
 
       // ── Step 9: Terminate sessions ──────────────────────────────────
       // afterEach will handle this via API
@@ -177,14 +273,10 @@ test.describe(
     let helper: SessionAPIHelper;
 
     test.beforeEach(async ({ page, request }) => {
-      // The session-detail tests below require a session to reach RUNNING
-      // state, which the current test server cannot satisfy (no available
-      // agents). Mark the whole group as fixme so beforeEach doesn't fail
-      // attempting to create the prerequisite session.
-      test.fixme(
-        true,
-        'Requires an agent with available compute resources (sessions cannot reach RUNNING on current test server).',
-      );
+      // Covers the RUNNING wait below plus the test itself.
+      test.setTimeout(RUNNING_TIMEOUT + 180000);
+      const blocker = await computeSessionBlocker();
+      test.skip(!!blocker, `Needs a session that reaches RUNNING: ${blocker}`);
       await loginAsUser(page, request);
       helper = new SessionAPIHelper(page);
 
@@ -198,21 +290,20 @@ test.describe(
       await helper.create({
         sessionName,
         sessionType: 'interactive',
+        image: await findInstalledSessionImage(),
       });
-      await helper.waitForStatus(sessionName, ['RUNNING']);
+      await helper.waitForStatus(sessionName, ['RUNNING'], RUNNING_TIMEOUT);
     });
 
     test.afterEach(async () => {
       if (helper && sessionName) {
-        await helper.terminate(sessionName).catch(() => {});
+        await terminateAll(helper, [sessionName]);
       }
     });
 
-    test('Session detail drawer renders correctly and can show dependency info', async ({
+    test('Session detail drawer renders correctly and shows no dependency info for a session without dependencies', async ({
       page,
     }) => {
-      // The describe-level beforeEach already applies test.fixme so the
-      // prerequisite session creation does not run on the current test server.
       await navigateTo(page, 'session');
       await expect(
         page.getByRole('button', { name: 'Table Settings' }),
@@ -230,6 +321,15 @@ test.describe(
       await expect(detailDialog.getByText('Cluster Mode')).toBeVisible({
         timeout: 5000,
       });
+
+      // The dependency rows render only when there are dependencies (the
+      // dependent case is covered by the 'Session Dependency via API' test).
+      await expect(
+        detailDialog.getByText('Depends on', { exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        detailDialog.getByText('Depended on by', { exact: true }),
+      ).toHaveCount(0);
     });
   },
 );
@@ -238,8 +338,6 @@ test.describe(
   'Session List - Dependencies Column',
   { tag: ['@regression', '@session', '@functional'] },
   () => {
-    // The columns are an account setting of the shared user (ADR 0035).
-    const COLUMNS_SETTING = 'table_column_overrides.ComputeSessionListPage';
     let restoreColumns: (() => Promise<void>) | undefined;
 
     test.beforeEach(async ({ page, request }) => {
@@ -250,19 +348,7 @@ test.describe(
       if (!restoreColumns) return;
       const restore = restoreColumns;
       restoreColumns = undefined;
-      // Leaving the page flushes pending settings writes (pagehide); drop them
-      // so none can land after the restore.
-      await page
-        .route('**/admin/gql', (route) =>
-          (route.request().postData() ?? '').includes(
-            'useAppConfigMyUpsertMutation',
-          )
-            ? route.abort()
-            : route.fallback(),
-        )
-        .catch(() => undefined);
-      await page.goto('about:blank').catch(() => undefined);
-      await restore();
+      await restoreColumnsAfterLeaving(page, restore);
     });
 
     test('Dependencies column can be enabled via table settings', async ({
@@ -304,18 +390,11 @@ test.describe(
         .filter({ hasText: 'Table Settings' });
       await expect(settingModal).toBeVisible({ timeout: 5000 });
 
+      // SessionNodes always defines the column (hidden by default).
       const dependenciesCheckbox = settingModal.getByRole('checkbox', {
         name: /Dependencies/i,
       });
-      const isCheckboxVisible = await dependenciesCheckbox
-        .isVisible({ timeout: 3000 })
-        .catch(() => false);
-
-      if (!isCheckboxVisible) {
-        await settingModal.getByRole('button', { name: /Cancel/i }).click();
-        test.skip();
-        return;
-      }
+      await expect(dependenciesCheckbox).toBeVisible({ timeout: 5000 });
 
       await dependenciesCheckbox.check();
 

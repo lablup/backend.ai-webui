@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Niezakończone wdrożenia z liczbą żądanych replik równą 0, które nie obsługują żądań. Kolumna „Cykl życia” pokazuje, czy ustawiono 0 ręcznie, czy reguła autoskalowania zmniejszyła liczbę do 0. Wracają do obsługi, gdy żądana liczba replik wynosi co najmniej 1.",
     "Phase": "Faza",
     "PresetMode": "Tryb presetu",
+    "PresetsLoadFailed": "Nie udało się wczytać presetów wdrożenia.",
     "Private": "Prywatne",
     "PrivateDeploymentAlertTitle": "Wdrożenie prywatne - użyj tokenu dostępu, aby uzyskać dostęp do punktu końcowego.",
     "Project": "Projekt",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Krok nie powiódł się",
     "StepProgress": "Krok {{current}}/{{total}}: {{label}}",
     "StepWarning": "Wymagane działanie",
-    "SuccessfullyUpdated": "Pomyślnie zaktualizowano"
+    "SuccessfullyUpdated": "Pomyślnie zaktualizowano",
+    "TaskConnectionLost": "Utracono połączenie podczas śledzenia tego zadania. Może ono nadal być wykonywane."
   },
   "project": {
     "Activate": "Aktywuj",

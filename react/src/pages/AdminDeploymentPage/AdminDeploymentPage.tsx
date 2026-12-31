@@ -26,14 +26,14 @@ import type {
   RuntimeVariantPresetOrderBy,
 } from '../../__generated__/AdminRuntimeVariantPresetQuery.graphql';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
-import {
-  deploymentStatusCategoryFilter,
-  deploymentStatusCategoryOf,
-} from '../../components/DeploymentStatusCategoryControl';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../helper';
 import { useCurrentDomainValue } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useBAISettingUserState } from '../../hooks/useBAISetting';
+import {
+  deploymentStatusCategoryFilter,
+  deploymentStatusCategoryOf,
+} from '../DeploymentListPage/components/DeploymentStatusCategoryControl';
 import AdminDeployment, {
   AdminDeploymentQuery,
   sanitizeDeploymentOrder,

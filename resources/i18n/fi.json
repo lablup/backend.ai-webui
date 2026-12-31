@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Päättymättömät käyttöönotot, joiden haluttu replikamäärä on 0, joten ne eivät käsittele pyyntöjä. Elinkaari-sarake näyttää, asetitko arvon 0 itse vai pienensikö automaattisen skaalauksen sääntö sen. Ne palaavat palvelemaan, kun haluttu replikamäärä on vähintään 1.",
     "Phase": "Vaihe",
     "PresetMode": "Mallitila",
+    "PresetsLoadFailed": "Käyttöönottomalleja ei voitu ladata.",
     "Private": "Yksityinen",
     "PrivateDeploymentAlertTitle": "Yksityinen käyttöönotto - käytä käyttöoikeustunnusta päätepisteen käyttämiseen.",
     "Project": "projekti",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Vaihe epäonnistui",
     "StepProgress": "Vaihe {{current}}/{{total}}: {{label}}",
     "StepWarning": "Toimenpide vaaditaan",
-    "SuccessfullyUpdated": "Päivitetty onnistuneesti"
+    "SuccessfullyUpdated": "Päivitetty onnistuneesti",
+    "TaskConnectionLost": "Yhteys katkesi tehtävän seurannan aikana. Tehtävä voi olla yhä käynnissä."
   },
   "project": {
     "Activate": "Ota käyttöön",

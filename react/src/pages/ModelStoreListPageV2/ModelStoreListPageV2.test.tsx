@@ -45,7 +45,7 @@ vi.mock('../../hooks/useCurrentProject', async (importOriginal) => {
   };
 });
 
-vi.mock('../../components/ModelCardDrawer', () => ({ default: () => null }));
+vi.mock('./components/ModelCardDrawer', () => ({ default: () => null }));
 
 const modelCard = {
   __typename: 'ModelCardV2',
