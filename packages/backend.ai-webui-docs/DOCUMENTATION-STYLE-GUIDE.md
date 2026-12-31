@@ -5,7 +5,7 @@ How the Backend.AI WebUI user manual is written, structured and formatted.
 ## Writing Rules
 
 Each rule is a yes/no question, for the writer before the PR and for the reviewer after it. "No" is a finding.
-The examples come from our manual; "rewrite" marks a line written for this guide. Two things come before every rule:
+The examples come from our manual as it was before its rewrite in December 2026, so many are no longer in it; "rewrite" marks a line written for this guide. Two things come before every rule:
 
 - **Facts first.** Never drop a condition, a limit or a name to make a sentence smoother.
 - **Write for the reader who has a task.** They may not know the terms: explain one at its first use, or link to it.
@@ -61,12 +61,12 @@ Remove the phrase, then read the sentence again. If nothing is left, the sentenc
 
 | | Phrases |
 |---|---|
-| en | please; please note that; note that; simply, easily, just, conveniently; let's; in this section, this document will cover; as shown below, as follows; in order to; allows you to, allows users to, enables you to, enables users to, lets you; provides a feature that; various, a variety of, and so on; for more information, please refer to; by using this feature, this way; desired; utilize, leverage; powerful, flexible, seamless, robust; currently, at this time |
-| ko | 알아보겠습니다, 살펴보겠습니다, 해 보겠습니다; 이를 위해, 이처럼, 이렇게; 통해; 에 의해; 에 대한, 에 대해; 수행합니다, 수행할 수, 진행합니다, 진행할 수; 기능을 제공합니다; 할 수 있도록 지원합니다; 해당 (→ 이, 그, or the name); 다양한, 유연한, 손쉽게, 효율적으로; 가지고 있습니다; 되어집니다; 사용자들; 원하는; 하십시오; 자세한 내용은 … 섹션을 참고하세요 (→ a link in its own words) |
-| ja | することができます; を通じて, を通して; することにより; 〜を行います (→ the verb); 〜に対して, 〜に関して; 様々な, 多様な; 便利に, 簡単に, 柔軟な; この目的のために; 見ていきます, 学びましょう, しましょう; あなた; かもしれません; 機能を提供します; 詳細については…を参照してください (→ a link in its own words) |
-| th | คุณสามารถ; ทำการ; ดำเนินการ (before a verb); โดยการ; ในการ (→ เพื่อ, or nothing); มีความ + adjective; ถูก (neutral passive); เพื่อให้แน่ใจว่า, เพื่อให้มั่นใจว่า; สำหรับวัตถุประสงค์นี้; มาเรียนรู้; ไม่ว่าจะเป็น; นอกจากนี้; หลากหลาย, ยืดหยุ่น, อย่างง่ายดาย; กรุณา, โปรด (keep in warnings) |
+| en | please; please note that; note that; simply; easily; just; conveniently; let's; in this section; this document will cover; as shown below; as follows; in order to; allows you to; allows users to; enables you to; enables users to; lets you; provides a feature that; various; a variety of; and so on; for more information, please refer to; by using this feature; this way; desired; utilize; leverage; powerful; flexible; seamless; robust; currently; at this time |
+| ko | 알아보겠습니다; 살펴보겠습니다; 해 보겠습니다; 이를 위해; 이처럼; 이렇게; 통해; 에 의해; 에 대한; 에 대해; 수행합니다; 수행할 수; 진행합니다; 진행할 수; 기능을 제공합니다; 할 수 있도록 지원합니다; 해당 (→ 이, 그, or the name); 다양한; 유연한; 손쉽게; 효율적으로; 가지고 있습니다; 되어집니다; 사용자들; 원하는; 하십시오; 자세한 내용은 … 섹션을 참고하세요 (→ a link in its own words) |
+| ja | することができます; を通じて; を通して; することにより; 〜を行います (→ the verb); 〜に対して; 〜に関して; 様々な; 多様な; 便利に; 簡単に; 柔軟な; この目的のために; 見ていきます; 学びましょう; しましょう; あなた; かもしれません; 機能を提供します; 詳細については…を参照してください (→ a link in its own words) |
+| th | คุณสามารถ; ทำการ; ดำเนินการ (before a verb); โดยการ; ในการ (→ เพื่อ, or nothing); มีความ (+ adjective); ถูก (neutral passive); เพื่อให้แน่ใจว่า; เพื่อให้มั่นใจว่า; สำหรับวัตถุประสงค์นี้; มาเรียนรู้; ไม่ว่าจะเป็น; นอกจากนี้; หลากหลาย; ยืดหยุ่น; อย่างง่ายดาย; กรุณา; โปรด (keep in warnings) |
 
-`pnpm --filter backend.ai-webui-docs run report:prose [file…]` lists these phrases and the English sentences of more than 30 words, by default in the pages your branch changed. It is a report and never fails: a hit is a line to read again. It reads the phrases from this table.
+`pnpm --filter backend.ai-webui-docs run report:prose [file…]` lists these phrases and the English sentences of more than 30 words, by default in the pages your branch changed. It is a report and never fails: a hit is a line to read again. It reads the phrases from this table: `;` separates two phrases, `…` stands for any words in the same sentence, and what is in parentheses is a hint.
 
 ## Page Patterns
 
@@ -148,7 +148,7 @@ When only part of a page is for administrators, put it in a section of its own a
 | H3 `###` | Subsections under H2 | `### Manage SSH keypairs` |
 
 - Use sentence case (rule 13). A heading in the old Title Case changes when its page is rewritten
-- When you reword a heading, keep its published address. The site builds it from the page and the heading, in each language: `## Create storage folder` in `vfolder.md` is `vfolder.html#vfolder-create-storage-folder`. Put that address in front of the new heading as `<a id="vfolder-create-storage-folder"></a>`. Links in the manual use the short id: leave an `<a id>` that is already there, and if there is none, add `<a id="create-storage-folder"></a>` as well (see [HTML Anchors](#html-anchors-for-non-heading-targets))
+- Old addresses of pages and headings keep working ([ADR 0073](../../docs/adr/0073-forwards-from-old-manual-addresses.md)). When you reword or move a heading, keep the `<a id>` in front of it and move it along. If it has none, add one with an English id. Then run `pnpm run check:addresses`: for each old address that leads nowhere it prints a line for `src/moved.yaml`. Replace `<new page>.md` in it with the page and the section, for example `vfolder.md#old-id: folder_transfer.md#new-id`. One line serves all four languages. Do not add a second `<a id>` only to keep an old address
 - Always leave a blank line before and after headings
 - Never skip heading levels (e.g., H1 directly to H3)
 
@@ -159,17 +159,17 @@ page H1 serve different purposes and MAY differ **by design, never by
 accident**:
 
 - **Sidebar label** — a short navigation label: ≤ 3 words / ~24 chars for
-  English, ~12 chars for CJK. Example: `SFTP to Container`.
+  English, ~12 chars for CJK. Example: `Mount Storage Folders`.
 - **H1** — the full descriptive title. Example:
-  `SSH/SFTP Connection to a Compute Session`.
+  `Mount storage folders in a session`.
 - The label lives at the top of the page file:
 
   ```markdown
   ---
-  navTitle: SFTP to Container
+  navTitle: Mount Storage Folders
   ---
 
-  # SSH/SFTP Connection to a Compute Session
+  # Mount storage folders in a session
   ```
 
   When `navTitle` is omitted, the H1 is used as-is. (A `title:` on the
@@ -181,8 +181,8 @@ accident**:
 - Enforced by `pnpm run check:nav-titles`
   (`scripts/check-nav-titles.mjs`, runs in CI via `docs-checks.yml`).
   Intentional exceptions go in that script's `ALLOWLIST` with a comment.
-- When renaming a page H1, revisit the same file's `navTitle` (and the
-  language's `index.md` table of contents) in the same change.
+- When renaming a page H1, revisit the same file's `navTitle` in the same
+  change.
 
 ## Formatting Elements
 
@@ -425,7 +425,7 @@ In translated documents, heading anchors are auto-generated from the translated 
 Rules:
 - Place `<a id="..."></a>` on its own line **before** the target content
 - Leave a blank line between the anchor tag and the content
-- Anchor IDs must always be in English, even in translated documents. The one exception is the old address of a reworded heading, which stays in the language of its page
+- Anchor IDs must always be in English, even in translated documents
 - Only translate the display text in cross-reference links, never the anchor
 
 ### Code Blocks

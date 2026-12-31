@@ -49,7 +49,8 @@ is in `AGENTS.md` (Terminology Precedence).
 
 - Write English (`en/`) first, then keep all four language versions structurally identical.
   Do not skip a language or leave untranslated English in a non-English file.
-- Images are shared across languages (same filenames).
+- An image has the same filename in every language, but each `src/{lang}/images/` holds its own
+  capture in that language.
 - A new page needs navigation entries in `book.config.yaml` for all languages.
 - Korean: 합니다체 throughout, and a period after every sentence ending in a formal ending
   (`클릭합니다.`, `목록에 나타납니다.`).

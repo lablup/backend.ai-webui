@@ -80,7 +80,7 @@ Write the documentation following these rules:
 Follow "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md`: every rule is a yes/no question, and every answer must be yes. Pick the page pattern (task, concept, reference, administration) from "Page Patterns" in the same file before you write, and use its skeleton. Do not mix patterns inside a section.
 
 - **UI names** are bold and spelled as in `resources/i18n/{lang}.json`; code font is only for what the reader types or reads as code.
-- **Headings** are in sentence case. When you reword one, keep its published address in front of it as `<a id="…"></a>` ("Heading Rules" in the style guide).
+- **Headings** are in sentence case. When you reword or move one, keep the `<a id>` in front of it, run `pnpm --filter backend.ai-webui-docs run check:addresses` and put the lines it prints into `src/moved.yaml` ("Heading Rules" in the style guide).
 - **Terms** come from `TERMINOLOGY.md` (compute session, storage folder, vfolder, resource group, keypair, etc.).
 - **Fields** of a dialog are described only when the name does not tell the reader what to enter or what follows from the choice.
 - **Pictures** only where they help the reader find or recognize something, at most one per dialog.

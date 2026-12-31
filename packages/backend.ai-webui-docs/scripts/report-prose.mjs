@@ -21,7 +21,7 @@ const MAX_WORDS = 30;
 // 지원하는 is "that supports".
 const WHOLE = { ถูก: "ถูก(?!ต้อง)", 원하는: "(?<!지)원하는" };
 
-/** `{ en: [...], ko: [...], … }` from the guide's table; hints in parentheses are dropped. */
+/** `{ en: [...], ko: [...], … }` from the guide's table: `;` separates phrases, hints in parentheses are dropped. */
 export function readPhrases(guide) {
   return Object.fromEntries(
     LANGS.map((lang) => {
@@ -29,7 +29,7 @@ export function readPhrases(guide) {
       if (!row) throw new Error(`no "${lang}" row in "Phrases to Delete"`);
       const phrases = row[1]
         .replace(/\([^)]*\)/g, "")
-        .split(/[;,…+]/)
+        .split(";")
         .map((p) => p.replace("〜", "").trim())
         .filter((p) => p.length > 1);
       return [lang, phrases];
@@ -40,9 +40,10 @@ export function readPhrases(guide) {
 /** Hits of one page: `{ line, text }`, code blocks skipped. */
 export function reportPage(markdown, lang, phrases) {
   const patterns = phrases.map((phrase) => {
-    // A phrase may be split over two lines.
+    // A phrase may be split over two lines; "…" is any words up to the end of the sentence.
     const escaped = phrase
       .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .replace(/\s*…\s*/g, "(?:(?!。|[.!?]\\s)[^])*?")
       .replace(/\s+/g, "\\s+");
     const source =
       lang === "en" ? `\\b${escaped}\\b` : (WHOLE[phrase] ?? escaped);

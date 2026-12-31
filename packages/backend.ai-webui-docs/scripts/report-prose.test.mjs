@@ -27,6 +27,41 @@ test("the real guide has phrases for every language, without the hints", () => {
   }
 });
 
+test("a comma does not split a phrase, and no hint is left over", () => {
+  assert.ok(phrases.en.includes("for more information, please refer to"));
+  assert.ok(!phrases.en.includes("please refer to"));
+  assert.ok(phrases.th.includes("มีความ"));
+  assert.ok(!phrases.th.includes("adjective"));
+  // A comma between two phrases would join them into one that never matches.
+  const commas = Object.values(phrases)
+    .flat()
+    .filter((p) => p.includes(","));
+  assert.deepEqual(commas, ["for more information, please refer to"]);
+});
+
+test("an ellipsis in a phrase stands for words of the same sentence", () => {
+  const ko = "자세한 내용은 … 섹션을 참고하세요";
+  assert.deepEqual(
+    texts(
+      "자세한 내용은 Backend.AI의\n[폴더](#folder) 섹션을 참고하세요.",
+      "ko",
+    ),
+    [`1: ${ko}`],
+  );
+  assert.deepEqual(
+    texts("자세한 내용은 아래에 있습니다. 이 섹션을 참고하세요.", "ko"),
+    [],
+  );
+  assert.deepEqual(
+    texts("詳細については[フォルダ](#folder)を参照してください。", "ja"),
+    ["1: 詳細については…を参照してください"],
+  );
+  assert.deepEqual(
+    texts("詳細については後述します。表を参照してください。", "ja"),
+    [],
+  );
+});
+
 test("reports the line of a phrase, whole words only in English", () => {
   assert.deepEqual(texts("Adjust it.\nJust click.", "en"), ["2: just"]);
   assert.deepEqual(texts("삭제를 수행합니다.", "ko"), ["1: 수행합니다"]);
