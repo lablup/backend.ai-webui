@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e125d87fafaa160e0f21f516ccd654eb>>
+ * @generated SignedSource<<d0588a7a7add37c33a6e2e98899ded5c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -21,6 +21,7 @@ export type AppAddressActionsQuery$variables = {
 export type AppAddressActionsQuery$data = {
   readonly deployment: {
     readonly desiredState: DeploymentDesiredState;
+    readonly projectId: string;
     readonly state: DeploymentState;
   } | null | undefined;
   readonly ingressGatewayGroup: {
@@ -71,17 +72,24 @@ v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "state",
+  "name": "projectId",
   "storageKey": null
 },
 v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
-  "name": "desiredState",
+  "name": "state",
   "storageKey": null
 },
 v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "desiredState",
+  "storageKey": null
+},
+v8 = {
   "alias": null,
   "args": [
     {
@@ -144,7 +152,7 @@ v7 = {
   ],
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -193,13 +201,14 @@ return {
           "plural": false,
           "selections": [
             (v5/*: any*/),
-            (v6/*: any*/)
+            (v6/*: any*/),
+            (v7/*: any*/)
           ],
           "storageKey": null
         },
         "to": "NULL"
       },
-      (v7/*: any*/)
+      (v8/*: any*/)
     ],
     "type": "Query",
     "abstractKey": null
@@ -236,7 +245,7 @@ return {
             "name": "httpsPorts",
             "storageKey": null
           },
-          (v8/*: any*/)
+          (v9/*: any*/)
         ],
         "storageKey": null
       },
@@ -250,24 +259,25 @@ return {
         "selections": [
           (v5/*: any*/),
           (v6/*: any*/),
-          (v8/*: any*/)
+          (v7/*: any*/),
+          (v9/*: any*/)
         ],
         "storageKey": null
       },
-      (v7/*: any*/)
+      (v8/*: any*/)
     ]
   },
   "params": {
-    "cacheID": "1b6f3acefa20243d992568adba47cd54",
+    "cacheID": "02afc19b8d75a55da3692c3d3942b817",
     "id": null,
     "metadata": {},
     "name": "AppAddressActionsQuery",
     "operationKind": "query",
-    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $ingressId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
+    "text": "query AppAddressActionsQuery(\n  $entityId: UUID!\n  $ingressId: UUID!\n  $groupId: UUID!\n) {\n  ingressGatewayGroup(id: $groupId) {\n    ...AppAddressSettingModal_group\n    id\n  }\n  deployment(id: $entityId) {\n    projectId\n    state\n    desiredState\n    id\n  }\n  myHeldPermissions(input: {items: [{scopeType: \"ingress\", scopeId: $ingressId, entityType: \"ingress\"}]}) {\n    items {\n      permissions\n    }\n  }\n}\n\nfragment AppAddressSettingModal_group on IngressGatewayGroup {\n  wildcardDomain\n  httpsPorts\n}\n"
   }
 };
 })();
 
-(node as any).hash = "6bc665b76cc99aedc2ce665af4578661";
+(node as any).hash = "9e44a05f6f6b318c6ef0dbc07c7775e3";
 
 export default node;

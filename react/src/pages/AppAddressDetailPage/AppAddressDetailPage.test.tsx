@@ -28,6 +28,7 @@ import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockE
 const ADDRESS_ID = '00000000-0000-0000-0000-000000000001';
 const DEPLOYMENT_ID = '00000000-0000-0000-0000-000000000002';
 const INGRESS_ID = '00000000-0000-0000-0000-000000000003';
+const PROJECT_ID = '00000000-0000-0000-0000-000000000006';
 const MY_ID = '00000000-0000-0000-0000-000000000004';
 const OTHER_ID = '00000000-0000-0000-0000-000000000005';
 const TOKENS = [
@@ -79,6 +80,8 @@ interface PageState {
   isMissing?: boolean;
   httpsPorts?: number[];
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
+  failureReason?: string | null;
+  deploymentState?: 'READY' | 'STOPPED';
   permissions?: string[];
   tokens?: Array<{
     fieldId: string;
@@ -129,6 +132,8 @@ const renderPage = async (
     httpsPorts: [443, 10000, 10001],
     purpose: 'AUTHENTICATED',
     permissions: ['READ', 'UPDATE'],
+    failureReason: null,
+    deploymentState: 'READY',
     tokens: TOKENS,
     tokenCount: undefined as number | undefined,
     isTokenReadRefused: false,
@@ -161,7 +166,7 @@ const renderPage = async (
             port: 443,
             url: state.url,
             state: state.state,
-            failureReason: null,
+            failureReason: state.failureReason,
           }),
         });
   const resolveDetail = (operation: OperationDescriptor) => {
@@ -174,7 +179,8 @@ const renderPage = async (
       }),
       Deployment: () => ({
         name: 'qwen3',
-        state: 'READY',
+        projectId: PROJECT_ID,
+        state: state.deploymentState,
         desiredState: 'ACTIVE',
       }),
       Session: () => ({ name: 'notebook' }),
@@ -303,6 +309,11 @@ const submitName = async (
 };
 
 describe('AppAddressDetailPage', () => {
+  beforeEach(() => {
+    // jsdom has no scrollIntoView; the group select scrolls its highlighted row.
+    Element.prototype.scrollIntoView = vi.fn();
+  });
+
   it('shows the address and its target', async () => {
     await renderPage();
 
@@ -559,6 +570,9 @@ describe('AppAddressDetailPage', () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /appAddress.Release/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /appAddress\.Move/ }),
     ).not.toBeInTheDocument();
   });
 
@@ -1339,5 +1353,198 @@ describe('AppAddressDetailPage', () => {
       expect(screen.getByText('secret-token')).toBeInTheDocument();
     },
     15000,
+  );
+
+  const group = (entityId: string, name: string, purpose: string) => ({
+    id: `node-${entityId}`,
+    entityId,
+    name,
+    purpose,
+    network: 'EXTERNAL',
+    wildcardDomain: `${name}.example.com`,
+    httpsPorts: [10000],
+  });
+  const GROUPS = {
+    data: {
+      project: {
+        id: 'project-node-id',
+        usableIngressGatewayGroups: {
+          totalCount: 2,
+          items: [
+            group(ADDRESS_ID, 'default-auth', 'AUTHENTICATED'),
+            group('group-new', 'partner-auth', 'AUTHENTICATED'),
+          ],
+        },
+      },
+    },
+  };
+
+  const openMoveDialog = async (
+    state: PageState = {},
+    groups: object = GROUPS,
+  ) => {
+    const user = userEvent.setup();
+    const page = await renderPage(state);
+    const dialog = await openDialog(user, /appAddress\.Move/);
+    await resolvePending(
+      page.environment,
+      'IngressGatewayGroupSelectQuery',
+      (operation) => {
+        expect(operation.request.variables.projectId).toBe(PROJECT_ID);
+        return groups as ReturnType<typeof MockPayloadGenerator.generate>;
+      },
+    );
+    const choose = async (name: RegExp) => {
+      await user.click(
+        await dialog.findByRole('combobox', {
+          name: /ingressGatewayGroup\.IngressGatewayGroup/,
+        }),
+      );
+      await user.click(await screen.findByRole('option', { name }));
+    };
+    const submit = () =>
+      user.click(dialog.getByRole('button', { name: 'appAddress.Move' }));
+    return { user, page, dialog, choose, submit };
+  };
+
+  const MOVE = 'AppAddressMoveModalMutation';
+
+  it('moves the address to the chosen group and reads it again', async () => {
+    const { page, dialog, choose, submit } = await openMoveDialog();
+    expect(
+      dialog.getByText(
+        'default-auth, ingressGatewayGroup.Authenticated, ingressGatewayGroup.External',
+        // The list offers the current group too.
+        { ignore: '[role="option"] *' },
+      ),
+    ).toBeInTheDocument();
+    await choose(/partner-auth/);
+    expect(
+      dialog.getByText('https://qwen3-chat.partner-auth.example.com'),
+    ).toBeInTheDocument();
+    expect(
+      dialog.queryByText(/appAddress\.SignInNeededAfterMove/),
+    ).not.toBeInTheDocument();
+    await submit();
+
+    const mutation = await findMutation(page.environment, MOVE);
+    expect(mutation.request.variables).toEqual({
+      id: expect.any(String),
+      input: {
+        ingressGatewayGroupId: 'group-new',
+        subdomain: 'qwen3-chat',
+        port: 443,
+      },
+    });
+    await act(async () => {
+      page.environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await resolvePending(
+      page.environment,
+      'AppAddressDetailPageQuery',
+      page.resolvePage,
+    );
+  });
+
+  it.each([
+    ['ingressGatewayGroupId', 'appAddress.GroupInUse'],
+    ['subdomain', 'appAddress.NameInUse'],
+    ['port', 'appAddress.PortInUse'],
+    [null, 'refused by the server'],
+  ])('keeps the move dialog when %s is refused', async (field, reason) => {
+    const { page, dialog, choose, submit } = await openMoveDialog();
+    await choose(/partner-auth/);
+    await submit();
+    const mutation = await findMutation(page.environment, MOVE);
+    await act(async () => {
+      page.environment.mock.resolve(mutation, {
+        data: null,
+        errors: [
+          {
+            message: 'refused by the server',
+            extensions: field
+              ? { errors: [{ field, rule: 'in_use' }] }
+              : undefined,
+          },
+        ],
+      } as never);
+    });
+
+    // A reason at no field is a message outside the dialog.
+    expect(
+      await (field ? dialog : screen).findByText(new RegExp(reason)),
+    ).toBeInTheDocument();
+    expect(
+      dialog.getByRole('textbox', { name: 'appAddress.AddressName' }),
+    ).toHaveValue('qwen3-chat');
+  });
+
+  it('does not send the group the address is in', async () => {
+    const { page, dialog, choose, submit } = await openMoveDialog();
+    await choose(/default-auth/);
+    await submit();
+
+    expect(await dialog.findByText('appAddress.SameGroup')).toBeInTheDocument();
+    expect(
+      page.environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name),
+    ).not.toContain(MOVE);
+  });
+
+  it('says a public address will need a sign-in after the move', async () => {
+    const { dialog, choose } = await openMoveDialog({ purpose: 'PUBLIC' });
+    await choose(/partner-auth/);
+
+    expect(
+      dialog.getByText(/appAddress\.SignInNeededAfterMove/),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the page when the groups are refused', async () => {
+    const { dialog } = await openMoveDialog(
+      {},
+      {
+        data: { project: null },
+        errors: [{ message: 'denied', path: ['project'] }],
+      },
+    );
+
+    expect(
+      await dialog.findByText('appAddress.GroupsUnreadable'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent(
+      'qwen3-chat',
+    );
+  });
+
+  it.each([
+    ['of a releasing address', { state: 'RELEASING' as const }],
+    ['of a stopped deployment', { deploymentState: 'STOPPED' as const }],
+    ['without reading the deployment', { isDeploymentReadable: false }],
+  ])('does not move the address %s', async (_case, state) => {
+    await renderPage(state);
+
+    expect(
+      await screen.findByRole('button', { name: /appAddress\.Move/ }),
+    ).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it.each([
+    ['https://qwen3-chat.apps.example.com', true],
+    [null, false],
+  ])(
+    'says the previous address stays for a failed address with URL %s: %s',
+    async (url, isKept) => {
+      await renderPage({ state: 'FAILED', url, failureReason: 'no route' });
+
+      expect(await screen.findByText('no route')).toBeInTheDocument();
+      expect(!!screen.queryByText('appAddress.PreviousAddressKept')).toBe(
+        isKept,
+      );
+    },
   );
 });

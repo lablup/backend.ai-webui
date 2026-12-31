@@ -78,6 +78,15 @@ test.fixme(
 );
 
 test.fixme(
+  'User can move an app address to another ingress gateway group',
+  {
+    tag: ['@scenario', '@sc:app-address.move'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
+
+test.fixme(
   'User can release an app address',
   {
     tag: ['@scenario', '@sc:app-address.release'],

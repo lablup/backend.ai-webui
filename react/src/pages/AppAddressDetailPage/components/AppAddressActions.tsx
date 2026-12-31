@@ -6,6 +6,7 @@ import type { AppAddressActionsQuery } from '../../../__generated__/AppAddressAc
 import type { AppAddressActions_frontend$key } from '../../../__generated__/AppAddressActions_frontend.graphql';
 import { isDeploymentTerminationRequested } from '../../../helper/deploymentStatusCategory';
 import { useProjectPath } from '../../../hooks/useRouteScope';
+import AppAddressMoveModal from './AppAddressMoveModal';
 import AppAddressReleaseModal from './AppAddressReleaseModal';
 import AppAddressSettingModal from './AppAddressSettingModal';
 import {
@@ -15,7 +16,8 @@ import {
   isDeploymentInStoppedCategory,
   useToggle,
 } from 'backend.ai-ui';
-import { PencilIcon, Trash2 } from 'lucide-react';
+import { ArrowLeftRightIcon, PencilIcon, Trash2 } from 'lucide-react';
+import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 
@@ -36,6 +38,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
   const { t } = useTranslation();
   const buildProjectPath = useProjectPath();
   const [isEditing, { toggle: toggleEdit }] = useToggle(false);
+  const [isMoving, { toggle: toggleMove }] = useToggle(false);
   const [isReleasing, { toggle: toggleRelease }] = useToggle(false);
 
   const frontend = useFragment(
@@ -46,11 +49,14 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
         ingressGatewayGroupId
         state
         ...AppAddressSettingModal_frontend
+        ...AppAddressMoveModal_frontend
         ...AppAddressReleaseModal_frontend
       }
     `,
     frontendFrgmt,
   );
+  // Deferred, so that reading a new group hides no button.
+  const groupId = useDeferredValue(frontend.ingressGatewayGroupId);
 
   const { ingressGatewayGroup, deployment, myHeldPermissions } =
     useLazyLoadQuery<AppAddressActionsQuery>(
@@ -64,6 +70,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
             ...AppAddressSettingModal_group
           }
           deployment(id: $entityId) @catch(to: NULL) {
+            projectId
             state
             desiredState
           }
@@ -88,7 +95,7 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
       {
         entityId: frontend.entityId,
         ingressId: frontend.ingressId,
-        groupId: frontend.ingressGatewayGroupId,
+        groupId,
       },
       { fetchPolicy: 'store-and-network' },
     );
@@ -112,6 +119,15 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
         >
           {t('button.Edit')}
         </BAIButton>
+        {/* The groups to offer are those of the deployment's project. */}
+        <BAIButton
+          icon={<ArrowLeftRightIcon />}
+          disabled={isLocked || !deployment}
+          title={deployment ? undefined : t('appAddress.MoveNeedsDeployment')}
+          onClick={toggleMove}
+        >
+          {t('appAddress.Move')}
+        </BAIButton>
         <BAIButton
           danger
           icon={<Trash2 />}
@@ -132,6 +148,19 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
           }}
         />
       </BAIUnmountAfterClose>
+      {deployment ? (
+        <BAIUnmountAfterClose>
+          <AppAddressMoveModal
+            open={isMoving}
+            frontendFrgmt={frontend}
+            projectId={deployment.projectId}
+            onRequestClose={(success) => {
+              toggleMove();
+              if (success) onUpdated();
+            }}
+          />
+        </BAIUnmountAfterClose>
+      ) : null}
       <BAIUnmountAfterClose>
         <AppAddressReleaseModal
           open={isReleasing}

@@ -74,6 +74,14 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
           title={t('appAddress.PreviousAddressNotice')}
         />
       ) : null}
+      {/* A failed change leaves the address that was there. */}
+      {frontend.state === 'FAILED' && frontend.url ? (
+        <BAIAlert
+          type="warning"
+          showIcon
+          title={t('appAddress.PreviousAddressKept')}
+        />
+      ) : null}
       {frontend.url ? (
         <BAIText copyable={{ text: frontend.url }}>
           <Link href={frontend.url} isExternalLink>

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b3a096fcfdf695f9d5ec606b3e3584ac>>
+ * @generated SignedSource<<aaee91d24a4514521753c99c1423fd1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,7 +16,7 @@ export type AppAddressActions_frontend$data = {
   readonly ingressGatewayGroupId: string;
   readonly ingressId: string;
   readonly state: IngressFrontendState;
-  readonly " $fragmentSpreads": FragmentRefs<"AppAddressReleaseModal_frontend" | "AppAddressSettingModal_frontend">;
+  readonly " $fragmentSpreads": FragmentRefs<"AppAddressMoveModal_frontend" | "AppAddressReleaseModal_frontend" | "AppAddressSettingModal_frontend">;
   readonly " $fragmentType": "AppAddressActions_frontend";
 };
 export type AppAddressActions_frontend$key = {
@@ -66,6 +66,11 @@ const node: ReaderFragment = {
     {
       "args": null,
       "kind": "FragmentSpread",
+      "name": "AppAddressMoveModal_frontend"
+    },
+    {
+      "args": null,
+      "kind": "FragmentSpread",
       "name": "AppAddressReleaseModal_frontend"
     }
   ],
@@ -73,6 +78,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "070bb87ef459de3dc36c8f253ad06683";
+(node as any).hash = "a42229800fcb1158577e1252f3412622";
 
 export default node;
