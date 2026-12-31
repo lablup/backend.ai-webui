@@ -9,6 +9,7 @@ import * as upstreamFontkit from 'fontkit';
 import type { PdfTheme } from './theme.js';
 import { defaultTheme } from './theme.js';
 import type { ResolvedDocConfig } from './config.js';
+import { restoreOutlineTitles, type OutlineHeading } from './pdf-outline.js';
 
 /** The fontkit shape pdf-lib's `registerFontkit` expects (a `.create()` factory). */
 type PdfLibFontkit = Parameters<PDFDocument['registerFontkit']>[0];
@@ -546,10 +547,11 @@ async function getAllSections(
       if (!id || !text) return;
       const tag = el.tagName.toLowerCase();
       if (tag === 'h1') {
-        // H1 text: "N. Title" → transform to "Chapter N — Title"
-        const match = text.match(/^(\d+)\.\s*(.+)$/);
-        if (match) {
-          sections.push({ anchorId: id, label: `Chapter ${match[1]}  \u2014  ${match[2]}` });
+        const num = el.matches('.chapter-title-text')
+          ? el.closest('.chapter')?.getAttribute('data-chapter-num')
+          : null;
+        if (num) {
+          sections.push({ anchorId: id, label: `Chapter ${num}  \u2014  ${text}` });
         } else {
           sections.push({ anchorId: id, label: text });
         }
@@ -560,6 +562,21 @@ async function getAllSections(
     });
     return sections;
   });
+}
+
+/** Every heading in document order, as the PDF bookmarks should show it. */
+async function getOutlineHeadings(
+  page: import('playwright').Page,
+): Promise<OutlineHeading[]> {
+  return page.evaluate(() =>
+    Array.from(document.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6')).map((el) => {
+      const text = el.innerText.replace(/\s+/g, ' ').trim();
+      const num = el.matches('.chapter-title-text')
+        ? el.closest('.chapter')?.getAttribute('data-chapter-num')
+        : null;
+      return { text, label: num ? `${num}. ${text}` : text };
+    }),
+  );
 }
 
 /**
@@ -771,6 +788,7 @@ export async function renderPdf(options: RenderOptions): Promise<void> {
   let pdfBuffer: Buffer;
   let chapterInfoList: ChapterInfo[] = [];
   let sectionList: SectionInfo[] = [];
+  let outlineHeadings: OutlineHeading[] = [];
   let page: Awaited<ReturnType<Browser['newPage']>> | undefined;
   try {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bai-docs-'));
@@ -802,6 +820,7 @@ export async function renderPdf(options: RenderOptions): Promise<void> {
     // Extract chapter info (for backward compat) and all H1/H2 sections
     chapterInfoList = await getChapterInfo(page);
     sectionList = await getAllSections(page);
+    outlineHeadings = await getOutlineHeadings(page);
     console.log(`  Found ${sectionList.length} sections (H1+H2)`);
 
     // Collect all anchor IDs we need to resolve: TOC targets + section anchors
@@ -928,6 +947,8 @@ export async function renderPdf(options: RenderOptions): Promise<void> {
     sections: sectionList,
     firstChapterPage,
   });
+
+  restoreOutlineTitles(pdfDoc, outlineHeadings);
 
   const finalBytes = await pdfDoc.save();
   fs.writeFileSync(options.outputPath, finalBytes);

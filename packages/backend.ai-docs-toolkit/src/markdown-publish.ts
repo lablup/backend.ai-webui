@@ -186,18 +186,24 @@ export function rewriteMarkdownForPublish(
 
 /**
  * Resolve an anchor to the page that owns it, mirroring the HTML build's
- * `rewriteCrossPageLinks`: an anchor present on the current page stays local,
- * otherwise an explicit `<a id>` wins over a heading. Unknown anchors stay.
+ * `rewriteCrossPageLinks`: an `<a id>` of the current page stays local, then an
+ * `<a id>` of another page wins over any heading, and a heading of the current
+ * page over one elsewhere. Unknown anchors stay. `ownIds` are the ids in the
+ * current page's HTML; the registry holds an `<a id>` two pages repeat only once.
  */
 export function anchorPageResolver(
   registry: AnchorRegistry,
   currentSlug: string,
+  ownIds: ReadonlySet<string> = new Set(),
 ): (anchorId: string) => string | undefined {
   return (anchorId) => {
     const entries = registry.anchors.get(anchorId);
     if (!entries || entries.length === 0) return undefined;
-    if (entries.some((e) => e.chapterSlug === currentSlug)) return undefined;
-    return (entries.find((e) => e.source === "explicit") ?? entries[0])
-      .chapterSlug;
+    const here = entries.filter((e) => e.chapterSlug === currentSlug);
+    if (here.some((e) => e.source === "explicit" || ownIds.has(anchorId)))
+      return undefined;
+    const explicit = entries.find((e) => e.source === "explicit");
+    if (here.length > 0) return explicit?.chapterSlug;
+    return (explicit ?? entries[0]).chapterSlug;
   };
 }
