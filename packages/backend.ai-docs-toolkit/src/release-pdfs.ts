@@ -24,26 +24,26 @@ interface PdfLabels {
 const PDF_LABELS: Record<string, PdfLabels> = {
   en: {
     menu: "Download PDF",
-    full: "Standard ({size} MB)",
-    small: "Light ({size} MB)",
+    full: "Download standard PDF ({size} MB)",
+    small: "Download light PDF ({size} MB)",
     smallNote: "With lower image quality",
   },
   ko: {
-    menu: "PDF 내려받기",
-    full: "기본 ({size}MB)",
-    small: "경량 ({size}MB)",
+    menu: "PDF 다운로드",
+    full: "기본 PDF({size}MB) 다운로드",
+    small: "경량 PDF({size}MB) 다운로드",
     smallNote: "그림 화질을 낮춘 버전입니다",
   },
   ja: {
     menu: "PDFをダウンロード",
-    full: "標準（{size}MB）",
-    small: "軽量（{size}MB）",
+    full: "標準PDF（{size}MB）をダウンロード",
+    small: "軽量PDF（{size}MB）をダウンロード",
     smallNote: "画像の画質を下げた版です",
   },
   th: {
     menu: "ดาวน์โหลด PDF",
-    full: "มาตรฐาน ({size} MB)",
-    small: "ขนาดเบา ({size} MB)",
+    full: "ดาวน์โหลด PDF มาตรฐาน ({size} MB)",
+    small: "ดาวน์โหลด PDF ขนาดเบา ({size} MB)",
     smallNote: "ฉบับที่ลดคุณภาพของรูปภาพ",
   },
 };
