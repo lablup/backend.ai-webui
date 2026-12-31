@@ -11,18 +11,22 @@ import '@testing-library/jest-dom';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'jotai';
+import { useQueryState } from 'nuqs';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { Component, type ReactNode, Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import type { GraphQLResponse, OperationDescriptor } from 'relay-runtime';
 import { createMockEnvironment } from 'relay-test-utils';
 
-const { header, relay, message, upsertNotification } = vi.hoisted(() => ({
-  header: { projectId: '' },
-  relay: { environment: null as unknown },
-  message: { success: vi.fn(), error: vi.fn() },
-  upsertNotification: vi.fn(),
-}));
+const { header, urlProject, relay, message, upsertNotification } = vi.hoisted(
+  () => ({
+    header: { projectId: '' },
+    urlProject: { id: '' },
+    relay: { environment: null as unknown },
+    message: { success: vi.fn(), error: vi.fn() },
+    upsertNotification: vi.fn(),
+  }),
+);
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -49,7 +53,7 @@ vi.mock('../../../hooks/useAccessibleProjects', () => ({
   useIsPersonalProject: (id?: string) => id === 'personal',
 }));
 vi.mock('../../../hooks/useUrlProjectValidity', () => ({
-  useUrlProjectValidity: () => ({ resolvedId: 'personal' }),
+  useUrlProjectValidity: () => ({ resolvedId: urlProject.id }),
 }));
 vi.mock('../../../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: () => ({ id: header.projectId, name: 'p' }),
@@ -96,8 +100,19 @@ class Sentinel extends Component<{ children: ReactNode }, { error: boolean }> {
   }
 }
 
+/** Closes and opens the modal again, as the URL does. */
+const ModalToggle = () => {
+  const [value, setValue] = useQueryState('invitation');
+  return <button onClick={() => setValue(value ? null : 'app')}>toggle</button>;
+};
+
 const renderInvitations = async (
-  server: { shares?: Share[]; readFails?: boolean; refusal?: string },
+  server: {
+    shares?: Share[];
+    /** Read while the test runs, so a later read can fail or succeed. */
+    readFails?: boolean;
+    refusal?: string;
+  },
   searchParams = '',
 ) => {
   const environment = createMockEnvironment();
@@ -136,6 +151,7 @@ const renderInvitations = async (
       };
     }
     if (node.params.name === 'useVFolderInvitationsProjectSharesQuery') {
+      if (server.readFails) return new Error('read refused');
       return { data: { scopedEntityShares: { items: [] } } };
     }
     if (server.refusal) {
@@ -166,11 +182,12 @@ const renderInvitations = async (
             <NuqsTestingAdapter searchParams={searchParams} hasMemory>
               <Sentinel>
                 <Suspense fallback={null}>
-                  <AppAddressInvitationAlert projectId="personal" />
+                  <AppAddressInvitationAlert projectId={urlProject.id} />
                 </Suspense>
                 <Suspense fallback={null}>
                   <FolderInvitationResponseModalOpener />
                 </Suspense>
+                <ModalToggle />
               </Sentinel>
             </NuqsTestingAdapter>
           </RelayEnvironmentProvider>
@@ -189,12 +206,15 @@ const openModal = async () => {
 };
 
 const CANNOT_OPEN = 'appAddress.InvitationCannotOpen';
+// Astryx keeps announced text in a live region that outlives a test.
+const NOT_ANNOUNCED = { ignore: '[data-astryx-live-region]' };
 
 describe('app invitations of the app addresses page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // The header still names the project left.
     header.projectId = 'previous';
+    urlProject.id = 'personal';
   });
 
   it('tells of the app invitations only, asked by their target type', async () => {
@@ -204,9 +224,7 @@ describe('app invitations of the app addresses page', () => {
     ).toBeInTheDocument();
     await openModal();
 
-    expect(
-      screen.getByText('qwen3-chat, appAddress.PortNumber 8000'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('qwen3-chat:8000')).toBeInTheDocument();
     expect(screen.getByText('user01@example.com')).toBeInTheDocument();
     expect(
       screen.getByText('appAddress.InvitationCanManage'),
@@ -269,24 +287,117 @@ describe('app invitations of the app addresses page', () => {
       expect(upsertNotification).toHaveBeenCalledWith({
         key: 'app-invitation-success-share-app',
         message:
-          'qwen3-chat, appAddress.PortNumber 8000: data.invitation.SuccessfullyAcceptedInvitation',
+          'qwen3-chat:8000: data.invitation.SuccessfullyAcceptedInvitation',
         open: true,
       });
     }
   });
 
-  it('keeps the modal and shows why an answer was refused', async () => {
-    await renderInvitations({ refusal: 'entity share not found' });
-    await openModal();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'summary.Accept' }),
-    );
+  it.each(['summary.Accept', 'summary.Decline'])(
+    'keeps the modal and shows why %s was refused',
+    async (label) => {
+      await renderInvitations({ refusal: 'entity share not found' });
+      await openModal();
+      await userEvent.click(screen.getByRole('button', { name: label }));
 
-    await waitFor(() => expect(message.error).toHaveBeenCalled());
-    expect(message.error.mock.calls[0][0]).toContain('entity share not found');
-    expect(screen.getByText('appAddress.InvitedApps')).toBeInTheDocument();
-    expect(screen.getByText('user01@example.com')).toBeInTheDocument();
+      await waitFor(() => expect(message.error).toHaveBeenCalled());
+      expect(message.error.mock.calls[0][0]).toContain(
+        'entity share not found',
+      );
+      expect(screen.getByText('appAddress.InvitedApps')).toBeInTheDocument();
+      expect(screen.getByText('user01@example.com')).toBeInTheDocument();
+    },
+  );
+
+  it('shows the app name as the server gives it', async () => {
+    // A deployment `llama:8000` with no port, not `llama` on port 8000.
+    await renderInvitations({
+      shares: [appShare({ targetName: 'llama:8000' })],
+    });
+    await openModal();
+
+    expect(screen.getByText('llama:8000')).toBeInTheDocument();
+    expect(
+      screen.queryByText(/appAddress\.PortNumber/),
+    ).not.toBeInTheDocument();
   });
+
+  it('keeps the invitations when reading them again on opening fails', async () => {
+    const server = { readFails: false };
+    const { operations } = await renderInvitations(server);
+    await screen.findByText('appAddress.PendingInvitations 1');
+
+    server.readFails = true;
+    const reads = operations.length;
+    await openModal();
+    await waitFor(() => expect(operations.length).toBeGreaterThan(reads));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.getByText('user01@example.com')).toBeInTheDocument();
+    expect(
+      screen.getByText('appAddress.PendingInvitations 1'),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the invitations when reading them again after an answer fails', async () => {
+    const server = {
+      readFails: false,
+      shares: [
+        appShare(),
+        appShare({ entityId: 'share-other', targetName: 'llama:9000' }),
+      ],
+    };
+    const { operations } = await renderInvitations(server);
+    await openModal();
+
+    server.readFails = true;
+    const reads = operations.length;
+    await userEvent.click(
+      screen.getAllByRole('button', { name: 'summary.Accept' })[0],
+    );
+    // The mutation and the read after it.
+    await waitFor(() =>
+      expect(operations.length).toBeGreaterThanOrEqual(reads + 2),
+    );
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(screen.getAllByText('user01@example.com')).toHaveLength(2);
+    expect(
+      screen.queryByText('data.invitation.NoMoreInvitation', NOT_ANNOUNCED),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText('appAddress.PendingInvitations 2'),
+    ).toBeInTheDocument();
+  });
+
+  it.each(['personal', 'team'])(
+    'says the invitations of the %s project could not be read, until a read succeeds',
+    async (projectId) => {
+      header.projectId = projectId;
+      urlProject.id = projectId;
+      const server = { readFails: true };
+      await renderInvitations(server, '?invitation=app');
+
+      expect(
+        await screen.findByText('error.FailedToLoadTableData'),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText('data.invitation.NoMoreInvitation', NOT_ANNOUNCED),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByText(/appAddress\.PendingInvitations/),
+      ).not.toBeInTheDocument();
+
+      server.readFails = false;
+      await userEvent.click(screen.getByRole('button', { name: 'toggle' }));
+      await userEvent.click(screen.getByRole('button', { name: 'toggle' }));
+      await waitFor(() =>
+        expect(
+          screen.queryByText('error.FailedToLoadTableData'),
+        ).not.toBeInTheDocument(),
+      );
+    },
+  );
 
   it('names a deleted app and says a read-only share cannot open it', async () => {
     await renderInvitations({

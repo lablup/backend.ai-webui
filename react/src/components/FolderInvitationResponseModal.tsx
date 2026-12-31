@@ -62,7 +62,7 @@ const FolderInvitationResponseModal: React.FC<
   const { t } = useTranslation();
   const [
     invitations,
-    { acceptInvitation, rejectInvitation, updateInvitations },
+    { acceptInvitation, rejectInvitation, updateInvitations, isReadFailed },
   ] = useVFolderInvitations(project, targetType);
   const isApp = targetType === 'ingress';
   const { getErrorMessage } = useErrorMessageResolver();
@@ -75,17 +75,8 @@ const FolderInvitationResponseModal: React.FC<
   }, [updateInvitations]);
 
   const renderInvitationItem = (item: InvitationItem) => {
-    // An app is named `<deployment or session>:<app name or port>`.
-    const [, appTarget, app] =
-      /^(.*):([^:]*)$/.exec(item.targetName ?? '') ?? [];
-    const name = !isApp
-      ? (item.targetName ?? '-')
-      : appTarget
-        ? [
-            appTarget,
-            /^\d+$/.test(app) ? t('appAddress.PortNumber', { port: app }) : app,
-          ].join(', ')
-        : (item.targetName ?? t('data.Deleted'));
+    // An app's `targetName` is shown whole: a deployment name may hold a `:`.
+    const name = item.targetName ?? (isApp ? t('data.Deleted') : '-');
     // An empty list is every permission; `UPDATE` is what opens an app.
     const appPermissions = item.permissions.length
       ? normalizeEntitySharePermissionBits(item.permissions)
@@ -225,7 +216,9 @@ const FolderInvitationResponseModal: React.FC<
       footer={null}
       {...baiModalProps}
     >
-      {_.isEmpty(invitations) ? (
+      {isReadFailed ? (
+        <EmptyState title={t('error.FailedToLoadTableData')} isCompact />
+      ) : _.isEmpty(invitations) ? (
         <EmptyState title={t('data.invitation.NoMoreInvitation')} isCompact />
       ) : (
         <VStack gap={4}>

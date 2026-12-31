@@ -268,11 +268,14 @@ const loadAllInvitations = async (
     ).toPromise(),
   ]);
   const projects = members?.myProjects?.items ?? [];
-  // A project's shares are an addition: failing to read them keeps the caller's own.
+  // A project's folder shares are an addition: failing to read them keeps the caller's own.
   const projectShares = await loadProjectShares(
     targetType,
     _.map(projects, 'entityId').slice(0, MAX_RECIPIENT_PROJECTS),
-  ).catch(() => []);
+  ).catch((error) => {
+    if (targetType === 'vfolder') return [];
+    throw error;
+  });
   return toInvitationItems(
     [...own, ...projectShares],
     _.fromPairs(_.map(projects, (project) => [project.entityId, project.name])),
@@ -296,23 +299,24 @@ const readInvitations = async (
       targetType,
     );
   }
-  // A project whose shares cannot be read shows none rather than failing the page.
+  // A project whose folder shares cannot be read shows none rather than failing the page.
+  const shares = loadProjectShares(targetType, [
+    scope.slice('project:'.length),
+  ]);
   return toInvitationItems(
-    await loadProjectShares(targetType, [scope.slice('project:'.length)]).catch(
-      () => [],
-    ),
+    await (targetType === 'vfolder' ? shares.catch(() => []) : shares),
     undefined,
     targetType,
   );
 };
 
+/** `null` when app invitations could not be read: their page stays, and the modal says so. */
 const loadInvitations = (
   targetType: InvitationTargetType,
   scope: InvitationScope,
-) => {
+): Promise<InvitationItem[] | null> => {
   const invitations = readInvitations(targetType, scope);
-  // App invitations are an addition to their page: a failed read shows none.
-  return targetType === 'ingress' ? invitations.catch(() => []) : invitations;
+  return targetType === 'ingress' ? invitations.catch(() => null) : invitations;
 };
 
 const vFolderInvitationsAtomFamily = atomFamily(
@@ -323,11 +327,13 @@ const vFolderInvitationsAtomFamily = atomFamily(
     targetType: InvitationTargetType;
     scope: InvitationScope;
   }) =>
-    atomWithDefault<InvitationItem[] | Promise<InvitationItem[]>>(async () => {
-      // The Relay environment signs requests with the client, so wait for its login.
-      await backendaiClientPromise;
-      return loadInvitations(targetType, scope);
-    }),
+    atomWithDefault<InvitationItem[] | null | Promise<InvitationItem[] | null>>(
+      async () => {
+        // The Relay environment signs requests with the client, so wait for its login.
+        await backendaiClientPromise;
+        return loadInvitations(targetType, scope);
+      },
+    ),
   _.isEqual,
 );
 
@@ -356,7 +362,9 @@ export const useVFolderInvitations = (
   );
 
   const updateInvitations = async () => {
-    setInvitations(await loadInvitations(targetType, scope));
+    const invitations = await loadInvitations(targetType, scope);
+    // A failed read keeps what an earlier one answered.
+    if (invitations) setInvitations(invitations);
   };
 
   const acceptShare =
@@ -397,8 +405,10 @@ export const useVFolderInvitations = (
   });
 
   return [
-    vFolderInvitations,
+    vFolderInvitations ?? [],
     {
+      /** No read of the app invitations has succeeded. */
+      isReadFailed: vFolderInvitations === null,
       updateInvitations,
       acceptInvitation: (inv_id: string, options?: mutationOptions<string>) => {
         return mutationToAcceptInvitation.mutateAsync(
