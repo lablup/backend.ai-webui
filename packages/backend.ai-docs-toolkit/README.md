@@ -173,6 +173,10 @@ markdown:
   fileLinks: true # default: false
 ```
 
+A `#anchor` link opens the `<a id>` of that name, on this page first, then on another.
+Only when no page has one does it open the heading whose title makes that name.
+With `headingIds: source` it always means this page.
+
 With `pageUrls: folder` file and folder names are used as written, capitals and dots
 included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
 any other name. With `headingIds: source` some ids belong to the page itself:
@@ -238,6 +242,15 @@ leaves the blocks as they are.
 <!-- diagram: diagrams/topology.svg alt="How the parts connect" -->
 <!-- /diagram -->
 ```
+
+### Wrapped lines in Japanese and Chinese
+
+On Japanese and Chinese pages, two source lines are joined without a space when both sides
+of the break are Japanese or Chinese text, on the website, in the search index and in the
+PDF. Code and `<br>` stay. These languages break lines between characters, Korean only at
+its spaces. Table cells on the website break at punctuation, so a wide table scrolls.
+The published `.md` files keep the source's lines. In other languages a break is shown as
+a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
 
 ### Welcome page, third level, footer and question panel
 
@@ -408,7 +421,7 @@ The PDF is generated through a multi-stage pipeline:
 1. **Markdown Processing** — Parses `.md` files, extracts headings, resolves image paths, processes admonitions, generates chapter-scoped heading IDs
 2. **HTML Assembly** — Builds a single HTML document with cover page, TOC, and all chapters
 3. **PDF Rendering** — Multi-pass Playwright rendering with TOC page number injection and layout stabilization
-4. **Post-processing** — pdf-lib stamps headers/footers on all pages, sets PDF metadata, and embeds CJK fonts
+4. **Post-processing** — pdf-lib stamps headers/footers on all pages, writes the bookmark titles (chapters as `N. Title`), sets PDF metadata, and embeds CJK fonts
 
 ## Project Structure
 
@@ -425,6 +438,7 @@ packages/backend.ai-docs-toolkit/
 │   ├── html-builder.ts           # Cover + TOC + chapters (PDF)
 │   ├── html-builder-web.ts       # Sidebar + content (web)
 │   ├── pdf-renderer.ts           # Playwright PDF rendering
+│   ├── pdf-outline.ts            # PDF bookmark titles
 │   ├── preview-server.ts         # PDF preview with live-reload
 │   ├── preview-server-web.ts     # HTML preview with live-reload
 │   ├── styles.ts                 # PDF CSS generation

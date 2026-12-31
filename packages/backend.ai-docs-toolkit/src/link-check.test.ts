@@ -189,6 +189,54 @@ describe("generateWebsite — link and image checks", () => {
     });
   }
 
+  let webDir = "";
+  const startMarkdown = () =>
+    fs.readFileSync(path.join(webDir, "en", "start.md"), "utf-8");
+  /** The links of a strict build's two English pages, by their text. */
+  const linksOf = async (start: string, sessions: string) => {
+    const config = makeProject({
+      "en/start.md": `# Start\n\n${start}\n`,
+      "en/sessions/sessions.md": `# Sessions\n\n${sessions}\n`,
+    });
+    webDir = path.join(config.distDir, "web");
+    await generateWebsite(config, { lang: "all", strict: true });
+    const links = ["start.html", "sessions.html"]
+      .map((page) =>
+        fs.readFileSync(path.join(webDir, "en", page), "utf-8"),
+      )
+      .join("\n")
+      .matchAll(/<a\s[^<>]*?href="([^"]*#[^"]*)"[^<>]*>([^<>]+)<\/a>/g);
+    return Object.fromEntries(
+      Array.from(links, ([, href, text]) => [text, href]),
+    );
+  };
+
+  it("a link opens the <a id> of another page, not a heading of the same name here", async () => {
+    const links = await linksOf(
+      "[Their logs](#logs)\n\n## Logs\n\nText.",
+      '<a id="logs"></a>\n\n## Session logs',
+    );
+    assert.equal(links["Their logs"], "./sessions.html#logs");
+    // The page's Markdown copy agrees with it.
+    assert.match(startMarkdown(), /\[Their logs\]\(sessions\.md#logs\)/);
+  });
+
+  it("a link stays on its page when the name is only here, or an <a id> here too", async () => {
+    const heading = await linksOf("[Our logs](#logs)\n\n## Logs", "Text.");
+    assert.equal(heading["Our logs"], "#start-logs");
+    assert.match(startMarkdown(), /\[Our logs\]\(#logs\)/);
+    const link = "[Our logs](#logs)\n\n";
+    const id = '<a id="logs"></a>\n\n## Logs';
+    assert.equal((await linksOf(link + id, "Text."))["Our logs"], "#logs");
+    assert.equal((await linksOf(link + id, id))["Our logs"], "#logs");
+    assert.equal((await linksOf(id, link + id))["Our logs"], "#logs");
+  });
+
+  it("a link that matches no heading and no <a id> fails a strict build", async () => {
+    await assert.rejects(linksOf("[Logs](#logs)", "## Session logs"), /exit 1/);
+    assert.match(output.join("\n"), /#logs/);
+  });
+
   it("an image in another language's folder that is not copied fails a strict build", async () => {
     const config = makeProject({
       "ko/start.md": "# Start\n\n![Logo](../en/assets/logo.png)\n",
