@@ -156,13 +156,13 @@ overrides:
   "picomatch@^2": ^2.3.2 # method injection in POSIX char classes (#296)
   "picomatch@^4": ^4.0.4 # same (#294)
   "minimatch@^3": ^3.1.4 # ReDoS (#267, #274, #278 high)
-  "js-yaml@^4": ^4.3.2 # prototype pollution in merge (#226; GHSA-2883-xcg3-v3hh high, <4.3.2)
-  "js-yaml@^3": ^3.15.2 # v3 line of GHSA-2883-xcg3-v3hh (high, <3.15.2)
+  "js-yaml@^4": ^4.3.3 # prototype pollution in merge (#226; GHSA-2883-xcg3-v3hh high, <4.3.2); GHSA-2xrw-5p2q-h55j (high, <4.3.3)
+  "js-yaml@^3": ^3.15.3 # v3 line of GHSA-2883-xcg3-v3hh (high, <3.15.2); GHSA-2xrw-5p2q-h55j (high, <3.15.3)
   "flatted@^3": ^3.4.2 # prototype pollution via parse() (#291 high)
   "yaml@^1": ^1.10.3 # stack overflow on deeply nested YAML (#292)
   lodash: ^4.18.0 # _.template RCE + _.unset prototype pollution (#321, #322 high)
   "cross-spawn@^7": ^7.1.2 # command injection on Windows (GHSA-ghv9-86vm-4v8m critical, GHSA-m6qr-m48x-3xhh high, <7.1.0; GHSA-w3gc-668g-rf8f high, <7.1.1); 7.1.1 breaks %~dp0 in .cmd shims
-  "ws@^8": ^8.23.0 # memory exhaustion via unbounded automatic pongs (GHSA-37g9-w4hg-h9qr high); ships in the pkg local proxy
+  "ws@^8": ^8.23.4 # GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr (high, <8.23.2); ships in the pkg local proxy
   "shell-quote@^1": ^1.9.0 # command injection via quote() (GHSA-w7jw-789q-3m8p critical, GHSA-395f-4hp3-45gv high, <1.9.0); via concurrently
   "tar@^7": 7.5.21 # extract hardening (GHSA-23hp-3jrh-7fpw critical, GHSA-8x88-c5mf-7j5w, GHSA-r292-9mhp-454m high, <7.5.21); via @yao-pkg/pkg. Exact: 7.5.22+ falls into four more <8.0.0 advisories
   "unzipper@^0.12": ^0.12.5 # path traversal on extract (GHSA-2756-j7rr-9464 high); via @yao-pkg/pkg
