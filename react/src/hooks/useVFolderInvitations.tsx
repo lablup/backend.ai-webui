@@ -21,18 +21,20 @@ import { atomWithDefault } from 'jotai/utils';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql } from 'react-relay';
 
-const VFOLDER_ENTITY_TYPE = 'vfolder';
+/** What a share gives access to: a folder or an app (`ingress`). */
+export type InvitationTargetType = 'vfolder' | 'ingress';
+
 const PROJECT_ENTITY_TYPE = 'project';
 // The v2 share search takes at most 100 recipient projects.
 const MAX_RECIPIENT_PROJECTS = 100;
 
-/** A pending folder share offered to the current user or to the project the page is on. */
+/** A pending folder or app share offered to the current user or to the project the page is on. */
 export interface InvitationItem {
   /** The share's `entityId`: what accept and reject take. */
   id: string;
-  vfolderId: string;
-  /** The folder's name, when the caller may read the folder. */
-  vfolderName: string | null;
+  targetId: string;
+  /** The folder's or app's name, when the share or the caller can read it. */
+  targetName: string | null;
   /** The sharer's e-mail, when the caller may read that user. */
   sharerEmail: string | null;
   /** The entity share's permission cap. */
@@ -48,7 +50,7 @@ export interface RecipientShare {
   permissions: ReadonlyArray<string>;
   targetEntityType: string;
   targetEntityId: string;
-  /** The folder name, readable without the READ of the folder. */
+  /** Readable without the READ of the target. */
   targetName?: string | null;
   createdAt: string;
   recipientEntityType?: string | null;
@@ -62,12 +64,13 @@ const isEntityType = (value: string | null | undefined, type: string) =>
   value?.toLowerCase() === type;
 
 /**
- * The pending folder shares among `shares`, newest first. With `projectNames`
+ * The pending shares of `targetType` among `shares`, newest first. With `projectNames`
  * a share addressed to a project is named by it, falling back to its id.
  */
 export const toInvitationItems = (
   shares: ReadonlyArray<RecipientShare>,
   projectNames?: Readonly<Record<string, string>>,
+  targetType: InvitationTargetType = 'vfolder',
 ): InvitationItem[] =>
   _.orderBy(
     _.map(
@@ -76,14 +79,14 @@ export const toInvitationItems = (
           shares,
           (share) =>
             share.status === 'PENDING' &&
-            isEntityType(share.targetEntityType, VFOLDER_ENTITY_TYPE),
+            isEntityType(share.targetEntityType, targetType),
         ),
         'entityId',
       ),
       (share): InvitationItem => ({
         id: share.entityId,
-        vfolderId: share.targetEntityId,
-        vfolderName:
+        targetId: share.targetEntityId,
+        targetName:
           share.targetName ??
           (share.targetEntity?.__typename === 'VFolder' &&
           'name' in share.targetEntity
@@ -108,10 +111,13 @@ export const toInvitationItems = (
 // `sharer` and `targetEntity` are null when the caller may not read them;
 // `targetName` is readable with the share.
 const invitationsQuery = graphql`
-  query useVFolderInvitationsQuery {
+  query useVFolderInvitationsQuery($targetType: String!) {
     myEntityShares(
       sides: [RECIPIENT]
-      filter: { status: { equals: PENDING } }
+      filter: {
+        status: { equals: PENDING }
+        targetEntityType: { equals: $targetType }
+      }
       orderBy: [{ createdAt: DESC }]
       limit: 100
     ) {
@@ -153,10 +159,16 @@ const projectAnswerersQuery = graphql`
 `;
 
 const projectSharesQuery = graphql`
-  query useVFolderInvitationsProjectSharesQuery($projectIds: [UUID!]!) {
+  query useVFolderInvitationsProjectSharesQuery(
+    $projectIds: [UUID!]!
+    $targetType: String!
+  ) {
     scopedEntityShares(
       scope: { recipientProjectIds: $projectIds }
-      filter: { status: { equals: PENDING } }
+      filter: {
+        status: { equals: PENDING }
+        targetEntityType: { equals: $targetType }
+      }
       orderBy: [{ createdAt: DESC }]
       limit: 100
     ) {
@@ -197,6 +209,7 @@ const memberProjectsQuery = graphql`
 
 /** The pending shares addressed to `projectIds`, those the caller may answer for only. */
 const loadProjectShares = async (
+  targetType: InvitationTargetType,
   projectIds: ReadonlyArray<string>,
 ): Promise<ReadonlyArray<RecipientShare>> => {
   if (_.isEmpty(projectIds)) return [];
@@ -223,26 +236,30 @@ const loadProjectShares = async (
   const data = await fetchQuery<useVFolderInvitationsProjectSharesQuery>(
     RelayEnvironment,
     projectSharesQuery,
-    { projectIds: answerableIds },
+    { projectIds: answerableIds, targetType },
     { fetchPolicy: 'network-only' },
   ).toPromise();
   return data?.scopedEntityShares?.items ?? [];
 };
 
-const loadOwnShares = async (): Promise<ReadonlyArray<RecipientShare>> => {
+const loadOwnShares = async (
+  targetType: InvitationTargetType,
+): Promise<ReadonlyArray<RecipientShare>> => {
   const data = await fetchQuery<useVFolderInvitationsQuery>(
     RelayEnvironment,
     invitationsQuery,
-    {},
+    { targetType },
     { fetchPolicy: 'network-only' },
   ).toPromise();
   return data?.myEntityShares?.items ?? [];
 };
 
 /** The caller's own invitations and those of every project they are a member of and answer for. */
-const loadAllInvitations = async (): Promise<InvitationItem[]> => {
+const loadAllInvitations = async (
+  targetType: InvitationTargetType,
+): Promise<InvitationItem[]> => {
   const [own, members] = await Promise.all([
-    loadOwnShares(),
+    loadOwnShares(targetType),
     fetchQuery<useVFolderInvitationsMemberProjectsQuery>(
       RelayEnvironment,
       memberProjectsQuery,
@@ -251,47 +268,84 @@ const loadAllInvitations = async (): Promise<InvitationItem[]> => {
     ).toPromise(),
   ]);
   const projects = members?.myProjects?.items ?? [];
-  // A project's shares are an addition: failing to read them keeps the caller's own.
+  // A project's folder shares are an addition: failing to read them keeps the caller's own.
   const projectShares = await loadProjectShares(
+    targetType,
     _.map(projects, 'entityId').slice(0, MAX_RECIPIENT_PROJECTS),
-  ).catch(() => []);
+  ).catch((error) => {
+    if (targetType === 'vfolder') return [];
+    throw error;
+  });
   return toInvitationItems(
     [...own, ...projectShares],
     _.fromPairs(_.map(projects, (project) => [project.entityId, project.name])),
+    targetType,
   );
 };
 
 /** Whose invitations a page shows: the caller's own, one project's, all of them, or none. */
 type InvitationScope = 'personal' | `project:${string}` | 'all' | 'none';
 
-const loadInvitations = async (
+const readInvitations = async (
+  targetType: InvitationTargetType,
   scope: InvitationScope,
 ): Promise<InvitationItem[]> => {
   if (scope === 'none') return [];
-  if (scope === 'all') return loadAllInvitations();
-  if (scope === 'personal') return toInvitationItems(await loadOwnShares());
-  // A project whose shares cannot be read shows none rather than failing the page.
+  if (scope === 'all') return loadAllInvitations(targetType);
+  if (scope === 'personal') {
+    return toInvitationItems(
+      await loadOwnShares(targetType),
+      undefined,
+      targetType,
+    );
+  }
+  // A project whose folder shares cannot be read shows none rather than failing the page.
+  const shares = loadProjectShares(targetType, [
+    scope.slice('project:'.length),
+  ]);
   return toInvitationItems(
-    await loadProjectShares([scope.slice('project:'.length)]).catch(() => []),
+    await (targetType === 'vfolder' ? shares.catch(() => []) : shares),
+    undefined,
+    targetType,
   );
 };
 
-const vFolderInvitationsAtomFamily = atomFamily((scope: InvitationScope) =>
-  atomWithDefault<InvitationItem[] | Promise<InvitationItem[]>>(async () => {
-    // The Relay environment signs requests with the client, so wait for its login.
-    await backendaiClientPromise;
-    return loadInvitations(scope);
-  }),
+/** `null` when app invitations could not be read: their page stays, and the modal says so. */
+const loadInvitations = (
+  targetType: InvitationTargetType,
+  scope: InvitationScope,
+): Promise<InvitationItem[] | null> => {
+  const invitations = readInvitations(targetType, scope);
+  return targetType === 'ingress' ? invitations.catch(() => null) : invitations;
+};
+
+const vFolderInvitationsAtomFamily = atomFamily(
+  ({
+    targetType,
+    scope,
+  }: {
+    targetType: InvitationTargetType;
+    scope: InvitationScope;
+  }) =>
+    atomWithDefault<InvitationItem[] | null | Promise<InvitationItem[] | null>>(
+      async () => {
+        // The Relay environment signs requests with the client, so wait for its login.
+        await backendaiClientPromise;
+        return loadInvitations(targetType, scope);
+      },
+    ),
+  _.isEqual,
 );
 
 /**
- * The pending folder invitations of the page's project: the caller's own on
+ * The pending folder or app invitations of the page's project: the caller's own on
  * their personal project (an accepted share lands there), that project's on
  * any other. Without a project a superadmin gets them all, each project share
  * named by its project; anyone else none.
  */
 export const useVFolderInvitations = (
   project: Pick<ProjectContext, 'id'> | null,
+  targetType: InvitationTargetType = 'vfolder',
 ) => {
   'use memo';
   const isPersonalProject = useIsPersonalProject(project?.id);
@@ -304,11 +358,13 @@ export const useVFolderInvitations = (
       ? 'personal'
       : `project:${project.id}`;
   const [vFolderInvitations, setInvitations] = useAtom(
-    vFolderInvitationsAtomFamily(scope),
+    vFolderInvitationsAtomFamily({ targetType, scope }),
   );
 
   const updateInvitations = async () => {
-    setInvitations(await loadInvitations(scope));
+    const invitations = await loadInvitations(targetType, scope);
+    // A failed read keeps what an earlier one answered.
+    if (invitations) setInvitations(invitations);
   };
 
   const acceptShare =
@@ -349,8 +405,10 @@ export const useVFolderInvitations = (
   });
 
   return [
-    vFolderInvitations,
+    vFolderInvitations ?? [],
     {
+      /** No read of the app invitations has succeeded. */
+      isReadFailed: vFolderInvitations === null,
       updateInvitations,
       acceptInvitation: (inv_id: string, options?: mutationOptions<string>) => {
         return mutationToAcceptInvitation.mutateAsync(

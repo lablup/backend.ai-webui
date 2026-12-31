@@ -383,6 +383,10 @@
     "GroupInUse": "이 포트는 이 ingress gateway group 에 이미 주소가 있습니다.",
     "GroupManagedNote": "ingress gateway group 은 관리자가 등록하고 프로젝트에 허용합니다.",
     "GroupsUnreadable": "ingress gateway group 목록을 불러오지 못했습니다.",
+    "InvitationCanManage": "앱을 열고 주소와 접근 토큰을 관리할 수 있습니다.",
+    "InvitationCannotOpen": "수정 권한이 없어 앱을 열 수 없습니다.",
+    "InvitedApps": "초대된 앱",
+    "InviterEmail": "초대한 이메일",
     "LessThanADayLeft": "하루 미만 남음",
     "MoreAddresses": "외 {{num}}개",
     "Move": "교체",
@@ -402,6 +406,7 @@
     "NoUpdateOnApp": "이 앱의 수정 권한이 필요합니다.",
     "NoUsableGroup": "이 프로젝트에서 쓸 수 있는 ingress gateway group 이 없습니다.",
     "NotFound": "앱 주소를 찾을 수 없습니다.",
+    "PendingInvitations": "응답 대기 중인 앱 초대가 {{num}}개 있습니다.",
     "Port": "접속 포트",
     "PortDefault": "비워 두면 443",
     "PortHasApp": "이 포트에는 이미 앱이 있습니다.",
@@ -451,7 +456,8 @@
     "TokenUseSharedHelp": "공용 토큰은 만든 사용자의 권한이 바뀌어도 만료일까지 쓸 수 있습니다. 서비스에서 호출할 때 고르세요.",
     "TokenUser": "사용자",
     "TokensKept": "접근 토큰은 그대로 쓸 수 있습니다.",
-    "Updated": "앱 주소를 수정했습니다."
+    "Updated": "앱 주소를 수정했습니다.",
+    "ViewInvitations": "초대 확인"
   },
   "auditLog": {
     "Action": "액션",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<676b6f2276972638cc02212eba03da6b>>
+ * @generated SignedSource<<7b73339fa476706a3255e6cff6c1edcc>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,6 +13,7 @@ export type EntityShareStatus = "ACCEPTED" | "CANCELED" | "PENDING" | "REJECTED"
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type useVFolderInvitationsProjectSharesQuery$variables = {
   projectIds: ReadonlyArray<string>;
+  targetType: string;
 };
 export type useVFolderInvitationsProjectSharesQuery$data = {
   readonly scopedEntityShares: {
@@ -51,17 +52,37 @@ var v0 = [
     "defaultValue": null,
     "kind": "LocalArgument",
     "name": "projectIds"
+  },
+  {
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "targetType"
   }
 ],
 v1 = [
   {
-    "kind": "Literal",
-    "name": "filter",
-    "value": {
-      "status": {
-        "equals": "PENDING"
+    "fields": [
+      {
+        "kind": "Literal",
+        "name": "status",
+        "value": {
+          "equals": "PENDING"
+        }
+      },
+      {
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "equals",
+            "variableName": "targetType"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "targetEntityType"
       }
-    }
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Literal",
@@ -322,16 +343,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "a70a2be5c6991997e59c0ac88e6f06e0",
+    "cacheID": "c5d15d17dda4f993f540857437c86e91",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsProjectSharesQuery",
     "operationKind": "query",
-    "text": "query useVFolderInvitationsProjectSharesQuery(\n  $projectIds: [UUID!]!\n) {\n  scopedEntityShares(scope: {recipientProjectIds: $projectIds}, filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      recipientEntityType\n      recipientEntityId\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query useVFolderInvitationsProjectSharesQuery(\n  $projectIds: [UUID!]!\n  $targetType: String!\n) {\n  scopedEntityShares(scope: {recipientProjectIds: $projectIds}, filter: {status: {equals: PENDING}, targetEntityType: {equals: $targetType}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      recipientEntityType\n      recipientEntityId\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "968a81073e7556544597cb1644b0e27f";
+(node as any).hash = "b8d3e8a0f94f33c8938d21ec4c8c6d39";
 
 export default node;

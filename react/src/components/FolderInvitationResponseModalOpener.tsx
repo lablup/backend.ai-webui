@@ -4,6 +4,7 @@
  */
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
+import { useUrlProjectValidity } from '../hooks/useUrlProjectValidity';
 import { toProjectContext } from '../types/projectContext';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import { parseAsString, useQueryState } from 'nuqs';
@@ -18,23 +19,38 @@ const FolderInvitationResponseModalOpener = () => {
   'use memo';
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
+  const urlProjectId = useUrlProjectValidity().resolvedId;
+  const project = isProjectAgnosticPage
+    ? null
+    : toProjectContext(currentProject);
   const [isInvitationOpen, setIsInvitationOpen] = useQueryState(
     'invitation',
     parseAsString.withOptions({ history: 'replace' }),
   );
 
+  const closeModal = () => {
+    setIsInvitationOpen(null);
+  };
+
   return (
-    <BAIUnmountAfterClose>
-      <FolderInvitationResponseModal
-        open={isInvitationOpen === 'true'}
-        project={
-          isProjectAgnosticPage ? null : toProjectContext(currentProject)
-        }
-        onCancel={() => {
-          setIsInvitationOpen(null);
-        }}
-      />
-    </BAIUnmountAfterClose>
+    <>
+      <BAIUnmountAfterClose>
+        <FolderInvitationResponseModal
+          open={isInvitationOpen === 'true'}
+          project={project}
+          onCancel={closeModal}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <FolderInvitationResponseModal
+          targetType="ingress"
+          open={isInvitationOpen === 'app'}
+          // The list's project is the URL's; the header's follows a beat later.
+          project={urlProjectId ? { id: urlProjectId } : project}
+          onCancel={closeModal}
+        />
+      </BAIUnmountAfterClose>
+    </>
   );
 };
 

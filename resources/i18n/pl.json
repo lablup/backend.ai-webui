@@ -383,6 +383,10 @@
     "GroupInUse": "Ten port ma już adres w tej ingress gateway group.",
     "GroupManagedNote": "Administrator rejestruje grupy ingress gateway i zezwala projektom na ich używanie.",
     "GroupsUnreadable": "Nie udało się wczytać grup ingress gateway group.",
+    "InvitationCanManage": "Możesz otworzyć aplikację oraz zarządzać jej adresami i tokenami dostępu.",
+    "InvitationCannotOpen": "Bez uprawnienia do aktualizacji nie możesz otworzyć aplikacji.",
+    "InvitedApps": "Zaproszone aplikacje",
+    "InviterEmail": "Zaproszenie od",
     "LessThanADayLeft": "Pozostał mniej niż dzień",
     "MoreAddresses": "+{{num}} więcej",
     "Move": "Przenieś",
@@ -402,6 +406,7 @@
     "NoUpdateOnApp": "Potrzebujesz uprawnienia do aktualizacji tej aplikacji.",
     "NoUsableGroup": "Dla tego projektu nie ma dostępnej grupy ingress gateway group.",
     "NotFound": "Nie znaleziono adresu aplikacji.",
+    "PendingInvitations": "Oczekujące zaproszenia do aplikacji: {{num}}",
     "Port": "Port",
     "PortDefault": "443, jeśli puste",
     "PortHasApp": "Ten port ma już aplikację.",
@@ -451,7 +456,8 @@
     "TokenUseSharedHelp": "Działa do wygaśnięcia, nawet jeśli zmienią się uprawnienia twórcy. Wybierz go do wywołań z usługi.",
     "TokenUser": "Użytkownik",
     "TokensKept": "Tokeny dostępu nadal działają.",
-    "Updated": "Zaktualizowano adres aplikacji."
+    "Updated": "Zaktualizowano adres aplikacji.",
+    "ViewInvitations": "Zobacz zaproszenia"
   },
   "auditLog": {
     "Action": "Akcja",

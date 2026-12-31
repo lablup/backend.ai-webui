@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd336410e7071ff8a4fbef292d31b054>>
+ * @generated SignedSource<<7acf8d271d69fa10b089403f90febeea>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,7 +11,9 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type EntityShareStatus = "ACCEPTED" | "CANCELED" | "PENDING" | "REJECTED" | "REVOKED" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
-export type useVFolderInvitationsQuery$variables = Record<PropertyKey, never>;
+export type useVFolderInvitationsQuery$variables = {
+  targetType: string;
+};
 export type useVFolderInvitationsQuery$data = {
   readonly myEntityShares: {
     readonly items: ReadonlyArray<{
@@ -44,13 +46,35 @@ export type useVFolderInvitationsQuery = {
 const node: ConcreteRequest = (function(){
 var v0 = [
   {
-    "kind": "Literal",
-    "name": "filter",
-    "value": {
-      "status": {
-        "equals": "PENDING"
+    "defaultValue": null,
+    "kind": "LocalArgument",
+    "name": "targetType"
+  }
+],
+v1 = [
+  {
+    "fields": [
+      {
+        "kind": "Literal",
+        "name": "status",
+        "value": {
+          "equals": "PENDING"
+        }
+      },
+      {
+        "fields": [
+          {
+            "kind": "Variable",
+            "name": "equals",
+            "variableName": "targetType"
+          }
+        ],
+        "kind": "ObjectValue",
+        "name": "targetEntityType"
       }
-    }
+    ],
+    "kind": "ObjectValue",
+    "name": "filter"
   },
   {
     "kind": "Literal",
@@ -74,70 +98,70 @@ var v0 = [
     ]
   }
 ],
-v1 = {
+v2 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
   "storageKey": null
 },
-v2 = {
+v3 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "status",
   "storageKey": null
 },
-v3 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "permissions",
   "storageKey": null
 },
-v4 = {
+v5 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "targetEntityType",
   "storageKey": null
 },
-v5 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "targetEntityId",
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "targetName",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "createdAt",
   "storageKey": null
 },
-v8 = {
+v9 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "email",
   "storageKey": null
 },
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "__typename",
   "storageKey": null
 },
-v10 = {
+v11 = {
   "kind": "InlineFragment",
   "selections": [
     {
@@ -151,7 +175,7 @@ v10 = {
   "type": "VFolder",
   "abstractKey": null
 },
-v11 = {
+v12 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -160,14 +184,14 @@ v11 = {
 };
 return {
   "fragment": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
     "name": "useVFolderInvitationsQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v0/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "EntitySharePage",
         "kind": "LinkedField",
         "name": "myEntityShares",
@@ -181,13 +205,13 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v1/*: any*/),
               (v2/*: any*/),
               (v3/*: any*/),
               (v4/*: any*/),
               (v5/*: any*/),
               (v6/*: any*/),
               (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -196,7 +220,7 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v8/*: any*/)
+                  (v9/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -208,8 +232,8 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v9/*: any*/),
-                  (v10/*: any*/)
+                  (v10/*: any*/),
+                  (v11/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -217,7 +241,7 @@ return {
             "storageKey": null
           }
         ],
-        "storageKey": "myEntityShares(filter:{\"status\":{\"equals\":\"PENDING\"}},limit:100,orderBy:[{\"createdAt\":\"DESC\"}],sides:[\"RECIPIENT\"])"
+        "storageKey": null
       }
     ],
     "type": "Query",
@@ -225,13 +249,13 @@ return {
   },
   "kind": "Request",
   "operation": {
-    "argumentDefinitions": [],
+    "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "useVFolderInvitationsQuery",
     "selections": [
       {
         "alias": null,
-        "args": (v0/*: any*/),
+        "args": (v1/*: any*/),
         "concreteType": "EntitySharePage",
         "kind": "LinkedField",
         "name": "myEntityShares",
@@ -245,13 +269,13 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v1/*: any*/),
               (v2/*: any*/),
               (v3/*: any*/),
               (v4/*: any*/),
               (v5/*: any*/),
               (v6/*: any*/),
               (v7/*: any*/),
+              (v8/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -260,8 +284,8 @@ return {
                 "name": "sharer",
                 "plural": false,
                 "selections": [
-                  (v8/*: any*/),
-                  (v11/*: any*/)
+                  (v9/*: any*/),
+                  (v12/*: any*/)
                 ],
                 "storageKey": null
               },
@@ -273,32 +297,32 @@ return {
                 "name": "targetEntity",
                 "plural": false,
                 "selections": [
-                  (v9/*: any*/),
                   (v10/*: any*/),
-                  (v11/*: any*/)
+                  (v11/*: any*/),
+                  (v12/*: any*/)
                 ],
                 "storageKey": null
               },
-              (v11/*: any*/)
+              (v12/*: any*/)
             ],
             "storageKey": null
           }
         ],
-        "storageKey": "myEntityShares(filter:{\"status\":{\"equals\":\"PENDING\"}},limit:100,orderBy:[{\"createdAt\":\"DESC\"}],sides:[\"RECIPIENT\"])"
+        "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "76ff60892b156e43732e70629f90ceb5",
+    "cacheID": "e630a04d34f1f7c6c5b119d9d5c65ee8",
     "id": null,
     "metadata": {},
     "name": "useVFolderInvitationsQuery",
     "operationKind": "query",
-    "text": "query useVFolderInvitationsQuery {\n  myEntityShares(sides: [RECIPIENT], filter: {status: {equals: PENDING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query useVFolderInvitationsQuery(\n  $targetType: String!\n) {\n  myEntityShares(sides: [RECIPIENT], filter: {status: {equals: PENDING}, targetEntityType: {equals: $targetType}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      entityId\n      status\n      permissions\n      targetEntityType\n      targetEntityId\n      targetName\n      createdAt\n      sharer {\n        email\n        id\n      }\n      targetEntity {\n        __typename\n        ... on VFolder {\n          name\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "5d8636988edca052e0ffec383a3db7e8";
+(node as any).hash = "fc7620ce8c8fa0a545ce8be87f788655";
 
 export default node;

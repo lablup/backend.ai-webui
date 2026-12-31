@@ -55,8 +55,8 @@ const PROJECT = { id: 'p-1', name: 'research' };
 
 const invitation = (overrides: Partial<InvitationItem>): InvitationItem => ({
   id: 'share-1',
-  vfolderId: 'vf-1',
-  vfolderName: 'data',
+  targetId: 'vf-1',
+  targetName: 'data',
   sharerEmail: 'admin@example.com',
   permissions: ['READ'],
   createdAt: '2026-10-19T00:00:00Z',
@@ -103,7 +103,7 @@ describe('FolderInvitationResponseModal (#10329)', () => {
   });
 
   it('shows a dash, not the folder id, when the folder has no name', () => {
-    invitations.push(invitation({ id: 'share-3', vfolderName: null }));
+    invitations.push(invitation({ id: 'share-3', targetName: null }));
     render(<FolderInvitationResponseModal open project={PROJECT} />);
 
     expect(screen.getByText('-')).toBeInTheDocument();
@@ -121,6 +121,6 @@ describe('FolderInvitationResponseModal (#10329)', () => {
     invitations.push(invitation({}));
     render(<FolderInvitationResponseModal open project={PROJECT} />);
     expect(screen.queryByText('general.Project')).not.toBeInTheDocument();
-    expect(useVFolderInvitations).toHaveBeenLastCalledWith(PROJECT);
+    expect(useVFolderInvitations).toHaveBeenLastCalledWith(PROJECT, 'vfolder');
   });
 });

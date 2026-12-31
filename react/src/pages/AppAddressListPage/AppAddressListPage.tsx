@@ -7,11 +7,17 @@ import { useUrlProjectValidity } from '../../hooks/useUrlProjectValidity';
 import AppAddressAccessTokenModal, {
   type IssuedAccessToken,
 } from '../AppAddressDetailPage/components/AppAddressAccessTokenModal';
+import AppAddressInvitationAlert from './components/AppAddressInvitationAlert';
 import AppAddressTab from './components/AppAddressTab';
 import AppAddressTokenTab from './components/AppAddressTokenTab';
-import { BAIButton, BAICard, BAIUnmountAfterClose } from 'backend.ai-ui';
+import {
+  BAIButton,
+  BAICard,
+  BAIFlex,
+  BAIUnmountAfterClose,
+} from 'backend.ai-ui';
 import { parseAsStringLiteral } from 'nuqs';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
@@ -45,39 +51,46 @@ const AppAddressListPage: React.FC = () => {
   );
 
   return (
-    <BAICard
-      title={t('appAddress.AppAddresses')}
-      activeTabKey={currentTab}
-      onTabChange={onTabChange}
-      tabList={[
-        { key: 'addresses', label: t('ingressGatewayGroup.Addresses') },
-        { key: 'access-tokens', label: t('appAddress.AccessTokens') },
-      ]}
-      extra={
-        currentTab === 'access-tokens' ? (
-          <BAIButton type="primary" onClick={() => setIssuingIn(projectId)}>
-            {t('appAddress.CreateToken')}
-          </BAIButton>
-        ) : null
-      }
-    >
-      {currentTab === 'addresses' ? (
-        <AppAddressTab />
-      ) : (
-        <AppAddressTokenTab
-          isIssuing={issuingIn !== null}
-          onIssueClose={() => setIssuingIn(null)}
-          onTokenIssued={setIssuedToken}
-        />
-      )}
-      <BAIUnmountAfterClose>
-        <AppAddressAccessTokenModal
-          open={!!issuedToken}
-          issued={issuedToken}
-          onRequestClose={() => setIssuedToken(null)}
-        />
-      </BAIUnmountAfterClose>
-    </BAICard>
+    <BAIFlex direction="column" align="stretch" gap="md">
+      {projectId ? (
+        <Suspense fallback={null}>
+          <AppAddressInvitationAlert projectId={projectId} />
+        </Suspense>
+      ) : null}
+      <BAICard
+        title={t('appAddress.AppAddresses')}
+        activeTabKey={currentTab}
+        onTabChange={onTabChange}
+        tabList={[
+          { key: 'addresses', label: t('ingressGatewayGroup.Addresses') },
+          { key: 'access-tokens', label: t('appAddress.AccessTokens') },
+        ]}
+        extra={
+          currentTab === 'access-tokens' ? (
+            <BAIButton type="primary" onClick={() => setIssuingIn(projectId)}>
+              {t('appAddress.CreateToken')}
+            </BAIButton>
+          ) : null
+        }
+      >
+        {currentTab === 'addresses' ? (
+          <AppAddressTab />
+        ) : (
+          <AppAddressTokenTab
+            isIssuing={issuingIn !== null}
+            onIssueClose={() => setIssuingIn(null)}
+            onTokenIssued={setIssuedToken}
+          />
+        )}
+        <BAIUnmountAfterClose>
+          <AppAddressAccessTokenModal
+            open={!!issuedToken}
+            issued={issuedToken}
+            onRequestClose={() => setIssuedToken(null)}
+          />
+        </BAIUnmountAfterClose>
+      </BAICard>
+    </BAIFlex>
   );
 };
 
