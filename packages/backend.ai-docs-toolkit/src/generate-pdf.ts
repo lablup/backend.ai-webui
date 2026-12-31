@@ -7,6 +7,7 @@ import { buildFullDocument } from './html-builder.js';
 import { renderPdf } from './pdf-renderer.js';
 import { loadTheme, resolveTheme } from './theme.js';
 import { getDocVersion } from './version.js';
+import { formatPdfFilename } from './release-pdfs.js';
 import { loadBookConfig, resolveBookTitle } from './book-config.js';
 import { assertNoLfsPointers } from './lfs-pointer.js';
 import type { ResolvedDocConfig } from './config.js';
@@ -52,20 +53,6 @@ function parseArgs(argv: string[]): GeneratePdfOptions {
     }
   }
   return { lang, theme };
-}
-
-/**
- * Generate a PDF filename from the template.
- * Supports {title}, {version}, {lang} placeholders.
- */
-function formatPdfFilename(
-  template: string,
-  vars: { title: string; version: string; lang: string },
-): string {
-  return template
-    .replace(/\{title\}/g, vars.title.replace(/\s+/g, '_'))
-    .replace(/\{version\}/g, vars.version)
-    .replace(/\{lang\}/g, vars.lang);
 }
 
 export async function generatePdf(

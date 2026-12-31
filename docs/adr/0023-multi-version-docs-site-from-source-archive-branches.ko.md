@@ -52,7 +52,7 @@ flowchart LR
   arch -- "git fetch + .docs-archive/ 아래 worktree" --> build
   build -- "렌더된 version" --> site
   rules -- "/ 와 /lang path를 /latest/로" --> site
-  site -- "pdfTag로 만든 PDF card href" --> ghrel
+  site -- "pdfTag로 만든 PDF 메뉴 링크" --> ghrel
 ```
 
 ## Decision
@@ -78,12 +78,12 @@ flowchart LR
 
 - **Checked rules**: `versions.ts`의 `loadVersions`는 이 표의 규칙을 어긴 config를 거부한다.
 
-| field    | 검사하는 규칙                                                                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`  | `^[0-9]+\.[0-9]+$`에 맞거나 literal `next`다. `26.4.7` 같은 patch label은 오류다. 두 entry가 같은 label을 가질 수 없다.                                                      |
-| `source` | `{ kind: workspace }`, 또는 비어 있지 않은 `ref`를 가진 `{ kind: archive-branch, ref }`다. `next`는 `workspace`를 써야 한다.                                                 |
-| `latest` | 정확히 한 entry가 `latest: true`를 가진다.                                                                                                                                   |
-| `pdfTag` | 선택 항목이다. `^v[0-9]+\.[0-9]+\.[0-9]+$`에 맞으며, 그 version의 landing page가 링크하는 GitHub Release PDF의 patch tag다. 이 값이 없는 entry는 PDF card를 렌더하지 않는다. |
+| field    | 검사하는 규칙                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`  | `^[0-9]+\.[0-9]+$`에 맞거나 literal `next`다. `26.4.7` 같은 patch label은 오류다. 두 entry가 같은 label을 가질 수 없다.                                       |
+| `source` | `{ kind: workspace }`, 또는 비어 있지 않은 `ref`를 가진 `{ kind: archive-branch, ref }`다. `next`는 `workspace`를 써야 한다.                                  |
+| `latest` | 정확히 한 entry가 `latest: true`를 가진다.                                                                                                                    |
+| `pdfTag` | 선택 항목이다. `^v[0-9]+\.[0-9]+\.[0-9]+$`에 맞으며, 그 version의 페이지가 링크하는 GitHub Release PDF의 patch tag다. 이 값이 없는 entry에는 PDF 메뉴가 없다. |
 
 - **Unchecked conventions**: toolkit의 어느 code도 아래 규칙을 강제하지 않는다. 그래서 `versions:` 변경의 reviewer가 이 규칙을 확인한다.
 
@@ -95,7 +95,7 @@ flowchart LR
 
 - **Release automation**: 안정 release가 게시되면 `.github/workflows/docs-version-pdftag-pr.yml`이 `main`을 향한 PR을 연다. 새 minor라면 PR은 `next` 바로 아래에 `archive-branch` entry를 더하고, 그 minor가 현재 latest보다 새것일 때만 `latest: true`를 그쪽으로 옮긴다. 그래서 오래된 minor의 backfill도 `next` 바로 아래, 더 새 minor들 위에 들어가고, PR reviewer가 그 entry를 제자리로 옮긴다. 이미 나열된 minor라면 PR은 그 entry의 `pdfTag`를 올린다. 이 편집은 `packages/backend.ai-webui-docs/scripts/set-version-pdftag.mjs`에 있고, PR을 merge하면 Amplify rebuild가 시작된다.
 - **PDF filename**: `pdfFilenameTemplate`은 literal `v` 없이 `Backend.AI_WebUI_User_Guide_{version}_{lang}.pdf`로 둔다. `getDocVersion()`이 이미 `{version}`을 `v`가 붙은 값으로 바꾸기 때문이다.
-- **PDF card URL**: `website-builder.ts`의 `buildPdfReleaseUrl`은 하드코딩된 `PDF_RELEASE_BASE_URL`과 하드코딩된 이름 `Backend.AI_WebUI_User_Guide_<pdfTag>_<lang>.pdf`로 card의 href를 만든다. 이 함수는 `pdfFilenameTemplate`을 읽지 않는다. 그래서 template을 바꾸면 모든 PDF card가 깨지고, 그것을 보고하는 검사는 없다.
+- **PDF 메뉴**: 모든 페이지의 header에는 그 version과 언어의 PDF를 담은 메뉴가 있다. 전체 파일과, `pdf --min`이 만드는 작은 `.min.pdf`다. `release-pdfs.ts`가 `website.pdfBaseUrl`, `pdfTag`, `pdfFilenameTemplate`으로 링크를 만들고, build 중에 `HEAD` 요청으로 파일 크기를 묻는다. 없거나 읽을 수 없는 파일은 빠지고, 두 파일이 모두 없는 version에는 메뉴가 없다. PDF 때문에 site build가 실패하는 일은 없다. template을 바꾸면 옛 이름으로 release된 version의 메뉴는 비게 된다.
 
 ### 4. redirect는 `/latest/` alias를 대상으로 한다
 

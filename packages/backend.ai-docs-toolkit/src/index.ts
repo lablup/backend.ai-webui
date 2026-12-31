@@ -111,7 +111,6 @@ export type { HomePageContext } from "./website-builder.js";
 export {
   applyImageAttributes,
   buildHomePage,
-  buildIndexPage,
   buildLanguagePickerPage,
   buildRootRedirectIndexPage,
   buildWebPage,

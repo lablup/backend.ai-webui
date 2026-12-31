@@ -252,9 +252,9 @@ its spaces. Table cells on the website break at punctuation, so a wide table scr
 The published `.md` files keep the source's lines. In other languages a break is shown as
 a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
 
-### Welcome page, third level, footer and question panel
+### Welcome page, third level, footer, PDF menu and question panel
 
-Four parts of a page, website only. Each is off until you set it, and a site without
+Five parts of a page, website only. Each is off until you set it, and a site without
 them builds to the same files as before
 ([ADR 0072](../../docs/adr/0072-optional-page-parts-in-the-docs-toolkit.md)).
 `packages/backend.ai-docs-toolkit-example/sections` uses the first three.
@@ -301,6 +301,23 @@ left out. `index.md` is the home page. Any other form of link stops the build.
 The sidebar then keeps categories and pages open and folds only this third level, except
 around the current page. Addresses, search, previous and next, `llms.txt` and the PDF
 stay as if the pages were in one list.
+
+**PDF menu.** The header has a menu with the PDFs attached to the version's release
+([ADR 0023](../../docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md)):
+
+```yaml
+website:
+  # The folder of the files. {tag} is the version's `pdfTag`.
+  pdfBaseUrl: "https://github.com/acme/docs/releases/download/{tag}"
+```
+
+The build looks there for the file named by `pdfFilenameTemplate` and for its `.min.pdf`
+variant (`pdf --min`), and shows their sizes. `{version}` in the name is the `pdfTag` with
+its `v`, so a `version:` set in this file needs the `v` too when the PDFs are built. A
+file that is not there is left out; a version without files or without a `pdfTag` has no
+menu. The build goes on, with a warning, when it cannot read a file. The names of the
+items and the icon are at the top of `src/release-pdfs.ts`. An offline copy
+(`--standalone`) has no menu.
 
 **Question panel.** The panel sends a reader's question to an API of yours and shows the
 answer with its sources. It appears only when the build has an address:

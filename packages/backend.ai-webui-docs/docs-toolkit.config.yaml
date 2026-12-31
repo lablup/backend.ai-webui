@@ -93,6 +93,8 @@ website:
   # The first page of each language: src/<lang>/welcome.yaml. An archived version
   # without that file keeps the generated home page.
   welcomePage: welcome.yaml
+  # The header menu with the PDFs of a version's release (`pdfTag`).
+  pdfBaseUrl: "https://github.com/lablup/backend.ai-webui/releases/download/{tag}"
   # The question panel is off. A deployment turns it on with the environment
   # variable DOCS_ASSISTANT_ENDPOINT (ADR 0072); never put a key in this file.
   footer:

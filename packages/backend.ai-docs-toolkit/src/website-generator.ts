@@ -56,6 +56,7 @@ import { hasSubpages, sectionTitleBySlug } from "./nav-sections.js";
 import { withResolvedAssistant } from "./assistant.js";
 import { isExternalLink, pageLookup } from "./site-links.js";
 import { loadWelcomePage } from "./welcome-page.js";
+import { readReleasePdfs, type ReleasePdfs } from "./release-pdfs.js";
 import {
   loadMovedAddresses,
   MOVED_FILE,
@@ -176,6 +177,7 @@ export function toStandaloneConfig(
       editBaseUrl: undefined,
       repoUrl: undefined,
       releaseNotesUrl: undefined,
+      pdfBaseUrl: undefined,
       assistant: undefined,
       footer: withoutExternalLinks(config.website?.footer),
     },
@@ -836,6 +838,23 @@ export async function generateWebsite(
       const versionDir = path.join(distBase, v.outDir);
       fs.mkdirSync(versionDir, { recursive: true });
 
+      const pdfs = new Map(
+        await Promise.all(
+          versionBookConfig.languages
+            .filter((lang) => languages.includes(lang))
+            .map(async (lang) => {
+              const files = await readReleasePdfs({
+                baseUrl: config.website?.pdfBaseUrl,
+                tag: v.pdfTag,
+                filenameTemplate: config.pdfFilenameTemplate,
+                title: resolveBookTitle(versionBookConfig, lang).title,
+                lang,
+              });
+              return [lang, files] as const;
+            }),
+        ),
+      );
+
       for (const lang of languages) {
         if (!versionBookConfig.languages.includes(lang)) {
           console.warn(
@@ -853,6 +872,7 @@ export async function generateWebsite(
           outRoot: versionDir,
           rootDepth: 3,
           versionLabel: v.label,
+          pdfs: pdfs.get(lang),
           loadedVersions,
           pageAssets,
           assetsDir,
@@ -1203,6 +1223,7 @@ async function buildLanguage(args: {
   outRoot: string;
   rootDepth: 2 | 3;
   versionLabel: string | null;
+  pdfs?: ReleasePdfs;
   loadedVersions: LoadedVersions;
   pageAssets: PageAssets;
   assetsDir: string;
@@ -1342,6 +1363,7 @@ async function buildLanguage(args: {
     releaseTag: pickReleaseTag(pillVersionArgs),
     lang,
     availableLanguages,
+    pdfs: args.pdfs,
   };
 
   // F3: nav groups for the current language. Always present — even legacy
@@ -1354,6 +1376,7 @@ async function buildLanguage(args: {
     optionalAsset(args.assetsDir, args.assetManifest, name);
   const isTree = hasSubpages(navGroups);
   const hasAssistant = config.website?.assistant?.endpoint !== undefined;
+  const hasPdfMenu = Boolean(args.pdfs?.full ?? args.pdfs?.small);
   const pageAssets: PageAssets = {
     ...args.pageAssets,
     ...(navGroups.some(
@@ -1362,10 +1385,12 @@ async function buildLanguage(args: {
     extraStyles: [
       ...(isTree ? [asset("nav-tree.css")] : []),
       ...(config.website?.footer ? [asset("site-footer.css")] : []),
+      ...(hasPdfMenu ? [asset("pdf-menu.css")] : []),
       ...(hasAssistant ? [asset("assistant.css")] : []),
     ],
     extraScripts: [
       ...(isTree ? [asset("nav-tree.js")] : []),
+      ...(hasPdfMenu ? [asset("pdf-menu.js")] : []),
       ...(hasAssistant ? [asset("assistant.js")] : []),
     ],
   };
@@ -2045,17 +2070,10 @@ function buildPageVersionContext(args: {
   }
   const allLabels = loadedVersions.entries.map((v) => v.label);
   const slugAvailability: Record<string, boolean> = {};
-  // FR-2731: also capture the current version's entry in this same pass
-  // so a follow-up sub-task can render the PDF download card. We
-  // deliberately omit `pdfTag` from the result (rather than store
-  // `undefined` explicitly) so template engines that check for property
-  // presence behave the same for "no entry" and "entry without tag".
-  let currentEntry: Version | undefined;
   for (const v of loadedVersions.entries) {
     if (v.label === versionLabel) {
       // Always available: the page is being rendered right now in this version.
       slugAvailability[v.label] = true;
-      currentEntry = v;
       continue;
     }
     // For OTHER versions: trust the registry's answer. If the slug is
@@ -2074,9 +2092,6 @@ function buildPageVersionContext(args: {
     slugAvailability,
     slug,
     rootDepth,
-    ...(currentEntry?.pdfTag !== undefined
-      ? { pdfTag: currentEntry.pdfTag }
-      : {}),
     ...(loadedVersions.singleVersion ? { singleVersion: true } : {}),
   };
 }
