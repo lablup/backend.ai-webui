@@ -175,7 +175,7 @@ overrides:
   "shell-quote@^1": ^1.9.0 # command injection via quote() (GHSA-w7jw-789q-3m8p critical, GHSA-395f-4hp3-45gv high, <1.9.0); via concurrently
   # Scoped to pkg, the only tar consumer: tar 8 changed the stream API, and pkg
   # only calls extract({ file }), which 8.x keeps. Remove once pkg is >= 6.27.0.
-  "@yao-pkg/pkg>tar": ^8.0.5 # GHSA-7c32-79xj-j3jp et al. (high, <8.0.2)
+  "@yao-pkg/pkg>tar": ^8.1.10 # GHSA-7c32-79xj-j3jp et al. (high)
   "unzipper@^0.12": ^0.12.5 # path traversal on extract (GHSA-2756-j7rr-9464 high); via @yao-pkg/pkg
   "brace-expansion@^1": ^1.1.20 # ReDoS / memory exhaustion (GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <1.1.20)
   "brace-expansion@^2": ^2.1.6 # same (GHSA-3jxr-9vmj-r5cp, GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895, GHSA-qhr7-859c-m2p7, GHSA-6j4f-fj2g-mc7p high, <2.1.6)
