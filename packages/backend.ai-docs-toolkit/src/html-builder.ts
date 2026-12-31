@@ -124,14 +124,16 @@ function buildContentHtml(chapters: Chapter[]): string {
     .map((chapter, index) => {
       const chapterNum = index + 1;
       const chapterTitle = chapter.title;
+      const titleId = chapter.titleId ? ` id="${chapter.titleId}"` : "";
       return (
         `<section class="chapter" id="chapter-${chapter.slug}" data-chapter-num="${chapterNum}" data-chapter-title="${chapterTitle}">\n` +
         `<a id="${chapter.slug}"></a>\n` +
         `<div class="chapter-title-page">\n` +
         `  <div class="chapter-number">Chapter ${chapterNum}</div>\n` +
-        `  <div class="chapter-title-text">${chapterTitle}</div>\n` +
+        `  <h1${titleId} class="chapter-title-text">${escapeHtml(chapterTitle)}</h1>\n` +
         `  <div class="chapter-title-divider"></div>\n` +
         `</div>\n` +
+        `<div class="chapter-title-gap"></div>\n` +
         `${chapter.htmlContent}\n</section>`
       );
     })
