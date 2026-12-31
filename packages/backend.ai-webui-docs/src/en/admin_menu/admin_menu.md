@@ -330,13 +330,10 @@ this operation cannot be undone, you must type the confirmation phrase shown in
 the modal before the delete button becomes enabled. The modal also offers two
 options:
 
-- **Delete shared virtual folders as well?**: Applies to the shared folders of
-  the purged users that another user has accepted. When checked, these folders are
-  deleted as well. When unchecked, they are not deleted and you become their owner.
-  You can find them on the **Data** page of the admin console. A folder in the
-  personal project of a purged user stays in that project. If the **PROJECTS**
-  [retention policy](#data-retention) is turned on, it is deleted later, including
-  its files.
+- **Delete shared virtual folders as well?**: Applies to folders that the purged users
+  own and that another user has accepted. When checked, these folders are deleted as
+  well. When unchecked, they are not deleted and you become their owner. Even then, a
+  folder can be deleted if the users who accepted it are purged at the same time.
 - **Delete created deployments as well?**: When checked, deployments created by
   the purged users are deleted as well. When unchecked, a user who still has a
   deployment is not purged. Before you purge a user, delete the user's deployments
@@ -344,13 +341,28 @@ options:
 
 ![=520px](../images/purge_users_modal.webp)
 
+Which folders are deleted depends on how they were created:
+
+- **Folders that the user owns** are deleted, except the shared folders that you keep.
+  These are folders created before version 26.10, folders created by importing a GitHub
+  or GitLab repository, and folders created through the CLI or API without choosing a
+  project.
+- Folders created with **Create Folder** in version 26.10 or later belong to a project.
+  They stay in that project, whichever option you choose.
+
+After the purge, open the **Data** page of the admin console and check the folders that
+remain. Move the ones you no longer need to the trash, then delete them on the **Trash**
+tab. If the **PROJECTS** [retention policy](#data-retention) is turned on, the personal
+project of the purged user is deleted later, together with the folders left in it and
+their files.
+
 If some of the selected users cannot be permanently deleted, a failure dialog lists each affected
 user's email together with the error message, while the remaining users are purged normally.
 
 :::danger
-Purging a user is **irreversible**. The user's virtual folders and related keypairs
-are also deleted. Only shared folders that another user has accepted can be kept, by leaving
-**Delete shared virtual folders as well?** unchecked. A folder whose invitation is still unanswered is
+Purging a user is **irreversible**. The user's keypairs and the folders that the user owns
+are deleted. Of these folders, only the ones that another user has accepted can be kept, by leaving
+**Delete shared virtual folders as well?** unchecked. If the invitation is still unanswered, the folder is
 deleted. The records of the user's sessions stay, without an owner. Make sure you have selected the correct
 users before confirming.
 :::
