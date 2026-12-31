@@ -125,7 +125,7 @@ Open the **Audit Log** tab. It lists what was done with the folder, by whom and 
 2. At the top of the folder explorer, click **Edit** (the pencil) next to the name.
 3. Type the new name and press `Enter`.
 
-You need permission to update the folder. Someone you share a folder with can rename it if their **Permission** includes **Update**.
+The pencil is shown only if you have permission to update the folder. Someone you share a folder with can rename it if their **Permission** includes **Update**.
 
 New sessions mount the folder under its new name. If your scripts contain the old path, correct it.
 

@@ -13,6 +13,7 @@ import {
   type PageContent,
 } from "./moved-addresses.js";
 import { resolvePageUrls } from "./page-address.js";
+import { getDocVersion } from "./version.js";
 
 export async function checkAddresses(
   config: ResolvedDocConfig,
@@ -26,6 +27,11 @@ export async function checkAddresses(
     );
   }
   const sourceIds = config.markdown?.headingIds === "source";
+  // As in `generateWebsite`: a heading with `|version|` has the version in its id.
+  const { display: version } = getDocVersion(
+    config.versionSource,
+    config.version,
+  );
 
   const chaptersByLang = new Map<string, PageContent[]>();
   // English first, so that it names the sections in messages.
@@ -39,7 +45,7 @@ export async function checkAddresses(
         lang,
         book.navigation[lang] ?? [],
         config.srcDir,
-        config.version ?? "",
+        version,
         config,
         // The build reports the links.
         { multiPage: true, silent: true },

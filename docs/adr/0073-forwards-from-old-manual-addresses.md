@@ -96,6 +96,7 @@ admin_menu.md#manage-users: admin_users.md#user-accounts
 ## Sources
 
 - #12497
+- Decided 2026-12-28.
 
 Related: [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.md), [0071 — Opt-in site settings in the docs toolkit](0071-opt-in-site-settings-in-the-docs-toolkit.md)
 
