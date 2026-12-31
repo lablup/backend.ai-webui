@@ -2,7 +2,7 @@
   "version": 1,
   "channel": "next",
   "label": "PR preview",
-  "generatedAt": "2026-12-31T16:28:05.477Z",
+  "generatedAt": "2026-12-31T16:55:47.253Z",
   "languages": [
     "en",
     "ja",
@@ -12,16 +12,33 @@
   "langs": {
     "en": {
       "totals": {
-        "pages": 3,
-        "changes": 3,
+        "pages": 4,
+        "changes": 4,
         "added": 0,
-        "modified": 3,
+        "modified": 4,
         "removed": 0,
-        "images": 3,
+        "images": 4,
         "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
+        {
+          "slug": "admin_resources",
+          "title": "Resources",
+          "status": "modified",
+          "url": "next/en/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "1dbae809f773"
+          ]
+        },
         {
           "slug": "my_environments",
           "title": "My Environments",
@@ -77,12 +94,12 @@
     },
     "ja": {
       "totals": {
-        "pages": 9,
-        "changes": 11,
+        "pages": 10,
+        "changes": 16,
         "added": 0,
-        "modified": 11,
+        "modified": 16,
         "removed": 0,
-        "images": 11,
+        "images": 16,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -140,6 +157,23 @@
           ]
         },
         {
+          "slug": "admin_resources",
+          "title": "リソース管理",
+          "status": "modified",
+          "url": "next/ja/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "df59a22869fe"
+          ]
+        },
+        {
           "slug": "admin_system_settings",
           "title": "システム設定",
           "status": "modified",
@@ -164,13 +198,14 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/my_environments/my_environments.md",
           "counts": {
             "added": 0,
-            "modified": 1,
+            "modified": 2,
             "removed": 0,
-            "images": 1,
-            "total": 1
+            "images": 2,
+            "total": 2
           },
           "fingerprints": [
-            "13ee33ad882d"
+            "13ee33ad882d",
+            "e5c31af5c48b"
           ]
         },
         {
@@ -198,12 +233,14 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md",
           "counts": {
             "added": 0,
-            "modified": 2,
+            "modified": 4,
             "removed": 0,
-            "images": 2,
-            "total": 2
+            "images": 4,
+            "total": 4
           },
           "fingerprints": [
+            "4e6aad1fe026",
+            "285e226104d8",
             "4bb2e2223db4",
             "7468c97177f4"
           ]
@@ -233,29 +270,47 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
           "counts": {
             "added": 0,
-            "modified": 1,
+            "modified": 2,
             "removed": 0,
-            "images": 1,
-            "total": 1
+            "images": 2,
+            "total": 2
           },
           "fingerprints": [
-            "d07393820a13"
+            "d07393820a13",
+            "f3e9a164c1fe"
           ]
         }
       ]
     },
     "ko": {
       "totals": {
-        "pages": 3,
-        "changes": 3,
+        "pages": 4,
+        "changes": 4,
         "added": 0,
-        "modified": 3,
+        "modified": 4,
         "removed": 0,
-        "images": 3,
+        "images": 4,
         "newPages": 0,
         "deletedPages": 0
       },
       "pages": [
+        {
+          "slug": "admin_resources",
+          "title": "자원",
+          "status": "modified",
+          "url": "next/ko/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "47f688a06bfc"
+          ]
+        },
         {
           "slug": "my_environments",
           "title": "나의 실행 환경",
@@ -311,12 +366,12 @@
     },
     "th": {
       "totals": {
-        "pages": 8,
-        "changes": 8,
+        "pages": 10,
+        "changes": 11,
         "added": 0,
-        "modified": 8,
+        "modified": 11,
         "removed": 0,
-        "images": 8,
+        "images": 11,
         "newPages": 0,
         "deletedPages": 0
       },
@@ -336,6 +391,40 @@
           },
           "fingerprints": [
             "a7a9be07ba4b"
+          ]
+        },
+        {
+          "slug": "admin_resources",
+          "title": "ทรัพยากร",
+          "status": "modified",
+          "url": "next/th/admin_resources.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_resources/admin_resources.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b800a6ab752b"
+          ]
+        },
+        {
+          "slug": "admin_sessions",
+          "title": "เซสชัน",
+          "status": "modified",
+          "url": "next/th/admin_sessions.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_sessions/admin_sessions.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "853c73b65a07"
           ]
         },
         {
@@ -363,13 +452,14 @@
           "sourcePath": "packages/backend.ai-webui-docs/src/th/dashboard/dashboard.md",
           "counts": {
             "added": 0,
-            "modified": 1,
+            "modified": 2,
             "removed": 0,
-            "images": 1,
-            "total": 1
+            "images": 2,
+            "total": 2
           },
           "fingerprints": [
-            "1ee4ff99ef8b"
+            "1ee4ff99ef8b",
+            "98878b418f14"
           ]
         },
         {

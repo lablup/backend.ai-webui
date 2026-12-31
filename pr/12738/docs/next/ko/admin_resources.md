@@ -36,7 +36,7 @@ navTitle: 자원
 2. **스케줄링 가능**을 끕니다.
 3. **OK**를 클릭합니다.
 
-![](images/agent_settings.webp)
+![=400px](images/agent_settings.webp)
 
 같은 창의 **자원 그룹**에서 에이전트를 다른 자원 그룹으로 옮깁니다. 에이전트에서 세션이 실행 중이면 옮길 수 없습니다.
 
