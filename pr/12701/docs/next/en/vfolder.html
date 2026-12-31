@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Data - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Keep your files in a storage folder, because everything else in a session is deleted when the session ends." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/vfolder.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Data" />
+  <meta property="og:description" content="Keep your files in a storage folder, because everything else in a session is deleted when the session ends." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/vfolder.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Data" />
+  <meta name="twitter:description" content="Keep your files in a storage folder, because everything else in a session is deleted when the session ends." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Data","inLanguage":"en","description":"Keep your files in a storage folder, because everything else in a session is deleted when the session ends.","dateModified":"2026-12-31T03:11:07.000Z","url":"https://webui.docs.backend.ai/next/en/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
+  <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
+  <link rel="alternate" hreflang="th" href="../th/vfolder.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/vfolder.html" />
+  <link rel="alternate" type="text/markdown" href="./vfolder.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="vfolder"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (06ad94b)">v26.11.0-alpha.0 (06ad94b)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/vfolder.html" lang="ko">한국어</option><option value="../en/vfolder.html" lang="en" selected>English</option><option value="../ja/vfolder.html" lang="ja">日本語</option><option value="../th/vfolder.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html" aria-current="page">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="vfolder"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Storage &amp; Data</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="page">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html" aria-current="page">Data</a></li>
+      <li><a class="doc-tree__link" href="./mount_vfolder.html">Mount Storage Folders</a></li>
+      <li><a class="doc-tree__link" href="./folder_transfer.html">Transfer Files</a></li>
+      <li><a class="doc-tree__link" href="./share_vfolder.html">Share Storage Folders</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">Storage &amp; Data</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Data</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-vfolder">
+<p><a id="vfolders"></a></p>
+<h1 data-bai-block="0" id="vfolder-data">Data<a class="hash-link" href="#vfolder-data" aria-label="Direct link to Data">#</a></h1>
+<p data-bai-block="1">Keep your files in a storage folder, because everything else in a session is deleted when the session ends. To use a folder in a session, <a href="./mount_vfolder.html#session-mounts">mount it</a> when you start the session.</p>
+<p data-bai-block="2">The <strong>Data</strong> page lists the folders you can use.</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/data_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 21.1</figcaption></figure>
+</p>
+<p><a id="find-a-folder"></a></p>
+<h2 data-bai-block="4" id="vfolder-find-a-folder">Find a folder<a class="hash-link" href="#vfolder-find-a-folder" aria-label="Direct link to Find a folder">#</a></h2>
+<p data-bai-block="5">Every folder belongs to a project. Folders for your own use belong to your personal project, which the project selector in the top bar calls <strong>My Project</strong>. Switch between projects above the list:</p>
+<ul>
+<li data-bai-block="6"><strong>All</strong>: the folders of the current project and of <strong>My Project</strong>, and the folders shared with either of them.</li>
+<li data-bai-block="7"><strong>Current Project</strong>: the folders of the project selected in the top bar, and the folders shared with that project.</li>
+<li data-bai-block="8"><strong>My Project</strong>: your own folders, and the folders other people shared with you.</li>
+</ul>
+<p data-bai-block="9">The switch is not shown when <strong>My Project</strong> is selected in the top bar or when you have no personal project. The list then shows the current project only.</p>
+<p data-bai-block="10">The <strong>Project</strong> column shows where a folder belongs. <strong>Invited</strong> next to the project marks a folder that was shared with you and belongs to neither the current project nor <strong>My Project</strong>.</p>
+<p data-bai-block="11">You can also filter by name, <strong>Status</strong>, <strong>Location</strong>, <strong>Usage Mode</strong>, <strong>Cloneable</strong> and <strong>Auto-mount</strong>. Two values of <strong>Usage Mode</strong> mark special folders:</p>
+<ul>
+<li data-bai-block="12"><a id="models"></a><strong>Models</strong>: folders with the files of a model. To deploy one, click <strong>Deploy as Service</strong> next to its name and follow <a href="./deployment.html#quick-deploy">Quick deployment</a>. The button is disabled if the current project has no resource group for sessions or deployments. The value is shown only if your administrator has enabled model folders.</li>
+<li data-bai-block="13"><a id="pipeline-folders"></a><strong>Pipeline</strong>: folders that FastTrack creates when you run a pipeline. Each task of the pipeline gets its own folder, mounted under <code>/pipeline</code>. <strong>Move to trash bin</strong> next to their name is disabled. When you delete several folders at once, do not select them: they are not left out, and go to the trash with the others. The value is shown only if your server uses FastTrack.</li>
+</ul>
+<p data-bai-block="14">To see how much space is left on a storage host that supports quotas, click the icon in the title of the <strong>Host</strong> column. <strong>Quota per storage volume</strong> shows it. For the limits of one folder, open the folder and see <strong>Max Size</strong> and <strong>Max Files</strong> in the <strong>Metadata</strong> tab.</p>
+<p><a id="create-storage-folder"></a>
+<a id="create_storage_folder"></a></p>
+<h2 data-bai-block="15" id="vfolder-create-a-storage-folder">Create a storage folder<a class="hash-link" href="#vfolder-create-a-storage-folder" aria-label="Direct link to Create a storage folder">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="17">In a project folder, every member of the project can by default change and delete the files in the folder explorer, and delete the folder itself. For files that others must not touch, create the folder in <strong>My Project</strong>.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="18">On the <strong>Data</strong> page, click <strong>Create Folder</strong>.</li>
+<li data-bai-block="19">Under <strong>Target Project</strong>, select who the folder is for.<ul>
+<li data-bai-block="20"><strong>Current Project</strong>: every member of the project can open and mount it. In sessions, the other members can only read it at first, and you can also write.</li>
+<li data-bai-block="21"><strong>My Project</strong>: only you, the people you <a href="./share_vfolder.html#share-storage-folders-with-other-users">share it with</a> and administrators can see it.</li>
+</ul>
+</li>
+<li data-bai-block="22">Enter a <strong>Folder name</strong> of up to 64 characters. Use letters, numbers, hyphens (<code>-</code>), underscores (<code>_</code>) and dots (<code>.</code>). The name cannot start with a dot.</li>
+<li data-bai-block="23">Fill in the other fields if you need them.</li>
+<li data-bai-block="24">Click <strong>Create</strong>. If you are asked whether the other members of the project may see the folder, click <strong>Create</strong> again.</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/vfolder_create_modal.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1298" /><figcaption>Figure 21.2</figcaption></figure>
+</p>
+<p data-bai-block="26">If <strong>Target Project</strong> is not shown, the folder is created in the project selected in the top bar. If you are not allowed to create folders in the current project, an error appears under <strong>Target Project</strong> and no folder is created. Select <strong>My Project</strong> instead.</p>
+<table>
+<thead>
+<tr data-bai-block="27">
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="28">
+<td><strong>Usage Mode</strong></td>
+<td><strong>General</strong> is for any data. <strong>Models</strong> is for the files of a model that you want to deploy. You cannot change this later.</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>Location</strong></td>
+<td>The storage host that keeps the folder. The indicator shows whether it has enough free space.</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>Cloneable</strong></td>
+<td>Whether the folder can be copied. Shown only for <strong>Models</strong>.</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>Auto-mount settings</strong></td>
+<td>Mounts the folder in new sessions, so that you do not have to select it. You need permission to set auto-mounts in the target project. See <a href="./mount_vfolder.html#automount-folder">Auto-mounted folders</a>.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="32">A new folder&#39;s <strong>Default mount permission</strong> is <strong>Read only</strong>: the people you share it with can read it in their sessions but not write to it. To change this, see <a href="./share_vfolder.html#adjust-permission-for-shared-folders">Change permissions</a>.</p>
+<p><a id="explore-folder"></a></p>
+<h2 data-bai-block="33" id="vfolder-work-with-the-files-in-a-folder">Work with the files in a folder<a class="hash-link" href="#vfolder-work-with-the-files-in-a-folder" aria-label="Direct link to Work with the files in a folder">#</a></h2>
+<p data-bai-block="34">On the <strong>Data</strong> page, click the folder&#39;s name. The folder explorer opens, with the files on one side and the <strong>Metadata</strong> and <strong>Audit Log</strong> tabs on the other.</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 21.3</figcaption></figure>
+</p>
+<p data-bai-block="36">To transfer many files or large ones, use <a href="./folder_transfer.html#transfer-files">FileBrowser or SFTP</a>.</p>
+<p><a id="file-operations"></a></p>
+<h3 data-bai-block="37" id="vfolder-upload-download-rename-or-delete-files">Upload, download, rename or delete files<a class="hash-link" href="#vfolder-upload-download-rename-or-delete-files" aria-label="Direct link to Upload, download, rename or delete files">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="38" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition-content">
+
+<p data-bai-block="39">Deleted files cannot be restored. The <strong>Trash</strong> tab on the <strong>Data</strong> page is only for whole folders.</p>
+</div></div>
+
+
+<ul>
+<li data-bai-block="40">To upload, click <strong>Upload</strong> and choose <strong>Upload Files</strong> or <strong>Upload Folder</strong>, or drop files on the list. If an item with the same name exists, you choose whether to overwrite it.</li>
+<li data-bai-block="41">To make a new directory or an empty file, click <strong>Create Folder</strong> or <strong>Create File</strong>. A name can have up to 255 characters.</li>
+<li data-bai-block="42">To download, rename or delete an item, use the buttons next to its name. When space is short, some of them are in <strong>More actions</strong> (⋮).</li>
+<li data-bai-block="43">To delete or download several items at once, select their checkboxes. They are downloaded as one zip file.</li>
+</ul>
+<p data-bai-block="44"><strong>Upload</strong>, <strong>Create Folder</strong> and <strong>Create File</strong> are disabled if you may not write to the folder. You also need permissions on its storage host: <code>upload-file</code> for <strong>Upload</strong>, <code>create-vfolder</code> and <code>modify-vfolder</code> for <strong>Create Folder</strong>, and <code>create-vfolder</code> and <code>upload-file</code> for <strong>Create File</strong>. If someone shared the folder with you, ask them for write permission. For a project folder that you did not create, ask an admin of the project. Otherwise, ask your administrator for the missing permission and name the <strong>Host</strong> shown in the <strong>Metadata</strong> tab. It is enough if your domain, your project or your keypair resource policy grants it.</p>
+<p data-bai-block="45">If a directory holds very many files, the list may not show all of them. To see them all, mount the folder in a session and use a terminal.</p>
+<p><a id="edit-text-files"></a></p>
+<h3 data-bai-block="46" id="vfolder-edit-text-files">Edit text files<a class="hash-link" href="#vfolder-edit-text-files" aria-label="Direct link to Edit text files">#</a></h3>
+<ol>
+<li data-bai-block="47">Next to the file&#39;s name, open <strong>More actions</strong> (⋮) and select <strong>Edit File</strong>.</li>
+<li data-bai-block="48">Change the text.</li>
+<li data-bai-block="49">Click <strong>Save</strong>. If you click <strong>Cancel</strong> after a change, you are asked whether to save it.</li>
+</ol>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/text_file_editor_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1660" /><figcaption>Figure 21.4</figcaption></figure>
+</p>
+<p data-bai-block="51">You can edit files of up to 1 MB. You need permission to add and change files in the folder, and to upload and modify files on its storage host.</p>
+<p data-bai-block="52">The editor checks <code>model-definition.yaml</code>, <code>model-definition.yml</code>, <code>deployment-config.yaml</code> and <code>service-definition.toml</code> while you type, and lists the problems it finds. You can save such a file anyway after you confirm.</p>
+<p><a id="audit-log-tab"></a></p>
+<h3 data-bai-block="53" id="vfolder-see-who-changed-a-folder">See who changed a folder<a class="hash-link" href="#vfolder-see-who-changed-a-folder" aria-label="Direct link to See who changed a folder">#</a></h3>
+<p data-bai-block="54">Open the <strong>Audit Log</strong> tab. It lists what was done with the folder, by whom and with what result. You can filter the list by <strong>Time</strong>, <strong>Action</strong>, <strong>Operation</strong>, <strong>Result</strong> and <strong>Triggered By</strong>.</p>
+<p><figure data-bai-block="55" class="doc-figure"><img src="./images/vfolder_audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2600" height="1800" /><figcaption>Figure 21.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><strong>Description</strong></td>
+<td>Why the operation failed or was denied</td>
+</tr>
+<tr data-bai-block="58">
+<td><strong>Triggered By</strong></td>
+<td>The email address and ID of the user</td>
+</tr>
+<tr data-bai-block="59">
+<td><strong>Client IP</strong></td>
+<td>The address the request came from. Your administrator can choose to hide a part of it.</td>
+</tr>
+</tbody></table>
+<p><a id="rename-folder"></a></p>
+<h2 data-bai-block="60" id="vfolder-rename-a-folder">Rename a folder<a class="hash-link" href="#vfolder-rename-a-folder" aria-label="Direct link to Rename a folder">#</a></h2>
+<ol>
+<li data-bai-block="61">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
+<li data-bai-block="62">At the top of the folder explorer, click <strong>Edit</strong> (the pencil) next to the name.</li>
+<li data-bai-block="63">Type the new name and press <code>Enter</code>.</li>
+</ol>
+<p data-bai-block="64">The pencil is shown only if you have permission to update the folder. Someone you share a folder with can rename it if their <strong>Permission</strong> includes <strong>Update</strong>.</p>
+<p data-bai-block="65">New sessions mount the folder under its new name. If your scripts contain the old path, correct it.</p>
+<p><a id="delete-folder"></a></p>
+<h2 data-bai-block="66" id="vfolder-delete-a-folder">Delete a folder<a class="hash-link" href="#vfolder-delete-a-folder" aria-label="Direct link to Delete a folder">#</a></h2>
+<p data-bai-block="67">A deleted folder goes to the <strong>Trash</strong> tab first. You can restore it until it is deleted forever. By default, every member of the project can delete a project folder forever. To free the space its files take, <a href="#delete-a-folder-permanently">delete it permanently</a>.</p>
+<ol>
+<li data-bai-block="68">On the <strong>Data</strong> page, click <strong>Move to trash bin</strong> next to the folder&#39;s name.</li>
+<li data-bai-block="69">Click <strong>Confirm</strong>.</li>
+</ol>
+<p data-bai-block="70">The button is disabled if you do not have permission to delete the folder. If a session still uses the folder, a notification says that the folder cannot be deleted. Click <strong>See Details</strong> to find the session under <strong>Mounted Sessions</strong>, and <a href="./session_page.html#delete_session">terminate it</a> first. If it is someone else&#39;s session, ask them or your administrator to terminate it.</p>
+<p><a id="delete-several-folders-at-once"></a></p>
+<h3 data-bai-block="71" id="vfolder-delete-several-folders-at-once">Delete several folders at once<a class="hash-link" href="#vfolder-delete-several-folders-at-once" aria-label="Direct link to Delete several folders at once">#</a></h3>
+<ol>
+<li data-bai-block="72">Select the checkboxes of the folders.</li>
+<li data-bai-block="73">Above the list, click <strong>Move to trash bin</strong>.</li>
+<li data-bai-block="74">Check the dialog. It names the folders that you may not delete, and these stay where they are. It does not leave out <a href="#pipeline-folders">pipeline folders</a>, so do not select them.</li>
+<li data-bai-block="75">Click <strong>Delete</strong>. The folders move to the <strong>Trash</strong> tab.</li>
+</ol>
+<p data-bai-block="76">If some folders cannot be deleted, a dialog lists them with the reason under <strong>Error Message</strong>. The others are in the <strong>Trash</strong> tab.</p>
+<p><a id="restore-or-permanently-delete"></a></p>
+<h3 data-bai-block="77" id="vfolder-restore-a-folder">Restore a folder<a class="hash-link" href="#vfolder-restore-a-folder" aria-label="Direct link to Restore a folder">#</a></h3>
+<ol>
+<li data-bai-block="78">In the <strong>Trash</strong> tab, click <strong>Restore</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Restore</strong> above the list. For a <a href="#pipeline-folders">pipeline folder</a>, the button next to the name is disabled.</li>
+<li data-bai-block="79">Click <strong>Confirm</strong>, or <strong>Restore</strong> if you selected several folders.</li>
+</ol>
+<p><a id="delete-a-folder-permanently"></a></p>
+<h3 data-bai-block="80" id="vfolder-delete-a-folder-permanently">Delete a folder permanently<a class="hash-link" href="#vfolder-delete-a-folder-permanently" aria-label="Direct link to Delete a folder permanently">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="81" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition-content">
+
+<p data-bai-block="82"><strong>Delete forever</strong> removes the folder and all its files. Nobody can restore them.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="83">In the <strong>Trash</strong> tab, click <strong>Delete</strong> next to the folder&#39;s name. For several folders, select their checkboxes and click <strong>Delete</strong> above the list.</li>
+<li data-bai-block="84">Type the folder&#39;s name. For several folders, type <code>Delete</code>.</li>
+<li data-bai-block="85">Click <strong>Delete forever</strong>.</li>
+</ol>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/vfolder_delete_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="564" /><figcaption>Figure 21.6</figcaption></figure>
+</p>
+<p data-bai-block="87">The deletion is refused while a session, an active deployment or a model card uses the folder. <a href="./session_page.html#delete_session">Terminate the session</a>, <a href="./deployment_manage.html#deployment-detail-page">delete the deployment</a>, or ask your administrator to delete the model card. Then try again. Once the deletion has started, <strong>Restore</strong> and <strong>Delete</strong> are disabled.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./statistics.html">
+        <div class="pagination-nav__sublabel">Previous &middot; Sessions</div>
+        <div class="pagination-nav__label">&laquo; Statistics</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./mount_vfolder.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Mount Storage Folders &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-find-a-folder" data-toc-target="vfolder-find-a-folder">Find a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-create-a-storage-folder" data-toc-target="vfolder-create-a-storage-folder">Create a storage folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-work-with-the-files-in-a-folder" data-toc-target="vfolder-work-with-the-files-in-a-folder">Work with the files in a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-upload-download-rename-or-delete-files" data-toc-target="vfolder-upload-download-rename-or-delete-files">Upload, download, rename or delete files</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-edit-text-files" data-toc-target="vfolder-edit-text-files">Edit text files</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-see-who-changed-a-folder" data-toc-target="vfolder-see-who-changed-a-folder">See who changed a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-rename-a-folder" data-toc-target="vfolder-rename-a-folder">Rename a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#vfolder-delete-a-folder" data-toc-target="vfolder-delete-a-folder">Delete a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-delete-several-folders-at-once" data-toc-target="vfolder-delete-several-folders-at-once">Delete several folders at once</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-restore-a-folder" data-toc-target="vfolder-restore-a-folder">Restore a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#vfolder-delete-a-folder-permanently" data-toc-target="vfolder-delete-a-folder-permanently">Delete a folder permanently</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"vfolder-pending-invitations":"./share_vfolder.html#pending-invitations","vfolder-create-storage-folder":"#create_storage_folder","vfolder-explore-folder":"#explore-folder","vfolder-file-operations":"#file-operations","vfolder-audit-log-tab":"#audit-log-tab","vfolder-rename-folder":"#rename-folder","vfolder-delete-folder":"#delete-folder","vfolder-restore-or-permanently-delete":"#restore-or-permanently-delete","vfolder-using-filebrowser":"./folder_transfer.html#using-filebrowser","vfolder-execute-filebrowser-from-folder-explorer-dialog":"./folder_transfer.html#execute-filebrowser-from-folder-explorer-dialog","vfolder-create-a-compute-session-with-filebrowser-image":"./folder_transfer.html#create-a-compute-session-with-filebrowser-image","vfolder-basic-usage-examples-of-filebrowser":"./folder_transfer.html#basic-usage-examples-of-filebrowser","vfolder-using-sftp-server":"./folder_transfer.html#using-sftp-server","vfolder-execute-sftp-server-from-folder-explorer-dialog-in-data-page":"./folder_transfer.html#execute-sftp-server-from-folder-explorer-dialog-in-data-page","vfolder-pipeline-folders":"#pipeline-folders","automount-folder":"./mount_vfolder.html#automount-folder","vfolder-auto-mounted-folders":"./mount_vfolder.html#automount-folder","vfolder-models":"#models"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

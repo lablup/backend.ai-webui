@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>リソースポリシー - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/admin_resource_policies.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="リソースポリシー" />
+  <meta property="og:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/admin_resource_policies.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="リソースポリシー" />
+  <meta name="twitter:description" content="リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"リソースポリシー","inLanguage":"ja","description":"リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。","dateModified":"2026-12-31T04:51:59.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resource_policies.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_resource_policies.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_resource_policies.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_resource_policies.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_resource_policies.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_resource_policies.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_resource_policies.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_resource_policies"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (06ad94b)">v26.11.0-alpha.0 (06ad94b)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_resource_policies.html" lang="ko">한국어</option><option value="../en/admin_resource_policies.html" lang="en">English</option><option value="../ja/admin_resource_policies.html" lang="ja" selected>日本語</option><option value="../th/admin_resource_policies.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="admin_resource_policies"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">管理</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">プロジェクト管理者機能</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">管理者機能</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">運用</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー管理</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー管理」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">資格情報</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">プロジェクト</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">セッション</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="「デプロイ」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">モデルストア管理</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">デプロイメントプリセット</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">ランタイムパラメータ</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">Prometheusプリセット</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">実行環境</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html" aria-current="page">リソースポリシー</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">インフラ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">リソース管理</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">ストレージ</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">補修(メンテナンス)</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">診断とシステム情報</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">システム</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC管理</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">ブランディング</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">システム設定</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">管理</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">運用</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">リソースポリシー</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_resource_policies">
+<p><a id="manage-resource-policy"></a></p>
+<h1 data-bai-block="0" id="admin_resource_policies-リソースポリシー">リソースポリシー<a class="hash-link" href="#admin_resource_policies-リソースポリシー" aria-label="Direct link to リソースポリシー">#</a></h1>
+<p data-bai-block="1">リソースポリシーは、キーペア、ユーザー、プロジェクトが使える量を制限します。キーペアはユーザーのAPIキーで、1人が複数持つこともできます。人によって上限を変えるには、ポリシーを複数作成し、それぞれを必要なところに割り当てます。</p>
+<p data-bai-block="2">ポリシーを管理するのはスーパー管理者です。管理者コンソールで<strong>運用</strong> &gt; <strong>リソースポリシー</strong>を開きます。</p>
+<p data-bai-block="3">ポリシーは3種類あり、タブごとに分かれています。</p>
+<table>
+<thead>
+<tr data-bai-block="4">
+<th>タブ</th>
+<th>割り当てる対象</th>
+<th>制限するもの</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="5">
+<td><strong>キーペアリソースポリシー</strong></td>
+<td>キーペア</td>
+<td>リソース、セッション、ストレージホスト</td>
+</tr>
+<tr data-bai-block="6">
+<td><strong>ユーザーリソースポリシー</strong></td>
+<td>ユーザー（キーペアの数は問いません）</td>
+<td>ログイン、モデルサービスのセッション、カスタマイズしたイメージ、プロジェクトを指定せずに作成したフォルダ</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>プロジェクトリソースポリシー</strong></td>
+<td>プロジェクト（ユーザーの個人プロジェクトを含む）</td>
+<td>プロジェクトのフォルダとネットワーク</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/resource_policy_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 45.1</figcaption></figure>
+</p>
+<p data-bai-block="9">一覧の<code>∞</code>は、上限がないことを示します。</p>
+<p><a id="create-a-resource-policy"></a></p>
+<h2 data-bai-block="10" id="admin_resource_policies-ポリシーを作成する">ポリシーを作成する<a class="hash-link" href="#admin_resource_policies-ポリシーを作成する" aria-label="Direct link to ポリシーを作成する">#</a></h2>
+<ol>
+<li data-bai-block="11">作成する種類のタブを開きます。</li>
+<li data-bai-block="12"><strong>作成</strong>をクリックします。</li>
+<li data-bai-block="13"><strong>名前</strong>を入力します。後から変更できません。</li>
+<li data-bai-block="14">上限を設定します。種類ごとの説明は、<a href="#keypair-resource-policy">キーペア</a>、<a href="#user-resource-policy">ユーザー</a>、<a href="#project-resource-policy">プロジェクト</a>をご覧ください。</li>
+<li data-bai-block="15"><strong>作成</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="16">新しいポリシーは、割り当てるまで効果がありません。新しいユーザーには通常、<code>default</code>という名前のポリシーが割り当てられるため、これを変更すると多くの人に影響します。</p>
+<ul>
+<li data-bai-block="17"><strong>キーペア</strong>: <strong>ユーザー管理</strong>ページの<strong>資格情報</strong>タブを開き、キーペアの横の<strong>編集</strong>をクリックして、<strong>リソースポリシー</strong>でポリシーを選択します。WebUIで適用されるのは、ユーザーの<a href="./admin_users.html#create-and-update-users">メインアクセスキー</a>のポリシーだけです。</li>
+<li data-bai-block="18"><strong>ユーザー</strong>: <a href="./admin_users.html#create-and-update-users">ユーザーを編集</a>するときに選択します。</li>
+<li data-bai-block="19"><strong>プロジェクト</strong>: <a href="./admin_projects.html#manage-projects">プロジェクトを編集</a>するときに選択します。ユーザーの個人プロジェクトの名前は、ユーザー名と同じです。一覧に表示するには、<strong>タイプ</strong>フィルターを削除します。</li>
+</ul>
+<p><a id="edit-a-resource-policy"></a></p>
+<h2 data-bai-block="20" id="admin_resource_policies-ポリシーを編集する">ポリシーを編集する<a class="hash-link" href="#admin_resource_policies-ポリシーを編集する" aria-label="Direct link to ポリシーを編集する">#</a></h2>
+<ol>
+<li data-bai-block="21">ポリシー名の横の<strong>編集</strong>をクリックします。</li>
+<li data-bai-block="22">上限を変更します。</li>
+<li data-bai-block="23"><strong>保存</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="24">変更は、そのポリシーを割り当てたすべてのキーペア、ユーザー、プロジェクトに適用されます。ただし、<strong>最大フォルダサイズ</strong>が使われるのは、ユーザーやプロジェクトの最初のフォルダをストレージホストに作成するときだけです。その後は、<a href="./admin_storage.html#set-user-quota">クォータを設定</a>します。一部だけ上限を変えるには、別のポリシーを作成して割り当てます。<strong>セッションの最大実行時間</strong>または<strong>アイドルタイムアウト（秒）</strong> を短くすると、実行中のセッションにも適用され、セッションが終了することがあります。</p>
+<p><a id="delete-a-resource-policy"></a></p>
+<h2 data-bai-block="25" id="admin_resource_policies-ポリシーを削除する">ポリシーを削除する<a class="hash-link" href="#admin_resource_policies-ポリシーを削除する" aria-label="Direct link to ポリシーを削除する">#</a></h2>
+<p data-bai-block="26">割り当てられているポリシーは削除できません。削除しようとすると、<code>Foreign key constraint violated.</code>というメッセージが表示されます。非アクティブなキーペアやユーザーに割り当てられている場合も、ユーザーの個人プロジェクトに割り当てられている場合も同じです。先に別のポリシーを割り当ててください。キーペアを探すには、<strong>資格情報</strong>タブを<strong>リソースポリシー</strong>で絞り込みます。</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="28">削除したポリシーは復元できません。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="29">ポリシー名の横の<strong>削除</strong>をクリックします。</li>
+<li data-bai-block="30">ポリシー名を入力します。</li>
+<li data-bai-block="31"><strong>削除</strong>をクリックします。</li>
+</ol>
+<p><a id="export-resource-policies"></a></p>
+<h2 data-bai-block="32" id="admin_resource_policies-一覧をエクスポートする">一覧をエクスポートする<a class="hash-link" href="#admin_resource_policies-一覧をエクスポートする" aria-label="Direct link to 一覧をエクスポートする">#</a></h2>
+<p data-bai-block="33">一覧をCSVファイルに保存するには、表の下のページ番号の横にある<strong>CSV をエクスポート</strong>をクリックし、列を選択します。ファイルには、現在のフィルターに一致するポリシーが1,000行まで入ります。</p>
+<p><a id="keypair-resource-policy"></a></p>
+<h2 data-bai-block="34" id="admin_resource_policies-キーペアリソースポリシーの設定">キーペアリソースポリシーの設定<a class="hash-link" href="#admin_resource_policies-キーペアリソースポリシーの設定" aria-label="Direct link to キーペアリソースポリシーの設定">#</a></h2>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/update_resource_policy.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1920" height="1924" /><figcaption>図 45.2</figcaption></figure>
+</p>
+<p data-bai-block="36">上限を入力するには、その項目の<strong>無制限</strong>のチェックを外します。<strong>クラスターサイズ</strong>には、必ず数値を入力します。新しいポリシーは、上限なし、クラスターサイズ1、ストレージホストなしの状態で始まるため、<strong>許可されたホスト</strong>も選択してください。</p>
+<p data-bai-block="37"><strong>セッションの最大実行時間</strong>、<strong>同時実行セッション数</strong>、<strong>アイドルタイムアウト（秒）</strong>、<strong>Max Concurrent SFTPセッション</strong>、<strong>最大保留中のセッションカウント</strong>では、0も無制限を意味します。0を指定してセッションを禁止することはできません。CPUなどのリソースでは、0にするとそのリソースを使えなくなります。</p>
+<table>
+<thead>
+<tr data-bai-block="38">
+<th>設定</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="39">
+<td><strong>未指定時のデフォルト</strong></td>
+<td>このポリシーで<strong>無制限</strong>のままにしたリソースの扱い。<code>UNLIMITED</code>では、制限なく使えます。<code>LIMITED</code>では、まったく使えません。ほとんどの場合は<code>UNLIMITED</code>が適しています。</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>リソースポリシー</strong></td>
+<td>CPU、メモリ、アクセラレータなど、各リソースを同時に使える量。ユーザーが実行しているものをすべて合計し、そのユーザーのメインアクセスキーのポリシーと比べます。メモリは300 PiBまでです。</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>クラスターサイズ</strong></td>
+<td>1つのセッションに含められるコンテナの最大数。</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>セッションの最大実行時間</strong></td>
+<td>セッションが存続できる時間（秒）。過ぎると、作業中でも終了します。</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>最大保留中のセッションカウント</strong></td>
+<td>同時に<strong>PENDING</strong>の状態で待機できるセッションの数。</td>
+</tr>
+<tr data-bai-block="44">
+<td><strong>同時実行セッション数</strong></td>
+<td>ユーザーが同時に実行できるセッションの数。すべてのキーペアのセッションを合計します。上限を超えたセッションは、<strong>PENDING</strong>の状態で待機します。</td>
+</tr>
+<tr data-bai-block="45">
+<td><strong>アイドルタイムアウト（秒）</strong></td>
+<td>セッションのアプリへの接続がこの秒数の間まったくないと、プログラムの実行中でもセッションが終了します。バッチセッションは対象外です。詳しくは<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>で説明しています。</td>
+</tr>
+<tr data-bai-block="46">
+<td><strong>Max Concurrent SFTPセッション</strong></td>
+<td>ユーザーが同時に持てるSFTPセッションの数。すべてのキーペアのセッションを合計します。</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>許可されたホスト</strong></td>
+<td>ユーザーが使えるストレージホスト。表では<strong>ストレージノード</strong>列に表示されます。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="48">GPUを分割して使うサーバーでは、GPUをfGPU単位で数えます。その場合、GPUを1つ単位で数える上限は効果がないため、fGPUの上限を設定します。どちらの種類かは、<a href="./admin_resources.html#manage-agent-nodes">エージェント</a>のリソースで確認できます。</p>
+<p data-bai-block="49"><strong>許可されたホスト</strong>に追加したホストには、フォルダのすべての権限が付きます。権限を減らすには、そのホストの<a href="./admin_storage.html#user-folder-permission">ユーザーフォルダの権限</a>を変更します。ここでホストを外しても、ドメインまたはプロジェクトで許可されているユーザーは引き続き使えます。その場合は、<a href="./admin_storage.html#project-folder-permission">プロジェクトフォルダの権限</a>で取り消します。</p>
+<p data-bai-block="50">表には<strong>最大保留中のセッションリソーススロット</strong>列もあります。待機中のセッションが確保できるリソースの量で、WebUIでは変更できません。</p>
+<p><a id="user-resource-policy"></a></p>
+<h2 data-bai-block="51" id="admin_resource_policies-ユーザーリソースポリシーの設定">ユーザーリソースポリシーの設定<a class="hash-link" href="#admin_resource_policies-ユーザーリソースポリシーの設定" aria-label="Direct link to ユーザーリソースポリシーの設定">#</a></h2>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/create_user_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1656" /><figcaption>図 45.3</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="53">
+<th>設定</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="54">
+<td><strong>最大フォルダ数</strong></td>
+<td>ユーザーが、GitHubやGitLabのリポジトリの取り込み、APIでのクローン、プロジェクトを指定しないAPIでの作成によって作れるフォルダの数。0は無制限です。<strong>データ</strong>ページで<strong>マイプロジェクト</strong>に作成するフォルダの数は、ユーザーの個人プロジェクトの<a href="#project-resource-policy">プロジェクトリソースポリシー</a>で制限されます。この制限では、<strong>マイプロジェクト</strong>にあるすべてのフォルダを数えます。</td>
+</tr>
+<tr data-bai-block="55">
+<td><strong>最大フォルダサイズ</strong></td>
+<td>プロジェクトを指定せずに作成したフォルダが、合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。そのようなフォルダを、ストレージホストに最初に作成するときに使われます。その後は、<a href="./admin_storage.html#set-user-quota">ユーザーのクォータ</a>を設定します。</td>
+</tr>
+<tr data-bai-block="56">
+<td><strong>最大同時ログイン数</strong></td>
+<td>ユーザーが同時に持てるログインセッションの数。0にすると、ユーザーはログインできません。</td>
+</tr>
+<tr data-bai-block="57">
+<td><strong>モデルセッションごとの最大セッション数</strong></td>
+<td>従来の方法（モデルサービスAPI）で作成した、ユーザーのモデルサービス1つが持てるセッション（レプリカ）の数。大きくしすぎると、スケジューラに負荷がかかることがあります。</td>
+</tr>
+<tr data-bai-block="58">
+<td><strong>カスタマイズされたイメージの最大数</strong></td>
+<td>ユーザーが作成できる<a href="./my_environments.html#my-environments">カスタマイズしたイメージ</a>の数。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="59">最初の3つには<strong>無制限</strong>のチェックボックスがあります。残りの2つには、必ず数値を入力します。</p>
+<p><a id="project-resource-policy"></a></p>
+<h2 data-bai-block="60" id="admin_resource_policies-プロジェクトリソースポリシーの設定">プロジェクトリソースポリシーの設定<a class="hash-link" href="#admin_resource_policies-プロジェクトリソースポリシーの設定" aria-label="Direct link to プロジェクトリソースポリシーの設定">#</a></h2>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/create_project_resource_policy.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1356" /><figcaption>図 45.4</figcaption></figure>
+</p>
+<p data-bai-block="62">上限は、メンバーごとではなくプロジェクト全体に適用されます。ユーザーが<strong>マイプロジェクト</strong>に作成するフォルダの上限は、そのユーザーの個人プロジェクトのポリシーで決まります。どの項目にも<strong>無制限</strong>のチェックボックスがあります。</p>
+<table>
+<thead>
+<tr data-bai-block="63">
+<th>設定</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="64">
+<td><strong>最大フォルダ数</strong></td>
+<td>プロジェクトが持てるフォルダの数。0は無制限です。</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>最大フォルダサイズ</strong></td>
+<td>プロジェクトのすべてのフォルダが合計で使える容量。単位はGB（10⁹バイト）で、0は無制限です。プロジェクトの最初のフォルダをストレージホストに作成するときに使われます。その後は、<a href="./admin_storage.html#set-project-quota">プロジェクトのクォータ</a>を設定します。</td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>最大ネットワーク数</strong></td>
+<td>プロジェクトが持てるネットワークの数。0にすると、ネットワークを作成できません。</td>
+</tr>
+</tbody></table>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_resource_policies/admin_resource_policies.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_scheduler.html">
+        <div class="pagination-nav__sublabel">前へ</div>
+        <div class="pagination-nav__label">&laquo; スケジューラ</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_resources.html">
+        <div class="pagination-nav__sublabel">次へ</div>
+        <div class="pagination-nav__label">リソース管理 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B" data-toc-target="admin_resource_policies-ポリシーを作成する">ポリシーを作成する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E7%B7%A8%E9%9B%86%E3%81%99%E3%82%8B" data-toc-target="admin_resource_policies-ポリシーを編集する">ポリシーを編集する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="admin_resource_policies-ポリシーを削除する">ポリシーを削除する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E4%B8%80%E8%A6%A7%E3%82%92%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%81%99%E3%82%8B" data-toc-target="admin_resource_policies-一覧をエクスポートする">一覧をエクスポートする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%82%AD%E3%83%BC%E3%83%9A%E3%82%A2%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%81%AE%E8%A8%AD%E5%AE%9A" data-toc-target="admin_resource_policies-キーペアリソースポリシーの設定">キーペアリソースポリシーの設定</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%81%AE%E8%A8%AD%E5%AE%9A" data-toc-target="admin_resource_policies-ユーザーリソースポリシーの設定">ユーザーリソースポリシーの設定</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resource_policies-%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%81%AE%E8%A8%AD%E5%AE%9A" data-toc-target="admin_resource_policies-プロジェクトリソースポリシーの設定">プロジェクトリソースポリシーの設定</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_resource_policies/admin_resource_policies.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>จัดการการปรับใช้ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/deployment_manage.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="จัดการการปรับใช้" />
+  <meta property="og:description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/deployment_manage.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="จัดการการปรับใช้" />
+  <meta name="twitter:description" content="ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"จัดการการปรับใช้","inLanguage":"th","description":"ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้…","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
+  <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
+  <link rel="alternate" hreflang="th" href="../th/deployment_manage.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/deployment_manage.html" />
+  <link rel="alternate" type="text/markdown" href="./deployment_manage.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="deployment_manage"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (06ad94b)">v26.11.0-alpha.0 (06ad94b)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/deployment_manage.html" lang="ko">한국어</option><option value="../en/deployment_manage.html" lang="en">English</option><option value="../ja/deployment_manage.html" lang="ja">日本語</option><option value="../th/deployment_manage.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html" aria-current="true">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="deployment_manage"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">โมเดล</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html" aria-current="true">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./model_store.html">คลังโมเดล</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">การปรับใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การปรับใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./deployment_settings.html">การตั้งค่ารีวิชัน</a></li>
+          <li><a class="doc-tree__link" href="./deployment_files.html">ไฟล์การกำหนดค่าการปรับใช้</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./deployment_manage.html" aria-current="page">จัดการการปรับใช้</a></li>
+      <li><a class="doc-tree__link" href="./deployment_access.html">เรียกใช้เอนด์พอยต์ของการปรับใช้</a></li>
+      <li><a class="doc-tree__link" href="./chat.html">แชท</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./model_store.html">โมเดล</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">จัดการการปรับใช้</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-deployment_manage">
+<p><a id="deployment-detail-page"></a></p>
+<h1 data-bai-block="0" id="deployment_manage-จดการการปรบใช">จัดการการปรับใช้<a class="hash-link" href="#deployment_manage-จดการการปรบใช" aria-label="Direct link to จัดการการปรับใช้">#</a></h1>
+<p data-bai-block="1">ใช้หน้าของการปรับใช้เพื่อเปลี่ยนการตั้งค่า เปลี่ยนจำนวนเรพลิกา ลบการปรับใช้ และตรวจดูว่าการปรับใช้ทำงานหรือไม่ หากต้องการเปิดหน้านี้ ให้คลิกชื่อการปรับใช้ในหน้า <strong>การปรับใช้</strong></p>
+<p data-bai-block="2">ในหน้านี้ เจ้าของการปรับใช้เท่านั้นที่จัดการกฎการปรับขนาดอัตโนมัติและโทเค็นการเข้าถึงได้</p>
+<p><a id="deployment-alerts"></a></p>
+<h2 data-bai-block="3" id="deployment_manage-ตรวจดวาการปรบใชทำงานหรอไม">ตรวจดูว่าการปรับใช้ทำงานหรือไม่<a class="hash-link" href="#deployment_manage-ตรวจดวาการปรบใชทำงานหรอไม" aria-label="Direct link to ตรวจดูว่าการปรับใช้ทำงานหรือไม่">#</a></h2>
+<p data-bai-block="4">แบนเนอร์ด้านบนของหน้าจะบอกสถานะและสิ่งที่ต้องทำต่อ</p>
+<table>
+<thead>
+<tr data-bai-block="5">
+<th>แบนเนอร์</th>
+<th>สิ่งที่ต้องทำ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="6">
+<td><strong>การปรับใช้พร้อมแล้ว</strong></td>
+<td>ไม่ต้องทำอะไร หากต้องการลองโมเดลภาษา ให้คลิก <strong>ทดสอบในแชท</strong></td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>การปรับใช้แบบส่วนตัว - ใช้โทเค็นการเข้าถึงเพื่อเข้าถึงปลายทาง</strong></td>
+<td>คลิก <strong>เพิ่มโทเค็นการเข้าถึง</strong> เพื่อ<a href="./deployment_access.html#generating-tokens">สร้างโทเค็นแรก</a></td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>ไม่มีการปรับใช้รุ่นแก้ไข</strong></td>
+<td>คลิก <strong>เพิ่ม Revision</strong> เพื่อ<a href="./deployment.html#add-revision">เพิ่มรีวิชัน</a></td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>จำนวนเรพลิกาที่ต้องการเป็น 0</strong></td>
+<td>คลิก <strong>แก้ไข</strong> แล้วตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 1 ขึ้นไป</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>ไม่มีเรพลิกาที่พร้อมใช้งาน</strong></td>
+<td>หากเพิ่งเริ่มการปรับใช้ ให้รอ หากไม่ใช่ ดู<a href="#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>การปรับใช้นี้เป็นของโปรเจกต์อื่น</strong></td>
+<td>คลิกปุ่มในแบนเนอร์เพื่อสลับไปยังโปรเจกต์นั้น จะเพิ่มรีวิชันไม่ได้จนกว่าจะสลับ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="12">ที่อยู่สำหรับแอปคือ <strong>URL ปลายทาง</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong></p>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>รูปที่ 29.1</figcaption></figure>
+</p>
+<p><a id="deployment-does-not-start"></a></p>
+<h3 data-bai-block="14" id="deployment_manage-หากการปรบใชไมเรมทำงาน">หากการปรับใช้ไม่เริ่มทำงาน<a class="hash-link" href="#deployment_manage-หากการปรบใชไมเรมทำงาน" aria-label="Direct link to หากการปรับใช้ไม่เริ่มทำงาน">#</a></h3>
+<ol>
+<li data-bai-block="15">ในการ์ด <strong>เรพลิกา</strong> เลือก <strong>สิ้นสุดแล้ว</strong> เรพลิกาที่ล้มเหลวจะอยู่ที่นี่พร้อมสถานะ <strong>สิ้นสุดแล้ว</strong> หรือ <strong>เริ่มต้นล้มเหลว</strong> ไม่ได้อยู่ใน <strong>กำลังทำงาน</strong> หากรายการว่าง ให้เลือก <strong>กำลังทำงาน</strong> เรพลิกาที่เป็น <strong>กำลังจัดเตรียม</strong> ยังรอเริ่มทำงานอยู่ ให้ข้ามไปขั้นตอนที่ 3</li>
+<li data-bai-block="16">คลิกชื่อในคอลัมน์ <strong>เซสชัน</strong> แล้วคลิก <strong>ดูบันทึกคอนเทนเนอร์</strong> เพื่ออ่านบันทึก ซึ่งมักบอกสาเหตุ</li>
+<li data-bai-block="17">หากไม่มีเซสชันหรือบันทึกไม่บอกสาเหตุ ให้คลิกปุ่มประวัติข้างสถานะของเรพลิกา กล่องโต้ตอบ <strong>ประวัติการจัดตารางเวลาของ Replica</strong> จะแสดงขั้นตอนที่ล้มเหลวพร้อมข้อความ และบางครั้งมีรหัสข้อผิดพลาดด้วย หากยังไม่ทราบสาเหตุ ให้ดู<a href="#scheduling-history">ประวัติการจัดตารางของการปรับใช้</a></li>
+<li data-bai-block="18">แก้ไขสาเหตุ<ul>
+<li data-bai-block="19">หากการตั้งค่าผิด ให้แก้ไขใน<a href="#new-revision-based-on-this">รีวิชันใหม่</a></li>
+<li data-bai-block="20">หากโมเดลขนาดใหญ่ต้องใช้เวลาโหลดนานขึ้น ให้เพิ่ม<a href="./deployment_settings.html#health-check-and-pre-start-actions">ระยะผ่อนผันการเริ่มต้น</a>ในรีวิชันใหม่ เรพลิกาที่ไม่ตอบภายในเวลานี้จะถูกหยุด</li>
+<li data-bai-block="21">หากทรัพยากรไม่พอ ให้ขอน้อยลงในรีวิชันใหม่ หรือรอจนเซสชันอื่นยุติ</li>
+<li data-bai-block="22">หากไม่เข้าใจข้อความ ให้ส่งข้อความนั้นให้ผู้ดูแลระบบ</li>
+</ul>
+</li>
+</ol>
+<p><a id="replicas-tab-history"></a></p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 29.2</figcaption></figure>
+</p>
+<p><a id="revisions-tab"></a></p>
+<h2 data-bai-block="24" id="deployment_manage-เปลยนสงทการปรบใชรน">เปลี่ยนสิ่งที่การปรับใช้รัน<a class="hash-link" href="#deployment_manage-เปลยนสงทการปรบใชรน" aria-label="Direct link to เปลี่ยนสิ่งที่การปรับใช้รัน">#</a></h2>
+<p data-bai-block="25">รีวิชันแก้ไขไม่ได้ หากต้องการเปลี่ยนโมเดล อิมเมจ ทรัพยากร หรือคำสั่งเริ่มต้น ให้เพิ่มรีวิชันใหม่แล้วนำมาใช้ รีวิชันเก่าจะยังอยู่ใน <strong>ประวัติ Revision</strong> จึงย้อนกลับได้ การปรับใช้จะเก็บรีวิชันล่าสุด 10 รายการและรีวิชันปัจจุบัน เมื่อเพิ่มอีก ระบบจะลบรายการที่เก่าที่สุด หากสร้างการปรับใช้จาก<a href="./deployment.html#using-a-preset-when-deploying-a-model">พรีเซ็ต</a> จำนวนที่เก็บอาจเป็นไปตามที่พรีเซ็ตกำหนด</p>
+<p data-bai-block="26">เมื่อนำรีวิชันมาใช้ เรพลิกาเดิมจะตอบต่อไปจนกว่าเรพลิกาใหม่จะทำงาน เว้นแต่พรีเซ็ตกำหนดวิธีอื่น ในช่วงนั้นต้องมีทรัพยากรว่างสำหรับเรพลิกาที่เพิ่มขึ้น</p>
+<p><a id="new-revision-based-on-this"></a></p>
+<h3 data-bai-block="27" id="deployment_manage-เปลยนการตงคาบางสวน">เปลี่ยนการตั้งค่าบางส่วน<a class="hash-link" href="#deployment_manage-เปลยนการตงคาบางสวน" aria-label="Direct link to เปลี่ยนการตั้งค่าบางส่วน">#</a></h3>
+<ol>
+<li data-bai-block="28">ใน <strong>ประวัติ Revision</strong> เปิดเมนู <strong>เพิ่มเติม</strong> ของรีวิชันที่ต้องการใช้เป็นจุดเริ่ม</li>
+<li data-bai-block="29">คลิก <strong>สร้าง Revision ใหม่จากนี้</strong> แบบฟอร์มจะเปิดขึ้น หากอยู่ใน <strong>โหมดพรีเซต</strong> ให้เปลี่ยนเป็น <strong>โหมดขั้นสูง</strong> เพื่อดูค่าทั้งหมดของรีวิชันนั้น</li>
+<li data-bai-block="30">เปลี่ยนค่าที่ต้องการ แล้วคลิก <strong>เพิ่ม Revision</strong> ระบบจะนำรีวิชันใหม่มาใช้ทันที เว้นแต่ปิด <strong>เปิดใช้งานอัตโนมัติหลังจากเพิ่ม</strong></li>
+</ol>
+<p><a id="revision-history-tab"></a></p>
+<h3 data-bai-block="31" id="deployment_manage-ยอนกลบไปใชรวชนกอนหนา">ย้อนกลับไปใช้รีวิชันก่อนหน้า<a class="hash-link" href="#deployment_manage-ยอนกลบไปใชรวชนกอนหนา" aria-label="Direct link to ย้อนกลับไปใช้รีวิชันก่อนหน้า">#</a></h3>
+<ol>
+<li data-bai-block="32">ใน <strong>ประวัติ Revision</strong> คลิก <strong>ปรับใช้</strong> ในแถวของรีวิชัน</li>
+<li data-bai-block="33">คลิก <strong>ปรับใช้</strong> อีกครั้งเพื่อยืนยัน รีวิชันจะแสดงเป็น <strong>กำลังปรับใช้</strong> ระหว่างเปลี่ยน และเป็น <strong>ปัจจุบัน</strong> เมื่อเสร็จ รายการไม่อัปเดตเอง ให้คลิกปุ่มรีเฟรชของรายการเพื่อดูผล</li>
+</ol>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="566" /><figcaption>รูปที่ 29.3</figcaption></figure>
+</p>
+<p data-bai-block="35">ปุ่ม <strong>ปรับใช้</strong> จะใช้ไม่ได้กับรีวิชันปัจจุบัน กับรีวิชันที่กำลังนำมาใช้อยู่ และเมื่อการปรับใช้กำลังถูกลบหรือถูกลบแล้ว</p>
+<h3 data-bai-block="36" id="deployment_manage-เปรยบเทยบสองรวชน">เปรียบเทียบสองรีวิชัน<a class="hash-link" href="#deployment_manage-เปรยบเทยบสองรวชน" aria-label="Direct link to เปรียบเทียบสองรีวิชัน">#</a></h3>
+<ol>
+<li data-bai-block="37">ใน <strong>ประวัติ Revision</strong> เลือกสองรีวิชัน</li>
+<li data-bai-block="38">คลิก <strong>เปรียบเทียบ</strong> แผง <strong>เปรียบเทียบรีวิชัน</strong> จะแสดงเฉพาะการตั้งค่าที่ต่างกัน</li>
+<li data-bai-block="39">หากต้องการดูทุกการตั้งค่า ให้เปิด <strong>แสดงรายการที่ไม่เปลี่ยน</strong> หากค่าตัวแปรสภาพแวดล้อมซ่อนอยู่ ให้เปิด <strong>แสดงค่า</strong></li>
+</ol>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>รูปที่ 29.4</figcaption></figure>
+</p>
+<p data-bai-block="41">หากต้องการเปรียบเทียบรีวิชันหนึ่งกับรีวิชันปัจจุบัน ให้เปิดเมนู <strong>เพิ่มเติม</strong> ของรีวิชันนั้น แล้วคลิก <strong>เปรียบเทียบกับปัจจุบัน</strong></p>
+<p data-bai-block="42">ผู้ดูแลระบบสูงสุดสร้าง<a href="./admin_deployment_presets.html#deployment-presets">พรีเซ็ตการปรับใช้</a>จากรีวิชันได้ โดยเปิดเมนู <strong>เพิ่มเติม</strong> แล้วคลิก <strong>สร้างพรีเซ็ตจากรีวิชันนี้</strong></p>
+<p><a id="more-menu-edit-and-delete"></a></p>
+<h2 data-bai-block="43" id="deployment_manage-เปลยนจำนวนเรพลกา">เปลี่ยนจำนวนเรพลิกา<a class="hash-link" href="#deployment_manage-เปลยนจำนวนเรพลกา" aria-label="Direct link to เปลี่ยนจำนวนเรพลิกา">#</a></h2>
+<ol>
+<li data-bai-block="44">ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> คลิก <strong>แก้ไข</strong></li>
+<li data-bai-block="45">กำหนด <strong>จำนวนเรพลิกาที่ต้องการ</strong> หากเป็น 0 การปรับใช้จะหยุดชั่วคราวและไม่ตอบคำขอ แต่ยังเก็บที่อยู่และรีวิชันไว้ หากการปรับใช้มี<a href="#auto-scaling-rules">กฎการปรับขนาดอัตโนมัติ</a> ให้ลบกฎก่อน เพราะกฎอาจเพิ่มเรพลิกาขึ้นมาอีก</li>
+<li data-bai-block="46">คลิก <strong>บันทึก</strong></li>
+</ol>
+<p data-bai-block="47">ในกล่องโต้ตอบเดียวกันนี้ เปลี่ยนชื่อและแท็กของการปรับใช้ได้ด้วย แต่ทุกครั้งที่บันทึก ระบบจะส่งจำนวนเรพลิกาในกล่องโต้ตอบไปด้วย หากการปรับใช้มีกฎการปรับขนาดอัตโนมัติ ก่อนบันทึกให้ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> ให้ตรงกับจำนวนที่แสดงในการ์ด ส่วน <strong>เปิดสาธารณะ</strong> มีให้ดูแต่เปลี่ยนไม่ได้</p>
+<p><a id="auto-scaling-rules"></a></p>
+<h2 data-bai-block="48" id="deployment_manage-ปรบขนาดอตโนมต">ปรับขนาดอัตโนมัติ<a class="hash-link" href="#deployment_manage-ปรบขนาดอตโนมต" aria-label="Direct link to ปรับขนาดอัตโนมัติ">#</a></h2>
+<p data-bai-block="49">กฎจะเพิ่มหรือลดเรพลิกาเมื่อค่าที่วัดได้สูงหรือต่ำกว่าเกณฑ์</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="50" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="51"><strong>เรพลิกาขั้นต่ำ</strong> เริ่มต้นที่ 0 หากปล่อยไว้ตามนั้น กฎแบบ <strong>ย่อขนาด</strong> หรือ <strong>ขยายและย่อขนาด</strong> อาจลดเรพลิกาจนหมดและทำให้การปรับใช้หยุดตอบ หากต้องการให้ตอบได้ตลอด ให้ตั้ง <strong>เรพลิกาขั้นต่ำ</strong> เป็น 1 ขึ้นไป</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="52">ในการ์ด <strong>การปรับขนาดอัตโนมัติ</strong> คลิก <strong>เพิ่มกฎ</strong></li>
+<li data-bai-block="53">ใน <strong>แหล่งวัด</strong> เลือกที่มาของค่า<ul>
+<li data-bai-block="54"><strong>Kernel</strong> วัดจากตัวเรพลิกาเอง ใน <strong>ชื่อเมตริก</strong> ป้อน <code>cpu_util</code> สำหรับการใช้ CPU หรือ <code>mem</code> สำหรับการใช้หน่วยความจำ ทั้งสองค่าวัดเป็นเปอร์เซ็นต์</li>
+<li data-bai-block="55"><strong>Prometheus</strong> ใช้คิวรีที่ผู้ดูแลระบบเตรียมไว้ เลือกจากรายการ</li>
+</ul>
+</li>
+<li data-bai-block="56">ใน <strong>เงื่อนไข</strong> เลือกว่ากฎจะทำงานเมื่อใด แล้วป้อนเกณฑ์ เช่น <code>80</code> สำหรับหน่วยความจำ 80 เปอร์เซ็นต์<ul>
+<li data-bai-block="57"><strong>ย่อขนาด</strong> ลดเรพลิกาเมื่อค่าต่ำกว่าเกณฑ์</li>
+<li data-bai-block="58"><strong>ขยายแนวนอน</strong> เพิ่มเรพลิกาเมื่อค่าสูงกว่าเกณฑ์</li>
+<li data-bai-block="59"><strong>ขยายและย่อขนาด</strong> ลดเมื่อต่ำกว่าเกณฑ์ล่าง และเพิ่มเมื่อสูงกว่าเกณฑ์บน</li>
+</ul>
+</li>
+<li data-bai-block="60">กำหนดช่องที่เหลือ แล้วคลิก <strong>OK</strong></li>
+</ol>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>รูปที่ 29.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="62">
+<th>ช่อง</th>
+<th>ความหมาย</th>
+<th>ค่าเริ่มต้น</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="63">
+<td><strong>ขนาดขั้นตอน</strong></td>
+<td>จำนวนเรพลิกาที่เพิ่มหรือลดในแต่ละครั้ง</td>
+<td>1</td>
+</tr>
+<tr data-bai-block="64">
+<td><strong>ระยะ Cooldown (วินาที)</strong></td>
+<td>จำนวนวินาทีที่ต้องรอก่อนเปลี่ยนครั้งถัดไป</td>
+<td>300 หรือค่าของพรีเซ็ต Prometheus</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>เรพลิกาขั้นต่ำ</strong></td>
+<td>กฎจะไม่ลดต่ำกว่าจำนวนนี้</td>
+<td>0</td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>เรพลิกาสูงสุด</strong></td>
+<td>กฎจะไม่เพิ่มเกินจำนวนนี้</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p data-bai-block="67">กฎจะเปลี่ยน <strong>จำนวนเรพลิกาที่ต้องการ</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> ซึ่งเป็นจำนวนเรพลิกาที่ทำงานจริง ส่วนกล่องโต้ตอบ <strong>แก้ไข</strong> จะยังแสดงจำนวนที่คุณกำหนดไว้ จึงต้อง<a href="#more-menu-edit-and-delete">ปรับให้ตรงก่อนบันทึก</a> คอลัมน์ <strong>ทริกเกอร์ครั้งสุดท้าย</strong> ในรายการบอกว่ากฎเปลี่ยนจำนวนเรพลิกาครั้งล่าสุดเมื่อใด หากต้องการเปลี่ยนหรือลบกฎ ให้ใช้ปุ่มข้างกฎ</p>
+<p><a id="terminating-a-deployment"></a></p>
+<h2 data-bai-block="68" id="deployment_manage-ลบการปรบใช">ลบการปรับใช้<a class="hash-link" href="#deployment_manage-ลบการปรบใช" aria-label="Direct link to ลบการปรับใช้">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div class="admonition-content">
+
+<p data-bai-block="70">การลบการปรับใช้จะหยุดเรพลิกาทั้งหมดและที่อยู่จะไม่ตอบอีก การลบนี้ย้อนกลับไม่ได้ หากต้องการหยุดเพียงชั่วคราว ให้<a href="#more-menu-edit-and-delete">ตั้ง <strong>จำนวนเรพลิกาที่ต้องการ</strong> เป็น 0</a> แทน</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="71">ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> เปิดเมนู <strong>เพิ่มเติม</strong> แล้วคลิก <strong>ลบการปรับใช้</strong></li>
+<li data-bai-block="72">พิมพ์ชื่อการปรับใช้</li>
+<li data-bai-block="73">คลิก <strong>ลบ</strong></li>
+</ol>
+<p data-bai-block="74">การปรับใช้จะยังแสดงใน <strong>สิ้นสุดแล้ว</strong> ในหน้า <strong>การปรับใช้</strong> จนกว่า<a href="./admin_maintenance.html#data-retention">นโยบายการเก็บรักษาข้อมูล</a>ของผู้ดูแลระบบจะลบออก</p>
+<p><a id="deployment-reference"></a></p>
+<p><a id="audit-log-tab"></a></p>
+<h2 data-bai-block="75" id="deployment_manage-ขอมลอางอง">ข้อมูลอ้างอิง<a class="hash-link" href="#deployment_manage-ขอมลอางอง" aria-label="Direct link to ข้อมูลอ้างอิง">#</a></h2>
+<p data-bai-block="76">หากต้องการดูว่าใครเปลี่ยนแปลงการปรับใช้และเมื่อใด ให้เปิดแท็บ <strong>บันทึกการตรวจสอบ</strong></p>
+<p><a id="replicas"></a></p>
+<h3 data-bai-block="77" id="deployment_manage-สถานะของเรพลกา">สถานะของเรพลิกา<a class="hash-link" href="#deployment_manage-สถานะของเรพลกา" aria-label="Direct link to สถานะของเรพลิกา">#</a></h3>
+<p data-bai-block="78">เรพลิกาแต่ละตัวมีสามสถานะแยกกัน</p>
+<table>
+<thead>
+<tr data-bai-block="79">
+<th>คอลัมน์</th>
+<th>ค่า</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="80">
+<td><strong>วงจรชีวิต</strong></td>
+<td><strong>กำลังจัดเตรียม</strong>, <strong>กำลังทำงาน</strong>, <strong>กำลังสิ้นสุด</strong>, <strong>สิ้นสุดแล้ว</strong>, <strong>เริ่มต้นล้มเหลว</strong></td>
+<td>เรพลิกาอยู่ในขั้นใด</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>สถานะสุขภาพ</strong></td>
+<td><strong>ปกติ</strong>, <strong>ผิดปกติ</strong>, <strong>เสื่อมสภาพ</strong>, <strong>ยังไม่ตรวจสอบ</strong></td>
+<td>ผลการตรวจสอบสุขภาพครั้งล่าสุด <strong>ผิดปกติ</strong>: ไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป โดยปกติระบบจะหยุดเรพลิกาและสร้างตัวใหม่แทนในไม่ช้า ให้อ่านบันทึกของเซสชันของเรพลิกา <strong>เสื่อมสภาพ</strong>: ไม่มีผลการตรวจสอบล่าสุด เรพลิกาอาจยังได้รับคำขอ <strong>ยังไม่ตรวจสอบ</strong> ไม่ใช่ข้อผิดพลาด แต่หมายความว่ายังตรวจสอบไม่เสร็จสักครั้ง</td>
+</tr>
+<tr data-bai-block="82">
+<td><strong>สถานะทราฟฟิก</strong></td>
+<td><strong>ใช้งานอยู่</strong>, <strong>ไม่ได้ใช้งาน</strong></td>
+<td>เรพลิกาได้รับคำขอหรือไม่</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>รูปที่ 29.6</figcaption></figure>
+</p>
+<p><a id="current-revision-tab"></a></p>
+<h3 data-bai-block="84" id="deployment_manage-revision-ปจจบน">Revision ปัจจุบัน<a class="hash-link" href="#deployment_manage-revision-ปจจบน" aria-label="Direct link to Revision ปัจจุบัน">#</a></h3>
+<p data-bai-block="85">แท็บนี้แสดงการตั้งค่าทั้งหมดของรีวิชันที่กำลังให้บริการ <strong>พารามิเตอร์ Runtime</strong> และ <strong>การกำหนดค่า Runtime</strong> จะแสดง <code>-</code> เมื่อไม่ได้กำหนดอะไรไว้ การตั้งค่าการตรวจสอบสุขภาพจะมีเฉพาะเมื่อรีวิชันมีการตรวจสอบสุขภาพ ดูคำอธิบายของแต่ละช่องได้ที่<a href="./deployment_settings.html#add-revision-field-reference">การตั้งค่ารีวิชัน</a></p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>รูปที่ 29.7</figcaption></figure>
+</p>
+<p><a id="scheduling-history"></a></p>
+<h3 data-bai-block="87" id="deployment_manage-ประวตการจดตาราง">ประวัติการจัดตาราง<a class="hash-link" href="#deployment_manage-ประวตการจดตาราง" aria-label="Direct link to ประวัติการจัดตาราง">#</a></h3>
+<p data-bai-block="88">หากการปรับใช้ค้างอยู่ในสถานะเดียวและเรพลิกาไม่บอกสาเหตุ ให้คลิก <strong>ประวัติการจัดตาราง</strong> ข้าง <strong>วงจรชีวิต</strong> ในการ์ด <strong>ข้อมูลพื้นฐาน</strong> กล่องโต้ตอบ <strong>ประวัติการจัดตารางการปรับใช้</strong> จะแสดงสิ่งที่ระบบทำ โดยเรียงจากล่าสุด</p>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 29.8</figcaption></figure>
+</p>
+<p><a id="scheduling-history-substeps"></a></p>
+<p data-bai-block="90">หากแถวใดมีลูกศร ให้คลิกเพื่อดูขั้นตอนย่อย แต่ละขั้นตอนมีระยะเวลา รหัสข้อผิดพลาด และข้อความ</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/deployment_manage/deployment_manage.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment_files.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; ไฟล์การกำหนดค่าการปรับใช้</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./deployment_access.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">เรียกใช้เอนด์พอยต์ของการปรับใช้ &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%94%E0%B8%A7%E0%B8%B2%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%97%E0%B8%B3%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A3%E0%B8%AD%E0%B9%84%E0%B8%A1" data-toc-target="deployment_manage-ตรวจดวาการปรบใชทำงานหรอไม">ตรวจดูว่าการปรับใช้ทำงานหรือไม่</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%AB%E0%B8%B2%E0%B8%81%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B9%84%E0%B8%A1%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B8%97%E0%B8%B3%E0%B8%87%E0%B8%B2%E0%B8%99" data-toc-target="deployment_manage-หากการปรบใชไมเรมทำงาน">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%A2%E0%B8%99%E0%B8%AA%E0%B8%87%E0%B8%97%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%A3%E0%B8%99" data-toc-target="deployment_manage-เปลยนสงทการปรบใชรน">เปลี่ยนสิ่งที่การปรับใช้รัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%A2%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%9A%E0%B8%B2%E0%B8%87%E0%B8%AA%E0%B8%A7%E0%B8%99" data-toc-target="deployment_manage-เปลยนการตงคาบางสวน">เปลี่ยนการตั้งค่าบางส่วน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%A2%E0%B8%AD%E0%B8%99%E0%B8%81%E0%B8%A5%E0%B8%9A%E0%B9%84%E0%B8%9B%E0%B9%83%E0%B8%8A%E0%B8%A3%E0%B8%A7%E0%B8%8A%E0%B8%99%E0%B8%81%E0%B8%AD%E0%B8%99%E0%B8%AB%E0%B8%99%E0%B8%B2" data-toc-target="deployment_manage-ยอนกลบไปใชรวชนกอนหนา">ย้อนกลับไปใช้รีวิชันก่อนหน้า</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B9%80%E0%B8%9B%E0%B8%A3%E0%B8%A2%E0%B8%9A%E0%B9%80%E0%B8%97%E0%B8%A2%E0%B8%9A%E0%B8%AA%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%A7%E0%B8%8A%E0%B8%99" data-toc-target="deployment_manage-เปรยบเทยบสองรวชน">เปรียบเทียบสองรีวิชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%A2%E0%B8%99%E0%B8%88%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B9%80%E0%B8%A3%E0%B8%9E%E0%B8%A5%E0%B8%81%E0%B8%B2" data-toc-target="deployment_manage-เปลยนจำนวนเรพลกา">เปลี่ยนจำนวนเรพลิกา</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B8%82%E0%B8%99%E0%B8%B2%E0%B8%94%E0%B8%AD%E0%B8%95%E0%B9%82%E0%B8%99%E0%B8%A1%E0%B8%95" data-toc-target="deployment_manage-ปรบขนาดอตโนมต">ปรับขนาดอัตโนมัติ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%A5%E0%B8%9A%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%9A%E0%B9%83%E0%B8%8A" data-toc-target="deployment_manage-ลบการปรบใช">ลบการปรับใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%82%E0%B8%AD%E0%B8%A1%E0%B8%A5%E0%B8%AD%E0%B8%B2%E0%B8%87%E0%B8%AD%E0%B8%87" data-toc-target="deployment_manage-ขอมลอางอง">ข้อมูลอ้างอิง</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%AA%E0%B8%96%E0%B8%B2%E0%B8%99%E0%B8%B0%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%80%E0%B8%A3%E0%B8%9E%E0%B8%A5%E0%B8%81%E0%B8%B2" data-toc-target="deployment_manage-สถานะของเรพลกา">สถานะของเรพลิกา</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-revision-%E0%B8%9B%E0%B8%88%E0%B8%88%E0%B8%9A%E0%B8%99" data-toc-target="deployment_manage-revision-ปจจบน">Revision ปัจจุบัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%87" data-toc-target="deployment_manage-ประวตการจดตาราง">ประวัติการจัดตาราง</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/deployment_manage/deployment_manage.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>
