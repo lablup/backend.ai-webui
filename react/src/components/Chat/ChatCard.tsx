@@ -652,6 +652,11 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           agent={agent}
           onChangeAgent={(agent) => {
             const binding = getEndpointBinding(agent.id);
+            // Cleared before the update, so no request to the new address has it.
+            // The select also reports a pick of the agent already in use.
+            if (agent.id !== chat.provider.agentId) {
+              setCustomEndpointApiKey(chat.id, undefined);
+            }
             onUpdateChat?.({
               provider: {
                 agentId: agent.id,
@@ -762,6 +767,8 @@ const PureChatCard: React.FC<ChatCardProps> = ({
         )}
         {showModelForm && (
           <CustomModelForm
+            // Two agents can share an address; typed text must not carry over.
+            key={chat.provider.agentId}
             deploymentUrl={agentEndpointUrl || deployment?.url || ''}
             basePath={chat.provider.basePath}
             token={effectiveApiKey}
