@@ -46,6 +46,15 @@
   <link rel="stylesheet" href="resources/theme-families.css">
   <link rel="stylesheet" href="resources/custom.css">
   <script nonce="{{nonce}}" src="manifest/app.js"></script>
+  <!-- Safari reuses a failed modulepreload even after a reload; asking again clears it (webkit.org/b/270357).
+       Keep above every modulepreload link; remove once the lowest supported Safari has the fix. -->
+  <script nonce="{{nonce}}">
+    addEventListener('error', ({ target }) => {
+      if (target instanceof HTMLLinkElement && target.rel === 'modulepreload') {
+        fetch(target.href, { cache: 'reload' }).catch(() => {});
+      }
+    }, true);
+  </script>
   <title>Backend.AI</title>
   <!-- Critical inline CSS: paints the page/splash backdrop immediately so there
        is no color flash before the stylesheet applies. The full splash (Diagonal
