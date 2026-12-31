@@ -246,7 +246,7 @@ const AppAddressTable: React.FC<AppAddressTableProps> = ({
                   type="danger"
                   style={{
                     display: 'block',
-                    maxWidth: 320,
+                    maxWidth: 150,
                     whiteSpace: 'normal',
                     overflowWrap: 'anywhere',
                   }}

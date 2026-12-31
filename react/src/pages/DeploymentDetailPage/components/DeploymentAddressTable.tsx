@@ -261,7 +261,7 @@ const DeploymentAddressTable: React.FC<DeploymentAddressTableProps> = ({
                       type="danger"
                       style={{
                         display: 'block',
-                        maxWidth: 320,
+                        maxWidth: 150,
                         whiteSpace: 'normal',
                         overflowWrap: 'anywhere',
                       }}
