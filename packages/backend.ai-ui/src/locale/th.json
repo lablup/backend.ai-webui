@@ -1228,9 +1228,6 @@
     "StrategyType": "กลยุทธ์",
     "UpdatedAt": "วันที่อัปเดต"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "การดำเนินการเพิ่มเติม"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "โครงการต่อไปนี้จะถูกอัปเดต.",
     "ProjectResourcePolicy": "นโยบายทรัพยากรโครงการ",

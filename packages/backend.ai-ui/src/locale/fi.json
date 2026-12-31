@@ -1228,9 +1228,6 @@
     "StrategyType": "Strategia",
     "UpdatedAt": "Päivitetty"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Lisää toimintoja"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Seuraavat projektit päivitetään.",
     "ProjectResourcePolicy": "Projektin resurssipolitiikka",

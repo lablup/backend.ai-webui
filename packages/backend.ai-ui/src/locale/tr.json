@@ -1228,9 +1228,6 @@
     "StrategyType": "Strateji",
     "UpdatedAt": "Güncellenme Tarihi"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Diğer işlemler"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Aşağıdaki proje(ler) güncellenecek.",
     "ProjectResourcePolicy": "Proje Kaynak Politikası",

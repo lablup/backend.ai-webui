@@ -1228,9 +1228,6 @@
     "StrategyType": "策略",
     "UpdatedAt": "更新時間"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "更多操作"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "下列專案將會更新。",
     "ProjectResourcePolicy": "專案資源政策",

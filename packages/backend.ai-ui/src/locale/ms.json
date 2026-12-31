@@ -1228,9 +1228,6 @@
     "StrategyType": "Strategi",
     "UpdatedAt": "Dikemas kini pada"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Tindakan lain"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Projek berikut akan dikemas kini.",
     "ProjectResourcePolicy": "Polisi Sumber Projek",

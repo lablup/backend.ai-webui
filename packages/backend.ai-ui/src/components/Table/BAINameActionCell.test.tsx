@@ -9,9 +9,9 @@
 import { buildBaiCustomTokens } from '../../theme/baiCustomTokens';
 import BAINameActionCell from './BAINameActionCell';
 import type { BAINameActionCellAction } from './BAINameActionCell';
-import { Theme, defineTheme, useTheme } from '@lablup/ui-common/theme';
+import { Theme, defineTheme } from '@lablup/ui-common/theme';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactElement } from 'react';
 
@@ -25,9 +25,6 @@ beforeAll(() => {
   });
 });
 
-// Astryx's base token values live in its CSS, which jsdom never loads, so
-// `useTheme().token()` is empty unless a runtime theme defines the token.
-// `--color-info` is a BUI custom token, declared the way the app theme does.
 const testTheme = defineTheme({
   name: 'bai-nac-test',
   tokens: {
@@ -128,26 +125,8 @@ describe('BAINameActionCell — disabled carries its reason (FR-3722)', () => {
 
 describe('BAINameActionCell — the overflow row keeps its action colour (FR-3721)', () => {
   const menuRow = () => screen.getByText('Act').closest('[role="menuitem"]');
-  // `.bai-nac-menu-icon` is this component's own wrapper, so the tint is read
-  // off our markup; `data-variant` is Astryx's documented theming attribute.
-  // Returning the element (not `?.style.color`) keeps a missing wrapper a
-  // failure instead of an `undefined` that satisfies a negated assertion.
   const menuIcon = () =>
-    screen.getByTestId('act-icon').closest<HTMLElement>('.bai-nac-menu-icon');
-
-  // The expected tint, read the same way the component reads it and put
-  // through the same `style.color` normalisation the assertion compares.
-  const expectedMenuIconTint = () => {
-    let value = '';
-    const Probe = () => {
-      value = useTheme().token('--color-info');
-      return null;
-    };
-    renderWithTheme(<Probe />);
-    const probe = document.createElement('span');
-    probe.style.color = value;
-    return probe.style.color;
-  };
+    screen.getByTestId('act-icon').closest('.uic-name-action-cell__menu-icon');
 
   it('a danger action stays destructive once it overflows into the menu', () => {
     renderAction({
@@ -157,27 +136,74 @@ describe('BAINameActionCell — the overflow row keeps its action colour (FR-372
     });
 
     expect(menuRow()).toHaveAttribute('data-variant', 'destructive');
-    // Astryx tints the whole destructive row, so the icon must not be
-    // re-coloured on top of it.
+    // Astryx tints the whole destructive row, icon included.
     expect(menuIcon()).not.toBeNull();
-    expect(menuIcon()?.style.color).toBe('');
+    expect(menuIcon()).not.toHaveClass('uic-name-action-cell__menu-icon--info');
   });
 
   it('a default action carries the info tint on its menu icon', () => {
-    const expectedTint = expectedMenuIconTint();
-    expect(expectedTint).not.toBe('');
-
     renderAction({
       showInMenu: 'always',
       icon: <span data-testid="act-icon" />,
     });
 
     expect(menuRow()).not.toHaveAttribute('data-variant', 'destructive');
-    expect(menuIcon()).not.toBeNull();
-    // A present wrapper carrying exactly the info token — dropping either the
-    // wrapper or the colour fails here.
-    expect(menuIcon()?.style.color).toBe(expectedTint);
+    expect(menuIcon()).toHaveClass('uic-name-action-cell__menu-icon--info');
   });
+});
+
+describe('BAINameActionCell — popConfirm', () => {
+  const popConfirm = {
+    title: 'Deactivate this key?',
+    description: 'user@example.com',
+    okText: 'Deactivate',
+    okButtonProps: { danger: true },
+  };
+
+  it('asks in a popover on the button, and confirms or cancels', async () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const onClick = vi.fn();
+    renderAction({
+      onClick,
+      popConfirm: { ...popConfirm, onConfirm, onCancel },
+    });
+
+    await userEvent.click(screen.getByTestId('bai-name-action-act'));
+    expect(screen.getByText('user@example.com')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    await userEvent.click(screen.getByTestId('bai-name-action-act'));
+    await userEvent.click(screen.getByRole('button', { name: 'Deactivate' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it('asks in a dialog from the more menu, with the same copy', async () => {
+    const onConfirm = vi.fn();
+    renderAction({
+      showInMenu: 'always',
+      popConfirm: { ...popConfirm, onConfirm },
+    });
+
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Act' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Deactivate this key?',
+    });
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Deactivate' }),
+    );
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('marks the action area for custom.css and the e2e specs', () => {
+  renderAction({});
+  expect(
+    actionButton().closest('.bai-name-action-cell-actions'),
+  ).not.toBeNull();
 });
 
 /**

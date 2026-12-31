@@ -78,10 +78,10 @@ sequenceDiagram
 | `BAIButton`                                | 그 button의 `action` prop      | button이 loading 상태를 보여 준다.      |
 | Astryx `Button` 또는 `IconButton`          | 그 button의 `clickAction` prop | button이 loading 상태를 보여 준다.      |
 | icon으로 보이는 `BAINameActionCell` action | 그 action의 `action` field     | icon button이 loading 상태를 보여 준다. |
-| More menu 안의 `BAINameActionCell` action  | 그 action의 `action` field     | 없다.                                   |
+| More menu 안의 `BAINameActionCell` action  | 그 action의 `action` field     | More button이 loading 상태를 보여 준다. |
 
 - **Control in a child component**: child가 button을 render하면, opener는 handler를 `() => Promise<void>` type의 prop으로 내려 주고, child는 그 prop을 `onClick`이 아니라 `action`에 준다.
-- **Transition owner**: `BAIButton`은 `action`을 Astryx `clickAction`에 넘기고, `clickAction`은 button의 `useTransition` 안에서 그 action을 실행한다. `BAINameActionCell`은 icon action을 `BAIButton`으로 render하고, More menu action은 자신의 `useTransition` 안에서 실행한다.
+- **Transition owner**: `BAIButton`은 `action`을 Astryx `clickAction`에 넘기고, `clickAction`은 button의 `useTransition` 안에서 그 action을 실행한다. `BAINameActionCell`은 `action`을 ui-common `NameActionCell`의 `clickAction`에 넘기고, `NameActionCell`은 그것을 icon button에 주거나 More menu action이면 자신의 `useTransition` 안에서 실행한다.
 - **No boundary mounted with the modal**: opener와 `usePreloadedQuery`를 호출하는 component 사이에서는 어떤 Suspense boundary도 modal과 함께 mount되지 않으므로, opener는 `{queryRef != null && <Suspense>…</Suspense>}`를 쓰지 않는다. transition 안에서 mount되는 boundary는 곧바로 fallback을 보여 주므로, modal이 skeleton과 함께 나타나고 button이 loading 상태에서 일찍 벗어난다. 자신의 Suspense boundary를 가진 modal의 child는 열린 modal 안에서 그 fallback을 보여 준다. `RoleFormModal`의 scope select들이 그렇다.
 - **Lint guard**: #11905가 `suspenseWithPreloadedModalRestriction`을 추가한다. `packages/eslint-config-bai/react.js`에 있는 `no-restricted-syntax` selector이고, `react/src`와 `packages/backend.ai-ui/src`가 쓴다. 이 selector는 이름이 `queryRef`이거나 `QueryRef`로 끝나는 identifier에 대한 조건의 직접 결과인 `<Suspense>`를 보고한다. `queryRef != null && <Suspense>`, `queryRef && <Suspense>`, `queryRef ? <Suspense> : null`이 그 형태다. 6절의 대상이 아닌 opener는 이유를 적은 inline disable을 가진다. [ADR 0054](0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md)가 `no-restricted-*` rule에 baseline을 주지 않으므로, 이 selector에는 suppressions baseline이 없다.
 - **Boundary mounted before the click**: opener는 `queryRef != null` 조건 주위에 항상 mount되어 있는 `<Suspense fallback={null}>`을 둘 수 있고, modal이 열린 뒤에 modal의 child가 suspend할 수 있으면 그 boundary가 필요하다. 그 suspension은 transition 밖에서 일어나므로, boundary가 없으면 page의 boundary까지 도달한다. `VFolderNodesV2`가 `VFolderDeployModal` 주위에 이런 boundary를 둔다.
@@ -137,7 +137,7 @@ sequenceDiagram
 
 - **Request timing**: request는 click 안에서 시작하고, 닫힌 modal은 query를 실행하지 않는다. modal을 열 때마다 request를 하나 보낸다.
 - **Later open**: modal은 click 시점이 아니라, response가 오고 자신의 Suspense boundary 없이 mount될 때 suspend하는 modal의 child가 모두 준비된 뒤에 나타난다.
-- **More menu action**: `BAINameActionCell`의 More menu action은 loading indicator 없이, 그리고 query를 load하는 동안의 두 번째 click을 막는 것 없이 같은 handler를 실행한다. click이 한 번 더 일어날 때마다 request를 하나 더 보낸다.
+- **More menu action**: `BAINameActionCell`의 More menu action도 같은 handler를 실행한다. modal이 열릴 때까지 More button이 loading 상태를 보여 주고 menu를 다시 열지 않는다.
 - **Failure scope**: 열 때든 reload할 때든 실패한 request는 modal을 감싼 card, tab 또는 page를 그 boundary의 error view로 바꾼다.
 - **Earlier preloaded modals**: #11905는 1절·2절과 다른 네 opener를 바꾸지 않는다. `DeploymentReplicasCard`(`RouteSchedulingHistoryModal`), `DeploymentBasicInfoCard`(`DeploymentSchedulingHistoryModal`), `VFolderNodesV2`(`VFolderDeployModal`)는 `'store-and-network'`로 열고, modal을 `BAIUnmountAfterClose`로 감싸며, `disposeQuery()`를 호출하지 않는다. `ResourceGroupDetailDrawer`는 자신의 `useTransition`에서 setting modal을 열고, `isPending`을 edit button에 넘기며, modal을 `BAIUnmountAfterClose`로 감싸고 `afterClose`에서 query를 dispose한다.
 - **Opener that still catches**: `ProjectPage.openProjectAdminSettingModal`은 `ProjectAdminSettingModal`을 열기 전에 `fetchQuery`를 await하고, 실패한 load를 catch해서 `message.error`를 보여 준다. 이 opener는 2절도 3절도 따르지 않는다.
