@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){let t=new Intl.ListFormat(e,{type:`conjunction`,style:`narrow`});return e=>t.format(e)}function n(e){let t=new Intl.ListFormat(e,{type:`conjunction`,style:`narrow`});return e=>t.formatToParts(e)}function r(){return(r=e((()=>{})))()}export{n,r,t};
