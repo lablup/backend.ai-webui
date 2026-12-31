@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{n as t,r as n}from"./layerScopedContext-CrLVWYo7.js";var r;function i(){return(i=e((()=>{n(),r=t(`FormLayoutContext`,1,{direction:`vertical`}),r.displayName=`FormLayoutContext`})))()}export{i as n,r as t};
