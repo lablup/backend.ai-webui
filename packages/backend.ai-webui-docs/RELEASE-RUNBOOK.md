@@ -111,18 +111,21 @@ The Amplify build runs `scripts/site-versions.mjs resolve`, which reads the
 release tags and the `docs-archive/<minor>` branches:
 
 - A release counts once `package.yml` has attached its web bundle
-  (`backend.ai-webui-bundle-<version>.zip`). A pushed tag alone changes nothing.
+  (`backend.ai-webui-bundle-<version>.zip`) and its PDFs. Until then the site
+  shows the previous patch with its PDFs. When PDFs are missing, the release
+  counts 30 minutes after the web bundle. A pushed tag alone changes nothing.
 - A new minor is added once it has an archive branch and a published stable
   release.
 - The highest such release is the latest version, whatever `latest: true` says
   in `docs-toolkit.config.yaml`. Prereleases and `next` never are.
 - Each minor shows its newest published patch.
 
-`docs-site-sync.yml` runs on a push to `main` that touches the docs, after each
-stable release's `package.yml`, every six hours, and by hand. It compares
+`docs-site-sync.yml` runs on a push to `main` that touches the docs, when
+`package.yml` starts and ends for a stable release, every six hours, and by
+hand. After a release it first waits for the PDFs. It compares
 `https://webui.docs.backend.ai/site-versions.json` with the repository and
-requests one build when they differ. After a release it always requests one,
-because an earlier build may have run before the PDFs were attached. It fails
+requests one build when they differ. A PDF attached later is such a difference.
+It fails
 when no build that started after the request is live after 30 minutes, or when
 the site is still different.
 

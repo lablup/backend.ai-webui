@@ -11,17 +11,19 @@
 //   node scripts/site-versions.mjs wait <minutes> <inputs> <time>
 //       # docs-site-sync.yml: repeat it until a build that started after <time>
 //       matches the repository; <inputs> is an output of `check`
+//   node scripts/site-versions.mjs wait-release <tag> <minutes>
+//       # docs-site-sync.yml: wait until the site may show a new release
 //
 // Every command fails instead of guessing when GitHub cannot be read: a failed
 // Amplify build keeps the previous site.
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { parseAllDocuments, parseDocument } from "yaml";
+import { parse, parseAllDocuments, parseDocument } from "yaml";
 
 const DOCS_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CONFIG_FILE = "docs-toolkit.config.yaml";
@@ -45,6 +47,10 @@ export const SITE_INPUTS = [
 const PUBLISHED_FILE = "site-versions.json";
 const RELEASE_BASE_URL =
   "https://github.com/lablup/backend.ai-webui/releases/download";
+/** How long after its web bundle a release may lack PDFs and stay unpublished. */
+export const PDF_GRACE_MS = 30 * 60_000;
+/** package.yml of older minors makes no small PDFs, so their releases do not wait for them. */
+const FIRST_MINOR_WITH_SMALL_PDFS = "26.9";
 
 const byNumber = (a, b) => {
   const x = a.split(".").map(Number);
@@ -71,15 +77,14 @@ export function groupStableTags(tags) {
 /**
  * The `versions:` list to publish.
  *
- * - A stable tag is released once its web bundle can be downloaded:
- *   package.yml attaches it only to a published GitHub Release.
+ * - A stable tag is released once its files are attached (`releaseStatus`).
  * - A minor newer than every listed one is added below `next` once it is
  *   released and has an archive branch.
  * - A listed minor without an archive branch is left out: it has no pages.
  * - Latest is the highest released minor, whatever `latest: true` the
  *   committed list carries.
  * - Every `pdfTag`, the patch version the pages show, is the newest released
- *   tag of the minor. The name dates from when the pages linked PDFs.
+ *   tag of the minor, and the release whose PDFs they link.
  *
  * @param {object[]} listed `versions:` as committed
  * @param {{ tags: string[], archives: Map<string, string>,
@@ -127,13 +132,14 @@ export async function resolveVersions(listed, { tags, archives, isReleased }) {
 }
 
 /** What a site is made from; `record` publishes it and `check` compares it. */
-export function describeSite(versions, archives, inputs) {
+export function describeSite(versions, archives, inputs, pdfs = new Map()) {
   return {
     inputs,
     versions: versions.map(({ label, source, latest, pdfTag }) => ({
       label,
       latest: latest === true,
       pdfTag: pdfTag ?? null,
+      pdfs: pdfs.get(label) ?? [],
       archive:
         source.kind === "archive-branch" ? archives.get(label) : null,
     })),
@@ -167,6 +173,8 @@ export function findDrift(expected, published, startedAfter) {
     for (const key of ["latest", "pdfTag", "archive"]) {
       compare(`${want.label} ${key}`, want[key], got[key]);
     }
+    const list = ({ pdfs }) => pdfs?.join(", ") || "none";
+    compare(`${want.label} PDFs`, list(want), list(got));
   }
   return drift;
 }
@@ -195,9 +203,49 @@ function readRemote() {
   return {
     tags,
     archives,
-    isReleased: (tag) =>
-      assetExists(`${RELEASE_BASE_URL}/${tag}/backend.ai-webui-bundle-${tag.slice(1)}.zip`),
+    isReleased: async (tag) => (await releaseStatus(tag)) === "ready",
   };
+}
+
+/** The PDFs a release can have: a full and a small one per language. */
+export function releasePdfs(tag) {
+  const { pdfFilenameTemplate, website } = parse(readFileSync(join(DOCS_ROOT, CONFIG_FILE), "utf8"));
+  const { languages } = parse(readFileSync(join(DOCS_ROOT, "src", "book.config.yaml"), "utf8"));
+  const folder = website.pdfBaseUrl.replaceAll("{tag}", tag);
+  return [...languages].sort().flatMap((lang) => {
+    const file = pdfFilenameTemplate.replace("{version}", tag).replace("{lang}", lang);
+    return [
+      { lang, name: lang, url: `${folder}/${file}` },
+      { lang, name: `${lang}.min`, isSmall: true, url: `${folder}/${file.replace(/\.pdf$/, ".min.pdf")}` },
+    ];
+  });
+}
+
+/**
+ * `ready` when the site may show the release: its web bundle, which package.yml
+ * attaches only to a published GitHub Release, and the PDFs its minor makes are attached.
+ * PDFs that fail do not hold a release back for longer than PDF_GRACE_MS.
+ */
+export async function releaseStatus(tag, { readTime = assetTime, now = Date.now() } = {}) {
+  const bundledAt = await readTime(
+    `${RELEASE_BASE_URL}/${tag}/backend.ai-webui-bundle-${tag.slice(1)}.zip`,
+  );
+  if (bundledAt === null) return "without its web bundle";
+  if (!(now - bundledAt < PDF_GRACE_MS)) return "ready";
+  const hasSmall = byNumber(tag.slice(1), FIRST_MINOR_WITH_SMALL_PDFS) >= 0;
+  const awaited = releasePdfs(tag).filter(({ isSmall }) => hasSmall || !isSmall);
+  const times = await Promise.all(awaited.map(({ url }) => readTime(url)));
+  return times.includes(null) ? "without all its PDFs" : "ready";
+}
+
+/** The names of the PDFs that can be downloaded, by version label. */
+async function readAttachedPdfs(versions) {
+  const read = async ({ label, pdfTag }) => {
+    const pdfs = pdfTag ? releasePdfs(pdfTag) : [];
+    const times = await Promise.all(pdfs.map(({ url }) => assetTime(url)));
+    return [label, pdfs.filter((_, i) => times[i] !== null).map(({ name }) => name)];
+  };
+  return new Map(await Promise.all(versions.map(read)));
 }
 
 /** Asks three times, and throws unless the answer has an `accepted` status. */
@@ -216,20 +264,18 @@ async function request(url, accepted, { fetch = globalThis.fetch, retryMs = 5_00
   throw new Error(`could not read ${url}: ${reason}`);
 }
 
-const knownAssets = new Set();
+const knownAssets = new Map();
 /**
- * GitHub redirects to an asset that exists and answers 404 for one that does
- * not. Any other answer throws, so an outage never selects an older release.
+ * When a release asset was attached (NaN if the answer does not say), or null
+ * without such an asset. Only a 404 means that; any other failure throws, so an
+ * outage never selects an older release.
  */
-export async function assetExists(url, options) {
-  if (knownAssets.has(url)) return true;
-  const { status } = await request(url, [200, 302, 404], {
-    method: "HEAD",
-    redirect: "manual",
-    ...options,
-  });
-  if (status !== 404) knownAssets.add(url);
-  return status !== 404;
+export async function assetTime(url, options) {
+  if (knownAssets.has(url)) return knownAssets.get(url);
+  const { status, headers } = await request(url, [200, 404], { method: "HEAD", ...options });
+  if (status === 404) return null;
+  knownAssets.set(url, Date.parse(headers.get("last-modified")));
+  return knownAssets.get(url);
 }
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
@@ -304,6 +350,23 @@ async function resolveCommand() {
   }
 }
 
+/**
+ * The names of the PDFs that the built pages link, by version label. Read from
+ * the pages, because the build leaves out a PDF it could not read.
+ */
+export function readLinkedPdfs(versions, web) {
+  const isLinked = (label) => ({ lang, url }) => {
+    const page = join(web, label, lang, "index.html");
+    return existsSync(page) && readFileSync(page, "utf8").includes(`href="${url}"`);
+  };
+  return new Map(
+    versions.map(({ label, pdfTag }) => [
+      label,
+      pdfTag ? releasePdfs(pdfTag).filter(isLinked(label)).map(({ name }) => name) : [],
+    ]),
+  );
+}
+
 function recordCommand() {
   const text = readFileSync(join(DOCS_ROOT, CONFIG_FILE), "utf8");
   const { versions } = parseDocument(text).toJS();
@@ -313,12 +376,13 @@ function recordCommand() {
     const worktree = join(DOCS_ROOT, ".docs-archive", source.ref.replaceAll("/", "__"));
     archives.set(label, git("-C", worktree, "rev-parse", "HEAD"));
   }
+  const web = join(DOCS_ROOT, "dist", "web");
   const site = {
     // `resolve` wrote the config when it read the releases, before the build.
     startedAt: statSync(join(DOCS_ROOT, CONFIG_FILE)).mtime.toISOString(),
-    ...describeSite(versions, archives, readInputs("HEAD")),
+    ...describeSite(versions, archives, readInputs("HEAD"), readLinkedPdfs(versions, web)),
   };
-  const out = join(DOCS_ROOT, "dist", "web", PUBLISHED_FILE);
+  const out = join(web, PUBLISHED_FILE);
   writeFileSync(out, `${JSON.stringify(site, null, 2)}\n`);
   console.log(`Wrote ${out}`);
 }
@@ -335,7 +399,8 @@ async function readExpected() {
   git("fetch", "--quiet", "origin", "main");
   const text = git("show", `FETCH_HEAD:${DOCS_PATH}/${CONFIG_FILE}`);
   const { versions, archives } = await resolveConfig(text);
-  return describeSite(versions, archives, readInputs("FETCH_HEAD"));
+  const pdfs = await readAttachedPdfs(versions);
+  return describeSite(versions, archives, readInputs("FETCH_HEAD"), pdfs);
 }
 
 /**
@@ -412,6 +477,21 @@ async function waitCommand(minutes, waitFor, startedAfter) {
   throw new Error(`the docs site is still not current after ${minutes} minutes`);
 }
 
+/**
+ * Waits until a release is `ready`. The end of the wait is no error: the
+ * comparison that follows treats the release as every build does.
+ */
+export async function waitForRelease(tag, waitMs, { readStatus = releaseStatus, pollMs = 30_000 } = {}) {
+  const deadline = Date.now() + waitMs;
+  for (;;) {
+    const status = await readStatus(tag).catch((error) => error.message);
+    console.log(`${tag}: ${status}`);
+    if (status === "ready") return true;
+    if (Date.now() >= deadline) return false;
+    await sleep(pollMs);
+  }
+}
+
 async function main([command, ...args]) {
   if (command === "resolve" && args.length === 0) return resolveCommand();
   if (command === "record" && args.length === 0) return recordCommand();
@@ -422,8 +502,16 @@ async function main([command, ...args]) {
       return waitCommand(Number(minutes), inputs, startedAfter);
     }
   }
+  if (command === "wait-release" && args.length === 2) {
+    const [tag, minutes] = args;
+    if (groupStableTags([tag]).size === 1 && Number(minutes) > 0) {
+      await waitForRelease(tag, Number(minutes) * 60_000);
+      return;
+    }
+  }
   throw new Error(
-    "usage: site-versions.mjs resolve | record | check | wait <minutes> <inputs> <time>",
+    "usage: site-versions.mjs resolve | record | check | " +
+      "wait <minutes> <inputs> <time> | wait-release <tag> <minutes>",
   );
 }
 
