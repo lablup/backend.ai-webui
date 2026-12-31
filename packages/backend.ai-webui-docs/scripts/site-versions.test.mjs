@@ -188,6 +188,20 @@ test("waits for a release through failed answers, and gives up without an error"
   assert.equal(await waitForRelease("v26.10.6", 20, { readStatus: never, pollMs: 1 }), false);
 });
 
+test("does not wait for a tag that is not stable, nor for a web bundle after package.yml ended", async () => {
+  let calls = 0;
+  const read = (status) => async () => (calls++, status);
+  const wait = (tag, status, isOver, waitMs = 60_000) =>
+    waitForRelease(tag, waitMs, { isOver, readStatus: read(status), pollMs: 1 });
+  assert.equal(await wait("v26.4.3+0915", "ready", false), false);
+  assert.equal(calls, 0);
+  assert.equal(await wait("v26.10.6", "without its web bundle", true), false);
+  assert.equal(calls, 1);
+  // PDFs can still count later: the grace time ends the wait.
+  assert.equal(await wait("v26.10.6", "without all its PDFs", true, 20), false);
+  assert.ok(calls > 2);
+});
+
 test("records the PDFs the built pages link, and a PDF attached later is a difference", () => {
   const web = mkdtempSync(join(tmpdir(), "site-versions-"));
   try {
@@ -535,7 +549,8 @@ test("a release run starts with package.yml and waits for the PDFs before the co
   assert.equal(wait.env.TAG, "${{ github.event.workflow_run.head_branch }}");
   assert.equal(holds(wait.if, { github: { event_name: "workflow_run" } }), true);
   assert.equal(holds(wait.if, { github: { event_name: "push" } }), false);
-  const minutes = Number(/wait-release "\$TAG" (\d+)$/.exec(wait.run)[1]);
+  assert.equal(wait.env.ACTION, "${{ github.event.action }}");
+  const minutes = Number(/wait-release "\$TAG" (\d+) "\$ACTION"$/.exec(wait.run)[1]);
   assert.ok(minutes * 60_000 > PDF_GRACE_MS);
   // Both waits, and some minutes for the other steps.
   assert.ok(SYNC["timeout-minutes"] >= minutes + 30 + 5);

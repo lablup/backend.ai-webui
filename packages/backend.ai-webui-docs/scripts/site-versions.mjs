@@ -11,8 +11,9 @@
 //   node scripts/site-versions.mjs wait <minutes> <inputs> <time>
 //       # docs-site-sync.yml: repeat it until a build that started after <time>
 //       matches the repository; <inputs> is an output of `check`
-//   node scripts/site-versions.mjs wait-release <tag> <minutes>
-//       # docs-site-sync.yml: wait until the site may show a new release
+//   node scripts/site-versions.mjs wait-release <tag> <minutes> [completed]
+//       # docs-site-sync.yml: wait until the site may show a new release;
+//       # `completed` when package.yml has ended
 //
 // Every command fails instead of guessing when GitHub cannot be read: a failed
 // Amplify build keeps the previous site.
@@ -51,6 +52,7 @@ const RELEASE_BASE_URL =
 export const PDF_GRACE_MS = 30 * 60_000;
 /** package.yml of older minors makes no small PDFs, so their releases do not wait for them. */
 const FIRST_MINOR_WITH_SMALL_PDFS = "26.9";
+const NO_BUNDLE = "without its web bundle";
 
 const byNumber = (a, b) => {
   const x = a.split(".").map(Number);
@@ -230,7 +232,7 @@ export async function releaseStatus(tag, { readTime = assetTime, now = Date.now(
   const bundledAt = await readTime(
     `${RELEASE_BASE_URL}/${tag}/backend.ai-webui-bundle-${tag.slice(1)}.zip`,
   );
-  if (bundledAt === null) return "without its web bundle";
+  if (bundledAt === null) return NO_BUNDLE;
   if (!(now - bundledAt < PDF_GRACE_MS)) return "ready";
   const hasSmall = byNumber(tag.slice(1), FIRST_MINOR_WITH_SMALL_PDFS) >= 0;
   const awaited = releasePdfs(tag).filter(({ isSmall }) => hasSmall || !isSmall);
@@ -479,15 +481,22 @@ async function waitCommand(minutes, waitFor, startedAfter) {
 
 /**
  * Waits until a release is `ready`. The end of the wait is no error: the
- * comparison that follows treats the release as every build does.
+ * comparison that follows treats the release as every build does. A tag that is
+ * not stable never changes the site, and once package.yml has ended (`isOver`)
+ * a missing web bundle does not come any more.
  */
-export async function waitForRelease(tag, waitMs, { readStatus = releaseStatus, pollMs = 30_000 } = {}) {
+export async function waitForRelease(
+  tag,
+  waitMs,
+  { isOver = false, readStatus = releaseStatus, pollMs = 30_000 } = {},
+) {
+  if (groupStableTags([tag]).size === 0) return false;
   const deadline = Date.now() + waitMs;
   for (;;) {
     const status = await readStatus(tag).catch((error) => error.message);
     console.log(`${tag}: ${status}`);
     if (status === "ready") return true;
-    if (Date.now() >= deadline) return false;
+    if (Date.now() >= deadline || (isOver && status === NO_BUNDLE)) return false;
     await sleep(pollMs);
   }
 }
@@ -502,16 +511,16 @@ async function main([command, ...args]) {
       return waitCommand(Number(minutes), inputs, startedAfter);
     }
   }
-  if (command === "wait-release" && args.length === 2) {
-    const [tag, minutes] = args;
-    if (groupStableTags([tag]).size === 1 && Number(minutes) > 0) {
-      await waitForRelease(tag, Number(minutes) * 60_000);
+  if (command === "wait-release") {
+    const [tag, minutes, action] = args;
+    if (tag && Number(minutes) > 0) {
+      await waitForRelease(tag, Number(minutes) * 60_000, { isOver: action === "completed" });
       return;
     }
   }
   throw new Error(
     "usage: site-versions.mjs resolve | record | check | " +
-      "wait <minutes> <inputs> <time> | wait-release <tag> <minutes>",
+      "wait <minutes> <inputs> <time> | wait-release <tag> <minutes> [completed]",
   );
 }
 

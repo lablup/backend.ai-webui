@@ -65,8 +65,9 @@ jobs:
         if: ${{ github.event_name == 'workflow_run' }}
         env:
           TAG: ${{ github.event.workflow_run.head_branch }}
+          ACTION: ${{ github.event.action }}
         # Longer than PDF_GRACE_MS, which starts when the web bundle is attached.
-        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait-release "$TAG" 40
+        run: node packages/backend.ai-webui-docs/scripts/site-versions.mjs wait-release "$TAG" 40 "$ACTION"
 
       - name: Compare the site with the repository
         id: check

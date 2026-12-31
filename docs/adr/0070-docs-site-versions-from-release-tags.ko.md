@@ -87,7 +87,7 @@ flowchart LR
 - **Amplify's automatic build**: Amplify console에서 docs app의 `main` branch의 자동 build를 꺼 둔다. 켜져 있는 동안에는 모든 push가 여전히 배포되고, site를 바꾸는 push는 두 번 배포된다.
 - **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
 - **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보낸다. 그런 다음 POST 뒤에 시작한 build를 30분까지 기다리고, 그런 build가 없거나 site가 여전히 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. push가 site의 재료를 바꾸었고, build 한 번보다 긴 10분이 지나도 그런 build가 올라오지 않았으면 실행은 오류 없이 끝난다. 그래야 그 push의 실행이 자기 build를 요청할 수 있다. `concurrency` group이 한 번에 하나의 실행만 허용하고, 기다리는 실행은 가장 새 것 하나만 남긴다. release마다 그 실행의 group이 따로 있어서, 바꾸는 것이 없는 push도 다른 release도 release에 필요한 build를 밀어내지 못한다.
-- **Build after a release**: `package.yml`과 함께 시작한 실행은 그 release가 안정 release로 셀 수 있게 될 때까지 최대 40분을 기다린 뒤에야 비교한다. `package.yml`이 끝날 때의 실행도 똑같이 하며, 첫 실행이 일을 마쳤으면 다른 점을 찾지 못한다. `docs-archive-orphan-branch.yml`은 release 때 build를 요청하지 않는다.
+- **Build after a release**: `package.yml`과 함께 시작한 실행은 그 release가 안정 release로 셀 수 있게 될 때까지 최대 40분을 기다린 뒤에야 비교한다. `package.yml`이 끝날 때의 실행도 똑같이 하되 그때까지 없는 web bundle은 기다리지 않으며, 첫 실행이 일을 마쳤으면 다른 점을 찾지 못한다. `docs-archive-orphan-branch.yml`은 release 때 build를 요청하지 않는다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
 ### 5. 봇 PR workflow를 없앤다
