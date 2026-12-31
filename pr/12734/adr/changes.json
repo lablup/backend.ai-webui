@@ -2,7 +2,7 @@
   "base": "main",
   "head": "fix/gh-12733-docs-site-release-pdfs",
   "baseSha": "26a05156d3e79990847e151955cc2a4468959f48",
-  "headSha": "22eac2d5ed4d00be8e308e41912e48b8363ad663",
+  "headSha": "ddff6af4a9b9b23a7b65699d890531d63b540610",
   "adrs": [
     {
       "id": "0023",
