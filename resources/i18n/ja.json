@@ -633,7 +633,7 @@
     "DeleteDeploymentsAsWellHint": "ユーザーにデプロイがある場合は、先にデプロイを削除するか、このオプションを選択してください。",
     "DeleteKeypair": "キーペアの削除",
     "DeleteSharedVirtualFolders": "共有された仮想フォルダも削除しますか？",
-    "DeleteSharedVirtualFoldersHint": "チェックしない場合、他のユーザーと共有されているフォルダは削除されません。このオプションを選択しても、一部のフォルダが残ることがあります。残ったフォルダは、管理者設定の「データ」ページで確認できます。",
+    "DeleteSharedVirtualFoldersHint": "チェックしない場合、他のユーザーと共有されているフォルダは削除されず、所有者が自分に変わります。管理者設定の「データ」ページで確認できます。",
     "Deleted": "削除されました",
     "DescActiveUser": "アクティブユーザー？",
     "DescRequirePasswordChange": "パスワードの変更が必要です",

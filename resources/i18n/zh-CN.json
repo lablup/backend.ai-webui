@@ -633,7 +633,7 @@
     "DeleteDeploymentsAsWellHint": "如果用户有部署，请先删除这些部署或勾选此选项。",
     "DeleteKeypair": "删除密钥对",
     "DeleteSharedVirtualFolders": "是否也删除共享虚拟文件夹？",
-    "DeleteSharedVirtualFoldersHint": "如果不勾选，与其他用户共享的文件夹不会被删除。即使勾选此选项，部分文件夹也可能会保留。您可以在管理员设置的“数据”页面中找到保留下来的文件夹。",
+    "DeleteSharedVirtualFoldersHint": "如果不勾选，与其他用户共享的文件夹不会被删除，您将成为其所有者。您可以在管理员设置的“数据”页面中找到它们。",
     "Deleted": "删除",
     "DescActiveUser": "活跃用户？",
     "DescRequirePasswordChange": "需要更改密码",

@@ -633,7 +633,7 @@
     "DeleteDeploymentsAsWellHint": "Jos käyttäjällä on käyttöönottoja, poista ne ensin tai valitse tämä vaihtoehto.",
     "DeleteKeypair": "Poista avainpari",
     "DeleteSharedVirtualFolders": "Poistetaanko myös jaetut virtuaalikansiot?",
-    "DeleteSharedVirtualFoldersHint": "Jos tätä ei valita, muiden käyttäjien kanssa jaettuja kansioita ei poisteta. Jotkin kansiot voivat jäädä jäljelle, vaikka valitset tämän vaihtoehdon. Löydät jäljelle jääneet kansiot Tiedot-sivulta kohdasta ”Ylläpitäjän asetukset”.",
+    "DeleteSharedVirtualFoldersHint": "Jos tätä ei valita, muiden käyttäjien kanssa jaettuja kansioita ei poisteta, vaan sinusta tulee niiden omistaja. Löydät ne Tiedot-sivulta kohdasta ”Ylläpitäjän asetukset”.",
     "Deleted": "Poistettu",
     "DescActiveUser": "Aktiivinen käyttäjä?",
     "DescRequirePasswordChange": "Salasanan vaihto vaaditaan",
