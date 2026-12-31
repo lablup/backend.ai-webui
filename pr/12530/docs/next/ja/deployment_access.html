@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>デプロイの呼び出し - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="デプロイの呼び出し" />
   <meta name="twitter:description" content="デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"デプロイの呼び出し","inLanguage":"ja","description":"デプロイのステータスが 準備完了 になったら、デプロイ一覧で対応するデプロイ名をクリックしてデプロイ詳細ページを開きます。基本情報 カードで エンドポイントURL を確認できます。公開 が有効の場合、エンドユーザーはトークンなしでデプロイにアクセスできます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/deployment_access.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_access.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_access.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_access.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (07b7e81)">v26.11.0-alpha.0 (07b7e81)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3e0389a)">v26.11.0-alpha.0 (3e0389a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -226,20 +226,15 @@
 <div data-bai-block="34" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="35">デフォルトでは、エンドユーザーはエンドポイントにアクセスできるネットワーク上にいる必要があります。
-サービスがクローズドネットワークで作成された場合、そのクローズドネットワーク内にアクセスできる
-エンドユーザーのみがサービスにアクセスできます。</p>
+<p data-bai-block="35">デフォルトでは、エンドユーザーはエンドポイントにアクセスできるネットワーク上にいる必要があります。サービスがクローズドネットワークで作成された場合、そのクローズドネットワーク内にアクセスできるエンドユーザーのみがサービスにアクセスできます。</p>
 </div></div>
 
 
 <h3 data-bai-block="36" id="deployment_access-llmチャットテスト">LLMチャットテスト<a class="hash-link" href="#deployment_access-llmチャットテスト" aria-label="Direct link to LLMチャットテスト">#</a></h3>
-<p data-bai-block="37">大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。
-デプロイの準備が完了すると、デプロイ詳細ページ上部の <strong>デプロイの準備が完了しました</strong> バナーに <code>チャットでテスト</code> ボタンが表示されます。このボタンをクリックしてテストを開始します。</p>
+<p data-bai-block="37">大規模言語モデル（LLM）サービスを作成した場合、リアルタイムでLLMをテストできます。デプロイの準備が完了すると、デプロイ詳細ページ上部の <strong>デプロイの準備が完了しました</strong> バナーに <code>チャットでテスト</code> ボタンが表示されます。このボタンをクリックしてテストを開始します。</p>
 <p><figure data-bai-block="38" class="doc-figure"><img src="./images/LLM_chat_test.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="336" /><figcaption>図 30.4</figcaption></figure>
 </p>
-<p data-bai-block="39">作成したモデルが自動的に選択されたChatページにリダイレクトされます。
-Chatページで提供されるチャットインターフェースを使用して、LLMモデルをテストできます。
-チャット機能の詳細については、<a href="./chat.html#chat-page">Chatページ</a>を参照してください。</p>
+<p data-bai-block="39">作成したモデルが自動的に選択されたChatページにリダイレクトされます。Chatページで提供されるチャットインターフェースを使用して、LLMモデルをテストできます。チャット機能の詳細については、<a href="./chat.html#chat-page">Chatページ</a>を参照してください。</p>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/LLM_chat.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1460" height="900" /><figcaption>図 30.5</figcaption></figure>
 </p>
 <h4 data-bai-block="41" id="deployment_access-chat-ページでのトークン選択">Chat ページでのトークン選択<a class="hash-link" href="#deployment_access-chat-ページでのトークン選択" aria-label="Direct link to Chat ページでのトークン選択">#</a></h4>
@@ -261,7 +256,7 @@ Chatページで提供されるチャットインターフェースを使用し�
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/deployment_access/deployment_access.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment_manage.html">

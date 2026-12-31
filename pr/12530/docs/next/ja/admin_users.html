@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ユーザー - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ユーザー" />
   <meta name="twitter:description" content="「+ ユーザーを作成」ボタンをクリックしてユーザーを作成できます。パスワードは8文字以上で、アルファベット、特殊文字、数字をそれぞれ1つ以上含む必要があります。ユーザー名とフルネームの最大長は64文字です。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー","inLanguage":"ja","description":"「+ ユーザーを作成」ボタンをクリックしてユーザーを作成できます。パスワードは8文字以上で、アルファベット、特殊文字、数字をそれぞれ1つ以上含む必要があります。ユーザー名とフルネームの最大長は64文字です。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ユーザー","inLanguage":"ja","description":"「+ ユーザーを作成」ボタンをクリックしてユーザーを作成できます。パスワードは8文字以上で、アルファベット、特殊文字、数字をそれぞれ1つ以上含む必要があります。ユーザー名とフルネームの最大長は64文字です。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (07b7e81)">v26.11.0-alpha.0 (07b7e81)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3e0389a)">v26.11.0-alpha.0 (3e0389a)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -247,49 +247,30 @@
 <li data-bai-block="32"><p><strong>メインアクセスキー</strong>: （編集時のみ）ユーザーのキーペアの中からAPI認証に使用するメインアクセスキーを選択します。</p>
 </li>
 </ul>
-<p data-bai-block="33">ユーザー一覧では、複数の値を持つ列（<strong>許可されたクライアントIP</strong> と <strong>補助GID</strong>）は最初の値だけをそのまま表示し、
-残りは <code>+N</code> タグにまとめられます。タグにマウスを重ねると、列幅を広げなくてもすべての値を確認できます。</p>
+<p data-bai-block="33">ユーザー一覧では、複数の値を持つ列（<strong>許可されたクライアントIP</strong> と <strong>補助GID</strong>）は最初の値だけをそのまま表示し、残りは <code>+N</code> タグにまとめられます。タグにマウスを重ねると、列幅を広げなくてもすべての値を確認できます。</p>
 <p><a id="use-as-this-user"></a></p>
 <h3 data-bai-block="34" id="admin_users-このユーザーとして利用">このユーザーとして利用<a class="hash-link" href="#admin_users-このユーザーとして利用" aria-label="Direct link to このユーザーとして利用">#</a></h3>
-<p data-bai-block="35">スーパー管理者は、他のユーザーの権限でWebUIを利用できます。対象ユーザーの行にあるその他の操作メニューを
-開き、<strong>このユーザーとして利用</strong>を選択して、<strong>新しいタブで開く</strong>で確定します。確認ダイアログで
-<strong>デバッグモード</strong>を選択すると、そのタブで生のエラー内容などのデバッグ情報が表示されます。</p>
+<p data-bai-block="35">スーパー管理者は、他のユーザーの権限でWebUIを利用できます。対象ユーザーの行にあるその他の操作メニューを開き、<strong>このユーザーとして利用</strong>を選択して、<strong>新しいタブで開く</strong>で確定します。確認ダイアログで<strong>デバッグモード</strong>を選択すると、そのタブで生のエラー内容などのデバッグ情報が表示されます。</p>
 <p><figure data-bai-block="36" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>図 34.6</figcaption></figure>
 </p>
-<p data-bai-block="37">新しいタブはそのユーザーとして実行されます。バナーの<strong>利用を終了</strong>をクリックすると、そのタブは自分の
-アカウントに戻ります。他のタブは管理者画面のまま維持され、管理者アカウントが操作を実行したことが監査
-ログに記録されます。</p>
+<p data-bai-block="37">新しいタブはそのユーザーとして実行されます。バナーの<strong>利用を終了</strong>をクリックすると、そのタブは自分のアカウントに戻ります。他のタブは管理者画面のまま維持され、管理者アカウントが操作を実行したことが監査ログに記録されます。</p>
 <p><a id="bulk-create-users"></a></p>
 <h3 data-bai-block="38" id="admin_users-ユーザー一括作成">ユーザー一括作成<a class="hash-link" href="#admin_users-ユーザー一括作成" aria-label="Direct link to ユーザー一括作成">#</a></h3>
-<p data-bai-block="39">複数のユーザーアカウントを一度に作成する必要がある場合、ユーザー一括作成機能を使用
-できます。ユーザー管理ページの<strong>ユーザーを作成</strong>ボタンの横に
-省略記号（<code>...</code>）ドロップダウンボタンが表示されます。このドロップダウンボタンを
-クリックし、<strong>ユーザー一括作成</strong>を選択すると、一括作成ダイアログが開きます。</p>
+<p data-bai-block="39">複数のユーザーアカウントを一度に作成する必要がある場合、ユーザー一括作成機能を使用できます。ユーザー管理ページの<strong>ユーザーを作成</strong>ボタンの横に省略記号（<code>...</code>）ドロップダウンボタンが表示されます。このドロップダウンボタンをクリックし、<strong>ユーザー一括作成</strong>を選択すると、一括作成ダイアログが開きます。</p>
 <p><figure data-bai-block="40" class="doc-figure"><img src="./images/bulk_create_user_csv_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="243" height="140" /><figcaption>図 34.7</figcaption></figure>
 </p>
-<p data-bai-block="41">一括作成ダイアログには以下のフィールドがあります。ダイアログ上部の案内バナーに、
-プレフィックスの後にゼロ埋めの連番が付加され、メールアドレスとユーザー名が自動生成
-されるという説明が表示されます。</p>
+<p data-bai-block="41">一括作成ダイアログには以下のフィールドがあります。ダイアログ上部の案内バナーに、プレフィックスの後にゼロ埋めの連番が付加され、メールアドレスとユーザー名が自動生成されるという説明が表示されます。</p>
 <ul>
-<li data-bai-block="42"><strong>メールアドレスの@より前の部分</strong>: 自動生成されるメールアドレスのプレフィックス部分
-です。文字、数字、ドット、ハイフン、アンダースコアのみ使用可能です（最大30文字）。</li>
-<li data-bai-block="43"><strong>メールドメイン（@以降）</strong>: 自動生成されるメールアドレスのドメイン部分です。
-このフィールドには <code>@</code> プレフィックスが自動的に表示されます（最大30文字）。</li>
-<li data-bai-block="44"><strong>ユーザー数</strong>: 作成するユーザーアカウントの数です（1～100）。このフィールドの下に、
-生成されるメールアドレスのリアルタイムプレビューが表示されます。4人以下の場合は
-すべてのメールが表示され、5人以上の場合は最初の2つ、省略記号、最後のメールが表示
-されます（例：<code>student01@example.com, student02@example.com ... student10@example.com</code>）。</li>
-<li data-bai-block="45"><strong>パスワード</strong>: 作成されるすべてのユーザーの共有初期パスワードです。単一ユーザー
-作成と同じパスワードルールが適用されます（8文字以上、英字・特殊文字・数字を
-各1つ以上含む）。</li>
-<li data-bai-block="46"><strong>パスワードの変更が必要です</strong>: 一括作成時はデフォルトでONに設定されます。
-有効にすると、各ユーザーは初回ログイン時にパスワードの変更を求められます。</li>
+<li data-bai-block="42"><strong>メールアドレスの@より前の部分</strong>: 自動生成されるメールアドレスのプレフィックス部分です。文字、数字、ドット、ハイフン、アンダースコアのみ使用可能です（最大30文字）。</li>
+<li data-bai-block="43"><strong>メールドメイン（@以降）</strong>: 自動生成されるメールアドレスのドメイン部分です。このフィールドには <code>@</code> プレフィックスが自動的に表示されます（最大30文字）。</li>
+<li data-bai-block="44"><strong>ユーザー数</strong>: 作成するユーザーアカウントの数です（1～100）。このフィールドの下に、生成されるメールアドレスのリアルタイムプレビューが表示されます。4人以下の場合はすべてのメールが表示され、5人以上の場合は最初の2つ、省略記号、最後のメールが表示されます（例：<code>student01@example.com, student02@example.com ... student10@example.com</code>）。</li>
+<li data-bai-block="45"><strong>パスワード</strong>: 作成されるすべてのユーザーの共有初期パスワードです。単一ユーザー作成と同じパスワードルールが適用されます（8文字以上、英字・特殊文字・数字を各1つ以上含む）。</li>
+<li data-bai-block="46"><strong>パスワードの変更が必要です</strong>: 一括作成時はデフォルトでONに設定されます。有効にすると、各ユーザーは初回ログイン時にパスワードの変更を求められます。</li>
 <li data-bai-block="47"><strong>ユーザーステータス</strong>、<strong>役割</strong>、<strong>sudoセッションを有効にする</strong>、<strong>リソースポリシー</strong>、<strong>プロジェクト</strong>、<strong>許可されたクライアントIP</strong>などの残りのフィールドは、単一ユーザー作成と同じです。<a href="#create-and-update-users">ユーザー一覧の参照と管理</a>セクションを参照してください。</li>
 </ul>
 <p><figure data-bai-block="48" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1466" /><figcaption>図 34.8</figcaption></figure>
 </p>
-<p data-bai-block="49">ユーザー名とメールアドレスは、入力したプレフィックスとサフィックスに基づいて自動生成
-されます。例えば、メールプレフィックスを <code>student</code>、メールサフィックスを
+<p data-bai-block="49">ユーザー名とメールアドレスは、入力したプレフィックスとサフィックスに基づいて自動生成されます。例えば、メールプレフィックスを <code>student</code>、メールサフィックスを
 <code>example.com</code>、ユーザー数を 10 に設定すると、以下のアカウントが作成されます：</p>
 <table>
 <thead>
@@ -329,9 +310,7 @@
 <div data-bai-block="57" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="58">生成されたユーザー名やメールアドレスの一部が既に存在する場合、操作は部分的に成功する
-ことがあります。作成されたユーザー数と失敗したユーザー数がメッセージに表示され、作成
-できなかったユーザーとその理由が失敗一覧に表示されます。</p>
+<p data-bai-block="58">生成されたユーザー名やメールアドレスの一部が既に存在する場合、操作は部分的に成功することがあります。作成されたユーザー数と失敗したユーザー数がメッセージに表示され、作成できなかったユーザーとその理由が失敗一覧に表示されます。</p>
 </div></div>
 
 
@@ -360,10 +339,7 @@
 <li data-bai-block="76"><strong>project</strong>: ユーザーを追加するプロジェクトの名前です。</li>
 </ul>
 <h4 data-bai-block="77" id="admin_users-アップロードと確認">アップロードと確認<a class="hash-link" href="#admin_users-アップロードと確認" aria-label="Direct link to アップロードと確認">#</a></h4>
-<p data-bai-block="78">ダイアログの左側には <strong>デフォルト</strong> パネルがあります。ここで設定した値は、その項目が空になっているすべての行に
-補われるため、CSVのセルごとに同じ値を繰り返し入力する必要はありません。パネルでは
-<strong>プロジェクト</strong>、<strong>ユーザーリソースポリシー</strong>、<strong>パスワード</strong>、<strong>パスワードの変更が必要です</strong>、<strong>説明</strong> を指定でき、
-指定しない項目には <code>デフォルトなし</code> と表示されます。</p>
+<p data-bai-block="78">ダイアログの左側には <strong>デフォルト</strong> パネルがあります。ここで設定した値は、その項目が空になっているすべての行に補われるため、CSVのセルごとに同じ値を繰り返し入力する必要はありません。パネルでは<strong>プロジェクト</strong>、<strong>ユーザーリソースポリシー</strong>、<strong>パスワード</strong>、<strong>パスワードの変更が必要です</strong>、<strong>説明</strong> を指定でき、指定しない項目には <code>デフォルトなし</code> と表示されます。</p>
 <p data-bai-block="79">CSV ファイルを選択すると、ダイアログにすべての行を一覧表示するプレビューテーブルが表示されます。</p>
 <ul>
 <li data-bai-block="80">有効なデータの行は通常どおり表示されます。</li>
@@ -376,10 +352,7 @@
 <div data-bai-block="84" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="85"><code>password</code> 列のない CSV（たとえばユーザー一覧からエクスポートしたファイル）も問題なく読み込めます。該当する行には
-<code>パスワードは必須です。</code> という行ごとのエラーが表示され、そのエラーが残っている間は作成ボタンが無効のままです。
-<strong>デフォルト</strong> パネルにパスワードを入力するとプレビューが即座に更新され、エラーが消えてボタンが有効になります。
-ファイルを再アップロードする必要はありません。</p>
+<p data-bai-block="85"><code>password</code> 列のない CSV（たとえばユーザー一覧からエクスポートしたファイル）も問題なく読み込めます。該当する行には<code>パスワードは必須です。</code> という行ごとのエラーが表示され、そのエラーが残っている間は作成ボタンが無効のままです。<strong>デフォルト</strong> パネルにパスワードを入力するとプレビューが即座に更新され、エラーが消えてボタンが有効になります。ファイルを再アップロードする必要はありません。</p>
 </div></div>
 
 
@@ -398,8 +371,7 @@
 
 <p><a id="bulk-edit-users"></a></p>
 <h3 data-bai-block="92" id="admin_users-ユーザーの一括編集">ユーザーの一括編集<a class="hash-link" href="#admin_users-ユーザーの一括編集" aria-label="Direct link to ユーザーの一括編集">#</a></h3>
-<p data-bai-block="93">複数のアカウントに同じ変更を適用したいとき — 別のプロジェクトへ移す、リソースポリシーを切り替える、
-コンテナのUID／GIDを設定するなど — アカウントを1つずつ開かずに一度にまとめて編集できます。</p>
+<p data-bai-block="93">複数のアカウントに同じ変更を適用したいとき — 別のプロジェクトへ移す、リソースポリシーを切り替える、コンテナのUID／GIDを設定するなど — アカウントを1つずつ開かずに一度にまとめて編集できます。</p>
 <ol>
 <li data-bai-block="94">ユーザー一覧の行チェックボックスで対象のユーザーを選択します。</li>
 <li data-bai-block="95">ツールバーに選択件数が表示されます。その横の編集（鉛筆）ボタンをクリックします。</li>
@@ -407,9 +379,7 @@
 </ol>
 <p><figure data-bai-block="97" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>図 34.12</figcaption></figure>
 </p>
-<p data-bai-block="98">ダイアログ上部のアラートには、変更が適用されるすべてのユーザーのメールアドレスが並ぶため、実行前に選択内容を
-確認できます。あわせて、UID または GID を設定すると既存のフォルダマウントの使用が制限される場合があるという
-警告も表示されます。</p>
+<p data-bai-block="98">ダイアログ上部のアラートには、変更が適用されるすべてのユーザーのメールアドレスが並ぶため、実行前に選択内容を確認できます。あわせて、UID または GID を設定すると既存のフォルダマウントの使用が制限される場合があるという警告も表示されます。</p>
 <p data-bai-block="99">ダイアログには次のフィールドがあります。触れなかったフィールドは、選択したどのユーザーでも変更されません。</p>
 <ul>
 <li data-bai-block="100"><strong>プロジェクト</strong>: 選択したユーザーを1つ以上のプロジェクトに割り当てます。</li>
@@ -417,23 +387,15 @@
 <li data-bai-block="102"><strong>リソースポリシー</strong>: 選択したすべてのアカウントにユーザーリソースポリシーを適用します。</li>
 <li data-bai-block="103"><strong>コンテナUID</strong>、<strong>コンテナGID</strong>、<strong>補助GID</strong>: コンテナ内のプロセスに割り当てられる数値IDを設定します。</li>
 </ul>
-<p data-bai-block="104">処理が終わると、選択したユーザーのうち何人が更新されたかがメッセージで通知されます。変更できなかったアカウントは
-個別のエラーとして報告されます。</p>
+<p data-bai-block="104">処理が終わると、選択したユーザーのうち何人が更新されたかがメッセージで通知されます。変更できなかったアカウントは個別のエラーとして報告されます。</p>
 <p><a id="inactivate-user-account"></a></p>
 <h2 data-bai-block="105" id="admin_users-ユーザーアカウントの無効化">ユーザーアカウントの無効化<a class="hash-link" href="#admin_users-ユーザーアカウントの無効化" aria-label="Direct link to ユーザーアカウントの無効化">#</a></h2>
-<p data-bai-block="106">ユーザーごとの使用統計を追跡し、メトリクスを保持し、誤ってアカウントを失うことを
-防ぐため、ユーザーのログインを停止する推奨方法は、アカウントを削除するのではなく
-<strong>無効化</strong>することです。無効化はユーザーのレコードをそのまま保持したまま、サインインのみを
-ブロックします。ユーザーを無効化するには、対象ユーザーの<strong>メール</strong>列の行にある無効化
-アイコンをクリックします。確認ポップオーバーが表示されるので、<strong>非アクティブ化</strong>ボタンを
-クリックすることでユーザーを無効化できます。</p>
+<p data-bai-block="106">ユーザーごとの使用統計を追跡し、メトリクスを保持し、誤ってアカウントを失うことを防ぐため、ユーザーのログインを停止する推奨方法は、アカウントを削除するのではなく<strong>無効化</strong>することです。無効化はユーザーのレコードをそのまま保持したまま、サインインのみをブロックします。ユーザーを無効化するには、対象ユーザーの<strong>メール</strong>列の行にある無効化アイコンをクリックします。確認ポップオーバーが表示されるので、<strong>非アクティブ化</strong>ボタンをクリックすることでユーザーを無効化できます。</p>
 <p><figure data-bai-block="107" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>図 34.13</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_deactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the deactivate icon in the user's Email column row and the confirmation popover. -->
 
-<p data-bai-block="108">ユーザーを再度有効化するには、ユーザー管理ページの<strong>非アクティブ</strong>タブに移動し、対象ユーザーの
-<strong>メール</strong>列の行にある再有効化（復元）アイコンをクリックします。確認ポップオーバーが
-表示されるので、<strong>活性化</strong>ボタンをクリックすることでユーザーを再有効化できます。</p>
+<p data-bai-block="108">ユーザーを再度有効化するには、ユーザー管理ページの<strong>非アクティブ</strong>タブに移動し、対象ユーザーの<strong>メール</strong>列の行にある再有効化（復元）アイコンをクリックします。確認ポップオーバーが表示されるので、<strong>活性化</strong>ボタンをクリックすることでユーザーを再有効化できます。</p>
 <p><figure data-bai-block="109" class="doc-figure"><img src="./images/user_inactivate_confirmation.webp" alt="" class="doc-image" style="width:562px" loading="lazy" decoding="async" width="1124" height="508" /><figcaption>図 34.14</figcaption></figure>
 </p>
 <!-- TODO: Re-capture user_inactivate_confirmation.webp in this locale's UI language, reflecting the new flow: the reactivate (restore) icon in the Email column row on the Inactive tab and the activate popover. -->
@@ -442,55 +404,35 @@
 <div data-bai-block="110" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="111">ユーザーアカウントは複数のキーペアを持つことができ、どのキーペアを再度有効化すべきかを
-判断することが難しいため、ユーザーの無効化または再有効化を行っても、ユーザーの
-認証情報は変更されない点にご注意ください。</p>
+<p data-bai-block="111">ユーザーアカウントは複数のキーペアを持つことができ、どのキーペアを再度有効化すべきかを判断することが難しいため、ユーザーの無効化または再有効化を行っても、ユーザーの認証情報は変更されない点にご注意ください。</p>
 </div></div>
 
 
-<p data-bai-block="112">ログインに繰り返し失敗すると、アカウントがアクティブなままでもユーザーのログインが
-ブロックされる場合があります。ユーザーが再度ログインできるようにするには、対象ユーザーの
-行のその他（<code>...</code>）メニューから<strong>ログインブロック解除</strong>を選択して確認します。</p>
-<p data-bai-block="113">日常的なアカウント管理は無効化に依存しますが、スーパー管理者は以下で説明する
-完全削除（Purge）機能を使用して、すでに無効化されたアカウントを完全に削除できます。</p>
+<p data-bai-block="112">ログインに繰り返し失敗すると、アカウントがアクティブなままでもユーザーのログインがブロックされる場合があります。ユーザーが再度ログインできるようにするには、対象ユーザーの行のその他（<code>...</code>）メニューから<strong>ログインブロック解除</strong>を選択して確認します。</p>
+<p data-bai-block="113">日常的なアカウント管理は無効化に依存しますが、スーパー管理者は以下で説明する完全削除（Purge）機能を使用して、すでに無効化されたアカウントを完全に削除できます。</p>
 <p><a id="purge-inactive-users"></a></p>
 <h3 data-bai-block="114" id="admin_users-非アクティブユーザーの完全削除">非アクティブユーザーの完全削除<a class="hash-link" href="#admin_users-非アクティブユーザーの完全削除" aria-label="Direct link to 非アクティブユーザーの完全削除">#</a></h3>
-<p data-bai-block="115">スーパー管理者は、すでに無効化されたユーザーアカウントを完全に削除（purge）できます。
-完全削除は<strong>非アクティブ</strong>タブにあるユーザーに対してのみ可能で、アクティブなユーザーは
-先に無効化する必要があります。無効化とは異なり、完全削除は元に戻すことができず、
-ユーザーの関連データも併せて削除されます。</p>
+<p data-bai-block="115">スーパー管理者は、すでに無効化されたユーザーアカウントを完全に削除（purge）できます。完全削除は<strong>非アクティブ</strong>タブにあるユーザーに対してのみ可能で、アクティブなユーザーは先に無効化する必要があります。無効化とは異なり、完全削除は元に戻すことができず、ユーザーの関連データも併せて削除されます。</p>
 <p data-bai-block="116">ユーザー管理ページで<strong>非アクティブ</strong>タブに切り替えます。次の2つの方法でユーザーを完全削除できます。</p>
 <ul>
-<li data-bai-block="117"><strong>個別の完全削除</strong>: 非アクティブなユーザー1人の<strong>メール</strong>列の行で、ゴミ箱
-（完全削除）アイコンをクリックします。</li>
-<li data-bai-block="118"><strong>一括完全削除</strong>: 行のチェックボックスで1人以上の非アクティブなユーザーを選択し、
-選択件数の横に表示される<strong>ユーザーを完全に削除</strong>ボタン（ゴミ箱ボタン）を
-クリックします。</li>
+<li data-bai-block="117"><strong>個別の完全削除</strong>: 非アクティブなユーザー1人の<strong>メール</strong>列の行で、ゴミ箱（完全削除）アイコンをクリックします。</li>
+<li data-bai-block="118"><strong>一括完全削除</strong>: 行のチェックボックスで1人以上の非アクティブなユーザーを選択し、選択件数の横に表示される<strong>ユーザーを完全に削除</strong>ボタン（ゴミ箱ボタン）をクリックします。</li>
 </ul>
 <p><figure data-bai-block="119" class="doc-figure"><img src="./images/user_purge_inactive_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>図 34.15</figcaption></figure>
 </p>
-<p data-bai-block="120">いずれの操作でも<strong>ユーザーを完全に削除</strong>確認モーダルが開きます。この操作は元に戻せない
-ため、削除ボタンが有効になる前に、モーダルに表示された確認フレーズを入力する必要が
-あります。さらにモーダルには次の2つのオプションがあります。</p>
+<p data-bai-block="120">いずれの操作でも<strong>ユーザーを完全に削除</strong>確認モーダルが開きます。この操作は元に戻せないため、削除ボタンが有効になる前に、モーダルに表示された確認フレーズを入力する必要があります。さらにモーダルには次の2つのオプションがあります。</p>
 <ul>
-<li data-bai-block="121"><strong>共有された仮想フォルダも削除しますか？</strong>: チェックすると、完全削除されるユーザーが
-共有していた仮想フォルダも併せて削除されます。チェックしない場合、それらのフォルダは
-そのまま残ります。</li>
-<li data-bai-block="122"><strong>作成されたデプロイも削除しますか？</strong>: チェックすると、完全削除されるユーザーが
-作成したデプロイメントも併せて削除されます。チェックしない場合、それらのデプロイメントは
-削除されず、所有権が委任されます。</li>
+<li data-bai-block="121"><strong>共有された仮想フォルダも削除しますか？</strong>: チェックすると、完全削除されるユーザーが共有していた仮想フォルダも併せて削除されます。チェックしない場合、それらのフォルダはそのまま残ります。</li>
+<li data-bai-block="122"><strong>作成されたデプロイも削除しますか？</strong>: チェックすると、完全削除されるユーザーが作成したデプロイメントも併せて削除されます。チェックしない場合、それらのデプロイメントは削除されず、所有権が委任されます。</li>
 </ul>
 <p><figure data-bai-block="123" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>図 34.16</figcaption></figure>
 </p>
-<p data-bai-block="124">選択したユーザーの一部を完全に削除できなかった場合は、対象ユーザーのEメールとエラーメッセージを一覧表示する
-失敗ダイアログが開き、残りのユーザーは通常どおり完全に削除されます。</p>
+<p data-bai-block="124">選択したユーザーの一部を完全に削除できなかった場合は、対象ユーザーのEメールとエラーメッセージを一覧表示する失敗ダイアログが開き、残りのユーザーは通常どおり完全に削除されます。</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="125" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
 <div class="admonition-content">
 
-<p data-bai-block="126">ユーザーの完全削除は<strong>元に戻せません</strong>。ユーザーの仮想フォルダ、カーネル履歴、および
-関連するキーペアも併せて削除されます。確定する前に、正しいユーザーを選択しているか
-必ず確認してください。</p>
+<p data-bai-block="126">ユーザーの完全削除は<strong>元に戻せません</strong>。ユーザーの仮想フォルダ、カーネル履歴、および関連するキーペアも併せて削除されます。確定する前に、正しいユーザーを選択しているか必ず確認してください。</p>
 </div></div>
 
 
@@ -498,7 +440,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_users/admin_users.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">
