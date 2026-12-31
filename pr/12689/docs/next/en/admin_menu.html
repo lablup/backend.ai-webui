@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="Admin Features" />
   <meta name="twitter:description" content="Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-31T04:38:20.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Admin Features","inLanguage":"en","description":"Superadmins land on the administration pages right after logging in, and move between them and the user pages with Switch to Admin Console and Switch to…","dateModified":"2026-12-31T05:03:15.000Z","url":"https://webui.docs.backend.ai/next/en/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -553,9 +553,9 @@ and wait until their sessions have ended.</li>
 <p data-bai-block="129">Which folders are deleted depends on how they were created:</p>
 <ul>
 <li data-bai-block="130"><strong>Folders that the user owns</strong> are deleted, except the shared folders that you keep.
-These are folders created before version 26.10, folders created by importing a GitHub
-or GitLab repository, and folders created through the CLI or API without choosing a
-project.</li>
+These are folders that the user created for themselves before version 26.10, folders
+created by importing a GitHub or GitLab repository, and folders created through the
+CLI or API without choosing a project.</li>
 <li data-bai-block="131">Folders created with <strong>Create Folder</strong> in version 26.10 or later belong to a project.
 They stay in that project, whichever option you choose.</li>
 </ul>
@@ -563,7 +563,7 @@ They stay in that project, whichever option you choose.</li>
 remain. Move the ones you no longer need to the trash, then delete them on the <strong>Trash</strong>
 tab. If the <strong>PROJECTS</strong> <a href="#data-retention">retention policy</a> is turned on, the personal
 project of the purged user is deleted later, together with the folders left in it and
-their files.</p>
+their files. This includes the shared folders that you became the owner of.</p>
 <p data-bai-block="133">If some of the selected users cannot be permanently deleted, a failure dialog lists each affected
 user&#39;s email together with the error message, while the remaining users are purged normally.</p>
 <div class="admonition admonition-danger">

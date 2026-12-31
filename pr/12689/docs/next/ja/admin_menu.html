@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="管理者機能" />
   <meta name="twitter:description" content="スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-31T04:38:20.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"管理者機能","inLanguage":"ja","description":"スーパー管理者はログイン直後に管理者ページが表示され、ユーザーメニューの管理者コンソールに切り替えとユーザーコンソールに切り替えで管理者ページとユーザーページを行き来できます。管理者ページでは、サイドバーに管理者向けメニューのみが表示されます。","dateModified":"2026-12-31T05:03:15.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -526,7 +526,7 @@
 <p data-bai-block="129">フォルダが削除されるかどうかは、フォルダの作成方法によって異なります。</p>
 <ul>
 <li data-bai-block="130"><strong>ユーザーが所有するフォルダ</strong>は削除されます。ただし、残すことにした共有フォルダは除きます。
-26.10より前のバージョンで作成したフォルダ、GitHubまたはGitLabのリポジトリをインポートして
+ユーザーが26.10より前のバージョンで作成した自分のフォルダ、GitHubまたはGitLabのリポジトリをインポートして
 作成したフォルダ、CLIまたはAPIでプロジェクトを指定せずに作成したフォルダが該当します。</li>
 <li data-bai-block="131">26.10以降のバージョンで<strong>フォルダー作成</strong>から作成したフォルダは、プロジェクトに属します。
 どちらのオプションを選択しても、そのプロジェクトに残ります。</li>
@@ -534,7 +534,8 @@
 <p data-bai-block="132">完全削除した後は、管理者コンソールの<strong>データ</strong>ページで、残っているフォルダを確認してください。
 不要なフォルダはゴミ箱に移動し、<strong>ゴミ箱</strong>タブで削除します。<strong>PROJECTS</strong>の
 <a href="#data-retention">保持ポリシー</a>がオンになっていると、完全に削除されたユーザーの個人プロジェクトが
-後で削除され、そこに残っているフォルダとファイルも一緒に削除されます。</p>
+後で削除され、そこに残っているフォルダとファイルも一緒に削除されます。所有者が自分に変わった
+共有フォルダも含まれます。</p>
 <p data-bai-block="133">選択したユーザーの一部を完全に削除できなかった場合は、対象ユーザーのEメールとエラーメッセージを一覧表示する
 失敗ダイアログが開き、残りのユーザーは通常どおり完全に削除されます。</p>
 <div class="admonition admonition-danger">

@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="ฟีเจอร์ผู้ดูแลระบบ" />
   <meta name="twitter:description" content="ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-31T04:38:20.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ฟีเจอร์ผู้ดูแลระบบ","inLanguage":"th","description":"ซูเปอร์แอดมินจะเข้าสู่หน้าผู้ดูแลระบบทันทีหลังเข้าสู่ระบบ และสามารถสลับระหว่างหน้าผู้ดูแลระบบกับหน้าของผู้ใช้ได้ด้วย สลับไปยังคอนโซลผู้ดูแลระบบ และ…","dateModified":"2026-12-31T05:03:15.000Z","url":"https://webui.docs.backend.ai/next/th/admin_menu.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_menu.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_menu.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_menu.html" />
@@ -503,14 +503,15 @@ zero-padded ต่อท้ายส่วนนำหน้า</p>
 </p>
 <p data-bai-block="129">โฟลเดอร์จะถูกลบหรือไม่ขึ้นอยู่กับวิธีที่สร้างโฟลเดอร์นั้น:</p>
 <ul>
-<li data-bai-block="130"><strong>โฟลเดอร์ที่ผู้ใช้เป็นเจ้าของ</strong> จะถูกลบ ยกเว้นโฟลเดอร์ที่แชร์ซึ่งคุณเลือกเก็บไว้ ได้แก่ โฟลเดอร์ที่สร้างก่อนเวอร์ชัน 26.10
+<li data-bai-block="130"><strong>โฟลเดอร์ที่ผู้ใช้เป็นเจ้าของ</strong> จะถูกลบ ยกเว้นโฟลเดอร์ที่แชร์ซึ่งคุณเลือกเก็บไว้ ได้แก่ โฟลเดอร์ของตนเองที่ผู้ใช้สร้างไว้ก่อนเวอร์ชัน 26.10
 โฟลเดอร์ที่เกิดจากการนำเข้าที่เก็บ GitHub หรือ GitLab และโฟลเดอร์ที่สร้างผ่าน CLI หรือ API โดยไม่ได้ระบุโปรเจกต์</li>
 <li data-bai-block="131">โฟลเดอร์ที่สร้างด้วย <strong>สร้างโฟลเดอร์</strong> ในเวอร์ชัน 26.10 ขึ้นไปเป็นของโปรเจกต์
 และจะยังคงอยู่ในโปรเจกต์นั้นไม่ว่าคุณจะเลือกตัวเลือกใด</li>
 </ul>
 <p data-bai-block="132">หลังลบถาวรแล้ว ให้เปิดหน้า <strong>ข้อมูล</strong> ในคอนโซลผู้ดูแลระบบเพื่อตรวจสอบโฟลเดอร์ที่ยังเหลืออยู่
 ย้ายโฟลเดอร์ที่ไม่ต้องใช้แล้วไปยังถังขยะ จากนั้นลบในแท็บ <strong>ขยะ</strong> หากเปิดใช้งาน<a href="#data-retention">นโยบายการเก็บรักษา</a> <strong>PROJECTS</strong> ไว้
-โปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรจะถูกลบในภายหลัง พร้อมโฟลเดอร์ที่เหลืออยู่ในโปรเจกต์นั้นและไฟล์ในโฟลเดอร์</p>
+โปรเจกต์ส่วนตัวของผู้ใช้ที่ถูกลบถาวรจะถูกลบในภายหลัง พร้อมโฟลเดอร์ที่เหลืออยู่ในโปรเจกต์นั้นและไฟล์ในโฟลเดอร์
+รวมถึงโฟลเดอร์ที่แชร์ซึ่งคุณเป็นเจ้าของแทนแล้ว</p>
 <p data-bai-block="133">หากผู้ใช้บางรายที่เลือกไว้ไม่สามารถลบถาวรได้ จะมีไดอะล็อกแจ้งความล้มเหลวที่แสดงอีเมลของผู้ใช้แต่ละราย พร้อมข้อความแสดงข้อผิดพลาด ส่วนผู้ใช้ที่เหลือจะถูกลบถาวรตามปกติ</p>
 <div class="admonition admonition-danger">
 <div data-bai-block="134" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
