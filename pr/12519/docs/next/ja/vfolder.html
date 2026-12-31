@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ストレージフォルダ - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージフォルダ" />
   <meta name="twitter:description" content="Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダ","inLanguage":"ja","description":"Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダ","inLanguage":"ja","description":"Backend.AIは、ユーザーのファイルを安全に保管するための専用ストレージを提供しています。コンピュートセッションのファイルやディレクトリはセッション終了時に削除されるため、ストレージフォルダに保存することを推奨します。ストレージフォルダの一覧は、サイドバーのデータページを選択すると確認できます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db70be5)">v26.11.0-alpha.0 (db70be5)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -197,8 +197,7 @@
 </div></div>
 
 
-<p data-bai-block="28">ここで作成したフォルダは、コンピュートセッション作成時に<a href="./mount_vfolder.html#session-mounts">マウント</a>できます。フォルダはユーザーのデフォルト作業ディレクトリ <code>/home/work/</code> にマウントされ、マウントされたディレクトリに保存されたファイルはコンピュートセッションが終了しても削除されません。
-（フォルダを削除した場合は、ファイルも削除されます。）</p>
+<p data-bai-block="28">ここで作成したフォルダは、コンピュートセッション作成時に<a href="./mount_vfolder.html#session-mounts">マウント</a>できます。フォルダはユーザーのデフォルト作業ディレクトリ <code>/home/work/</code> にマウントされ、マウントされたディレクトリに保存されたファイルはコンピュートセッションが終了しても削除されません。（フォルダを削除した場合は、ファイルも削除されます。）</p>
 <p><a id="explore-folder"></a></p>
 <h2 data-bai-block="29" id="vfolder-フォルダーを探索">フォルダーを探索<a class="hash-link" href="#vfolder-フォルダーを探索" aria-label="Direct link to フォルダーを探索">#</a></h2>
 <p data-bai-block="30">フォルダ名をクリックすると、ファイルエクスプローラーが開き、フォルダの内容を確認できます。</p>
@@ -225,16 +224,8 @@
 <div data-bai-block="43" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="44">アップロードには、このフォルダがホストされているストレージホストに対する <code>upload-file</code> 権限と、
-フォルダ自体に対する書き込み権限の <strong>両方</strong> が必要です。いずれかが欠けている場合、
-「アップロード」ボタン（およびドラッグアンドドロップでのアップロード）は <strong>無効化</strong> されます。
-ボタン自体は表示されますがグレーアウトされ、ツールチップでアップロードが許可されていないことが
-案内されます。</p>
-<p data-bai-block="45"><code>upload-file</code> はホストレベルの権限であり、ドメインレベルの権限、プロジェクトレベルの権限、
-またはキーペアリソースポリシーの <strong>いずれか一つ</strong> が対象のストレージホストにこの権限を
-付与していれば、アップロードが許可されます。ボタンが無効になっている場合は、管理者に
-依頼して、該当ホストへの <code>upload-file</code> 権限を付与してもらってください。フォルダがどのホスト上に
-あるかは、フォルダ一覧の <strong>ホスト</strong> 列、またはフォルダエクスプローラーの <strong>メタデータ</strong> タブで確認できます。</p>
+<p data-bai-block="44">アップロードには、このフォルダがホストされているストレージホストに対する <code>upload-file</code> 権限と、フォルダ自体に対する書き込み権限の <strong>両方</strong> が必要です。いずれかが欠けている場合、「アップロード」ボタン（およびドラッグアンドドロップでのアップロード）は <strong>無効化</strong> されます。ボタン自体は表示されますがグレーアウトされ、ツールチップでアップロードが許可されていないことが案内されます。</p>
+<p data-bai-block="45"><code>upload-file</code> はホストレベルの権限であり、ドメインレベルの権限、プロジェクトレベルの権限、またはキーペアリソースポリシーの <strong>いずれか一つ</strong> が対象のストレージホストにこの権限を付与していれば、アップロードが許可されます。ボタンが無効になっている場合は、管理者に依頼して、該当ホストへの <code>upload-file</code> 権限を付与してもらってください。フォルダがどのホスト上にあるかは、フォルダ一覧の <strong>ホスト</strong> 列、またはフォルダエクスプローラーの <strong>メタデータ</strong> タブで確認できます。</p>
 </div></div>
 
 
@@ -288,24 +279,15 @@
 <p><figure data-bai-block="73" class="doc-figure"><img src="./images/rename_vfolder.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1296" height="795" /><figcaption>図 21.10</figcaption></figure>
 </p>
 <h2 data-bai-block="74" id="vfolder-フォルダーを削除">フォルダーを削除<a class="hash-link" href="#vfolder-フォルダーを削除" aria-label="Direct link to フォルダーを削除">#</a></h2>
-<p data-bai-block="75">ストレージフォルダを削除する権限がある場合、「ゴミ箱」ボタンをクリックしてフォルダを「ゴミ箱」タブに移動できます。フォルダをゴミ箱タブに移動すると、削除保留状態としてマークされます。
-フォルダに対する削除権限がない場合、このボタンは使用できず、<em>「削除許可なし」</em> という理由が表示されます。たとえば削除が許可されていない共有フォルダやプロジェクトフォルダがこれに当たります。</p>
+<p data-bai-block="75">ストレージフォルダを削除する権限がある場合、「ゴミ箱」ボタンをクリックしてフォルダを「ゴミ箱」タブに移動できます。フォルダをゴミ箱タブに移動すると、削除保留状態としてマークされます。フォルダに対する削除権限がない場合、このボタンは使用できず、<em>「削除許可なし」</em> という理由が表示されます。たとえば削除が許可されていない共有フォルダやプロジェクトフォルダがこれに当たります。</p>
 <p><figure data-bai-block="76" class="doc-figure"><img src="./images/move_to_trash.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="416" height="138" /><figcaption>図 21.11</figcaption></figure>
 </p>
 <h3 data-bai-block="77" id="vfolder-複数のフォルダをまとめて削除">複数のフォルダをまとめて削除<a class="hash-link" href="#vfolder-複数のフォルダをまとめて削除" aria-label="Direct link to 複数のフォルダをまとめて削除">#</a></h3>
-<p data-bai-block="78">削除したいフォルダのチェックボックスを選択すると、フォルダ一覧の上に選択件数の表示
-（<code>{件数}選択</code>）とゴミ箱ボタンが現れます。ゴミ箱ボタンをクリックすると、選択した
-フォルダ全体に対する <strong>ゴミ箱に移動します</strong> の確認モーダルが開きます。</p>
+<p data-bai-block="78">削除したいフォルダのチェックボックスを選択すると、フォルダ一覧の上に選択件数の表示（<code>{件数}選択</code>）とゴミ箱ボタンが現れます。ゴミ箱ボタンをクリックすると、選択したフォルダ全体に対する <strong>ゴミ箱に移動します</strong> の確認モーダルが開きます。</p>
 <p><figure data-bai-block="79" class="doc-figure"><img src="./images/vfolder_bulk_move_to_trash.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="646" /><figcaption>図 21.12</figcaption></figure>
 </p>
-<p data-bai-block="80">選択したフォルダの中に削除権限のないものが含まれている場合、モーダルには
-<em>「以下の削除権限のないフォルダーは除外されます。」</em> というタイトルのアラートが表示され、
-該当するフォルダ名が一覧されます。削除を進める前にこの一覧を確認してください。権限の
-ないフォルダを除いた残りのフォルダだけがゴミ箱タブに移動し、アラートの下の確認
-メッセージにも実際に移動するフォルダの数のみが表示されます。</p>
-<p data-bai-block="81">選択したフォルダの一部を削除できなかった場合、削除できたフォルダはそのままゴミ箱タブ
-に移動し、失敗したフォルダは <strong>エラーメッセージ</strong> 列に理由を添えて失敗ダイアログに
-一覧表示されます。</p>
+<p data-bai-block="80">選択したフォルダの中に削除権限のないものが含まれている場合、モーダルには<em>「以下の削除権限のないフォルダーは除外されます。」</em> というタイトルのアラートが表示され、該当するフォルダ名が一覧されます。削除を進める前にこの一覧を確認してください。権限のないフォルダを除いた残りのフォルダだけがゴミ箱タブに移動し、アラートの下の確認メッセージにも実際に移動するフォルダの数のみが表示されます。</p>
+<p data-bai-block="81">選択したフォルダの一部を削除できなかった場合、削除できたフォルダはそのままゴミ箱タブに移動し、失敗したフォルダは <strong>エラーメッセージ</strong> 列に理由を添えて失敗ダイアログに一覧表示されます。</p>
 <h3 data-bai-block="82" id="vfolder-フォルダの復元と完全削除">フォルダの復元と完全削除<a class="hash-link" href="#vfolder-フォルダの復元と完全削除" aria-label="Direct link to フォルダの復元と完全削除">#</a></h3>
 <p data-bai-block="83">この状態では、<strong>名前</strong>列にある該当フォルダの行の復元ボタンをクリックしてフォルダを復元できます。フォルダを完全に削除する場合は、同じ行の「ゴミ箱」ボタンをクリックしてください。完全削除が実際に開始された後は、フォルダを復元することも再度削除することもできず、その行の両方のボタンは <em>「このフォルダの削除は既に開始されています。」</em> という理由とともに無効になります。</p>
 <p><figure data-bai-block="84" class="doc-figure"><img src="./images/vfolder_trash_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 21.13</figcaption></figure>
@@ -318,13 +300,7 @@
 <div data-bai-block="88" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>モデルカードの連鎖削除</div>
 <div class="admonition-content">
 
-<p data-bai-block="89">削除対象のフォルダが <strong>モデルカード</strong> に関連付けられている場合、確認モーダルには
-<em>「関連するモデルフォルダも削除する」</em> オプションと <em>「関連するモデルフォルダを削除すると、
-そのフォルダを使用しているすべてのモデルカードも削除されます。」</em> という警告メッセージが
-追加で表示されます。このまま削除を実行すると、このストレージフォルダを基盤とする
-すべてのモデルカードが永久に削除されます。フォルダのファイルだけが削除されるわけでは
-ありません。削除を確定する前に、一覧に表示されるモデルカードを必ず確認してください。
-この操作は元に戻せません。</p>
+<p data-bai-block="89">削除対象のフォルダが <strong>モデルカード</strong> に関連付けられている場合、確認モーダルには<em>「関連するモデルフォルダも削除する」</em> オプションと <em>「関連するモデルフォルダを削除すると、そのフォルダを使用しているすべてのモデルカードも削除されます。」</em> という警告メッセージが追加で表示されます。このまま削除を実行すると、このストレージフォルダを基盤とするすべてのモデルカードが永久に削除されます。フォルダのファイルだけが削除されるわけではありません。削除を確定する前に、一覧に表示されるモデルカードを必ず確認してください。この操作は元に戻せません。</p>
 </div></div>
 
 
@@ -344,7 +320,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./statistics.html">

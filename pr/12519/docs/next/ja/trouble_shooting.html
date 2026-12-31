@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>FAQ＆トラブルシューティング - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (3a81556)">v26.11.0-alpha.0 (3a81556)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (db70be5)">v26.11.0-alpha.0 (db70be5)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -185,28 +185,16 @@
 </ul>
 <p><a id="installing_apt_pkg"></a></p>
 <h3 data-bai-block="26" id="trouble_shooting-aptパッケージのインストール方法">aptパッケージのインストール方法?<a class="hash-link" href="#trouble_shooting-aptパッケージのインストール方法" aria-label="Direct link to aptパッケージのインストール方法?">#</a></h3>
-<p data-bai-block="27">コンピュートセッション内では、セキュリティ上の理由からユーザーは<code>root</code>アカウントにアクセスしたり、
-<code>sudo</code>権限が必要な操作を実行したりすることはできません。そのため、<code>sudo</code>権限が
-必要な<code>apt</code>や<code>yum</code>を利用したパッケージのインストールは許可されていません。
-どうしても必要な場合は、管理者に<code>sudo</code>権限の付与をリクエストすることができます。</p>
-<p data-bai-block="28">また、Homebrewを使用してOSパッケージをインストールすることもできます。詳細については、
-<a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">自動マウントフォルダでHomebrewを使用するガイド</a>を参照してください。</p>
+<p data-bai-block="27">コンピュートセッション内では、セキュリティ上の理由からユーザーは<code>root</code>アカウントにアクセスしたり、<code>sudo</code>権限が必要な操作を実行したりすることはできません。そのため、<code>sudo</code>権限が必要な<code>apt</code>や<code>yum</code>を利用したパッケージのインストールは許可されていません。どうしても必要な場合は、管理者に<code>sudo</code>権限の付与をリクエストすることができます。</p>
+<p data-bai-block="28">また、Homebrewを使用してOSパッケージをインストールすることもできます。詳細については、<a href="./mount_vfolder.html#using-linuxbrew-with-automountfolder">自動マウントフォルダでHomebrewを使用するガイド</a>を参照してください。</p>
 <p><a id="install_pip_pkg"></a></p>
 <h3 data-bai-block="29" id="trouble_shooting-pipでパッケージをインストールする方法">pipでパッケージをインストールする方法<a class="hash-link" href="#trouble_shooting-pipでパッケージをインストールする方法" aria-label="Direct link to pipでパッケージをインストールする方法">#</a></h3>
-<p data-bai-block="30">pipパッケージをインストールすると、デフォルトで<code>~/.local</code>配下にインストールされます。
-そのため、ストレージフォルダを作成し、<strong>マウントパス</strong>を<code>/home/work/.local</code>とする
-自動マウントを設定すれば、コンピュートセッションが削除された後もインストールした
-パッケージを保持し、次のコンピュートセッションで再利用できます。次のようにpipで
-パッケージをインストールしてください：</p>
+<p data-bai-block="30">pipパッケージをインストールすると、デフォルトで<code>~/.local</code>配下にインストールされます。そのため、ストレージフォルダを作成し、<strong>マウントパス</strong>を<code>/home/work/.local</code>とする自動マウントを設定すれば、コンピュートセッションが削除された後もインストールしたパッケージを保持し、次のコンピュートセッションで再利用できます。次のようにpipでパッケージをインストールしてください：</p>
 <div data-bai-block="31" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">bash</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-bash shiki-host"><code><span class="line"><span style="color:#B392F0">pip</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> aiohttp</span></span></code></pre></div>
 <p data-bai-block="32">詳細については、<a href="./mount_vfolder.html#using-pip-with-automountfolder">自動マウントフォルダでPythonパッケージをインストールするガイド</a>を参照してください。</p>
 <h3 data-bai-block="33" id="trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません">コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません<a class="hash-link" href="#trouble_shooting-コンピュートセッションを作成しましたがjupyter-notebookを起動できません" aria-label="Direct link to コンピュートセッションを作成しましたが、Jupyter Notebookを起動できません">#</a></h3>
-<p data-bai-block="34">pipを使用してJupyterパッケージを手動でインストールした場合、コンピュートセッションが
-デフォルトで提供するJupyterパッケージと競合する可能性があります。特に、
-<code>~/.local</code>ディレクトリを作成している場合、手動でインストールしたJupyterパッケージが
-すべてのコンピュートセッションで保持されます。この場合は、<code>/home/work/.local</code>への
-自動マウント（またはそのフォルダ自体）を削除してから、再度Jupyter Notebookの起動を
-試みてください。</p>
+<p data-bai-block="34">pipを使用してJupyterパッケージを手動でインストールした場合、コンピュートセッションがデフォルトで提供するJupyterパッケージと競合する可能性があります。特に、
+<code>~/.local</code>ディレクトリを作成している場合、手動でインストールしたJupyterパッケージがすべてのコンピュートセッションで保持されます。この場合は、<code>/home/work/.local</code>への自動マウント（またはそのフォルダ自体）を削除してから、再度Jupyter Notebookの起動を試みてください。</p>
 <h3 data-bai-block="35" id="trouble_shooting-ページのレイアウトが崩れている">ページのレイアウトが崩れている<a class="hash-link" href="#trouble_shooting-ページのレイアウトが崩れている" aria-label="Direct link to ページのレイアウトが崩れている">#</a></h3>
 <p data-bai-block="36">Backend.AI WebUIは、最新のモダンJavaScriptおよび/またはブラウザ機能を利用しています。最新のモダンブラウザ（Chromeなど）を使用してください。</p>
 <p><a id="sftp-disconnection"></a></p>
@@ -216,8 +204,7 @@
 <p data-bai-block="40">WebUIアプリが閉じられ再起動されても、既存のコンピュートセッションに対してSFTPサービスは自動的に開始されません。希望するコンテナでSSH/SFTPサービスを明示的に開始して、SFTP接続を確立する必要があります。</p>
 <h2 data-bai-block="41" id="trouble_shooting-管理者向けトラブルシューティングガイド">管理者向けトラブルシューティングガイド<a class="hash-link" href="#trouble_shooting-管理者向けトラブルシューティングガイド" aria-label="Direct link to 管理者向けトラブルシューティングガイド">#</a></h2>
 <h3 data-bai-block="42" id="trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません">ユーザーは Jupyter Notebook のようなアプリを起動できません。<a class="hash-link" href="#trouble_shooting-ユーザーは-jupyter-notebook-のようなアプリを起動できません" aria-label="Direct link to ユーザーは Jupyter Notebook のようなアプリを起動できません。">#</a></h3>
-<p data-bai-block="43">App Proxyサービスの接続に問題がある可能性があります。
-サーバーでApp Proxyサービスを停止してから再起動してみてください。</p>
+<p data-bai-block="43">App Proxyサービスの接続に問題がある可能性があります。サーバーでApp Proxyサービスを停止してから再起動してみてください。</p>
 <p data-bai-block="44">Webベースのアプリではなく SSH/SFTP を開けないという報告を受けた場合は、通知に表示されたメッセージの正確な文言をユーザーに確認してください。メッセージごとに App Proxy 経路の異なる段階を示しており、詳細は<a href="./sftp_to_container.html#ssh-sftp-container">SSH/SFTP によるコンピュートセッションへの接続</a>章を参照してください。</p>
 <h3 data-bai-block="45" id="trouble_shooting-指定されたリソースが実際の割り当てと一致しません">指定されたリソースが実際の割り当てと一致しません。<a class="hash-link" href="#trouble_shooting-指定されたリソースが実際の割り当てと一致しません" aria-label="Direct link to 指定されたリソースが実際の割り当てと一致しません。">#</a></h3>
 <p data-bai-block="46">時々、不安定なネットワーク接続やDockerデーモンのコンテナ管理問題により、Backend.AIによって占有されているリソースとコンテナが実際に使用しているリソースが一致しない場合があります。この場合は、以下の手順に従ってください。</p>

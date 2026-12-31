@@ -190,7 +190,7 @@ Files on your own server need these names under the address:
 
 | Setting | What it does | Values | Default |
 |---|---|---|---|
-| **Storage usage warning threshold** | From this usage on, [**Diagnostics**](#diagnostics) warns about a storage volume. | 0 to 100 % | 90 % |
+| **Storage usage warning threshold** | From this usage on, [**Diagnostics**](admin_diagnostics.md#diagnostics) warns about a storage volume. | 0 to 100 % | 90 % |
 
 <a id="system-settings-plugins"></a>
 
