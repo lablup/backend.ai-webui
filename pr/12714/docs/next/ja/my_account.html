@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>アカウントとセキュリティ - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.3ad84d4a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="名前とパスワードを変更し、二要素認証を有効にし、キーペアとSSH鍵を管理します。どれも、トップバーの右端にあるユーザーメニューから始めます。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/my_account.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="アカウントとセキュリティ" />
+  <meta property="og:description" content="名前とパスワードを変更し、二要素認証を有効にし、キーペアとSSH鍵を管理します。どれも、トップバーの右端にあるユーザーメニューから始めます。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/my_account.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="アカウントとセキュリティ" />
+  <meta name="twitter:description" content="名前とパスワードを変更し、二要素認証を有効にし、キーペアとSSH鍵を管理します。どれも、トップバーの右端にあるユーザーメニューから始めます。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"アカウントとセキュリティ","inLanguage":"ja","description":"名前とパスワードを変更し、二要素認証を有効にし、キーペアとSSH鍵を管理します。どれも、トップバーの右端にあるユーザーメニューから始めます。","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/ja/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
+  <link rel="alternate" hreflang="en" href="../en/my_account.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
+  <link rel="alternate" hreflang="th" href="../th/my_account.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/my_account.html" />
+  <link rel="alternate" type="text/markdown" href="./my_account.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="my_account"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c7580e0)">v26.11.0-alpha.0 (c7580e0)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/my_account.html" lang="ko">한국어</option><option value="../en/my_account.html" lang="en">English</option><option value="../ja/my_account.html" lang="ja" selected>日本語</option><option value="../th/my_account.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html" aria-current="true">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="my_account"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">はじめに</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html" aria-current="true">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./quickstart.html">クイックスタート</a></li>
+      <li><a class="doc-tree__link" href="./overview.html">概要</a></li>
+      <li><a class="doc-tree__link" href="./installation.html">インストール</a></li>
+      <li><a class="doc-tree__link" href="./login.html">ログイン</a></li>
+      <li><a class="doc-tree__link" href="./header.html">トップバー</a></li>
+      <li><a class="doc-tree__link" href="./dashboard.html">ダッシュボード</a></li>
+      <li><a class="doc-tree__link" href="./my_account.html" aria-current="page">アカウントとセキュリティ</a></li>
+      <li><a class="doc-tree__link" href="./user_settings.html">設定とログ</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./quickstart.html">はじめに</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">アカウントとセキュリティ</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-my_account">
+<h1 data-bai-block="0" id="my_account-アカウントとセキュリティ">アカウントとセキュリティ<a class="hash-link" href="#my_account-アカウントとセキュリティ" aria-label="Direct link to アカウントとセキュリティ">#</a></h1>
+<p data-bai-block="1">名前とパスワードを変更し、二要素認証を有効にし、キーペアとSSH鍵を管理します。どれも、トップバーの右端にあるユーザーメニューから始めます。</p>
+<p><a id="my-account"></a></p>
+<h2 data-bai-block="2" id="my_account-名前パスワード接続元の制限を変更する">名前、パスワード、接続元の制限を変更する<a class="hash-link" href="#my_account-名前パスワード接続元の制限を変更する" aria-label="Direct link to 名前、パスワード、接続元の制限を変更する">#</a></h2>
+<p data-bai-block="3"><strong>許可されたクライアントIP</strong>に入力する場合は、入力欄の下に表示されている現在のアドレスを必ず含めます。含めないと保存されません。後でアドレスが変わるとログインできなくなり、管理者に変更してもらう必要があります。</p>
+<ol>
+<li data-bai-block="4"><p>ユーザーメニューで<strong>ユーザー情報の変更</strong>をクリックします。同じ名前のダイアログが開きます。</p>
+</li>
+<li data-bai-block="5"><p>必要な項目を変更します。</p>
+<table>
+<thead>
+<tr data-bai-block="6">
+<th>項目</th>
+<th>入力する内容</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="7">
+<td><strong>フルネーム</strong></td>
+<td>64文字まで</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>元のパスワード</strong></td>
+<td>現在のパスワード。パスワードを変更する場合にだけ必要です。</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>新しいパスワード</strong></td>
+<td>8文字以上で、英字、数字、記号をそれぞれ1文字以上含むもの</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>新しいパスワードを再入力）</strong></td>
+<td>新しいパスワードをもう一度</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>許可されたクライアントIP</strong></td>
+<td>ログインを許可する接続元のアドレス。例: <code>10.20.30.40</code>、<code>10.20.30.0/24</code>。空欄の場合は、どこからでもログインできます。</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>二要素認証の使用</strong></td>
+<td><a href="#2fa-setup">二要素認証を有効にする</a>をご覧ください</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/my_account_information.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="600" /><figcaption>図 7.1</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="14"><p><strong>更新</strong>をクリックします。</p>
+</li>
+<li data-bai-block="15"><p>新しいパスワードを入力した場合は、<strong>確認</strong>をクリックします。ログアウトされるので、新しいパスワードでログインします。</p>
+</li>
+</ol>
+<p><a id="2fa-setup"></a></p>
+<h2 data-bai-block="16" id="my_account-二要素認証を有効にする">二要素認証を有効にする<a class="hash-link" href="#my_account-二要素認証を有効にする" aria-label="Direct link to 二要素認証を有効にする">#</a></h2>
+<p data-bai-block="17">二要素認証（2FA）を使うと、ログインのときに、スマートフォンやコンピューターの認証アプリに表示されるコードも必要になります。認証アプリには、Google Authenticator、1Password、Bitwardenなどがあります。<strong>ユーザー情報の変更</strong>に<strong>二要素認証の使用</strong>が表示されない場合は、サーバーが対応していません。管理者に問い合わせてください。</p>
+<ol>
+<li data-bai-block="18"><p><strong>ユーザー情報の変更</strong>で、<strong>二要素認証の使用</strong>をオンにします。<strong>二要素認証を有効にする</strong>ダイアログが開きます。</p>
+</li>
+<li data-bai-block="19"><p>認証アプリでQRコードを読み取ります。読み取れない場合は、その下に表示されているキーを入力します。</p>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/2fa_setup.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1220" /><figcaption>図 7.2</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="21"><p>アプリに表示された6桁のコードを入力し、<strong>OK</strong>をクリックします。<strong>二要素認証が有効になりました。</strong> と表示されます。</p>
+</li>
+</ol>
+<p data-bai-block="22">以後は、<a href="./login.html#otp-login">ワンタイムパスワードでログイン</a>します。認証アプリを使えなくなった場合は、二要素認証をオフにするよう管理者に依頼してください。</p>
+<p><a id="turn-off-2fa"></a></p>
+<h3 data-bai-block="23" id="my_account-二要素認証を無効にする">二要素認証を無効にする<a class="hash-link" href="#my_account-二要素認証を無効にする" aria-label="Direct link to 二要素認証を無効にする">#</a></h3>
+<ol>
+<li data-bai-block="24"><strong>ユーザー情報の変更</strong>で、<strong>二要素認証の使用</strong>をオフにします。確認のダイアログが開きます。</li>
+<li data-bai-block="25"><strong>はい</strong>をクリックします。以後は、パスワードだけでログインできるようになります。</li>
+</ol>
+<p><a id="my-keypair-information"></a></p>
+<h2 data-bai-block="26" id="my_account-キーペアを管理する">キーペアを管理する<a class="hash-link" href="#my_account-キーペアを管理する" aria-label="Direct link to キーペアを管理する">#</a></h2>
+<p data-bai-block="27">コマンドラインクライアントなどのプログラムは、アクセスキーとシークレットキーを組み合わせたキーペアでログインします。キーペアは最初から1つ以上あり、そのうちの1つが、WebUI自体も使うメインのアクセスキーです。</p>
+<p data-bai-block="28">キーペアを確認するには、ユーザーメニューで<strong>環境設定</strong>をクリックし、<strong>私のキーペア情報</strong>の横の<strong>コンフィグ</strong>をクリックします。<strong>マイキーペア管理</strong>が開きます。</p>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/my_keypair_management.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2200" height="608" /><figcaption>図 7.3</figcaption></figure>
+</p>
+<p><a id="issuing-a-new-keypair"></a></p>
+<h3 data-bai-block="30" id="my_account-キーペアを発行する">キーペアを発行する<a class="hash-link" href="#my_account-キーペアを発行する" aria-label="Direct link to キーペアを発行する">#</a></h3>
+<div class="admonition admonition-warning">
+<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="32">シークレットキーが表示されるのは、キーペアを発行した直後の1回だけです。なくした場合は、別のキーペアを発行します。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="33"><p><strong>新しいキーペアを発行</strong>をクリックします。<strong>キーペア資格情報</strong>に新しいキーが表示されます。</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/keypair_credential_info.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="864" /><figcaption>図 7.4</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="35"><p><strong>CSVをダウンロード</strong>をクリックするか、<strong>アクセスキー</strong>と<strong>秘密鍵</strong>をコピーして安全な場所に保管します。</p>
+</li>
+<li data-bai-block="36"><p>ダイアログを閉じます。</p>
+</li>
+</ol>
+<p><a id="managing-active-keypairs"></a></p>
+<h3 data-bai-block="37" id="my_account-メインのアクセスキーを変更する">メインのアクセスキーを変更する<a class="hash-link" href="#my_account-メインのアクセスキーを変更する" aria-label="Direct link to メインのアクセスキーを変更する">#</a></h3>
+<p data-bai-block="38">現在メインになっているキーペアを非アクティブ化または削除する前などに行います。</p>
+<ol>
+<li data-bai-block="39">WebUIで作業中の内容を保存します。この変更をするとログアウトされます。</li>
+<li data-bai-block="40">メインにするキーペアの<strong>メインに設定</strong>をクリックし、確定します。<strong>再ログインが必要です</strong>が表示されます。</li>
+<li data-bai-block="41"><strong>確認</strong>をクリックします。ログアウトされます。</li>
+<li data-bai-block="42">もう一度ログインします。</li>
+</ol>
+<p><a id="managing-inactive-keypairs"></a></p>
+<h3 data-bai-block="43" id="my_account-キーペアを非アクティブ化または削除する">キーペアを非アクティブ化または削除する<a class="hash-link" href="#my_account-キーペアを非アクティブ化または削除する" aria-label="Direct link to キーペアを非アクティブ化または削除する">#</a></h3>
+<p data-bai-block="44">もうログインに使わないキーペアは、非アクティブ化します。</p>
+<ol>
+<li data-bai-block="45">メインのアクセスキーは非アクティブ化できません。対象のキーペアがメインの場合は、先に<a href="#managing-active-keypairs">メインのアクセスキーを変更</a>します。</li>
+<li data-bai-block="46">キーペアの<strong>非アクティブ化</strong>をクリックし、確定します。キーペアは<strong>非アクティブ</strong>の一覧に移ります。</li>
+</ol>
+<p data-bai-block="47">後で元に戻すには、<strong>非アクティブ</strong>を選択し、<strong>復元する</strong>をクリックします。非アクティブ化したキーペアは、完全に削除することもできます。</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">削除したキーペアは復元できません。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="50"><strong>非アクティブ</strong>を選択し、<strong>キーペアの削除</strong>をクリックします。</li>
+<li data-bai-block="51"><code>完全に削除</code>と入力し、確定します。</li>
+</ol>
+<p><a id="user-ssh-keypair-management"></a></p>
+<h2 data-bai-block="52" id="my_account-ssh公開鍵を登録する">SSH公開鍵を登録する<a class="hash-link" href="#my_account-ssh公開鍵を登録する" aria-label="Direct link to SSH公開鍵を登録する">#</a></h2>
+<p data-bai-block="53">自分の鍵を登録すると、<a href="./sftp_to_container.html#ssh-sftp-container">SSHまたはSFTPで</a>自分のセッションに接続できます。すでに実行中のセッションには、新しい鍵は適用されません。秘密鍵は自分のコンピューターに保管します。Backend.AIに登録するのは公開鍵だけです。鍵がまだない場合は、自分のコンピューターのターミナルで<code>ssh-keygen -t ed25519</code>を実行します。公開鍵は、<code>.ssh</code>フォルダの<code>id_ed25519.pub</code>ファイルに保存されます。</p>
+<p data-bai-block="54">Backend.AIに保存できる公開鍵は1つだけです。新しい鍵を登録すると前の鍵は置き換えられ、前の鍵しかないコンピューターからは新しいセッションに接続できなくなります。</p>
+<ol>
+<li data-bai-block="55"><p>ユーザーメニューで<strong>環境設定</strong>をクリックします。</p>
+</li>
+<li data-bai-block="56"><p><strong>SSHキーペア管理</strong>の横の<strong>コンフィグ</strong>をクリックします。</p>
+</li>
+<li data-bai-block="57"><p><strong>公開鍵</strong>には、登録済みの鍵があれば表示されます。これを自分の公開鍵に置き換えます。公開鍵はOpenSSH形式の1行で、<code>ssh-ed25519</code>などで始まります。</p>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/ssh_keypair_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 7.5</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="59"><p><strong>保存</strong>をクリックします。鍵が受け付けられない場合は、ダイアログが開いたまま理由が表示されます。</p>
+</li>
+</ol>
+<p data-bai-block="60">PuTTYなど、WindowsのプログラムにはPPK形式の秘密鍵が必要なものがあります。自分のコンピューターで<a href="./sftp_to_container.html#for-windows-filezilla">PuTTYgenを使って変換</a>してください。</p>
+<p><a id="login-sessions-tab"></a></p>
+<h2 data-bai-block="61" id="my_account-ログイン中の場所を確認する">ログイン中の場所を確認する<a class="hash-link" href="#my_account-ログイン中の場所を確認する" aria-label="Direct link to ログイン中の場所を確認する">#</a></h2>
+<p data-bai-block="62"><strong>環境設定</strong>の<strong>ログインセッション</strong>には、自分のアカウントでログインしているすべての場所と、それぞれにログインした日時が表示されます。</p>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/login_sessions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.6</figcaption></figure>
+</p>
+<p><a id="revoking-a-login-session"></a></p>
+<h3 data-bai-block="64" id="my_account-ログインを終了する">ログインを終了する<a class="hash-link" href="#my_account-ログインを終了する" aria-label="Direct link to ログインを終了する">#</a></h3>
+<ol>
+<li data-bai-block="65">不要なログインや覚えのないログインの<strong>セッションを無効化</strong>をクリックします。</li>
+<li data-bai-block="66"><strong>無効化</strong>をクリックします。その場所はすぐにログアウトされます。</li>
+</ol>
+<p data-bai-block="67">今使っているログインを終了した場合は、もう一度ログインする必要があります。覚えのないログインだった場合は、<a href="#my-account">パスワードも変更</a>してください。</p>
+<p><a id="login-history-tab"></a></p>
+<h2 data-bai-block="68" id="my_account-ログイン履歴を確認する">ログイン履歴を確認する<a class="hash-link" href="#my_account-ログイン履歴を確認する" aria-label="Direct link to ログイン履歴を確認する">#</a></h2>
+<p data-bai-block="69"><strong>環境設定</strong>の<strong>ログイン履歴</strong>には、自分のアカウントへのログインと失敗した試みが、接続元のアドレスと一緒に表示されます。管理者の設定によっては、アドレスの一部が隠れます。失敗した試みの詳しい理由が、<strong>失敗の理由</strong>に表示されることもあります。</p>
+<p><figure data-bai-block="70" class="doc-figure"><img src="./images/login_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 7.7</figcaption></figure>
+</p>
+<p><a id="result-values"></a></p>
+<h3 data-bai-block="71" id="my_account-結果の意味">結果の意味<a class="hash-link" href="#my_account-結果の意味" aria-label="Direct link to 結果の意味">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="72">
+<th>結果</th>
+<th>起きたこと</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="73">
+<td><strong>SUCCESS</strong></td>
+<td>ログインしました。</td>
+</tr>
+<tr data-bai-block="74">
+<td><strong>FAILED_INVALID_CREDENTIALS</strong></td>
+<td>メールアドレスまたはパスワードが間違っていました。</td>
+</tr>
+<tr data-bai-block="75">
+<td><strong>FAILED_USER_INACTIVE</strong></td>
+<td>アカウントが有効ではありません。</td>
+</tr>
+<tr data-bai-block="76">
+<td><strong>FAILED_BLOCKED</strong></td>
+<td>ログインの失敗が多すぎたため、しばらくログインがブロックされました。</td>
+</tr>
+<tr data-bai-block="77">
+<td><strong>FAILED_PASSWORD_EXPIRED</strong></td>
+<td>パスワードの有効期限が切れています。</td>
+</tr>
+<tr data-bai-block="78">
+<td><strong>FAILED_REJECTED_BY_HOOK</strong></td>
+<td>サーバーの追加の確認で拒否されました。</td>
+</tr>
+<tr data-bai-block="79">
+<td><strong>FAILED_SESSION_ALREADY_EXISTS</strong></td>
+<td>アカウントは<a href="./login.html#concurrent-session-detection">同時ログイン数の上限</a>に達していました。</td>
+</tr>
+<tr data-bai-block="80">
+<td><strong>LOGOUT</strong></td>
+<td>自分でログアウトしました。</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>REVOKED_BY_USER</strong></td>
+<td>自分でログインを終了しました。または、パスワードを変更したため、すべてのログインが終了しました。</td>
+</tr>
+<tr data-bai-block="82">
+<td><strong>REVOKED_BY_ADMIN</strong></td>
+<td>管理者が終了しました。</td>
+</tr>
+<tr data-bai-block="83">
+<td><strong>EVICTED</strong></td>
+<td><a href="./login.html#concurrent-session-detection">同時ログイン数の上限</a>に達していたため、同じアカウントの新しいログインと入れ替わりに終了しました。</td>
+</tr>
+<tr data-bai-block="84">
+<td><strong>EXPIRED</strong></td>
+<td>時間切れになりました。</td>
+</tr>
+</tbody></table>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/my_account/my_account.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./dashboard.html">
+        <div class="pagination-nav__sublabel">前へ</div>
+        <div class="pagination-nav__label">&laquo; ダッシュボード</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./user_settings.html">
+        <div class="pagination-nav__sublabel">次へ</div>
+        <div class="pagination-nav__label">設定とログ &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%E5%90%8D%E5%89%8D%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E6%8E%A5%E7%B6%9A%E5%85%83%E3%81%AE%E5%88%B6%E9%99%90%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="my_account-名前パスワード接続元の制限を変更する">名前、パスワード、接続元の制限を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%E4%BA%8C%E8%A6%81%E7%B4%A0%E8%AA%8D%E8%A8%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B" data-toc-target="my_account-二要素認証を有効にする">二要素認証を有効にする</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E4%BA%8C%E8%A6%81%E7%B4%A0%E8%AA%8D%E8%A8%BC%E3%82%92%E7%84%A1%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B" data-toc-target="my_account-二要素認証を無効にする">二要素認証を無効にする</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%E3%82%AD%E3%83%BC%E3%83%9A%E3%82%A2%E3%82%92%E7%AE%A1%E7%90%86%E3%81%99%E3%82%8B" data-toc-target="my_account-キーペアを管理する">キーペアを管理する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E3%82%AD%E3%83%BC%E3%83%9A%E3%82%A2%E3%82%92%E7%99%BA%E8%A1%8C%E3%81%99%E3%82%8B" data-toc-target="my_account-キーペアを発行する">キーペアを発行する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E3%83%A1%E3%82%A4%E3%83%B3%E3%81%AE%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%82%AD%E3%83%BC%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="my_account-メインのアクセスキーを変更する">メインのアクセスキーを変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E3%82%AD%E3%83%BC%E3%83%9A%E3%82%A2%E3%82%92%E9%9D%9E%E3%82%A2%E3%82%AF%E3%83%86%E3%82%A3%E3%83%96%E5%8C%96%E3%81%BE%E3%81%9F%E3%81%AF%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="my_account-キーペアを非アクティブ化または削除する">キーペアを非アクティブ化または削除する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-ssh%E5%85%AC%E9%96%8B%E9%8D%B5%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B" data-toc-target="my_account-ssh公開鍵を登録する">SSH公開鍵を登録する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E4%B8%AD%E3%81%AE%E5%A0%B4%E6%89%80%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="my_account-ログイン中の場所を確認する">ログイン中の場所を確認する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E3%82%92%E7%B5%82%E4%BA%86%E3%81%99%E3%82%8B" data-toc-target="my_account-ログインを終了する">ログインを終了する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%E3%83%AD%E3%82%B0%E3%82%A4%E3%83%B3%E5%B1%A5%E6%AD%B4%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B" data-toc-target="my_account-ログイン履歴を確認する">ログイン履歴を確認する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%E7%B5%90%E6%9E%9C%E3%81%AE%E6%84%8F%E5%91%B3" data-toc-target="my_account-結果の意味">結果の意味</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/my_account/my_account.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

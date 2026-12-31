@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>자원 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.3ad84d4a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="에이전트는 세션을 실행하는 서버이고, 자원 그룹은 세션을 시작할 때 고르는 에이전트 묶음입니다. 이 페이지에서 에이전트를 확인하고 중지하거나 재시작하며, 자원 그룹을 만들고 수정하고 삭제합니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_resources.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="자원" />
+  <meta property="og:description" content="에이전트는 세션을 실행하는 서버이고, 자원 그룹은 세션을 시작할 때 고르는 에이전트 묶음입니다. 이 페이지에서 에이전트를 확인하고 중지하거나 재시작하며, 자원 그룹을 만들고 수정하고 삭제합니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_resources.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="자원" />
+  <meta name="twitter:description" content="에이전트는 세션을 실행하는 서버이고, 자원 그룹은 세션을 시작할 때 고르는 에이전트 묶음입니다. 이 페이지에서 에이전트를 확인하고 중지하거나 재시작하며, 자원 그룹을 만들고 수정하고 삭제합니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"자원","inLanguage":"ko","description":"에이전트는 세션을 실행하는 서버이고, 자원 그룹은 세션을 시작할 때 고르는 에이전트 묶음입니다. 이 페이지에서 에이전트를 확인하고 중지하거나 재시작하며, 자원 그룹을 만들고 수정하고 삭제합니다.","dateModified":"2026-12-31T04:51:59.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_resources.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_resources.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_resources.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_resources"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c7580e0)">v26.11.0-alpha.0 (c7580e0)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_resources.html" lang="ko" selected>한국어</option><option value="../en/admin_resources.html" lang="en">English</option><option value="../ja/admin_resources.html" lang="ja">日本語</option><option value="../th/admin_resources.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="admin_resources"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">관리자</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">프로젝트 관리자 기능</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">관리자 기능</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">운영</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">사용자</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="사용자의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">자격증명</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">프로젝트</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">세션</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">배포</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="배포의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">모델 스토어 관리</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">배포 프리셋</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">런타임 파라미터</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">프로메테우스 프리셋</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">인프라</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html" aria-current="page">자원</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">스토리지</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">진단과 정보</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">시스템</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC 관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">브랜딩</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">시스템 설정</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">관리자</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">인프라</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">자원</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_resources">
+<h1 data-bai-block="0" id="admin_resources-자원">자원<a class="hash-link" href="#admin_resources-자원" aria-label="Direct link to 자원">#</a></h1>
+<p data-bai-block="1">에이전트는 세션을 실행하는 서버이고, 자원 그룹은 세션을 시작할 때 고르는 에이전트 묶음입니다. 이 페이지에서 에이전트를 확인하고 중지하거나 재시작하며, 자원 그룹을 만들고 수정하고 삭제합니다.</p>
+<p data-bai-block="2">슈퍼 관리자만 쓸 수 있으며, 관리자 콘솔의 <strong>인프라</strong> &gt; <strong>자원</strong>에 있습니다. 여기서는 <strong>에이전트</strong> 탭과 <strong>자원 그룹</strong> 탭을 설명합니다.</p>
+<p data-bai-block="3"><strong>스토리지</strong> 탭은 <a href="./admin_storage.html#storages">스토리지</a>에서 설명합니다.</p>
+<p><a id="manage-agent-nodes"></a></p>
+<h2 data-bai-block="4" id="admin_resources-에이전트">에이전트<a class="hash-link" href="#admin_resources-에이전트" aria-label="Direct link to 에이전트">#</a></h2>
+<p><a id="query-agent-nodes"></a></p>
+<h3 data-bai-block="5" id="admin_resources-에이전트-확인하기">에이전트 확인하기<a class="hash-link" href="#admin_resources-에이전트-확인하기" aria-label="Direct link to 에이전트 확인하기">#</a></h3>
+<ol>
+<li data-bai-block="6"><strong>에이전트</strong> 탭에서 <strong>연결중</strong>이나 <strong>비활성</strong>을 고릅니다. <strong>비활성</strong>에는 연결이 끊긴 에이전트, 재시작 중인 에이전트, 종료된 에이전트가 나옵니다.</li>
+<li data-bai-block="7">에이전트 ID를 클릭합니다. <strong>에이전트 정보</strong> 패널이 열립니다.</li>
+<li data-bai-block="8">자원별 사용량을 보려면 <strong>자원</strong>을, 이 에이전트에 있는 세션을 보려면 <strong>세션</strong>을 엽니다.</li>
+</ol>
+<p><figure data-bai-block="9" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 46.1</figcaption></figure>
+</p>
+<p data-bai-block="10"><strong>세션</strong>의 <strong>실행 중</strong>에는 시작 중인 세션을 포함해 아직 끝나지 않은 세션이, <strong>종료됨</strong>에는 끝난 세션이 나옵니다. <a href="./user_settings.html#experimental-features">실험적 기능</a>인 <strong>세션 리소스 그리드 뷰</strong>를 켜면 세션을 <a href="./session_page.html#session-list-view-and-refresh">그리드</a>로도 볼 수 있습니다.</p>
+<p><a id="set-schedulable-status-of-agent-nodes"></a></p>
+<h3 data-bai-block="11" id="admin_resources-에이전트에서-새-세션이-시작되지-않게-하기">에이전트에서 새 세션이 시작되지 않게 하기<a class="hash-link" href="#admin_resources-에이전트에서-새-세션이-시작되지-않게-하기" aria-label="Direct link to 에이전트에서 새 세션이 시작되지 않게 하기">#</a></h3>
+<p data-bai-block="12">서버를 점검하기 전에 먼저 이렇게 합니다. 실행 중인 세션은 계속되고, 새 세션은 이 에이전트에서 시작되지 않습니다.</p>
+<ol>
+<li data-bai-block="13"><strong>에이전트 정보</strong>에서 <strong>설정</strong>을 클릭합니다. <strong>에이전트 설정</strong> 창이 열립니다.</li>
+<li data-bai-block="14"><strong>스케줄링 가능</strong>을 끕니다.</li>
+<li data-bai-block="15"><strong>OK</strong>를 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/agent_settings.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="400" height="318" /><figcaption>그림 46.2</figcaption></figure>
+</p>
+<p data-bai-block="17">같은 창의 <strong>자원 그룹</strong>에서 에이전트를 다른 자원 그룹으로 옮깁니다. 에이전트에서 세션이 실행 중이면 옮길 수 없습니다.</p>
+<p><a id="control-agent-service"></a></p>
+<h3 data-bai-block="18" id="admin_resources-에이전트-중지-시작-재시작하기">에이전트 중지, 시작, 재시작하기<a class="hash-link" href="#admin_resources-에이전트-중지-시작-재시작하기" aria-label="Direct link to 에이전트 중지, 시작, 재시작하기">#</a></h3>
+<p data-bai-block="19">세션 하나가 아니라 서버의 에이전트 서비스 전체를 제어합니다.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="20" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="21">에이전트에서 아직 실행 중인 세션은 영향을 받을 수 있습니다. 에이전트가 멈춰 있는 동안에는 그 세션의 앱을 열 수 없습니다. 이때 세션을 종료하면 에이전트가 다시 시작된 뒤에야 끝납니다. <strong>강제 종료</strong>는 쓰지 마세요. 기록에는 세션이 끝난 것으로 남지만, 프로그램은 서버에서 계속 실행될 수 있습니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="22"><a href="#set-schedulable-status-of-agent-nodes">새 세션이 에이전트에서 시작되지 않게 합니다</a>.</li>
+<li data-bai-block="23"><strong>에이전트 정보</strong>의 <strong>세션</strong>을 열고 실행 중인 세션이 없어질 때까지 기다립니다. 기다릴 수 없으면 소유자에게 알리고 세션을 종료합니다.</li>
+<li data-bai-block="24"><strong>에이전트 중지</strong>나 <strong>에이전트 재시작</strong>을 클릭합니다. <strong>에이전트 중지</strong>는 연결된 에이전트에서만 됩니다.</li>
+<li data-bai-block="25"><strong>확인</strong>을 클릭합니다.</li>
+<li data-bai-block="26">에이전트를 중지했다면 점검이 끝난 뒤 <strong>비활성</strong> 목록에서 찾아 <strong>에이전트 시작</strong>을 클릭합니다.</li>
+<li data-bai-block="27"><strong>스케줄링 가능</strong>을 다시 켭니다.</li>
+</ol>
+<p data-bai-block="28"><strong>확인</strong>을 클릭한 뒤 나오는 성공 메시지는 요청을 보냈다는 뜻일 뿐입니다. 요청이 실패하면 경고나 오류 메시지가 나옵니다. 에이전트가 실제로 중지되거나 시작됐는지는 <strong>비활성</strong>이나 <strong>연결중</strong> 목록에서 확인합니다.</p>
+<p><a id="manage-resource-group"></a></p>
+<h2 data-bai-block="29" id="admin_resources-자원-그룹">자원 그룹<a class="hash-link" href="#admin_resources-자원-그룹" aria-label="Direct link to 자원 그룹">#</a></h2>
+<p data-bai-block="30">종류가 다른 서버를 사용자가 골라 쓰게 하려면 자원 그룹을 나눕니다. 예를 들어 V100 GPU 에이전트와 P100 GPU 에이전트를 서로 다른 그룹으로 나눕니다.</p>
+<p><a id="create-a-resource-group"></a></p>
+<h3 data-bai-block="31" id="admin_resources-자원-그룹-생성하기">자원 그룹 생성하기<a class="hash-link" href="#admin_resources-자원-그룹-생성하기" aria-label="Direct link to 자원 그룹 생성하기">#</a></h3>
+<ol>
+<li data-bai-block="32"><strong>자원 그룹</strong> 탭에서 <strong>자원 그룹 추가</strong>를 클릭합니다.</li>
+<li data-bai-block="33"><strong>이름</strong>을 입력합니다. 나중에 바꿀 수 없습니다.</li>
+<li data-bai-block="34">나머지 항목을 정합니다. 설명은 <a href="#scheduling-methods">자원 그룹 설정</a>에 있습니다.</li>
+<li data-bai-block="35"><strong>생성</strong>을 클릭합니다.</li>
+<li data-bai-block="36">에이전트를 넣습니다. <a href="#set-schedulable-status-of-agent-nodes">에이전트마다 설정</a>에서 <strong>자원 그룹</strong>을 바꿉니다. 에이전트가 없는 그룹에서는 세션을 시작할 수 없습니다.</li>
+<li data-bai-block="37">다른 도메인의 프로젝트에서도 쓰려면 그 <a href="./admin_projects.html#manage-projects">프로젝트</a>의 <strong>허용된 자원 그룹</strong>에 추가합니다.</li>
+</ol>
+<p data-bai-block="38">새 그룹은 처음부터 현재 도메인에서 쓸 수 있습니다. 공개 그룹이면 프로젝트와 관계없이 도메인의 모든 사용자가 쓸 수 있습니다.</p>
+<p><figure data-bai-block="39" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 46.3</figcaption></figure>
+</p>
+<p data-bai-block="40">목록 위의 <strong>활성</strong>과 <strong>비활성</strong>으로 볼 그룹을 고릅니다. <strong>기본</strong>은 알려진 그룹 이름 없이 처음 등록하는 에이전트가 들어가는 그룹입니다. 최대 하나이며 WebUI에서는 바꿀 수 없습니다.</p>
+<p data-bai-block="41">직접 정한 라벨로 그룹을 분류하려면 행의 라벨 칸에 마우스를 올리고 <strong>라벨 편집</strong>을 클릭합니다. 여러 그룹이면 선택한 뒤 <strong>라벨 추가</strong>를 클릭합니다. 오래된 서버에는 이 버튼이 없습니다.</p>
+<p><a id="resource-group-detail-drawer"></a></p>
+<h3 data-bai-block="42" id="admin_resources-자원-그룹-수정하기">자원 그룹 수정하기<a class="hash-link" href="#admin_resources-자원-그룹-수정하기" aria-label="Direct link to 자원 그룹 수정하기">#</a></h3>
+<ol>
+<li data-bai-block="43">자원 그룹 이름을 클릭합니다. <strong>자원 그룹 정보</strong> 패널이 열립니다.</li>
+<li data-bai-block="44"><strong>자원 그룹 수정</strong>을 클릭합니다.</li>
+<li data-bai-block="45">설정을 바꿉니다.</li>
+<li data-bai-block="46"><strong>저장</strong>을 클릭합니다.</li>
+</ol>
+<p><a id="scheduling-methods"></a></p>
+<h3 data-bai-block="47" id="admin_resources-자원-그룹-설정">자원 그룹 설정<a class="hash-link" href="#admin_resources-자원-그룹-설정" aria-label="Direct link to 자원 그룹 설정">#</a></h3>
+<p><figure data-bai-block="48" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>그림 46.4</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="49">
+<th>설정</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="50">
+<td><strong>허용된 세션 타입</strong></td>
+<td>이 그룹에서 실행할 수 있는 세션 유형입니다. 하나 이상 고릅니다. 새 그룹에는 <strong>인터랙티브</strong>와 <strong>배치</strong>가 선택되어 있습니다.</td>
+</tr>
+<tr data-bai-block="51">
+<td><strong>App Proxy 서버 주소</strong></td>
+<td>App Proxy의 주소입니다. 정하면 Jupyter 같은 앱의 트래픽이 매니저를 거치지 않고 App Proxy에서 에이전트로 바로 갑니다. 비워 두면 이 그룹에 있는 세션의 앱이 열리지 않을 수 있습니다. 새 그룹에는 다른 그룹에 정해 둔 주소를 넣으세요.</td>
+</tr>
+<tr data-bai-block="52">
+<td><strong>SFTP 스토리지 프록시</strong></td>
+<td>이 그룹에서 업로드 세션을 실행할 스토리지 프록시입니다. 고르지 않으면 <strong>SFTP 서버 사용</strong>이 이 그룹을 쓰지 않습니다. 프록시를 고른 그룹은 다른 세션을 시작할 때 선택 목록에 나오지 않습니다.</td>
+</tr>
+<tr data-bai-block="53">
+<td><strong>활성</strong></td>
+<td>그룹을 쓸 수 있는지 정합니다.</td>
+</tr>
+<tr data-bai-block="54">
+<td><strong>공개</strong></td>
+<td>끄면 SFTP 업로드 같은 시스템 세션 전용이 됩니다. 일반 사용자에게는 보이지 않습니다. 켜도 누구나 쓸 수 있는 것은 아니며, 도메인, 프로젝트, 키페어 가운데 하나에서 이 그룹을 허용해야 합니다.</td>
+</tr>
+<tr data-bai-block="55">
+<td><strong>스케줄</strong></td>
+<td>대기 중인 세션 가운데 무엇을 먼저 시작할지 정합니다. <code>FIFO</code>는 먼저 들어온 세션, <code>LIFO</code>는 나중에 들어온 세션부터 시작합니다. <code>DRF</code>는 사용자끼리 자원을 되도록 고르게 나눕니다. <code>Fair Share</code>는 <a href="./admin_scheduler.html#fair-share-scheduler">스케줄러 페이지</a>의 설정에 따라 최근에 적게 쓴 도메인, 프로젝트, 사용자의 세션을 먼저 시작합니다.</td>
+</tr>
+<tr data-bai-block="56">
+<td><strong>대기 세션 유휴 시간</strong></td>
+<td>세션이 이 시간(초)보다 오래 기다리면 취소됩니다. 0이면 제한이 없습니다.</td>
+</tr>
+<tr data-bai-block="57">
+<td><strong>세션 생성 최대 재시도 횟수</strong></td>
+<td>서버가 이 값을 저장하지만 쓰지는 않습니다. 대기 세션을 몇 번까지 시도할지는 <a href="#default-options-of-a-resource-group">기본 세션 옵션</a>의 <strong>Handler 옵션</strong>에서 정합니다.</td>
+</tr>
+</tbody></table>
+<p><a id="default-options-of-a-resource-group"></a></p>
+<h3 data-bai-block="58" id="admin_resources-기본-옵션">기본 옵션<a class="hash-link" href="#admin_resources-기본-옵션" aria-label="Direct link to 기본 옵션">#</a></h3>
+<p data-bai-block="59"><strong>자원 그룹 정보</strong>에는 <strong>기본 세션 옵션</strong> 탭과 <strong>기본 배포 옵션</strong> 탭도 있습니다. 여기 있는 값은 값을 직접 정하지 않은 새 세션과 새 배포에 적용됩니다. 각 옵션 묶음 위에 마우스를 올리면 수정 버튼이 나옵니다.</p>
+<p><figure data-bai-block="60" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>그림 46.5</figcaption></figure>
+</p>
+<ul>
+<li data-bai-block="61"><strong>세션 실행 옵션</strong>: 이미지, 자원, 클러스터 모드, 부트스트랩 스크립트 같은 시작 설정입니다. 배치 세션의 시작 시각과 제한 시간도 정합니다.</li>
+<li data-bai-block="62"><strong>스케줄러 옵션</strong>: 우선순위와 선점 허용 여부입니다. <strong>실패 정책</strong>은 컨테이너가 시작되지 않았을 때의 처리를, <strong>에이전트 선택 정책</strong>은 지정한 에이전트를 얼마나 엄격하게 따를지를 정합니다.</li>
+<li data-bai-block="63"><strong>Handler 옵션</strong>: 모든 Handler나 특정 Handler의 제한 시간과 재시도 횟수입니다. Handler는 세션을 시작하거나 끝내는 것 같은 서버의 처리 단계입니다. 잘 모르면 비워 두세요. 모든 Handler의 값을 비워 두면 제한이 없고, 특정 Handler의 값을 비워 두면 모든 Handler의 값을 따릅니다. <strong>기본 배포 옵션</strong>에는 <strong>Handler 옵션</strong>만 있습니다.</li>
+</ul>
+<p><a id="bulk-edit-resource-groups"></a></p>
+<h3 data-bai-block="64" id="admin_resources-여러-그룹의-sftp-프록시-정하기">여러 그룹의 SFTP 프록시 정하기<a class="hash-link" href="#admin_resources-여러-그룹의-sftp-프록시-정하기" aria-label="Direct link to 여러 그룹의 SFTP 프록시 정하기">#</a></h3>
+<ol>
+<li data-bai-block="65"><strong>자원 그룹</strong> 탭에서 그룹을 선택합니다.</li>
+<li data-bai-block="66"><strong>일괄 수정</strong>을 클릭합니다.</li>
+<li data-bai-block="67"><strong>SFTP 스토리지 프록시</strong>에서 프록시를 고르거나 뺍니다. 처음에는 선택한 그룹 중 하나라도 쓰는 프록시가 모두 들어 있습니다.</li>
+<li data-bai-block="68"><strong>OK</strong>를 클릭합니다. 뺀 프록시가 있으면 <strong>제거</strong>를 클릭해 확인합니다.</li>
+</ol>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>그림 46.6</figcaption></figure>
+</p>
+<p data-bai-block="70">입력란에 남은 프록시는 선택한 모든 그룹에 적용되고, 뺀 프록시는 모든 그룹에서 빠집니다. 선택하지 않은 그룹은 그대로입니다.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="71" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="72">프록시가 있는 그룹은 세션을 시작할 때 선택 목록에 나오지 않습니다. 업로드에 쓸 그룹만 선택하세요.</p>
+</div></div>
+
+
+<p><a id="delete-resource-group"></a></p>
+<h3 data-bai-block="73" id="admin_resources-자원-그룹-삭제하기">자원 그룹 삭제하기<a class="hash-link" href="#admin_resources-자원-그룹-삭제하기" aria-label="Direct link to 자원 그룹 삭제하기">#</a></h3>
+<p data-bai-block="74">비활성 그룹만 삭제할 수 있습니다. 에이전트, 배포, 세션이 하나라도 속해 있으면 삭제되지 않습니다. 끝난 세션의 기록만 남아 있어도 마찬가지입니다. 쓰던 그룹은 삭제하는 대신 비활성으로 두세요. 비활성 그룹에는 새 세션도, 배포의 새 복제본도 만들어지지 않습니다. 실행 중인 세션은 계속 실행되고, 이미 대기 중인 세션은 시작될 수 있습니다.</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="75" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="76">삭제한 자원 그룹은 되돌릴 수 없습니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="77">그룹 행의 <strong>비활성화</strong>를 클릭하고 확인합니다. 삭제하기 전에는 <strong>활성화</strong>로 되돌릴 수 있습니다.</li>
+<li data-bai-block="78">목록 위의 <strong>비활성</strong>을 클릭합니다.</li>
+<li data-bai-block="79">그룹 행의 <strong>삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="80">그룹 이름을 입력합니다.</li>
+<li data-bai-block="81"><strong>삭제</strong>를 클릭합니다.</li>
+</ol>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_resources/admin_resources.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resource_policies.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 자원 정책</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_storage.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">스토리지 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resources-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8" data-toc-target="admin_resources-에이전트">에이전트</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-에이전트-확인하기">에이전트 확인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8%EC%97%90%EC%84%9C-%EC%83%88-%EC%84%B8%EC%85%98%EC%9D%B4-%EC%8B%9C%EC%9E%91%EB%90%98%EC%A7%80-%EC%95%8A%EA%B2%8C-%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-에이전트에서-새-세션이-시작되지-않게-하기">에이전트에서 새 세션이 시작되지 않게 하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%EC%A4%91%EC%A7%80-%EC%8B%9C%EC%9E%91-%EC%9E%AC%EC%8B%9C%EC%9E%91%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-에이전트-중지-시작-재시작하기">에이전트 중지, 시작, 재시작하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_resources-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9" data-toc-target="admin_resources-자원-그룹">자원 그룹</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9-%EC%83%9D%EC%84%B1%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-자원-그룹-생성하기">자원 그룹 생성하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9-%EC%88%98%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-자원-그룹-수정하기">자원 그룹 수정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9-%EC%84%A4%EC%A0%95" data-toc-target="admin_resources-자원-그룹-설정">자원 그룹 설정</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EA%B8%B0%EB%B3%B8-%EC%98%B5%EC%85%98" data-toc-target="admin_resources-기본-옵션">기본 옵션</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%97%AC%EB%9F%AC-%EA%B7%B8%EB%A3%B9%EC%9D%98-sftp-%ED%94%84%EB%A1%9D%EC%8B%9C-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-여러-그룹의-sftp-프록시-정하기">여러 그룹의 SFTP 프록시 정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_resources-%EC%9E%90%EC%9B%90-%EA%B7%B8%EB%A3%B9-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="admin_resources-자원-그룹-삭제하기">자원 그룹 삭제하기</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_resources/admin_resources.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

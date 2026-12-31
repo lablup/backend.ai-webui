@@ -1,0 +1,179 @@
+/* Top-level sections. Linked only by sites whose navigation has them. */
+body[data-sections] {
+  --bai-topbar-row-h: 56px;
+  --bai-sections-h: 44px;
+  /* The sidebar, the page contents and heading anchors stay below both rows. */
+  --bai-topbar-h: calc(var(--bai-topbar-row-h) + var(--bai-sections-h));
+}
+body[data-sections] .bai-topbar {
+  height: var(--bai-topbar-row-h);
+  border-bottom-color: var(--bai-border-soft);
+}
+
+.bai-sections {
+  position: sticky;
+  top: var(--bai-topbar-row-h);
+  z-index: 49;
+  height: var(--bai-sections-h);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: var(--bai-bg);
+  border-bottom: 1px solid var(--bai-border);
+}
+.bai-sections::-webkit-scrollbar {
+  display: none;
+}
+.bai-sections__list {
+  display: flex;
+  gap: 4px;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+  margin: 0;
+  /* 12px of link padding puts the first name on the rail line of the logo. */
+  padding: 0
+    calc(
+      max(0px, (100% - var(--bai-layout-max)) / 2) + var(--bai-rail-inset) -
+        12px
+    );
+  list-style: none;
+}
+.bai-sections__list > li {
+  margin: 0;
+}
+.bai-sections__link {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--bai-text-2);
+  text-decoration: none;
+}
+.bai-sections__link:hover {
+  color: var(--bai-text);
+  text-decoration: none;
+}
+.bai-sections__link[aria-current] {
+  color: var(--bai-text);
+  font-weight: 600;
+  border-bottom-color: var(--bai-primary);
+}
+.bai-sections__link:focus-visible,
+.doc-sidebar-section:focus-visible,
+.doc-sidebar-sections > summary:focus-visible,
+.doc-sidebar-sections__link:focus-visible,
+a.doc-sidebar-group__label:focus-visible {
+  outline: 2px solid var(--bai-primary);
+  outline-offset: -2px;
+}
+
+/* A category name that is also a page */
+a.doc-sidebar-group__label {
+  color: inherit;
+  text-decoration: none;
+}
+a.doc-sidebar-group__label:hover {
+  color: var(--bai-text);
+  text-decoration: underline;
+}
+a.doc-sidebar-group__label[aria-current] {
+  color: var(--bai-primary);
+}
+
+/* The section list in the sidebar of the generated home page */
+.doc-sidebar-section,
+.doc-sidebar-sections__link {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--bai-text-2);
+  text-decoration: none;
+}
+.doc-sidebar-section:hover,
+.doc-sidebar-sections__link:hover {
+  background: var(--bai-bg-subtle);
+  color: var(--bai-text);
+}
+
+.doc-sidebar-sections {
+  display: none;
+}
+
+@media (max-width: 880px) {
+  body[data-sections] {
+    --bai-topbar-h: var(--bai-topbar-row-h);
+  }
+  .bai-sections {
+    display: none;
+  }
+  .doc-sidebar-sections {
+    display: block;
+    margin: 0 6px 12px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--bai-border);
+    border-radius: 6px;
+  }
+  .doc-sidebar-sections > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 10px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .doc-sidebar-sections[open] > summary {
+    margin-bottom: 0;
+  }
+  .doc-sidebar-sections > summary::-webkit-details-marker {
+    display: none;
+  }
+  .doc-sidebar-sections__label {
+    width: 100%;
+    font-size: 12px;
+    color: var(--bai-text-2);
+  }
+  .doc-sidebar-sections__current {
+    flex: 1;
+    font-weight: 600;
+    color: var(--bai-text);
+  }
+  .doc-sidebar-sections > summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-right: 1.5px solid var(--bai-text-2);
+    border-bottom: 1.5px solid var(--bai-text-2);
+    transform: translateY(-25%) rotate(45deg);
+  }
+  .doc-sidebar-sections[open] > summary::after {
+    transform: translateY(25%) rotate(-135deg);
+  }
+  .doc-sidebar-sections > ul {
+    margin: 0;
+    padding: 4px;
+    border-top: 1px solid var(--bai-border);
+    list-style: none;
+  }
+  .doc-sidebar-sections__link {
+    padding: 10px 6px;
+  }
+  .doc-sidebar-sections__link[aria-current] {
+    background: var(--bai-primary-soft);
+    color: var(--bai-text);
+    font-weight: 600;
+  }
+}
+
+@media print {
+  .bai-sections {
+    display: none;
+  }
+}

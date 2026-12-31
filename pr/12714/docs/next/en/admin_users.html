@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Users - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.3ad84d4a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_users.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Users" />
+  <meta property="og:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_users.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Users" />
+  <meta name="twitter:description" content="Superadmins manage user accounts here. In the admin console, open Operations &gt; Users." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Users","inLanguage":"en","description":"Superadmins manage user accounts here. In the admin console, open Operations > Users.","dateModified":"2026-12-31T07:09:35.000Z","url":"https://webui.docs.backend.ai/next/en/admin_users.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_users.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_users.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_users.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_users.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_users.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_users.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_users"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c7580e0)">v26.11.0-alpha.0 (c7580e0)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_users.html" lang="ko">한국어</option><option value="../en/admin_users.html" lang="en" selected>English</option><option value="../ja/admin_users.html" lang="ja">日本語</option><option value="../th/admin_users.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="admin_users"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Administration</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">Project Admin Features</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">Admin Features</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">Operations</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html" aria-current="page">Users</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="Pages under Users"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0">
+          <li><a class="doc-tree__link" href="./admin_credentials.html">Credentials</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">Projects</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">Sessions</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">Deployments</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="Pages under Deployments"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">Model Store Management</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">Deployment Presets</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">Runtime Parameters</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">Prometheus Preset</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">Infrastructure</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">Resources</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">Storages</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">Maintenance</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">Diagnostics and Information</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">System</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC Management</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">Branding</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">System Settings</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">Administration</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">Operations</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Users</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_users">
+<h1 data-bai-block="0" id="admin_users-users">Users<a class="hash-link" href="#admin_users-users" aria-label="Direct link to Users">#</a></h1>
+<p data-bai-block="1">Superadmins manage user accounts here. In the admin console, open <strong>Operations</strong> &gt; <strong>Users</strong>.</p>
+<p data-bai-block="2">The <strong>Users</strong> tab lists the users of the domain you are signed in to, and the <a href="./admin_credentials.html#manage-users-keypairs"><strong>Credentials</strong></a> tab lists their keypairs. New users are created in the same domain.</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/admin_user_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 34.1</figcaption></figure>
+</p>
+<p><a id="find-and-export-users"></a></p>
+<h2 data-bai-block="4" id="admin_users-find-and-export-users">Find and export users<a class="hash-link" href="#admin_users-find-and-export-users" aria-label="Direct link to Find and export users">#</a></h2>
+<ul>
+<li data-bai-block="5"><strong>Active</strong> and <strong>Inactive</strong> switch between the two lists. <strong>Inactive</strong> holds every account that is not active, including those waiting in <strong>Before Verification</strong>.</li>
+<li data-bai-block="6">The filter beside them searches by email, name, project, role, creation date, and other properties. Several conditions can be combined.</li>
+<li data-bai-block="7">To see one user&#39;s domain, projects, and settings, click the info icon next to the email address.</li>
+<li data-bai-block="8">To save the list as a file, click <strong>Export CSV</strong> under the table. Some filters do not apply to the file; a message tells you when it may hold more rows than the table. From the <strong>Inactive</strong> list, the file holds only accounts with the status <strong>Inactive</strong>; those in <strong>Before Verification</strong> or recorded as deleted are missing.</li>
+</ul>
+<p data-bai-block="9">A column with several values, such as <strong>Allowed Client IPs</strong>, shows the first one and a <code>+N</code> tag. Hover over the tag to see them all.</p>
+<p><figure data-bai-block="10" class="doc-figure"><img src="./images/user_detail_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1108" /><figcaption>Figure 34.2</figcaption></figure>
+</p>
+<p><a id="create-and-update-users"></a></p>
+<h2 data-bai-block="11" id="admin_users-create-a-user">Create a user<a class="hash-link" href="#admin_users-create-a-user" aria-label="Direct link to Create a user">#</a></h2>
+<ol>
+<li data-bai-block="12">Click <strong>Create User</strong>.</li>
+<li data-bai-block="13">Fill in the <a href="#user-fields">fields</a>. <strong>Email</strong>, <strong>User Name</strong>, <strong>Password</strong>, <strong>Confirm Password</strong>, and <strong>Resource Policy</strong> are required.</li>
+<li data-bai-block="14">Click <strong>Create</strong>. <strong>Keypair for new users</strong> opens with the access key and the secret key of the new account.</li>
+<li data-bai-block="15">Give the user the email address and the password. The keys are for the command line and the API; if the user needs them, click <strong>Download</strong> and pass the file on in a safe way.</li>
+</ol>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/create_user_dialog.webp" alt="" class="doc-image" style="width:1460px" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 34.3</figcaption></figure>
+</p>
+<p data-bai-block="17">An email address or a user name that is already taken is refused.</p>
+<p data-bai-block="18">If you close the dialog without saving the keys, look them up later in <a href="./admin_credentials.html#manage-users-keypairs">the details of the keypair</a>.</p>
+<p><a id="edit-a-user"></a></p>
+<h2 data-bai-block="19" id="admin_users-edit-a-user">Edit a user<a class="hash-link" href="#admin_users-edit-a-user" aria-label="Direct link to Edit a user">#</a></h2>
+<ol>
+<li data-bai-block="20">Click <strong>Edit</strong> (pencil icon) next to the user&#39;s email address.</li>
+<li data-bai-block="21">Change the <a href="#user-fields">fields</a>. The email address cannot be changed. If the status is <strong>Before Verification</strong>, also choose another status, or the change is refused.</li>
+<li data-bai-block="22">Click <strong>Save</strong>.</li>
+</ol>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/user_update_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="3352" /><figcaption>Figure 34.4</figcaption></figure>
+</p>
+<p data-bai-block="24">To set a new password, fill in both <strong>New Password</strong> and <strong>New password (again)</strong>. Leave them empty to keep the current one.</p>
+<p><a id="user-fields"></a></p>
+<h2 data-bai-block="25" id="admin_users-user-fields">User fields<a class="hash-link" href="#admin_users-user-fields" aria-label="Direct link to User fields">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="26">
+<th>Field</th>
+<th>What it does</th>
+<th>Values and limits</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="27">
+<td><strong>Email</strong></td>
+<td>The address the user logs in with</td>
+<td>Fixed after creation</td>
+</tr>
+<tr data-bai-block="28">
+<td><strong>User Name</strong></td>
+<td>Identifies the user</td>
+<td>Unique, up to 64 characters</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>Full Name</strong></td>
+<td>The name shown for the user</td>
+<td>Up to 64 characters</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>Password</strong></td>
+<td>The password for logging in</td>
+<td>At least 8 characters, with a letter, a number, and a special character</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>Password change required</strong></td>
+<td>Shows the user a banner that asks for a new password. It does not block their work</td>
+<td>Useful with a temporary password</td>
+</tr>
+<tr data-bai-block="32">
+<td><strong>Description</strong></td>
+<td>A note about the user</td>
+<td>Up to 500 characters</td>
+</tr>
+<tr data-bai-block="33">
+<td><strong>User Status</strong></td>
+<td>Whether the user can log in</td>
+<td>See <a href="#user-status">User status</a></td>
+</tr>
+<tr data-bai-block="34">
+<td><strong>Role</strong></td>
+<td><code>superadmin</code> can use the whole admin console</td>
+<td><code>user</code> or <code>superadmin</code></td>
+</tr>
+<tr data-bai-block="35">
+<td><strong>Enable sudo session</strong></td>
+<td>Lets the user run commands with <code>sudo</code> in their sessions</td>
+<td>Allow it only for users who need root privileges</td>
+</tr>
+<tr data-bai-block="36">
+<td><strong>2FA Enabled</strong></td>
+<td>Whether the login also asks for a one-time code</td>
+<td>Shown only if the server supports it. You can only turn it off for other users. They turn it on themselves</td>
+</tr>
+<tr data-bai-block="37">
+<td><strong>Resource Policy</strong></td>
+<td>The <a href="./admin_resource_policies.html#user-resource-policy">user resource policy</a> that limits the account</td>
+<td>One policy</td>
+</tr>
+<tr data-bai-block="38">
+<td><strong>Projects</strong></td>
+<td>The projects the user belongs to</td>
+<td>The user&#39;s personal project cannot be removed. A new user always joins the Model Store project</td>
+</tr>
+<tr data-bai-block="39">
+<td><strong>Allowed client IPs</strong></td>
+<td>The addresses the user can connect from</td>
+<td>IP addresses or CIDR ranges such as <code>10.20.30.0/24</code>. Press <code>Enter</code> after each one. Empty allows every address</td>
+</tr>
+<tr data-bai-block="40">
+<td><strong>Container UID</strong></td>
+<td>The user ID of processes in the user&#39;s containers</td>
+<td>A positive number. Set it when files on a storage must belong to a certain ID</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>Container GID</strong></td>
+<td>The main group ID of those processes</td>
+<td>A positive number</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>Supplementary GID</strong></td>
+<td>More group IDs for those processes</td>
+<td>Separate them with commas or spaces</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>Main Access Key</strong></td>
+<td>The keypair the WebUI uses for this user</td>
+<td>Only when editing</td>
+</tr>
+</tbody></table>
+<p><a id="user-status"></a></p>
+<h3 data-bai-block="44" id="admin_users-user-status">User status<a class="hash-link" href="#admin_users-user-status" aria-label="Direct link to User status">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>Status</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><strong>Active</strong></td>
+<td>The user can log in and use Backend.AI</td>
+</tr>
+<tr data-bai-block="47">
+<td><strong>Inactive</strong></td>
+<td>The user cannot log in, and the server refuses their API requests</td>
+</tr>
+<tr data-bai-block="48">
+<td><strong>Inactive (include keypair)</strong></td>
+<td>The same effect as <strong>Inactive</strong>; despite the name, the keypairs do not change. The server records the account as deleted and refuses edits until it is active again. <strong>Inactive</strong> is usually the better choice</td>
+</tr>
+<tr data-bai-block="49">
+<td><strong>Before Verification</strong></td>
+<td>The account waits for a confirmation by email or by an administrator. The user cannot log in. To approve it, click <a href="#inactivate-user-account"><strong>Activate</strong></a>. You can choose this status only when you create an account</td>
+</tr>
+</tbody></table>
+<p data-bai-block="50">Changing the status does not change the user&#39;s keypairs. When you deactivate an account, its keypairs stay active on the <strong>Credentials</strong> tab, but they do not work until the account is active again. An account that was created with another status than <strong>Active</strong>, for example by signing up, has an inactive keypair. So does an account whose owner used <strong>Leave Service</strong>. Activating the account is not enough: the user can log in only after you also <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate the keypair</a>.</p>
+<p><a id="bulk-create-users"></a></p>
+<h2 data-bai-block="51" id="admin_users-create-several-users-at-once">Create several users at once<a class="hash-link" href="#admin_users-create-several-users-at-once" aria-label="Direct link to Create several users at once">#</a></h2>
+<p data-bai-block="52">Use this when the accounts can have numbered names, for example for a class.</p>
+<ol>
+<li data-bai-block="53">Click the more button (<code>...</code>) next to <strong>Create User</strong> and select <strong>Bulk Create Users</strong>.</li>
+<li data-bai-block="54">Enter <strong>Email prefix (before @)</strong> and <strong>Email suffix (after @)</strong>, each up to 30 characters. Type the suffix without <code>@</code>.</li>
+<li data-bai-block="55">Enter <strong>Number of users</strong>, from 1 to 100. The addresses that will be created appear under the field.</li>
+<li data-bai-block="56">Enter one <strong>Password</strong> for all accounts. <strong>Password change required</strong> is on by default.</li>
+<li data-bai-block="57">Set the other <a href="#user-fields">fields</a> and click <strong>Create</strong>.</li>
+<li data-bai-block="58">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. Give the users their email address and password. The file holds the secret keys of all accounts, so do not pass it on as it is: give keys only to users who need them, and only their own.</li>
+</ol>
+<p><figure data-bai-block="59" class="doc-figure"><img src="./images/bulk_create_user_dialog.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="1402" /><figcaption>Figure 34.5</figcaption></figure>
+</p>
+<p data-bai-block="60">The numbers get as many digits as the last one needs. For example, the prefix <code>student</code>, the suffix <code>example.com</code>, and 10 users give these accounts:</p>
+<table>
+<thead>
+<tr data-bai-block="61">
+<th>User name</th>
+<th>Email</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="62">
+<td><code>student01</code></td>
+<td><code>student01@example.com</code></td>
+</tr>
+<tr data-bai-block="63">
+<td><code>student02</code></td>
+<td><code>student02@example.com</code></td>
+</tr>
+<tr data-bai-block="64">
+<td>...</td>
+<td>...</td>
+</tr>
+<tr data-bai-block="65">
+<td><code>student10</code></td>
+<td><code>student10@example.com</code></td>
+</tr>
+</tbody></table>
+<p data-bai-block="66"><strong>Full Name</strong> and the container IDs are not in this dialog. Set them afterwards by editing a user.</p>
+<p data-bai-block="67">If some addresses or names are already taken, the other accounts are still created. A list shows which ones failed and why.</p>
+<p><a id="bulk-create-users-from-csv"></a></p>
+<h2 data-bai-block="68" id="admin_users-create-users-from-a-csv-file">Create users from a CSV file<a class="hash-link" href="#admin_users-create-users-from-a-csv-file" aria-label="Direct link to Create users from a CSV file">#</a></h2>
+<ol>
+<li data-bai-block="69">Click the more button (<code>...</code>) next to <strong>Create User</strong> and select <strong>Bulk Create Users from CSV</strong>.</li>
+<li data-bai-block="70">Click <strong>Download CSV Template</strong> and fill in one row per user. Delete the sample row, or it becomes an account.</li>
+<li data-bai-block="71">Drop the file on the upload area.</li>
+<li data-bai-block="72">Under <strong>Defaults</strong>, set the values for cells that are empty in the file.</li>
+<li data-bai-block="73">Check the preview. A cell with an error turns red; hover over its icon to read the reason. To list only these rows, turn on <strong>Only show errors</strong>.</li>
+<li data-bai-block="74">Correct errors in the file and upload it again. A missing password can also come from <strong>Defaults</strong>; the preview updates at once.</li>
+<li data-bai-block="75">When no row has an error, click <strong>Create N user(s)</strong>.</li>
+<li data-bai-block="76">In <strong>Keypair for new users</strong>, click <strong>Download</strong>. Give the users their email address and password. This file also holds the secret keys of all accounts: give keys only to users who need them, and only their own.</li>
+</ol>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/bulk_create_user_csv_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1573" height="750" /><figcaption>Figure 34.6</figcaption></figure>
+</p>
+<p data-bai-block="78">The file must be in UTF-8 with a header row. Upper and lower case in the header do not matter.</p>
+<table>
+<thead>
+<tr data-bai-block="79">
+<th>Column</th>
+<th>Value</th>
+<th>If empty or missing</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="80">
+<td><code>email</code></td>
+<td>Login address</td>
+<td>Required</td>
+</tr>
+<tr data-bai-block="81">
+<td><code>username</code></td>
+<td>Unique user name, up to 64 characters</td>
+<td>Required</td>
+</tr>
+<tr data-bai-block="82">
+<td><code>password</code></td>
+<td>Follows the password rule in <a href="#user-fields">User fields</a></td>
+<td><strong>Password</strong> under <strong>Defaults</strong>. Every account needs one</td>
+</tr>
+<tr data-bai-block="83">
+<td><code>full_name</code></td>
+<td>Name shown for the user</td>
+<td>Left empty</td>
+</tr>
+<tr data-bai-block="84">
+<td><code>role</code></td>
+<td><code>user</code>, <code>superadmin</code>, <code>admin</code>, or <code>monitor</code></td>
+<td><code>user</code></td>
+</tr>
+<tr data-bai-block="85">
+<td><code>status</code></td>
+<td><code>active</code>, <code>inactive</code>, <code>before-verification</code>, or <code>deleted</code></td>
+<td><code>active</code></td>
+</tr>
+<tr data-bai-block="86">
+<td><code>description</code></td>
+<td>A note about the user</td>
+<td><strong>Description</strong> under <strong>Defaults</strong></td>
+</tr>
+<tr data-bai-block="87">
+<td><code>need_password_change</code></td>
+<td><code>true</code> or <code>false</code></td>
+<td>Empty cell: <code>false</code>. No such column: the value under <strong>Defaults</strong></td>
+</tr>
+<tr data-bai-block="88">
+<td><code>resource_policy</code></td>
+<td>Name of a user resource policy</td>
+<td><strong>User Resource Policy</strong> under <strong>Defaults</strong>, at first <code>default</code></td>
+</tr>
+<tr data-bai-block="89">
+<td><code>project</code></td>
+<td>Name of one project in your domain</td>
+<td><strong>Project</strong> under <strong>Defaults</strong>, which takes several projects</td>
+</tr>
+</tbody></table>
+<p data-bai-block="90">The file accepts two roles that the <strong>Create User</strong> dialog does not offer. Use <code>user</code> or <code>superadmin</code> unless you have a special reason: <code>admin</code> is a domain admin, and a <code>monitor</code> user cannot log in to the WebUI.</p>
+<p data-bai-block="91">You can also upload a file exported from the user list, after two changes. Export it without the project columns, because they give one row per project and the same email address is refused twice. Rename the column with the name of the resource policy to <code>resource_policy</code>, or every account gets the policy under <strong>Defaults</strong>. The file has no passwords, so enter one under <strong>Defaults</strong>.</p>
+<p data-bai-block="92">If the server refuses some rows, the other accounts are kept. The new keypairs are shown first, then the list of failed rows with the reasons. Upload a file with only those rows to finish.</p>
+<p><figure data-bai-block="93" class="doc-figure"><img src="./images/bulk_create_user_partial_failure.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="720" height="258" /><figcaption>Figure 34.7</figcaption></figure>
+</p>
+<p><a id="bulk-edit-users"></a></p>
+<h2 data-bai-block="94" id="admin_users-edit-several-users-at-once">Edit several users at once<a class="hash-link" href="#admin_users-edit-several-users-at-once" aria-label="Direct link to Edit several users at once">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="95" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="96"><strong>Projects</strong> replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there. Their personal project stays. Always select the Model Store project too: users cannot leave it, and without it the change is refused. If you select no project at all, their projects stay as they are.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="97">Select the users with the checkboxes in the list.</li>
+<li data-bai-block="98">Click the edit button (pencil icon) next to the number of selected users.</li>
+<li data-bai-block="99">Fill in only the fields you want to change: <strong>Projects</strong>, <strong>User Status</strong>, <strong>Resource Policy</strong>, <strong>Container UID</strong>, <strong>Container GID</strong>, or <strong>Supplementary GID</strong>.</li>
+<li data-bai-block="100">Check the email addresses at the top of the dialog, then click <strong>Save</strong>.</li>
+</ol>
+<p><figure data-bai-block="101" class="doc-figure"><img src="./images/bulk_edit_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1572" /><figcaption>Figure 34.8</figcaption></figure>
+</p>
+<p data-bai-block="102">A field you leave empty stays as it is for every user. To clear a value, edit the user alone.</p>
+<p data-bai-block="103">Files made before you change a UID or GID still belong to the old ID, so the user may no longer be able to change them.</p>
+<p data-bai-block="104">A message shows how many users were updated. Error messages do not name the users that failed, so check the list afterwards.</p>
+<p><a id="use-as-this-user"></a></p>
+<h2 data-bai-block="105" id="admin_users-use-as-this-user">Use as this user<a class="hash-link" href="#admin_users-use-as-this-user" aria-label="Direct link to Use as this user">#</a></h2>
+<p data-bai-block="106">To see what a user sees, open the WebUI with their permissions. This works for active users other than yourself.</p>
+<ol>
+<li data-bai-block="107">Open the more menu in the user&#39;s row and select <strong>Use as this user</strong>.</li>
+<li data-bai-block="108">To show raw error details in the new tab, select <strong>Debug mode</strong>.</li>
+<li data-bai-block="109">Click <strong>Open in new tab</strong>. A banner in the tab shows whose account you are using.</li>
+<li data-bai-block="110">When you are done, click <strong>Exit</strong> in the banner. The tab closes. Your own account is still open in the first tab.</li>
+</ol>
+<p><figure data-bai-block="111" class="doc-figure"><img src="./images/admin_user_use_as_this_user.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="424" /><figcaption>Figure 34.9</figcaption></figure>
+</p>
+<p data-bai-block="112">Everything you do in that tab is done as the user. The audit log also records that your account did it. Your other tabs do not change.</p>
+<p><a id="inactivate-user-account"></a></p>
+<h2 data-bai-block="113" id="admin_users-deactivate-or-reactivate-a-user">Deactivate or reactivate a user<a class="hash-link" href="#admin_users-deactivate-or-reactivate-a-user" aria-label="Direct link to Deactivate or reactivate a user">#</a></h2>
+<p data-bai-block="114">Deactivate an account to stop its owner from logging in. Usage records, folders, and keypairs are kept. Running sessions do not stop; if they should, <a href="./admin_sessions.html#terminate-any-session">terminate them</a> yourself.</p>
+<ol>
+<li data-bai-block="115">In the <strong>Active</strong> list, click <strong>Deactivate</strong> next to the user&#39;s email address.</li>
+<li data-bai-block="116">Click <strong>Deactivate</strong> again to confirm.</li>
+</ol>
+<p><figure data-bai-block="117" class="doc-figure"><img src="./images/user_deactivate_confirmation.webp" alt="" class="doc-image" style="width:588px" loading="lazy" decoding="async" width="1176" height="508" /><figcaption>Figure 34.10</figcaption></figure>
+</p>
+<p data-bai-block="118">To reactivate the user:</p>
+<ol>
+<li data-bai-block="119">Open the <strong>Inactive</strong> list.</li>
+<li data-bai-block="120">Click <strong>Activate</strong> next to the email address and confirm. Then look for the user&#39;s keypair on the <strong>Credentials</strong> tab. If it is in the <strong>Inactive</strong> list, <a href="./admin_credentials.html#bulk-activate-deactivate-credentials">activate it</a> too, or the user cannot log in.</li>
+</ol>
+<p><a id="unblock-login"></a></p>
+<h2 data-bai-block="121" id="admin_users-unblock-a-login">Unblock a login<a class="hash-link" href="#admin_users-unblock-a-login" aria-label="Direct link to Unblock a login">#</a></h2>
+<p data-bai-block="122">After repeated failed logins, an active user can be blocked for a while. To let them log in again at once:</p>
+<ol>
+<li data-bai-block="123">Open the more menu in the user&#39;s row.</li>
+<li data-bai-block="124">Select <strong>Unblock login</strong> and confirm.</li>
+</ol>
+<p><a id="purge-inactive-users"></a></p>
+<h2 data-bai-block="125" id="admin_users-permanently-delete-users">Permanently delete users<a class="hash-link" href="#admin_users-permanently-delete-users" aria-label="Direct link to Permanently delete users">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="126" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition-content">
+
+<p data-bai-block="127">This cannot be undone. The account is deleted with its keypairs and the folders it owns, and its running sessions are ended. The records of its sessions stay, without an owner. Of the folders it owns, only those that another user has accepted can be kept; you decide about them in step 4. If the invitation is still unanswered, the folder is deleted.</p>
+</div></div>
+
+
+<p data-bai-block="128">Which folders are deleted depends on how they were created:</p>
+<ul>
+<li data-bai-block="129"><strong>Folders that the user owns</strong> are deleted, except the shared folders that you keep. These are folders that the user created for themselves before version 26.10, folders created by importing a GitHub or GitLab repository, and folders created through the CLI or API without choosing a project.</li>
+<li data-bai-block="130">Folders created with <strong>Create Folder</strong> in version 26.10 or later belong to a project. They stay in that project, whichever option you choose in step 4.</li>
+</ul>
+<p data-bai-block="131">If you need files from the user&#39;s folders, copy them to another place <strong>before you deactivate the account</strong>. You can open the folders with <a href="#use-as-this-user">Use as this user</a>, which works only while the account is active. If it is already inactive, activate it again first.</p>
+<p data-bai-block="132">Folders that the user owns are deleted even while a session still uses them, also when another user runs that session. The server can refuse to delete a user who still has a deployment. By then, their sessions have been ended and the deletion of these folders has started. Step 1 prevents both.</p>
+<p data-bai-block="133">Only accounts in the <strong>Inactive</strong> list can be deleted. The list also holds accounts in <strong>Before Verification</strong>, so check that you have not selected someone who is waiting for approval.</p>
+<ol>
+<li data-bai-block="134"><a href="./admin_deployments.html#admin-delete-a-deployment">Delete the deployments</a> of the user, also the paused ones. Then <a href="./admin_sessions.html#terminate-any-session">terminate the sessions</a> of the user, and any other session that uses their folders. Go on only when all of them have ended.</li>
+<li data-bai-block="135">Open the <strong>Inactive</strong> list.</li>
+<li data-bai-block="136">For one user, click <strong>Permanently Delete</strong> (trash icon) next to the email address. For several, select them with the checkboxes and click the trash button above the table.</li>
+<li data-bai-block="137">Choose what happens to the users&#39; shared folders and deployments:<ul>
+<li data-bai-block="138"><strong>Delete shared virtual folders as well?</strong> This applies to folders that the user owns and another user has accepted. If you select it, they are deleted too. If not, they are kept and you become their owner. Even then, a folder can be deleted if you delete the users who accepted it at the same time.</li>
+<li data-bai-block="139"><strong>Delete created deployments as well?</strong> After step 1, none are left. If a user still has one, select this. Otherwise that user is not deleted, but their sessions are ended and the folders they own are deleted all the same. The deployments do not move to your account.</li>
+</ul>
+</li>
+<li data-bai-block="140">Type the phrase shown in the dialog and click <strong>Permanently Delete</strong>.</li>
+</ol>
+<p><figure data-bai-block="141" class="doc-figure"><img src="./images/purge_users_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="640" /><figcaption>Figure 34.11</figcaption></figure>
+</p>
+<p data-bai-block="142">If some users fail, a list shows their addresses and the reasons, and the others are deleted.</p>
+<p data-bai-block="143">After the deletion, check the folders that remain in the user&#39;s personal project. They are on the <a href="./admin_storage.html#admin-storage-folders"><strong>Data</strong> page of the admin console</a>, not on the <strong>Data</strong> page of the user console. Delete the ones you no longer need. To keep files, open the folder there, download them, and upload them to a folder that you create yourself. If the <strong>PROJECTS</strong> <a href="./admin_maintenance.html#data-retention">retention policy</a> is turned on, the personal project is deleted later, together with these folders and their files. This includes the shared folders that you became the owner of.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_menu.html">
+        <div class="pagination-nav__sublabel">Previous</div>
+        <div class="pagination-nav__label">&laquo; Admin Features</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_credentials.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Credentials &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-find-and-export-users" data-toc-target="admin_users-find-and-export-users">Find and export users</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-create-a-user" data-toc-target="admin_users-create-a-user">Create a user</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-edit-a-user" data-toc-target="admin_users-edit-a-user">Edit a user</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-user-fields" data-toc-target="admin_users-user-fields">User fields</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_users-user-status" data-toc-target="admin_users-user-status">User status</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-create-several-users-at-once" data-toc-target="admin_users-create-several-users-at-once">Create several users at once</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-create-users-from-a-csv-file" data-toc-target="admin_users-create-users-from-a-csv-file">Create users from a CSV file</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-edit-several-users-at-once" data-toc-target="admin_users-edit-several-users-at-once">Edit several users at once</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-use-as-this-user" data-toc-target="admin_users-use-as-this-user">Use as this user</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-deactivate-or-reactivate-a-user" data-toc-target="admin_users-deactivate-or-reactivate-a-user">Deactivate or reactivate a user</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-unblock-a-login" data-toc-target="admin_users-unblock-a-login">Unblock a login</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_users-permanently-delete-users" data-toc-target="admin_users-permanently-delete-users">Permanently delete users</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ที่เก็บข้อมูล - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.3ad84d4a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_storage.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ที่เก็บข้อมูล" />
+  <meta property="og:description" content="โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_storage.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ที่เก็บข้อมูล" />
+  <meta name="twitter:description" content="โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ที่เก็บข้อมูล","inLanguage":"th","description":"โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด","dateModified":"2026-12-31T04:51:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_storage.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_storage.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_storage.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_storage"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c7580e0)">v26.11.0-alpha.0 (c7580e0)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_storage.html" lang="ko">한국어</option><option value="../en/admin_storage.html" lang="en">English</option><option value="../ja/admin_storage.html" lang="ja">日本語</option><option value="../th/admin_storage.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="admin_storage"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">การดูแลระบบ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">ฟีเจอร์ผู้ดูแลโปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">ฟีเจอร์ผู้ดูแลระบบ</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">การดำเนินงาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ผู้ใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ ผู้ใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">ข้อมูลประจำตัว</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">โครงการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">เซสชัน</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">การปรับใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="หน้าย่อยของ การปรับใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">การจัดการร้านค้าโมเดล</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">ค่าตั้งล่วงหน้าการปรับใช้</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">พารามิเตอร์ Runtime</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">พรีเซต Prometheus</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">โครงสร้างพื้นฐาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">ทรัพยากร</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html" aria-current="page">ที่เก็บข้อมูล</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">การบำรุงรักษา</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">การวินิจฉัยและข้อมูลระบบ</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">ระบบ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">การจัดการ RBAC</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">การสร้างแบรนด์</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">การตั้งค่าระบบ</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">การดูแลระบบ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">โครงสร้างพื้นฐาน</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ที่เก็บข้อมูล</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_storage">
+<p><a id="storages"></a></p>
+<h1 data-bai-block="0" id="admin_storage-ทเกบขอมล">ที่เก็บข้อมูล<a class="hash-link" href="#admin_storage-ทเกบขอมล" aria-label="Direct link to ที่เก็บข้อมูล">#</a></h1>
+<p data-bai-block="1">โฟลเดอร์จัดเก็บแต่ละโฟลเดอร์อยู่บนโฮสต์จัดเก็บแห่งใดแห่งหนึ่ง ในหน้านี้กำหนดได้ว่าใครใช้โฮสต์ได้ ทำอะไรกับโฟลเดอร์บนโฮสต์ได้ และใช้พื้นที่ได้เท่าใด</p>
+<p data-bai-block="2">เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>โครงสร้างพื้นฐาน</strong> &gt; <strong>ทรัพยากร</strong> แล้วเลือกแท็บ <strong>ที่เก็บข้อมูล</strong></p>
+<p><a id="storage-host-detail-drawer"></a></p>
+<h2 data-bai-block="3" id="admin_storage-เปดโฮสตจดเกบ">เปิดโฮสต์จัดเก็บ<a class="hash-link" href="#admin_storage-เปดโฮสตจดเกบ" aria-label="Direct link to เปิดโฮสต์จัดเก็บ">#</a></h2>
+<p data-bai-block="4">ในแท็บ <strong>ที่เก็บข้อมูล</strong> คลิกชื่อโฮสต์ แผง <strong>ข้อมูลโฮสต์จัดเก็บข้อมูล</strong> จะเปิดขึ้น ด้านบนแสดงการใช้งานของโฮสต์ ด้านล่างมีสามแท็บ</p>
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="2430" /><figcaption>รูปที่ 47.1</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="6">
+<th>แท็บ</th>
+<th>ใช้ทำอะไร</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="7">
+<td><strong>สิทธิ์โฟลเดอร์โครงการ</strong></td>
+<td>เลือกโดเมนและโปรเจกต์ที่ใช้โฮสต์สำหรับโฟลเดอร์ของโปรเจกต์ได้</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>สิทธิ์โฟลเดอร์ผู้ใช้</strong></td>
+<td>เลือกสิ่งที่ผู้ใช้ทำกับโฟลเดอร์ของตัวเองบนโฮสต์ได้</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>ความจุ</strong></td>
+<td>จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์หนึ่งราย</td>
+</tr>
+</tbody></table>
+<p><a id="storage-permissions"></a></p>
+<h2 data-bai-block="10" id="admin_storage-ความหมายของสทธ">ความหมายของสิทธิ์<a class="hash-link" href="#admin_storage-ความหมายของสทธ" aria-label="Direct link to ความหมายของสิทธิ์">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="11">
+<th>สิทธิ์</th>
+<th>สิ่งที่ทำได้บนโฮสต์นี้</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="12">
+<td><strong>สร้าง</strong>, <strong>แก้ไข</strong>, <strong>ลบ</strong></td>
+<td>สร้าง เปลี่ยน และลบโฟลเดอร์</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>เมานต์</strong></td>
+<td>เมานต์โฟลเดอร์ในเซสชัน</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>ดาวน์โหลด</strong>, <strong>อัปโหลด</strong></td>
+<td>ดาวน์โหลดและอัปโหลดไฟล์</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>เชิญ</strong></td>
+<td>เชิญผู้อื่นมาใช้โฟลเดอร์ผู้ใช้</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>ตั้งค่าสิทธิ์</strong></td>
+<td>กำหนดสิทธิ์ของผู้ใช้แต่ละคนบนโฟลเดอร์ของโปรเจกต์</td>
+</tr>
+</tbody></table>
+<p data-bai-block="17">หากเปิด <strong>เมานต์</strong> แต่ปิด <strong>ดาวน์โหลด</strong> หรือ <strong>อัปโหลด</strong> ผู้ใช้จะถ่ายโอนไฟล์ผ่านหน้า <strong>ข้อมูล</strong> ในทิศทางที่ปิดไว้ไม่ได้ แต่ยังอ่านและแก้ไขไฟล์ในเซสชันได้ กล่องโต้ตอบจะขอให้ยืนยันการตั้งค่าแบบนี้ก่อน</p>
+<p><a id="project-folder-permission"></a></p>
+<h2 data-bai-block="18" id="admin_storage-กำหนดสทธของโฟลเดอรโปรเจกต">กำหนดสิทธิ์ของโฟลเดอร์โปรเจกต์<a class="hash-link" href="#admin_storage-กำหนดสทธของโฟลเดอรโปรเจกต" aria-label="Direct link to กำหนดสิทธิ์ของโฟลเดอร์โปรเจกต์">#</a></h2>
+<p data-bai-block="19">สิทธิ์ในโฟลเดอร์ของโปรเจกต์มาจากโดเมน โปรเจกต์ และ<a href="./admin_resource_policies.html#keypair-resource-policy">นโยบายทรัพยากรคีย์แพร์</a>ของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a>ของผู้ใช้ หากต้องการยกเลิกสิทธิ์ใด ต้องนำออกจากทุกที่ที่ให้สิทธิ์นั้น คือโดเมน โปรเจกต์ที่ผู้ใช้เป็นสมาชิก และนโยบายทรัพยากรคีย์แพร์ ส่วนสิทธิ์ <strong>สร้าง</strong> ต่างออกไป โดยดูเฉพาะโดเมนและโปรเจกต์ที่จะสร้างโฟลเดอร์ สิทธิ์ของโดเมนและโปรเจกต์มีผลกับโฟลเดอร์ของผู้ใช้เองด้วย</p>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>รูปที่ 47.2</figcaption></figure>
+</p>
+<ol>
+<li data-bai-block="21">เปิดแท็บ <strong>สิทธิ์โฟลเดอร์โครงการ</strong> แท็บนี้แสดงเฉพาะโดเมนปัจจุบันและโปรเจกต์ในโดเมนนั้น หากต้องการเปลี่ยนโดเมนอื่น ให้เข้าสู่ระบบด้วยบัญชีผู้ดูแลระบบสูงสุดของโดเมนนั้น</li>
+<li data-bai-block="22">คลิก <strong>แก้ไขสิทธิ์</strong> ข้างโดเมนหรือโปรเจกต์</li>
+<li data-bai-block="23">เลือกสิทธิ์</li>
+<li data-bai-block="24">คลิก <strong>อัปเดต</strong></li>
+</ol>
+<p data-bai-block="25">ในตาราง <strong>โปรเจกต์</strong> เครื่องหมายจะบอกที่มาของสิทธิ์: <strong>กำหนดในโครงการ</strong> หรือ <strong>รับสืบทอดจากโดเมน</strong> หากทั้งสองที่ให้สิทธิ์เดียวกัน จะแสดงเฉพาะ <strong>กำหนดในโครงการ</strong> ตารางนี้แสดงโปรเจกต์ส่วนตัวของผู้ใช้แต่ละคนด้วย โดยใช้ชื่อผู้ใช้เป็นชื่อโปรเจกต์</p>
+<p data-bai-block="26">หากต้องการให้หลายโปรเจกต์มีสิทธิ์เหมือนกัน ให้เลือกโปรเจกต์เหล่านั้นแล้วคลิก <strong>แก้ไขสิทธิ์</strong> เลือกได้เฉพาะโปรเจกต์ที่อยู่ในหน้าเดียวกันของรายการ</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="28">เมื่อเลือกหลายโปรเจกต์ กล่องโต้ตอบจะเริ่มต้นโดยเลือกสิทธิ์ไว้ทั้งหมด เมื่อบันทึก สิทธิ์ใหม่จะแทนที่สิทธิ์เดิมของทุกโปรเจกต์ที่เลือก</p>
+</div></div>
+
+
+<p><a id="user-folder-permission"></a></p>
+<h2 data-bai-block="29" id="admin_storage-กำหนดสทธของโฟลเดอรผใช">กำหนดสิทธิ์ของโฟลเดอร์ผู้ใช้<a class="hash-link" href="#admin_storage-กำหนดสทธของโฟลเดอรผใช" aria-label="Direct link to กำหนดสิทธิ์ของโฟลเดอร์ผู้ใช้">#</a></h2>
+<p data-bai-block="30">สำหรับโฟลเดอร์ของตัวเอง ผู้ใช้มีสิทธิ์ทุกข้อที่ได้จากที่ใดที่หนึ่งต่อไปนี้</p>
+<ul>
+<li data-bai-block="31"><a href="./admin_resource_policies.html#keypair-resource-policy">นโยบายทรัพยากรคีย์แพร์</a>ของ <a href="./admin_users.html#create-and-update-users">access key หลัก</a></li>
+<li data-bai-block="32">โดเมนของผู้ใช้</li>
+<li data-bai-block="33">โปรเจกต์ที่ผู้ใช้เป็นสมาชิก</li>
+</ul>
+<p data-bai-block="34">แท็บนี้ใช้เปลี่ยนนโยบายทรัพยากรคีย์แพร์ หากต้องการยกเลิกสิทธิ์ใด ให้นำออกจากทุกที่ที่ให้สิทธิ์นั้น ส่วนสิทธิ์ของโดเมนและโปรเจกต์เปลี่ยนได้ในแท็บ <strong>สิทธิ์โฟลเดอร์โครงการ</strong> ซึ่งมีผลกับโฟลเดอร์ของโปรเจกต์ด้วย</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>รูปที่ 47.3</figcaption></figure>
+</p>
+<ol>
+<li data-bai-block="36">เปิดแท็บ <strong>สิทธิ์โฟลเดอร์ผู้ใช้</strong></li>
+<li data-bai-block="37">หากต้องการหานโยบายของคนใดคนหนึ่ง ให้เพิ่มตัวกรอง <strong>ผู้ใช้</strong> ตัวกรองนี้มีเฉพาะผู้ใช้ในโดเมนปัจจุบันให้เลือก จากนั้น <strong>Keypair ที่กำหนด</strong> จะแสดงว่าคีย์แพร์ใดของคนนั้นใช้แต่ละนโยบาย โดยแสดง access key หลักก่อน</li>
+<li data-bai-block="38">คลิก <strong>แก้ไขสิทธิ์</strong> ข้างนโยบาย</li>
+<li data-bai-block="39">เลือกสิทธิ์</li>
+<li data-bai-block="40">คลิก <strong>อัปเดต</strong></li>
+</ol>
+<p data-bai-block="41">การเปลี่ยนแปลงมีผลกับทุกคนที่ใช้นโยบายนั้น รวมถึงในโฟลเดอร์ของโปรเจกต์ด้วย หากต้องการเปลี่ยนเฉพาะคนเดียว ให้<a href="./admin_resource_policies.html#create-a-resource-policy">สร้างอีกนโยบาย</a>แล้วกำหนดให้ access key หลักของคนนั้น</p>
+<p><a id="quota-settings"></a></p>
+<h2 data-bai-block="42" id="admin_storage-จำกดพนทของผใชหรอโปรเจกต">จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์<a class="hash-link" href="#admin_storage-จำกดพนทของผใชหรอโปรเจกต" aria-label="Direct link to จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์">#</a></h2>
+<p data-bai-block="43">โควตาใช้ได้เฉพาะกับที่เก็บข้อมูลที่รองรับ เช่น XFS, CephFS, NetApp หรือ VAST สำหรับโฮสต์อื่น แท็บ <strong>ความจุ</strong> จะแจ้งว่าไม่รองรับโควตา ส่วน WEKA เปลี่ยนโควตาที่มีอยู่ได้ แต่หากยังไม่มีโควตา จะกำหนดใหม่ไม่ได้ สำหรับ Hammerspace การคลิก <strong>แก้ไข</strong> หรือ <strong>ยกเลิกการตั้งค่า</strong> จะไม่เปลี่ยนแปลงอะไร แม้ระบบจะแสดงข้อความว่าสำเร็จ</p>
+<p data-bai-block="44">เมื่อสร้างโฟลเดอร์แรกของโปรเจกต์บนโฮสต์ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของ<a href="./admin_resource_policies.html#project-resource-policy">นโยบายโปรเจกต์</a>จะเป็นขีดจำกัดบนโฮสต์นั้น ขีดจำกัดนี้นับทุกโฟลเดอร์รวมกัน โปรเจกต์ส่วนตัวของผู้ใช้และโฟลเดอร์ที่สร้างในโปรเจกต์นั้นในหน้า <strong>ข้อมูล</strong> ก็เป็นเช่นเดียวกัน ส่วนโฟลเดอร์ที่สร้างจากการนำเข้าที่เก็บโค้ดจาก GitHub หรือ GitLab และโฟลเดอร์ที่สร้างผ่าน API โดยไม่ระบุโปรเจกต์ แม้จะแสดงอยู่ใน <strong>โปรเจกต์ของฉัน</strong> ด้วย แต่จะใช้ขีดจำกัดจาก<a href="./admin_resource_policies.html#user-resource-policy">นโยบายผู้ใช้</a> หากสร้างโฟลเดอร์แรกด้วยการโคลนจากโฟลเดอร์อื่น นโยบายจะไม่กำหนดขีดจำกัดให้ หากเปลี่ยนนโยบายภายหลัง ขีดจำกัดก็จะไม่เปลี่ยนตาม หากต้องการกำหนดหรือเปลี่ยนขีดจำกัด ให้กำหนดโควตาที่นี่ ที่เก็บข้อมูลที่ไม่รองรับโควตาจะไม่มีขีดจำกัด</p>
+<p><a id="set-user-quota"></a>
+<a id="set-project-quota"></a></p>
+<h3 data-bai-block="45" id="admin_storage-กำหนดโควตา">กำหนดโควตา<a class="hash-link" href="#admin_storage-กำหนดโควตา" aria-label="Direct link to กำหนดโควตา">#</a></h3>
+<ol>
+<li data-bai-block="46">เปิดแท็บ <strong>ความจุ</strong></li>
+<li data-bai-block="47">เลือก <strong>สำหรับโครงการ</strong> ซึ่งใช้กับโฟลเดอร์ที่ผู้ใช้สร้างใน <strong>โปรเจกต์ของฉัน</strong> ในหน้า <strong>ข้อมูล</strong> ด้วย ส่วน <strong>สำหรับผู้ใช้</strong> ใช้กับโฟลเดอร์ที่สร้างจากการนำเข้าที่เก็บโค้ดจาก GitHub หรือ GitLab โฟลเดอร์ที่สร้างผ่าน API ด้วยการโคลนหรือโดยไม่ระบุโปรเจกต์ และโฟลเดอร์ส่วนตัวของผู้ใช้ที่สร้างไว้ก่อนเซิร์ฟเวอร์เวอร์ชัน 26.10</li>
+<li data-bai-block="48">เลือกโปรเจกต์หรือผู้ใช้ โปรเจกต์ส่วนตัวของผู้ใช้มีชื่อเดียวกับชื่อผู้ใช้ รายชื่อผู้ใช้มีเฉพาะผู้ใช้ในโดเมนปัจจุบัน</li>
+<li data-bai-block="49">คลิก <strong>แก้ไข</strong> ข้างรหัสขอบเขตโควตา กล่องโต้ตอบ <strong>การตั้งค่าโควตา</strong> จะเปิดขึ้น</li>
+<li data-bai-block="50">ป้อน <strong>ขีดจำกัดแบบเข้มงวด</strong> หน่วยเป็น GB (10⁹ ไบต์) เมื่อถึงขีดจำกัด จะเขียนข้อมูลเพิ่มไม่ได้ ไฟล์ที่มีอยู่แล้วจะยังอยู่ แม้จะกำหนดค่าน้อยกว่าที่ใช้อยู่</li>
+<li data-bai-block="51">คลิก <strong>OK</strong></li>
+</ol>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1792" height="538" /><figcaption>รูปที่ 47.4</figcaption></figure>
+</p>
+<p><a id="unset-quota"></a></p>
+<h3 data-bai-block="53" id="admin_storage-ยกเลกโควตา">ยกเลิกโควตา<a class="hash-link" href="#admin_storage-ยกเลกโควตา" aria-label="Direct link to ยกเลิกโควตา">#</a></h3>
+<ol>
+<li data-bai-block="54">ในแท็บ <strong>ความจุ</strong> เลือกผู้ใช้หรือโปรเจกต์</li>
+<li data-bai-block="55">คลิก <strong>ยกเลิกการตั้งค่า</strong> ข้างรหัสขอบเขตโควตาแล้วยืนยัน</li>
+</ol>
+<p data-bai-block="56">จากนั้นผู้ใช้หรือโปรเจกต์จะไม่มีขีดจำกัดบนโฮสต์นี้ ระบบจะไม่กลับไปใช้ <strong>ขนาดโฟลเดอร์สูงสุด</strong> ของนโยบาย หากยังต้องการขีดจำกัด ให้คลิก <strong>แก้ไข</strong> เพื่อเปลี่ยนค่า ไม่ใช่ <strong>ยกเลิกการตั้งค่า</strong> ส่วนบน WEKA หลังจากคลิก <strong>ยกเลิกการตั้งค่า</strong> แล้ว จะกำหนดโควตาอีกไม่ได้ ที่เก็บข้อมูลบางชนิด เช่น XFS และ NetApp ยกเลิกโควตาไม่ได้ และเมื่อคลิก <strong>ยกเลิกการตั้งค่า</strong> จะแสดงข้อผิดพลาด ในกรณีนี้ให้กำหนด <strong>ขีดจำกัดแบบเข้มงวด</strong> ให้สูงขึ้นแทน</p>
+<p><a id="admin-storage-folders"></a></p>
+<h2 data-bai-block="57" id="admin_storage-จดการโฟลเดอรของผใชและโปรเจกตทงหมด">จัดการโฟลเดอร์ของผู้ใช้และโปรเจกต์ทั้งหมด<a class="hash-link" href="#admin_storage-จดการโฟลเดอรของผใชและโปรเจกตทงหมด" aria-label="Direct link to จัดการโฟลเดอร์ของผู้ใช้และโปรเจกต์ทั้งหมด">#</a></h2>
+<p data-bai-block="58"><strong>ข้อมูล</strong> ในกลุ่ม <strong>การดำเนินงาน</strong> ของคอนโซลผู้ดูแลระบบแสดงโฟลเดอร์จัดเก็บทั้งหมดของคลัสเตอร์ ส่วนหน้า <strong>ข้อมูล</strong> ของคอนโซลผู้ใช้แสดงเฉพาะโฟลเดอร์ที่คุณใช้ได้เอง</p>
+<ul>
+<li data-bai-block="59">หากต้องการหาโฟลเดอร์ ให้เลือกโหมดการใช้งาน เช่น <strong>ทั่วไป</strong> หรือ <strong>โมเดล</strong> หรือเพิ่มตัวกรอง เช่น <strong>ชื่อ</strong> <strong>ตำแหน่ง</strong> หรือ <strong>สถานะ</strong></li>
+<li data-bai-block="60">หากต้องการลบโฟลเดอร์ ให้ย้ายไปที่ถังขยะก่อน จากนั้น <strong>กู้คืน</strong> และ <strong>ลบ</strong> จะอยู่ในแท็บ <strong>ขยะ</strong> โฟลเดอร์ที่ลบจากแท็บนั้นกู้คืนไม่ได้ ดูขั้นตอนได้ที่<a href="./vfolder.html#vfolders">หน้าข้อมูล</a></li>
+<li data-bai-block="61"><strong>สร้างโฟลเดอร์</strong> ในหน้านี้จะสร้างโฟลเดอร์ของโปรเจกต์เสมอ จึงต้องเลือกโปรเจกต์ในกล่องโต้ตอบ</li>
+<li data-bai-block="62">ปรับใช้โมเดลจากรายการนี้ไม่ได้ หากต้องการปรับใช้ ให้ใช้หน้า <strong>ข้อมูล</strong> ของโปรเจกต์ที่เป็นเจ้าของโฟลเดอร์</li>
+</ul>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_storage/admin_storage.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resources.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; ทรัพยากร</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_maintenance.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">การบำรุงรักษา &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B9%80%E0%B8%9B%E0%B8%94%E0%B9%82%E0%B8%AE%E0%B8%AA%E0%B8%95%E0%B8%88%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%9A" data-toc-target="admin_storage-เปดโฮสตจดเกบ">เปิดโฮสต์จัดเก็บ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AB%E0%B8%A1%E0%B8%B2%E0%B8%A2%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%AA%E0%B8%97%E0%B8%98" data-toc-target="admin_storage-ความหมายของสทธ">ความหมายของสิทธิ์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%AA%E0%B8%97%E0%B8%98%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%80%E0%B8%88%E0%B8%81%E0%B8%95" data-toc-target="admin_storage-กำหนดสทธของโฟลเดอรโปรเจกต">กำหนดสิทธิ์ของโฟลเดอร์โปรเจกต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%AA%E0%B8%97%E0%B8%98%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%9C%E0%B9%83%E0%B8%8A" data-toc-target="admin_storage-กำหนดสทธของโฟลเดอรผใช">กำหนดสิทธิ์ของโฟลเดอร์ผู้ใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B8%88%E0%B8%B3%E0%B8%81%E0%B8%94%E0%B8%9E%E0%B8%99%E0%B8%97%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9C%E0%B9%83%E0%B8%8A%E0%B8%AB%E0%B8%A3%E0%B8%AD%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%80%E0%B8%88%E0%B8%81%E0%B8%95" data-toc-target="admin_storage-จำกดพนทของผใชหรอโปรเจกต">จำกัดพื้นที่ของผู้ใช้หรือโปรเจกต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_storage-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%82%E0%B8%84%E0%B8%A7%E0%B8%95%E0%B8%B2" data-toc-target="admin_storage-กำหนดโควตา">กำหนดโควตา</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_storage-%E0%B8%A2%E0%B8%81%E0%B9%80%E0%B8%A5%E0%B8%81%E0%B9%82%E0%B8%84%E0%B8%A7%E0%B8%95%E0%B8%B2" data-toc-target="admin_storage-ยกเลกโควตา">ยกเลิกโควตา</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-%E0%B8%88%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%82%E0%B8%9F%E0%B8%A5%E0%B9%80%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9C%E0%B9%83%E0%B8%8A%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%80%E0%B8%88%E0%B8%81%E0%B8%95%E0%B8%97%E0%B8%87%E0%B8%AB%E0%B8%A1%E0%B8%94" data-toc-target="admin_storage-จดการโฟลเดอรของผใชและโปรเจกตทงหมด">จัดการโฟลเดอร์ของผู้ใช้และโปรเจกต์ทั้งหมด</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_storage/admin_storage.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

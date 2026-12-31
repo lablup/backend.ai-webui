@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ตัวจัดกำหนดการ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.3ad84d4a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_scheduler.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ตัวจัดกำหนดการ" />
+  <meta property="og:description" content="ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_scheduler.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ตัวจัดกำหนดการ" />
+  <meta name="twitter:description" content="ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ตัวจัดกำหนดการ","inLanguage":"th","description":"ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร…","dateModified":"2026-12-31T04:51:59.000Z","url":"https://webui.docs.backend.ai/next/th/admin_scheduler.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_scheduler.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_scheduler.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_scheduler.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_scheduler.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_scheduler.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_scheduler.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_scheduler"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (c7580e0)">v26.11.0-alpha.0 (c7580e0)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_scheduler.html" lang="ko">한국어</option><option value="../en/admin_scheduler.html" lang="en">English</option><option value="../ja/admin_scheduler.html" lang="ja">日本語</option><option value="../th/admin_scheduler.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="admin_scheduler"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">การดูแลระบบ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">ฟีเจอร์ผู้ดูแลโปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">ฟีเจอร์ผู้ดูแลระบบ</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">การดำเนินงาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ผู้ใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ ผู้ใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">ข้อมูลประจำตัว</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">โครงการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">เซสชัน</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">การปรับใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="หน้าย่อยของ การปรับใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">การจัดการร้านค้าโมเดล</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">ค่าตั้งล่วงหน้าการปรับใช้</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">พารามิเตอร์ Runtime</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">พรีเซต Prometheus</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html" aria-current="page">ตัวจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">โครงสร้างพื้นฐาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">ทรัพยากร</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">ที่เก็บข้อมูล</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">การบำรุงรักษา</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">การวินิจฉัยและข้อมูลระบบ</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">ระบบ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">การจัดการ RBAC</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">การสร้างแบรนด์</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">การตั้งค่าระบบ</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">การดูแลระบบ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">การดำเนินงาน</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ตัวจัดกำหนดการ</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_scheduler">
+<p><a id="fair-share-scheduler"></a></p>
+<h1 data-bai-block="0" id="admin_scheduler-ตวจดกำหนดการ">ตัวจัดกำหนดการ<a class="hash-link" href="#admin_scheduler-ตวจดกำหนดการ" aria-label="Direct link to ตัวจัดกำหนดการ">#</a></h1>
+<p data-bai-block="1">ในหน้านี้กำหนดได้ว่าตัวจัดกำหนดการที่ใช้การจัดสรรแบบเป็นธรรม (Fair Share) จะแบ่งกลุ่มทรัพยากรระหว่างโดเมน โปรเจกต์ และผู้ใช้อย่างไร เซสชันของฝ่ายที่ใช้น้อยกว่าในช่วงที่ผ่านมาจะเริ่มก่อน โดยเทียบโดเมนก่อน ตามด้วยโปรเจกต์ แล้วจึงเทียบผู้ใช้</p>
+<p data-bai-block="2">เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ เปิด <strong>การดำเนินงาน</strong> &gt; <strong>ตัวจัดกำหนดการ</strong> การเปลี่ยนแปลงอาจใช้เวลาประมาณ 5 นาทีจึงจะแสดงผล</p>
+<p data-bai-block="3">หน้านี้เปิดและแก้ไขกลุ่มทรัพยากรได้ทุกกลุ่ม แต่การตั้งค่าจะมีผลเฉพาะกลุ่มที่ตั้ง <strong>ตัวจัดกำหนดการ</strong> เป็น <code>Fair Share</code> ซึ่งเลือกได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a></p>
+<p data-bai-block="4">หน้านี้มีสี่ขั้น: <strong>กลุ่มทรัพยากร</strong> <strong>โดเมน</strong> <strong>โปรเจกต์</strong> และ <strong>ผู้ใช้</strong> คลิกชื่อเพื่อลงไปอีกหนึ่งขั้น คลิกขั้นก่อนหน้าที่ด้านบนเพื่อย้อนกลับ</p>
+<p><a id="how-priority-is-decided"></a></p>
+<h2 data-bai-block="5" id="admin_scheduler-การกำหนดลำดบความสำคญ">การกำหนดลำดับความสำคัญ<a class="hash-link" href="#admin_scheduler-การกำหนดลำดบความสำคญ" aria-label="Direct link to การกำหนดลำดับความสำคัญ">#</a></h2>
+<ul>
+<li data-bai-block="6">ทุกโดเมน ทุกโปรเจกต์ และผู้ใช้ทุกคนในโปรเจกต์มี <strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong> ตั้งแต่ 0.0 ถึง 1.0 ค่าที่สูงกว่าจะได้เริ่มก่อน</li>
+<li data-bai-block="7">ค่านี้จะลดลงเมื่อใช้งานมากขึ้น การใช้งานที่ผ่านไปนานจะมีผลน้อยลงเรื่อย ๆ และจะไม่นับอีกเมื่อพ้นเวลาที่กำหนด</li>
+<li data-bai-block="8">น้ำหนักที่สูงขึ้นจะเพิ่มลำดับความสำคัญ เมื่อน้ำหนักเป็น 2.0 การใช้งานจะนับเพียงครึ่งหนึ่งของเมื่อน้ำหนักเป็น 1.0</li>
+<li data-bai-block="9">เซสชันที่รออยู่จะเรียงตามตัวคูณของโดเมนก่อน หากเท่ากัน จะดูตัวคูณของโปรเจกต์ แล้วจึงดูตัวคูณของผู้ใช้ น้ำหนักที่สูงขึ้นของโปรเจกต์จึงช่วยผู้ใช้ทุกคนในโปรเจกต์นั้นเมื่อเทียบกับโปรเจกต์อื่นในโดเมน</li>
+<li data-bai-block="10">น้ำหนักที่กำหนดให้ผู้ใช้มีผลเฉพาะในโปรเจกต์ที่กำหนดไว้</li>
+<li data-bai-block="11">ระบบคำนวณแต่ละกลุ่มทรัพยากรแยกกัน การใช้งานในกลุ่มหนึ่งไม่เปลี่ยนลำดับความสำคัญในอีกกลุ่ม</li>
+</ul>
+<p><a id="set-up-a-resource-group"></a></p>
+<h2 data-bai-block="12" id="admin_scheduler-ตงคากลมทรพยากร">ตั้งค่ากลุ่มทรัพยากร<a class="hash-link" href="#admin_scheduler-ตงคากลมทรพยากร" aria-label="Direct link to ตั้งค่ากลุ่มทรัพยากร">#</a></h2>
+<ol>
+<li data-bai-block="13">ในขั้น <strong>กลุ่มทรัพยากร</strong> คลิก <strong>การตั้งค่า</strong> ข้างกลุ่มทรัพยากร</li>
+<li data-bai-block="14">กำหนดค่าด้านล่าง</li>
+<li data-bai-block="15">คลิก <strong>OK</strong></li>
+</ol>
+<p><figure data-bai-block="16" class="doc-figure"><img src="./images/fair_share_resource_group_setting_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1596" /><figcaption>รูปที่ 44.1</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="17">
+<th>การตั้งค่า</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="18">
+<td><strong>ครึ่งชีวิต</strong></td>
+<td>เมื่อผ่านไปครบจำนวนวันนี้ การใช้งานจะนับเพียงครึ่งเดียว หากตั้งเป็น 7 วัน การใช้งานเมื่อ 7 วันก่อนนับ 50% และเมื่อ 14 วันก่อนนับ 25% ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของ <strong>หน่วยการลดทอน</strong> ซึ่งคือจำนวนวันที่รวมการใช้งานเป็นค่าเดียว ตารางกลุ่มทรัพยากรแสดง <strong>หน่วยการลดทอน</strong> แต่เปลี่ยนหน่วยนี้ใน WebUI ไม่ได้</td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>ช่วงเวลาย้อนหลัง</strong></td>
+<td>ระบบจะไม่นับการใช้งานที่เก่ากว่าจำนวนวันนี้ ต้องเป็น 1 ขึ้นไป ให้ใช้จำนวนเท่าของ <strong>ครึ่งชีวิต</strong></td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>น้ำหนักเริ่มต้น</strong></td>
+<td>น้ำหนักของโดเมน โปรเจกต์ และผู้ใช้ที่ไม่ได้กำหนดน้ำหนักของตัวเอง ป้อนค่าที่มากกว่า 0 ทีละ 0.1</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>น้ำหนักทรัพยากร</strong></td>
+<td>ทรัพยากรแต่ละชนิดมีผลมากเพียงใด เช่น GPU เทียบกับคอร์ CPU ยิ่งค่าสูง การใช้ทรัพยากรนั้นยิ่งลดลำดับความสำคัญลงมาก ตั้งแต่ 0 ขึ้นไป ทีละ 0.1 แสดงเฉพาะเมื่อกลุ่มทรัพยากรมีทรัพยากรอยู่</td>
+</tr>
+</tbody></table>
+<p><a id="fair-share-project"></a>
+<a id="editing-fair-share-weights"></a></p>
+<h2 data-bai-block="22" id="admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช">กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้<a class="hash-link" href="#admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช" aria-label="Direct link to กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้">#</a></h2>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/fair_share_domain_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2904" height="546" /><figcaption>รูปที่ 44.2</figcaption></figure>
+</p>
+<p data-bai-block="24">ช่อง <strong>น้ำหนัก</strong> แสดงน้ำหนักที่ใช้อยู่เสมอ แม้จะเป็นค่าเริ่มต้น หากคลิก <strong>OK</strong> โดยไม่ล้างช่อง ระบบจะบันทึกตัวเลขนั้นเป็นน้ำหนักของรายการเอง แถวนั้นจะไม่เปลี่ยนตาม <strong>น้ำหนักเริ่มต้น</strong> อีก</p>
+<ol>
+<li data-bai-block="25">ไปที่ขั้นของโดเมน โปรเจกต์ หรือผู้ใช้</li>
+<li data-bai-block="26">คลิก <strong>การตั้งค่า</strong> ข้างชื่อ ในขั้น <strong>ผู้ใช้</strong> ปุ่มนี้อยู่ข้างอีเมล</li>
+<li data-bai-block="27">ป้อน <strong>น้ำหนัก</strong> ที่มากกว่า 0 ทีละ 0.1 หากต้องการใช้ <strong>น้ำหนักเริ่มต้น</strong> ของกลุ่มทรัพยากร ให้ล้างช่องนี้</li>
+<li data-bai-block="28">คลิก <strong>OK</strong></li>
+</ol>
+<p data-bai-block="29">หากต้องการกำหนดน้ำหนักเดียวกันให้หลายแถว ให้เลือกแถวเหล่านั้นแล้วคลิก <strong>แก้ไขเป็นชุด</strong> หากต้องการให้กลับไปใช้ค่าเริ่มต้น ให้คลิก <strong>ล้าง</strong> ในกล่องโต้ตอบ แล้วคลิก <strong>OK</strong> หากไม่ได้เปลี่ยนอะไร ให้คลิก <strong>ยกเลิก</strong> เพราะ <strong>OK</strong> จะบันทึกน้ำหนักที่ใช้อยู่ให้แต่ละแถว</p>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/fair_share_weight_bulk_edit_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="988" /><figcaption>รูปที่ 44.3</figcaption></figure>
+</p>
+<p><a id="fair-share-resource-group-warnings"></a></p>
+<h2 data-bai-block="31" id="admin_scheduler-ตรวจดคำเตอน">ตรวจดูคำเตือน<a class="hash-link" href="#admin_scheduler-ตรวจดคำเตอน" aria-label="Direct link to ตรวจดูคำเตือน">#</a></h2>
+<p data-bai-block="32">น้ำหนักจะไม่มีผลขณะที่กลุ่มทรัพยากรใช้ตัวจัดกำหนดการอื่นหรือใช้กลุ่มทรัพยากรนั้นไม่ได้ หน้านี้จะแสดงคำเตือน และกล่องโต้ตอบสำหรับกำหนดน้ำหนักทีละรายการจะแสดงซ้ำ</p>
+<ul>
+<li data-bai-block="33"><strong>Fair Share Scheduler ยังไม่ได้เปิดใช้งานสำหรับกลุ่มทรัพยากรที่เลือก</strong>: กลุ่มนี้ใช้ตัวจัดกำหนดการแบบอื่น เปลี่ยนได้ใน<a href="./admin_resources.html#scheduling-methods">การตั้งค่ากลุ่มทรัพยากร</a> ขั้น <strong>กลุ่มทรัพยากร</strong> จะไม่แสดงข้อความนี้</li>
+<li data-bai-block="34">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โดเมน</strong>: โดเมนนี้ใช้กลุ่มทรัพยากรไม่ได้ หากโปรเจกต์ในโดเมนได้รับอนุญาตให้ใช้ จะปล่อยไว้ตามเดิมก็ได้</li>
+<li data-bai-block="35">ไอคอนคำเตือนข้างชื่อในขั้น <strong>โปรเจกต์</strong>: โปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้ ให้เพิ่มกลุ่มใน <strong>กลุ่มทรัพยากรที่ได้รับอนุญาต</strong> ของ<a href="./admin_projects.html#manage-projects">โปรเจกต์</a> หากมีข้อความนี้เฉพาะในกล่องโต้ตอบแต่ไม่มีไอคอน แสดงว่าโดเมนอนุญาตกลุ่มนี้อยู่แล้ว จึงไม่ต้องเปลี่ยนอะไร</li>
+<li data-bai-block="36">ข้อความในขั้น <strong>ผู้ใช้</strong>: ผู้ใช้ของโปรเจกต์นี้ใช้กลุ่มทรัพยากรไม่ได้ แก้ไขด้วยวิธีเดียวกับโปรเจกต์</li>
+</ul>
+<p><a id="fair-share-user"></a></p>
+<h2 data-bai-block="37" id="admin_scheduler-อานตาราง">อ่านตาราง<a class="hash-link" href="#admin_scheduler-อานตาราง" aria-label="Direct link to อ่านตาราง">#</a></h2>
+<p data-bai-block="38">ขั้น <strong>กลุ่มทรัพยากร</strong> แสดงการตั้งค่าข้างต้นและ <strong>การจัดสรร</strong> คือทรัพยากรที่ใช้อยู่และทรัพยากรทั้งหมด ขั้นอื่นแสดงคอลัมน์ต่อไปนี้</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>คอลัมน์</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td><strong>น้ำหนัก</strong></td>
+<td>น้ำหนักที่ใช้อยู่ <strong>ค่าเริ่มต้น</strong> หมายถึง <strong>น้ำหนักเริ่มต้น</strong> ของกลุ่มทรัพยากร</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>ตัวคูณการแบ่งสัดส่วนอย่างเป็นธรรม</strong></td>
+<td>ลำดับความสำคัญที่คำนวณได้ของโดเมน โปรเจกต์ หรือผู้ใช้ในแถวนั้น ค่าสูงกว่าเริ่มก่อน</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>การจัดสรรทรัพยากร</strong></td>
+<td>การใช้งานเฉลี่ยต่อวันใน <strong>ช่วงเวลาย้อนหลัง</strong> การใช้งานที่เก่ากว่าจะนับน้อยลงตามที่ตั้งใน <strong>ครึ่งชีวิต</strong> ค่านี้จึงต่างจากกราฟใน <strong>ประวัติการใช้งาน</strong></td>
+</tr>
+</tbody></table>
+<p><a id="viewing-usage-history"></a></p>
+<h2 data-bai-block="43" id="admin_scheduler-ดประวตการใชงาน">ดูประวัติการใช้งาน<a class="hash-link" href="#admin_scheduler-ดประวตการใชงาน" aria-label="Direct link to ดูประวัติการใช้งาน">#</a></h2>
+<ol>
+<li data-bai-block="44">ในขั้น <strong>โดเมน</strong> <strong>โปรเจกต์</strong> หรือ <strong>ผู้ใช้</strong> เลือกหนึ่งแถวขึ้นไป</li>
+<li data-bai-block="45">คลิก <strong>ดูการใช้งาน</strong> กล่องโต้ตอบ <strong>ประวัติการใช้งาน</strong> จะเปิดขึ้นพร้อมกราฟการใช้งานเฉลี่ยต่อวันใน 7 วันที่ผ่านมา</li>
+<li data-bai-block="46">หากต้องการดูช่วงเวลาอื่น ให้เลือกช่วงเวลา เช่น <strong>30 วันที่ผ่านมา</strong></li>
+</ol>
+<p><figure data-bai-block="47" class="doc-figure"><img src="./images/fair_share_usage_bucket_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="1268" /><figcaption>รูปที่ 44.4</figcaption></figure>
+</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_scheduler/admin_scheduler.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_environments.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; สภาพแวดล้อม</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_resource_policies.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">นโยบายทรัพยากร &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%A5%E0%B8%B3%E0%B8%94%E0%B8%9A%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B3%E0%B8%84%E0%B8%8D" data-toc-target="admin_scheduler-การกำหนดลำดบความสำคญ">การกำหนดลำดับความสำคัญ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%81%E0%B8%A5%E0%B8%A1%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3" data-toc-target="admin_scheduler-ตงคากลมทรพยากร">ตั้งค่ากลุ่มทรัพยากร</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%99%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%81%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%94%E0%B9%80%E0%B8%A1%E0%B8%99-%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%80%E0%B8%88%E0%B8%81%E0%B8%95-%E0%B8%AB%E0%B8%A3%E0%B8%AD%E0%B8%9C%E0%B9%83%E0%B8%8A" data-toc-target="admin_scheduler-กำหนดนำหนกของโดเมน-โปรเจกต-หรอผใช">กำหนดน้ำหนักของโดเมน โปรเจกต์ หรือผู้ใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%94%E0%B8%84%E0%B8%B3%E0%B9%80%E0%B8%95%E0%B8%AD%E0%B8%99" data-toc-target="admin_scheduler-ตรวจดคำเตอน">ตรวจดูคำเตือน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%AD%E0%B8%B2%E0%B8%99%E0%B8%95%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%87" data-toc-target="admin_scheduler-อานตาราง">อ่านตาราง</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_scheduler-%E0%B8%94%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%83%E0%B8%8A%E0%B8%87%E0%B8%B2%E0%B8%99" data-toc-target="admin_scheduler-ดประวตการใชงาน">ดูประวัติการใช้งาน</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_scheduler/admin_scheduler.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

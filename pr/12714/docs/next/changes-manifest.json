@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-31T07:11:14.234Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 2,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_resource_policies",
+          "title": "Resource Policies",
+          "status": "modified",
+          "url": "next/en/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "7f9befd866c1"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "Users",
+          "status": "modified",
+          "url": "next/en/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "85e83a76c34d",
+            "f3237e0a0ff4"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 2,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_resource_policies",
+          "title": "リソースポリシー",
+          "status": "modified",
+          "url": "next/ja/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "e7ca0afd5983"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ユーザー管理",
+          "status": "modified",
+          "url": "next/ja/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "60e87b00c1c3",
+            "1a0243544468"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 2,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_resource_policies",
+          "title": "자원 정책",
+          "status": "modified",
+          "url": "next/ko/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "0c6d5be78732"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "사용자",
+          "status": "modified",
+          "url": "next/ko/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "89e64462940c",
+            "94e0c1779fd7"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 2,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_resource_policies",
+          "title": "นโยบายทรัพยากร",
+          "status": "modified",
+          "url": "next/th/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "2f39921837ae"
+          ]
+        },
+        {
+          "slug": "admin_users",
+          "title": "ผู้ใช้",
+          "status": "modified",
+          "url": "next/th/admin_users.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_users/admin_users.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 1,
+            "total": 2
+          },
+          "fingerprints": [
+            "cd0763d1f219",
+            "e6903ac14e8f"
+          ]
+        }
+      ]
+    }
+  }
+}
