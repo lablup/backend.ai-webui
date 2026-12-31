@@ -35,8 +35,7 @@ vi.mock('../../hooks/backendai', () => ({
 vi.mock('../../hooks/useValidateSessionName', () => ({
   useValidateSessionName: () => [],
 }));
-vi.mock('backend.ai-ui', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('backend.ai-ui')>()),
+vi.mock('../../hooks/reactQueryAlias', () => ({
   useTanMutation: () => ({ isPending: false, mutate: vi.fn() }),
 }));
 

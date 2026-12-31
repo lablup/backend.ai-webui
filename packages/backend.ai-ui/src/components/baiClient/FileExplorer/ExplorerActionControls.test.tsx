@@ -123,14 +123,14 @@ describe.each(dialogs)(
       expect(onRequestClose).not.toHaveBeenCalled();
     });
 
-    // BAIModal blocks closing under `confirmLoading`, which only Create File sets.
+    // CreateFileModal blocks closing while it saves; its role is `alertdialog` then.
     it.runIf(dialog === 'Create File')(
       'cannot be cancelled while saving',
       async () => {
         const { user } = await openAndSubmit();
         await user.click(screen.getByRole('button', { name: 'Cancel' }));
         await user.keyboard('{Escape}');
-        expect(openDialog()).not.toBeNull();
+        expect(screen.getByRole('alertdialog')).toBeInTheDocument();
         expect(screen.getByRole('textbox')).toHaveValue(text);
       },
     );

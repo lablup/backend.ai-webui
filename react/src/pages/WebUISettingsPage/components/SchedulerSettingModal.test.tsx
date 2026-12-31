@@ -126,11 +126,17 @@ describe('SchedulerSettingModal on the Configurations tab (#11799)', () => {
     },
   );
 
-  it('cannot be cancelled while saving', async () => {
-    const { user } = await openAndSave();
-    await user.click(screen.getByRole('button', { name: 'button.Cancel' }));
-    await user.keyboard('{Escape}');
+  it.each(['ok', 'error'])(
+    'stays closed when cancelled before the save ends with "%s"',
+    async (result) => {
+      const { user, request } = await openAndSave();
+      await user.click(screen.getByRole('button', { name: 'button.Cancel' }));
+      await waitFor(() =>
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+      );
 
-    expect(screen.getByRole('spinbutton')).toHaveDisplayValue('12');
-  });
+      await act(async () => request.resolve({ result }));
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    },
+  );
 });
