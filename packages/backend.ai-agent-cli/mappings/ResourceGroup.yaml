@@ -20,7 +20,7 @@ fields:
     label: Network
     meaning: The group's App Proxy and host-network settings.
     concept: app-proxy
-    docs: deployment_access#accessing-your-deployment
+    docs: deployment_access#send-a-request
   fairShareSpec:
     label: Fair Share
     meaning: The fair-share weights this group's scheduler divides capacity by.
@@ -37,4 +37,4 @@ fields:
   defaultDeploymentOptions:
     label: Default Deployment Options
     meaning: The defaults a deployment created in this group starts from.
-    docs: deployment#creating-a-deployment
+    docs: deployment#create-a-deployment

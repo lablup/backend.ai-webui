@@ -31,7 +31,7 @@ fields:
     label: App Proxy Server Address
     meaning: The App Proxy this group's sessions publish their apps and endpoints through.
     concept: app-proxy-server-address
-    docs: deployment_access#accessing-your-deployment
+    docs: deployment_access#send-a-request
   agent_count_by_status:
     label: Agents
     meaning: How many of the group's agents are in each status, which is what the resource panels total.
