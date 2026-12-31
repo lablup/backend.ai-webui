@@ -128,6 +128,27 @@ deployment.md#model-card-details: model_store.md#model-card-details
 
 
 # Administration: people, projects and sessions
+admin_menu.md#admin-only-dashboard-card: admin_menu.md#admin-dashboard
+admin_menu.md#deployment-detail-page-revisions: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#デプロイメント詳細ページ: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#หนารายละเอยดการปรบใช: admin_deployments.md#admin-deployment-detail-page
+admin_menu.md#creating-a-model-card: admin_model_store.md#creating-a-model-card
+admin_menu.md#editing-a-model-card: admin_model_store.md#creating-a-model-card
+admin_menu.md#deleting-model-cards: admin_model_store.md#deleting-model-cards
+admin_menu.md#what-is-a-deployment-preset: admin_deployment_presets.md
+admin_menu.md#create-a-deployment-preset: admin_deployment_presets.md#create-a-deployment-preset
+admin_menu.md#edit-a-deployment-preset: admin_deployment_presets.md#edit-a-deployment-preset
+admin_menu.md#delete-a-deployment-preset: admin_deployment_presets.md#delete-a-deployment-preset
+admin_menu.md#create-or-edit-a-runtime-parameter: admin_runtime_parameters.md#create-a-runtime-parameter
+admin_menu.md#delete-a-runtime-parameter: admin_runtime_parameters.md#delete-a-runtime-parameter
+admin_menu.md#preparing-the-csv-file: admin_users.md#bulk-create-users-from-csv
+admin_menu.md#rbac-management: rbac_management.md
+admin_menu.md#uploading-and-reviewing: admin_users.md#bulk-create-users-from-csv
+admin_menu.md#creating-the-users: admin_users.md#bulk-create-users-from-csv
+project_admin.md#deployment-actions: project_admin.md#deployments
+project_admin.md#project-admin-set-project-admin: admin_projects.md#set-project-admin
+project_admin.md#set-project-admin: admin_projects.md#set-project-admin
+project_admin.md#terminate-sessions: project_admin.md#project-admin-terminate-sessions
 
 
 # Administration: resources and environments

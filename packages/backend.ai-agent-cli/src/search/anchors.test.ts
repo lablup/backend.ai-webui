@@ -22,14 +22,14 @@ const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
   [
     'en',
     'admin_credentials/admin_credentials.md',
-    'admin_credentials-manage-users-keypairs',
+    'admin_credentials-deactivate-or-reactivate-credentials',
   ],
   [
     'en',
     'admin_environments/admin_environments.md',
     'admin_environments-manage-images',
   ],
-  ['en', 'admin_users/admin_users.md', 'admin_users-browse-and-manage-users'],
+  ['en', 'admin_users/admin_users.md', 'admin_users-find-and-export-users'],
   [
     'en',
     'deployment_files/deployment_files.md',

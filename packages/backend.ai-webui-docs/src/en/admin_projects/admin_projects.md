@@ -4,90 +4,81 @@ navTitle: Projects
 
 <a id="manage-projects"></a>
 
-# Manage projects
+# Projects
 
-Superadmins can view every project in the cluster on the Projects page and create, edit, deactivate,
-activate, and purge them. Each row also carries a shortcut for granting Project Admin authority.
+Superadmins create and manage projects here. In the admin console, open **Operations** > **Projects**.
 
-The list excludes personal projects by default; remove the pre-applied **Type** filter to include them.
+A project groups users who work together. It decides which resource groups and storage hosts they can use, and how much CPU, memory, and accelerator capacity the project can use at the same time.
 
 ![](../images/projects_page.webp)
 
-The **Active** and **Inactive** buttons above the list choose which projects are listed, and the property
-filter next to them narrows the list by **Name**, **Resource Policy**, **Project ID**,
-**Created At**, or **Modified At**. **Project ID** must be a full UUID, and **Created At** and
-**Modified At** take a date and time.
+**Active** and **Inactive** switch between the two lists. The filter searches by name, type, resource policy, project ID, creation date, and the date of the last change. For a project ID, enter the complete ID.
 
-The **Modified At** and **Status** columns are hidden by default and can be shown using the
-column-settings gear button (⚙) below the table, next to the pagination controls. **Status** shows whether a project is
-**Active** or **Inactive**. Your column choices are persisted per browser across sessions.
+Personal projects are hidden by a **Type** filter that is already set. Remove it to see them.
 
 <a id="create-and-edit-projects"></a>
 
-## Create and edit projects
+## Create a project
 
-Click **Create Project** to create a project, or the **Edit** action in a project's row to change it. The dialog
-contains the following fields:
+1. Click **Create Project**.
+2. Enter a **Name** and fill in the other [fields](#project-fields).
+3. Click **OK**.
+4. To add a user, [edit the user](#edit-a-user) and select the project. You can also [edit several users at once](#bulk-edit-users), but there the projects you select replace the ones the users have now.
 
-- **Name** and **Description**: The name and an optional description of the project.
-- **Resource Policy**: The [project resource policy](#project-resource-policy) applied to the project.
-- **Allowed Resource Groups**: The resource groups in which the project's members can create sessions.
-- **Allowed Folder Hosts**: The storage hosts the project can use for its folders.
-- **Max allowed** resources: The maximum amount of each resource type the project can use.
-- **Container Registry for Image Commit**: The registry and the registry project in which the images that
-  users commit from their sessions are stored.
-- **Is Active?**: Whether the project is active.
+To change a project later, click **Edit** (pencil icon) next to its name.
 
-To change the resource policy of several projects at once, select them with the row checkboxes and click
-**Bulk Edit**.
+<a id="project-fields"></a>
 
-<a id="purge-projects"></a>
+### Project fields
 
-## Deactivate and purge projects
+| Field | What it does | Values and limits |
+|---|---|---|
+| **Name** | Identifies the project | Required. Letters and numbers, with single `-`, `_`, or `.` between them |
+| **Description** | A note about the project | Optional |
+| **Resource Policy** | The [project resource policy](#project-resource-policy) that limits the project's folders | One policy |
+| **Allowed Resource Groups** | The resource groups in which members can start sessions | Members can also use the groups allowed for their domain or keypair, whatever you select here |
+| **Allowed Folder Hosts** | The storage hosts for folders. If you remove a host here, members can still use it if their domain or [keypair resource policy](#keypair-resource-policy) allows it | Any number |
+| **Max allowed** CPU, memory, and accelerators | The most the project can use at the same time | No limit if empty. Memory up to 300 PiB |
+| **Container Registry for Image Commit** | The registry that stores the images members save from their sessions | Fill in both the registry and its project, the name that groups images there, or neither. If empty, sessions cannot be saved as images |
+| **Is Active?** | Whether the project can be used | On for a new project |
 
-Click the **Deactivate** action in a project's row to deactivate the project. You can activate it again with the
-**Activate** action in the **Inactive** list.
+To give several projects the same resource policy, select them with the checkboxes and click **Bulk Edit**.
 
-To remove a project permanently, deactivate it first. Then click **Inactive** above the list, click the
-**Purge** action in the project's row, and type the project name to confirm.
-
-:::danger
-Purging a project is irreversible.
-:::
-
-Model Store projects cannot be edited, deactivated, or purged from this page.
+Model Store projects cannot be edited, deactivated, or purged here. The personal project of a user cannot be deactivated or purged either.
 
 <a id="set-project-admin"></a>
+<a id="project-admin-set-project-admin"></a>
 
-## Set project admins
+## Choose project admins
 
-Instead of locating the project's role on the RBAC Management page, you can manage a project's
-administrators directly from the project list.
+A project admin sees the users of one project and manages its sessions and deployments, without being a superadmin. [Project admin features](#project-admin-features) describes what they see.
 
-1. Locate the project in the Projects list.
-2. Click the **Set Project Admin** (shield) action in the row. The action is unavailable for Model Store
-   projects.
-3. The **Set Project Admin** dialog opens.
+1. Click **Set Project Admin** (shield icon) next to the project's name. Model Store projects have no project admins.
+2. In **Search and select users**, select one or more users of your domain.
+3. Click **Add**. The users appear in the list below. If they were not in the project, they are added to it.
 
 ![=600px](../images/set_project_admin_modal.webp)
 
-The dialog contains:
+If some users cannot be added, a list shows the reasons. They stay selected, so fix the cause and click **Add** again.
 
-- An information alert explaining that granting project admin permission automatically adds the project
-  to the user's allowed project list, so the user can access the project afterwards.
-- A **Search and select users** field where you can pick one or more accounts, followed by an **Add**
-  button that grants them project admin permission.
-- A table of the users who currently hold the permission, showing each user's email and ID, with a
-  **Revoke admin permission** action at the end of the row.
+To take the permission away, click **Revoke admin permission** at the end of the user's row. The user stays in the project. To remove them from it as well, [edit the user](#edit-a-user).
 
-The dialog stays open after each change, so you can grant and revoke several people in one sitting. If
-only part of a batch succeeds, the failures are reported per user.
+To see the role behind this permission, click **View RBAC permissions** next to the title of the dialog.
 
-:::warning
-Revoking project admin permission does **not** remove the project from the user's allowed project list.
-To take away access to the project as well, remove it from that list manually — see
-[Browse and manage users](#create-and-update-users).
+<a id="purge-projects"></a>
+
+## Deactivate or purge a project
+
+Click **Deactivate** next to the project's name and confirm. The project moves to the **Inactive** list. To bring it back, click **Activate** there.
+
+Running sessions and deployments go on. If you want to end them, [terminate the sessions](#terminate-any-session) and [delete the deployments](#admin-delete-a-deployment). Members lose the storage hosts that only **Allowed Folder Hosts** of this project gave them.
+
+:::danger
+Purging a project cannot be undone. Its folders, deployments, and session records are deleted with it.
 :::
 
-For the full role and permission model behind this shortcut, and for the equivalent flow on the RBAC
-Management page, refer to the [Grant Project Admin authority](#grant-project-admin) section.
+Only inactive projects can be purged.
+
+1. [Delete the deployments](#admin-delete-a-deployment) and [terminate the sessions](#terminate-any-session) of the project, and wait until all of them have ended. To find the sessions, filter by project. The purge is refused while a session of the project is still running, also a session of a deployment, or while a deployment is still being deleted. The server usually refuses a project in which sessions have run. Nothing is deleted then, and you can leave the project inactive.
+2. Open the **Inactive** list and click **Purge** (trash icon) next to the project's name.
+3. Type the project name and click **Purge**.

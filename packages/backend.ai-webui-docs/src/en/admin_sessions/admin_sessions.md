@@ -1,43 +1,59 @@
 ---
-navTitle: Sessions of All Users
+navTitle: Sessions
 ---
+
+<a id="admin-sessions"></a>
+
+# Sessions
+
+Superadmins find and end the sessions of all users here. In the admin console, open **Operations** > **Sessions**.
+
+<a id="find-any-session"></a>
+
+## Find a session
+
+1. In the **Sessions** tab, choose a session type above the list, or keep **All**.
+2. Choose **Running** for sessions that have not ended yet, including waiting ones, or **Finished**.
+3. Narrow the list with the filter, for example by owner email, project, resource group, agent, or creation date.
+4. Click a session name to open its [details](#session-detail-panel).
+
+To save the list as a file, click **Export CSV** under the table. Some filters do not apply to the file, so it can hold more sessions than the table. Sessions in a few short-lived states, such as **DEPRIORITIZING**, are missing from it.
+
+If you turned on **Session resource grid view** under [experimental features](#experimental-features), you can switch the list to a grid. Each cell is a session, colored by [how much of its resources it uses](#session-resource-grid).
+
+<a id="terminate-any-session"></a>
+
+## Terminate sessions
+
+:::danger
+Terminating a session cannot be undone. Files outside mounted folders are lost, so tell the owner first.
+:::
+
+1. Find the session in the **Running** list.
+2. For one session, click **Terminate Session** (power icon) next to its name. For several, select them with the checkboxes and click the same icon above the list.
+3. Check that the number of sessions is right and click **Terminate**. The dialog shows a name only if you selected one session.
+
+Click the normal **Terminate** first and wait, because removing the containers can take a while. Use **Force Terminate** in the same dialog only if the status still does not change for an unusually long time. After a forced end, containers can stay on the agents. When you select the **Force Terminate** checkbox, the dialog lists their IDs by agent. Write them down, click the **Force Terminate** button, then connect to those agents, the servers that run the sessions, and remove the containers that are still there. The details of an [agent](#manage-agent-nodes) show its address.
 
 <a id="unified-view-for-pending-sessions"></a>
 
-# Unified view for pending sessions
+## Manage waiting sessions
 
-The Admin Session page has two tabs. **Sessions** lists every compute session in the cluster, and
-**Pending Sessions** provides a unified view of all pending sessions within a
-selected resource group. The index number displayed next to the status indicates the queue position in
-which the session will be created once sufficient resources become available.
+The **Pending Sessions** tab shows the queue of one resource group.
+
+1. Select a **Resource Group**. The list shows its waiting sessions. The number next to the status is the place in the queue.
+2. To see why a session waits, click its name and open the [scheduling history](#session-scheduling-history) in the details.
 
 ![](../images/scheduler_page.webp)
 
-Use the **Resource Group** selector above the list to choose which group's pending queue is shown. It
-is searchable and lists every active resource group in the cluster, sorted by name. Your choice is kept in the page URL as a `resourceGroup` query
-parameter, so you can bookmark or share the tab and come back to the same group; if the URL names a
-group that no longer exists or is no longer active, the first active resource group is shown instead.
+The address of the page keeps the selected group, so you can bookmark or share it.
 
-Similar to the Session page, you can click the session name to open a drawer that
-displays detailed information about the session.
+<a id="change-session-priority"></a>
 
-The pending session list also shows each session's **Priority**, which orders the pending queue. To
-change it, click the **Settings** (gear) action on a session row, or select one or more pending
-sessions with the checkboxes and click the **Settings** button above the list. Either way, the
-**Session Settings** dialog opens; set **Priority** to a value between 0 and 100 and click **Save**. A
-message confirms that the session priority has been successfully updated. Priority can only be changed
-while a session is in the `PENDING` status.
+### Change the priority
 
-On the **Sessions** tab, you can use the property filter to narrow the list — by **Session ID** when
-needed, by the session's owner (email or full name), by its project, and by session
-attributes such as result, cluster mode, priority, and creation or termination time.
+The priority of a session decides its place in the queue. A higher number goes first. You can change it only while the session is **PENDING**. If the server tries several times and cannot start the session, it lowers the priority by 10, so the number can become lower than the one you set.
 
-Exporting the list as a CSV file applies the property filter currently in effect, so you can narrow the
-list first and export only the sessions you need. Filter conditions the export does not support are
-ignored, so the exported file may contain more sessions than the table shows, never fewer.
-
-When the experimental **Session resource grid view** feature is enabled in User Settings (refer to the
-[Experimental features](#experimental-features) section), the **Sessions** tab shows a **View mode**
-control next to the refresh button that switches between **Table** and **Grid**. The grid displays one
-cell per session, colored by that session's live resource utilization. For a description of the grid's
-own controls, refer to the [Session List View](#session-list-view-and-refresh) section.
+1. Click **Settings** (gear icon) on the session. To change several, select them and click **Settings** above the list.
+2. Enter a **Priority** from 0 to 100.
+3. Click **Save**.

@@ -138,7 +138,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:keypair',
     reason: 'exact-title',
     contains: [
-      'docs:admin_credentials#admin_credentials-manage-users-keypairs',
+      'docs:admin_credentials#admin_credentials-view-a-keypair',
       'schema:Query.keypair',
     ],
     normalisedTo: ['keypair', 'Keypair'],

@@ -1,53 +1,48 @@
 ---
-navTitle: Deployments of All Projects
+navTitle: Deployments
 ---
-
-# Model deployment
 
 <a id="admin-deployments-page"></a>
 <a id="admin-serving-page"></a>
 
-## Admin deployments page
+# Deployments
 
-![](../images/admin_serving_page.webp)
+Superadmins find, edit, and delete the deployments of every project here. A deployment offers a model through an API. In the admin console, open **Deployments**.
 
-The Admin Deployments page has up to five tabs:
+On the other tabs of this page, you prepare what users deploy with:
 
-- **Deployments**: Displays the deployment list across all projects.
-- **Model Store Management**: See the [Admin Model Store Management](#admin-model-store-management) section below.
-- **Prometheus Preset**: Lets administrators manage reusable Prometheus query presets. See the [Prometheus Query Presets](#prometheus-query-presets) section below.
-- **Deployment Presets**: Lets administrators manage reusable deployment presets that end users can apply when deploying a model. See the [Deployment Presets](#deployment-presets) section below.
-- **Runtime Parameters**: Lets administrators define the individual parameters that each runtime exposes to users when they add a deployment revision. See the [Manage runtime parameters](#runtime-variant-presets) section below.
+| Tab | Use it to |
+|---|---|
+| **Model Store Management** | [Publish models](#admin-model-store-management) in the Model Store |
+| **Prometheus Preset** | [Define metrics](#prometheus-query-presets) for auto-scaling rules |
+| **Deployment Presets** | [Prepare settings](#deployment-presets) with which users deploy a model |
+| **Runtime Parameters** | [Define the parameters](#runtime-variant-presets) of each runtime, the program that serves a model, such as vLLM |
 
-The **Deployments** tab lists each deployment's **Endpoint URL** along with its owner and labels. To see which **Resource Group**, **Domain**, or **Project** a deployment belongs to, turn those columns on in the column settings.
+<a id="find-a-deployment"></a>
 
-Each deployment's key-value labels appear in the **Labels** column. Use the row's **Edit labels** action to change them.
+## Find a deployment
 
-:::note
-Each individual admin deployment has its own address under the Admin Deployments page,
-`/admin/deployments/<deployment id>`. When you open a deployment from the Admin Deployments page, the
-URL changes to this path so that the deployment detail can be linked to or bookmarked directly.
-:::
+1. Open the **Deployments** tab. It shows the deployments in **Serving**.
+2. If the deployment is missing, switch to **Paused** or **Terminated**. A deployment is paused when its number of replicas is set to 0. Deleted deployments are in **Terminated**.
+3. Use the filter, for example by name or endpoint URL, or click a label in the **Labels** column.
+
+To see the resource group, the domain, or the project of each deployment, turn on these columns in the table settings.
 
 <a id="admin-deployment-detail-page"></a>
 
-### Deployment detail page
+## Check or change a deployment
 
-When you open a deployment from the Admin Deployments page, the **Revisions** card on the Deployment Detail Page provides three tabs: **Current Revision**, **Revision History**, and **Audit Log**. These behave the same as on the user-facing Deployments page — for the full description of each tab, see the [Revisions Tab](#revisions-tab) section in the Model Deployment documentation.
+- To see its replicas, revisions, and audit log, click its name. [Manage a deployment](#deployment-detail-page) explains the page.
+- To see the settings it runs with, click the number in the **Revision** column.
+- To change it, click **Edit Deployment** (pencil icon). You can change the name, **Desired Replicas**, and **Tags**. To change the image or the resources, [add a revision](#add-revision).
 
-- **Current Revision**: Shows the full configuration of the revision currently serving traffic. This includes a **Runtime Parameters** row that lists the runtime-variant parameter values configured for the revision (for `vLLM` and `SGLang` runtimes).
-- **Revision History**: Lists every revision added to the deployment. Clicking a revision opens a detail view that shows the full configuration of that revision, including the **Runtime Parameters** row for `vLLM` and `SGLang` revisions.
-- **Audit Log**: Shows a record of actions performed on the deployment.
+<a id="admin-delete-a-deployment"></a>
 
-The **Audit Log** tab tracks all action history for the deployment. Each entry includes:
+## Delete a deployment
 
-- **Time**: The timestamp when the action was performed.
-- **Action**: The name of the action that wrote the record.
-- **Operation**: The type of action performed.
-- **Result**: The outcome of the operation: **Success**, **Failed**, **Denied**, **Running**, or **Unknown**.
-- **Description**: The error or denial details, shown only when the result is **Failed** or **Denied**; other rows show `-`.
-- **Duration**: The time taken to complete the operation.
-- **Triggered By**: The user who initiated the action.
-- **Client IP**: The IP address the action was requested from, shown exactly as the server reports it. It may be partially masked by the administrator's client IP masking policy, or `-` when it was not recorded.
+:::danger
+A deleted deployment cannot be restored, and its endpoint stops answering. The model folder and its files stay. Tell the owner first.
+:::
 
-You can filter entries by **Result**, **Action**, **Operation**, **Triggered By**, and a **Time** date-range picker.
+1. Click **Delete Deployment** (trash icon) next to its name.
+2. Type the name of the deployment and click **Delete**.
