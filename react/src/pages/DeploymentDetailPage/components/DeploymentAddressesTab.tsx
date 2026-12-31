@@ -106,6 +106,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
               page.setTablePaginationOption({ current: 1 });
               reread();
             }}
+            onAppTaken={reread}
           />
         </Suspense>
       }

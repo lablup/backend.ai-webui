@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7202ffffa69c305c95300720411d3993>>
+ * @generated SignedSource<<1f1bac0ca0c40089c3e89c6417930b53>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,7 +16,7 @@ export type HeldPermissionQueryInput = {
   scopeType: string;
 };
 export type DeploymentAddressAddButtonPermissionQuery$variables = {
-  hasApps: boolean;
+  hasDeployment: boolean;
   items: ReadonlyArray<HeldPermissionQueryInput>;
 };
 export type DeploymentAddressAddButtonPermissionQuery$data = {
@@ -35,7 +35,7 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "hasApps"
+  "name": "hasDeployment"
 },
 v1 = {
   "defaultValue": null,
@@ -44,7 +44,7 @@ v1 = {
 },
 v2 = [
   {
-    "condition": "hasApps",
+    "condition": "hasDeployment",
     "kind": "Condition",
     "passingValue": true,
     "selections": [
@@ -116,16 +116,16 @@ return {
     "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "b3e12b3bae513595e5190cdcb8ce2fa3",
+    "cacheID": "52a8b7def8b7d9b256181ba3c1535aca",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressAddButtonPermissionQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddressAddButtonPermissionQuery(\n  $items: [HeldPermissionQueryInput!]!\n  $hasApps: Boolean!\n) {\n  myHeldPermissions(input: {items: $items}) @include(if: $hasApps) {\n    items {\n      permissions\n    }\n  }\n}\n"
+    "text": "query DeploymentAddressAddButtonPermissionQuery(\n  $items: [HeldPermissionQueryInput!]!\n  $hasDeployment: Boolean!\n) {\n  myHeldPermissions(input: {items: $items}) @include(if: $hasDeployment) {\n    items {\n      permissions\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "eab7675d04be8bcd395fdbc49656889d";
+(node as any).hash = "7678919d2d055f3d4f990ac03343fa80";
 
 export default node;
