@@ -31,7 +31,7 @@ flowchart LR
 | 항목     | 값                                                                                                             |
 | -------- | -------------------------------------------------------------------------------------------------------------- |
 | Access   | `ingressAccessOf(deployment.url, deployment.ingressFrontends.items)`: `url`이 `deployment.url`과 같은 frontend |
-| Token    | 그 frontend의 `ingressGatewayGroupPurpose`가 `AUTHENTICATED`인 경우만                                          |
+| Token    | 열린 주소의 `ingressGatewayGroupPurpose`가 `AUTHENTICATED`인 경우만                                            |
 | Request  | 요청의 origin이 그 `url`의 origin인 경우만                                                                     |
 | Lifetime | 24시간. 끝나기 5분 전부터 브라우저 시계 기준으로 새로 바꾼다                                                   |
 | 401      | 새 토큰 하나를 발급해 같은 요청을 한 번 다시 보낸다. 두 번째 401은 그대로 돌려준다                             |
@@ -39,7 +39,7 @@ flowchart LR
 | Purge    | 교체된 토큰. 로그아웃할 때는 발급한 모든 토큰과, 발급 중이던 토큰은 도착하는 대로. 답을 기다리지 않는다        |
 | Failure  | `IngressTokenError`: `_forbidden` code는 권한 이유나 act-as 이유, 그 밖에는 서버의 message                     |
 
-`url`과 같은 frontend가 없으면(주소 이동 중) 토큰을 붙이지 않는다.
+열린 주소는 frontend에 `previousAddress`가 있으면 그 주소이고(`url`이 아직 그 주소다), 없으면 frontend 자체다. `url`과 같은 frontend가 없으면 토큰을 붙이지 않는다.
 
 ### 2. The token stays in memory
 
