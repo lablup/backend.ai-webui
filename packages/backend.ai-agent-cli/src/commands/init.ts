@@ -3,7 +3,7 @@ import { CliError } from '../errors.js';
 import {
   BLOCK_END,
   BLOCK_START,
-  CLAUDE_MD,
+  BLOCK_FILE,
   FEATURE_AGENTS,
   renderAgentBlock,
   writeAgentBlock,
@@ -19,7 +19,7 @@ import { runLogin } from './login.js';
 
 export type InitWriteResult = BlockWriteOutcome;
 
-/** `init --features agents`: the CLAUDE.md block. */
+/** `init --features agents`: the agent block. */
 export interface InitBlockData {
   kind: 'block';
   feature: string;
@@ -58,12 +58,12 @@ function runBlock(
   if (flags.write !== true) return data;
 
   const repo = resolveRepoContext(cwd);
-  // The synced data checkout is sparse and carries no CLAUDE.md; `init`
+  // The synced data checkout is sparse and carries no `BLOCK_FILE`; `init`
   // installs the standalone block with the skill instead.
   if (repo.source === 'synced') {
     throw new CliError(
       'usage',
-      `--write needs a WebUI checkout with a ${CLAUDE_MD}; the synced data checkout at ${repo.repoRoot} has none.`,
+      `--write needs a WebUI checkout, which keeps the block in ${BLOCK_FILE}; the synced data checkout at ${repo.repoRoot} has none.`,
       { hint: `${CLI_NAME} init --skill --no-login` },
     );
   }
@@ -162,7 +162,7 @@ export function renderSetup(
 
 export const initCommand = defineCommand<InitData>({
   name: 'init',
-  summary: `Set this machine up (endpoint, data sync, login, skill), or with --features print the ${CLAUDE_MD} agent block.`,
+  summary: `Set this machine up (endpoint, data sync, login, skill), or with --features print the agent block.`,
   usage: `${CLI_NAME} init [--endpoint <url>] [--ref <branch|tag>] [--login | --no-login] [--skill | --no-skill] [--paste] [--webui <origin>] [--json] | ${CLI_NAME} init --features ${FEATURE_AGENTS} [--write] [--json]`,
   flags: [
     {
@@ -211,12 +211,12 @@ export const initCommand = defineCommand<InitData>({
     },
     {
       flag: '--features <name>',
-      description: `Print the ${CLAUDE_MD} agent block instead of running the setup; only "${FEATURE_AGENTS}" exists.`,
+      description: `Print the agent block instead of running the setup; only "${FEATURE_AGENTS}" exists.`,
       type: 'string',
     },
     {
       flag: '--write',
-      description: `With --features: replace the marked block in the checkout's ${CLAUDE_MD} instead of printing it.`,
+      description: `With --features: replace the marked block in the checkout's ${BLOCK_FILE} instead of printing it.`,
       type: 'boolean',
     },
   ],

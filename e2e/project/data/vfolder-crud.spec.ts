@@ -192,10 +192,12 @@ test.describe(
         const creationDialog = page
           .getByRole('dialog', { name: 'Create a new storage folder' })
           .filter({ has: page.getByTestId('create-folder-button') });
+        // With the Target Project choice shown, the visibility notice is the
+        // choice's help text rather than a status banner.
         await expect(
-          creationDialog.getByRole('status').filter({
-            hasText: 'can be seen by other members of this project',
-          }),
+          creationDialog.getByText(
+            `can be seen by other members of this project (${currentProject})`,
+          ),
         ).toBeVisible();
         await folderCreationModal.fillFolderName(folderName);
         await (await folderCreationModal.getCreateButton()).click();

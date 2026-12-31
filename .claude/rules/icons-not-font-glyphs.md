@@ -1,5 +1,10 @@
 ---
 description: Draw UI icons with lucide-react and keyboard keys with Kbd, never with a symbol character such as ⏎ ✓ ⚠ ⌘ that the text fonts do not cover
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+  - "resources/i18n/**/*.json"
+  - "packages/backend.ai-ui/src/locale/**/*.json"
 ---
 
 # Icons Are Lucide Icons, Not Font Glyphs

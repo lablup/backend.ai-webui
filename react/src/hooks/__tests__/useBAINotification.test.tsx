@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { listenToBackgroundTask } from '../../helper';
 import {
   BAINotificationStackHost,
   useBAINotificationEffect,
@@ -270,5 +271,44 @@ describe('useBAINotification state <-> stack sync', () => {
       expect(queryNotice('other-B')).not.toBeNull();
     });
     expect(latestState?.some((n) => n.key === 'session-A')).toBe(false);
+  });
+});
+
+describe('background task that lost its connection', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('ends the notice without saying that the task failed', async () => {
+    vi.stubGlobal('backendaiclient', {});
+    render(<Harness />);
+    const onRejected = vi.fn(() => 'Deletion failed');
+    act(() => {
+      latestSetters?.upsertNotification({
+        key: 'task-F',
+        open: true,
+        backgroundTask: {
+          status: 'pending',
+          taskId: 'task-1',
+          percent: 40,
+          onChange: { pending: 'Deleting', rejected: onRejected },
+        },
+      });
+    });
+    expect(screen.getByText('Deleting')).toBeInTheDocument();
+
+    const [taskId, handlers] = vi.mocked(listenToBackgroundTask).mock.lastCall!;
+    expect(taskId).toBe('task-1');
+    act(() => handlers.onConnectionLost?.());
+
+    expect(
+      latestState?.find((n) => n.key === 'task-F')?.backgroundTask?.status,
+    ).toBe('rejected');
+    // The caller still gets to release what it held for the task.
+    expect(onRejected).toHaveBeenCalled();
+    expect(
+      screen.getByText('notification.TaskConnectionLost'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Deletion failed')).toBeNull();
   });
 });

@@ -5,40 +5,34 @@
 import type { AdminDeploymentPresetSettingPageContentSourceImageQuery } from '../../../__generated__/AdminDeploymentPresetSettingPageContentSourceImageQuery.graphql';
 import type { AdminDeploymentPresetSettingPageContent_preset$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_preset.graphql';
 import type { AdminDeploymentPresetSettingPageContent_sourceRevision$key } from '../../../__generated__/AdminDeploymentPresetSettingPageContent_sourceRevision.graphql';
-import {
-  STEP_KEYS,
-  type AdminDeploymentPresetFormValue,
-  type ResourceSlotTypeInfo,
-  type StepKey,
-} from '../../../components/AdminDeploymentPresetFormTypes';
 import BAIFormItem from '../../../components/BAIFormItem';
-import EnvVarFormList from '../../../components/EnvVarFormList';
-import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFormItems/ModelServiceHealthCheckFormItems';
-import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
-import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
+import '../../../components/collapsible-section.css';
+import { Form, type FormInstance } from '../../../form-engine';
+import { useCurrentDomain } from '../../../hooks';
+import ModelServiceHealthCheckFormItems from '../../DeploymentDetailPage/components/ModelServiceFormItems/ModelServiceHealthCheckFormItems';
+import PreStartActionsFormList from '../../DeploymentDetailPage/components/ModelServiceFormItems/PreStartActionsFormList';
+import ServiceConfigurationFormItems from '../../DeploymentDetailPage/components/ModelServiceFormItems/ServiceConfigurationFormItems';
 import RuntimeParameterFormSection, {
   RUNTIME_CUSTOM_PARAMS_NAMESPACE,
   RUNTIME_PARAM_INPUT_FIELD,
   RUNTIME_PARAMS_NAMESPACE,
   type RuntimeCustomParamRow,
   type RuntimeParameterValues,
-} from '../../../components/RuntimeParameterFormSection';
-import '../../../components/collapsible-section.css';
-import { Form, type FormInstance } from '../../../form-engine';
+} from '../../DeploymentDetailPage/components/RuntimeParameterFormSection';
 import {
   formatExtraArgs,
   getExtraArgsEnvName,
   parseStoredExtraArgs,
   type RuntimeArg,
-} from '../../../helper/runtimeParameterArgs';
-import { useCurrentDomain } from '../../../hooks';
+} from '../../DeploymentDetailPage/helper/runtimeParameterArgs';
 import {
   buildRuntimeVariantPresetValues,
   collectTouchedRuntimePresetParams,
   type RuntimeParameterGroup,
   type RuntimeVariantPresetValueEntry,
-} from '../../../hooks/useRuntimeParameterSchema';
-import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
+} from '../../DeploymentDetailPage/hooks/useRuntimeParameterSchema';
+import { useCommonEnvVarConfigs } from '../../DeploymentDetailPage/hooks/useVariantConfigs';
+import EnvVarFormList from '../../SessionLauncherPage/components/EnvVarFormList';
 import {
   clearPresetDraftValues,
   readPresetDraftValues,
@@ -56,6 +50,12 @@ import {
   revisionToPresetFormValues,
   splitExtraArgsFromEnviron,
 } from '../helper/presetFormValues';
+import {
+  STEP_KEYS,
+  type AdminDeploymentPresetFormValue,
+  type ResourceSlotTypeInfo,
+  type StepKey,
+} from './AdminDeploymentPresetFormTypes';
 import ModelConfigItem from './AdminDeploymentPresetModelConfigItem';
 import {
   FixedResourceSlotField,
@@ -104,7 +104,7 @@ import { graphql, useFragment, useLazyLoadQuery } from 'react-relay';
 export type {
   AdminDeploymentPresetFormValue,
   ModelDefinitionFormValue,
-} from '../../../components/AdminDeploymentPresetFormTypes';
+} from './AdminDeploymentPresetFormTypes';
 
 // ---------------------------------------------------------------------------
 // Component props

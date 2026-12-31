@@ -1274,6 +1274,7 @@
     "PausedTooltip": "Deployment yang belum dihentikan tetapi jumlah replika yang diinginkan 0, sehingga tidak menangani permintaan. Kolom Siklus Hidup menunjukkan apakah Anda mengaturnya ke 0 atau aturan penskalaan otomatis menurunkannya. Deployment kembali melayani saat jumlah replika yang diinginkan 1 atau lebih.",
     "Phase": "Tahap",
     "PresetMode": "Mode Preset",
+    "PresetsLoadFailed": "Tidak dapat memuat preset penerapan.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Penerapan privat - gunakan token akses untuk mengakses endpoint.",
     "Project": "Proyek",
@@ -2256,7 +2257,8 @@
     "StepFailed": "Langkah gagal",
     "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
     "StepWarning": "Tindakan diperlukan",
-    "SuccessfullyUpdated": "Berhasil Diperbarui"
+    "SuccessfullyUpdated": "Berhasil Diperbarui",
+    "TaskConnectionLost": "Koneksi terputus saat memantau tugas ini. Tugas mungkin masih berjalan."
   },
   "project": {
     "Activate": "Aktifkan",
