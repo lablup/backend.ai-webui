@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>エージェントとリソースグループ - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="エージェントとリソースグループ" />
   <meta name="twitter:description" content="スーパー管理者は、リソース管理ページにアクセスして、現在Backend.AIに接続されているエージェントノードのリストを表示できます。エージェントノードのIP、接続時間、現在実際に使用中のリソースなどを確認できます。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"エージェントとリソースグループ","inLanguage":"ja","description":"スーパー管理者は、リソース管理ページにアクセスして、現在Backend.AIに接続されているエージェントノードのリストを表示できます。エージェントノードのIP、接続時間、現在実際に使用中のリソースなどを確認できます。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"エージェントとリソースグループ","inLanguage":"ja","description":"スーパー管理者は、リソース管理ページにアクセスして、現在Backend.AIに接続されているエージェントノードのリストを表示できます。エージェントノードのIP、接続時間、現在実際に使用中のリソースなどを確認できます。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/admin_resources.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_resources.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_resources.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_resources.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9ef7b04)">v26.11.0-alpha.0 (9ef7b04)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -189,26 +189,14 @@
 <h3 data-bai-block="3" id="admin_resources-エージェントノードの照会">エージェントノードの照会<a class="hash-link" href="#admin_resources-エージェントノードの照会" aria-label="Direct link to エージェントノードの照会">#</a></h3>
 <p><figure data-bai-block="4" class="doc-figure"><img src="./images/agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.1</figcaption></figure>
 </p>
-<p data-bai-block="5"><strong>接続済み</strong> / <strong>非アクティブ</strong> のセレクターで、現在接続されているエージェントと接続されていない
-エージェントを切り替えて表示できます。非アクティブの一覧には、終了したエージェント、切断されたエージェント、
-再起動中のエージェントがそれぞれのステータスとともに表示されます。</p>
+<p data-bai-block="5"><strong>接続済み</strong> / <strong>非アクティブ</strong> のセレクターで、現在接続されているエージェントと接続されていないエージェントを切り替えて表示できます。非アクティブの一覧には、終了したエージェント、切断されたエージェント、再起動中のエージェントがそれぞれのステータスとともに表示されます。</p>
 <p><figure data-bai-block="6" class="doc-figure"><img src="./images/inactive_agent_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.2</figcaption></figure>
 </p>
 <p data-bai-block="7">プロパティフィルターでは <strong>ID</strong>、<strong>エンドポイント</strong>、<strong>スケジュール可能</strong> の条件で一覧を絞り込めます。</p>
-<p data-bai-block="8">エージェントのIDをクリックすると、そのノードの正確なリソース使用状況を表示する <strong>エージェント情報</strong> ドロワーが
-開きます。このドロワーには2つのタブがあります。<strong>リソース</strong> タブはリソーススロットごとの使用状況を表示し、
-<strong>セッション</strong> タブはそのエージェントに割り当てられているコンピュートセッションを一覧表示するため、エージェントを
-停止または再起動する前にノードで何が実行されているかを確認できます。<strong>セッション</strong> タブでは、
-<strong>実行中</strong> / <strong>終了セッション</strong> のセレクターで、まだノードのリソースを占有しているセッションと、すでに終了した
-セッションを切り替えて表示でき、セッション名をクリックするとそのセッションの詳細が表示されます。</p>
+<p data-bai-block="8">エージェントのIDをクリックすると、そのノードの正確なリソース使用状況を表示する <strong>エージェント情報</strong> ドロワーが開きます。このドロワーには2つのタブがあります。<strong>リソース</strong> タブはリソーススロットごとの使用状況を表示し、<strong>セッション</strong> タブはそのエージェントに割り当てられているコンピュートセッションを一覧表示するため、エージェントを停止または再起動する前にノードで何が実行されているかを確認できます。<strong>セッション</strong> タブでは、<strong>実行中</strong> / <strong>終了セッション</strong> のセレクターで、まだノードのリソースを占有しているセッションと、すでに終了したセッションを切り替えて表示でき、セッション名をクリックするとそのセッションの詳細が表示されます。</p>
 <p><figure data-bai-block="9" class="doc-figure"><img src="./images/detailed_agent_node_usage_information.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 46.3</figcaption></figure>
 </p>
-<p data-bai-block="10">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると（<a href="./user_settings.html#experimental-features">実験的特徴</a>
-セクションを参照）、<strong>セッション</strong> タブの更新ボタンの横に、<strong>テーブル</strong> と <strong>グリッド</strong> を切り替える <strong>表示モード</strong>
-コントロールも表示されます。グリッドはセッションテーブルの代わりに、このエージェント上のセッションごとに1つのセルを
-表示し、各セルはそのセッションのリアルタイムなリソース使用率に応じて色分けされ、現在の
-<strong>実行中</strong> / <strong>終了セッション</strong> の選択に従います。グリッド自体のコントロールについては、
-<a href="./session_page.html#session-list-view-and-refresh">セッションリストの表示</a> セクションを参照してください。</p>
+<p data-bai-block="10">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると（<a href="./user_settings.html#experimental-features">実験的特徴</a>セクションを参照）、<strong>セッション</strong> タブの更新ボタンの横に、<strong>テーブル</strong> と <strong>グリッド</strong> を切り替える <strong>表示モード</strong>コントロールも表示されます。グリッドはセッションテーブルの代わりに、このエージェント上のセッションごとに1つのセルを表示し、各セルはそのセッションのリアルタイムなリソース使用率に応じて色分けされ、現在の<strong>実行中</strong> / <strong>終了セッション</strong> の選択に従います。グリッド自体のコントロールについては、<a href="./session_page.html#session-list-view-and-refresh">セッションリストの表示</a> セクションを参照してください。</p>
 <p><figure data-bai-block="11" class="doc-figure"><img src="./images/agent_info_sessions_view_mode.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>図 46.4</figcaption></figure>
 </p>
 <p><a id="control-agent-service"></a></p>
@@ -221,22 +209,17 @@
 </ul>
 <p><figure data-bai-block="17" class="doc-figure"><img src="./images/agent_watcher_actions.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="334" /><figcaption>図 46.5</figcaption></figure>
 </p>
-<p data-bai-block="18">いずれの操作でも、対象のエージェントを明示し、このエージェントで実行中のセッションに影響する場合がある旨を警告する
-確認ダイアログが開きます。確認すると要求が送信され、起動・停止・再起動が要求された旨のメッセージが表示された後、
-エージェントの状態が読み直されます。</p>
+<p data-bai-block="18">いずれの操作でも、対象のエージェントを明示し、このエージェントで実行中のセッションに影響する場合がある旨を警告する確認ダイアログが開きます。確認すると要求が送信され、起動・停止・再起動が要求された旨のメッセージが表示された後、エージェントの状態が読み直されます。</p>
 <div class="admonition admonition-warning">
 <div data-bai-block="19" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="20">これらの操作は個々のセッションではなく、ノード上のエージェントサービスに対して行われます。エージェントを停止または
-再起動すると、そのエージェントで実行中のすべてのコンピュートセッションが影響を受けます。ノードを空にしたか、
-その影響を許容できるかを確認してから実行してください。</p>
+<p data-bai-block="20">これらの操作は個々のセッションではなく、ノード上のエージェントサービスに対して行われます。エージェントを停止または再起動すると、そのエージェントで実行中のすべてのコンピュートセッションが影響を受けます。ノードを空にしたか、その影響を許容できるかを確認してから実行してください。</p>
 </div></div>
 
 
 <blockquote>
-<p data-bai-block="21">要求はエージェントの watcher デーモンへ中継されます。watcher に接続できない場合や、その操作に対応しない方法で
-ノードが管理されている場合は、成功メッセージの代わりにエージェントが返した失敗内容が WebUI に表示されます。</p>
+<p data-bai-block="21">要求はエージェントの watcher デーモンへ中継されます。watcher に接続できない場合や、その操作に対応しない方法でノードが管理されている場合は、成功メッセージの代わりにエージェントが返した失敗内容が WebUI に表示されます。</p>
 </blockquote>
 <p><a id="set-schedulable-status-of-agent-nodes"></a></p>
 <h3 data-bai-block="22" id="admin_resources-エージェントノードのスケジュール可能ステータスの設定">エージェントノードのスケジュール可能ステータスの設定<a class="hash-link" href="#admin_resources-エージェントノードのスケジュール可能ステータスの設定" aria-label="Direct link to エージェントノードのスケジュール可能ステータスの設定">#</a></h3>
@@ -250,12 +233,9 @@
 <p data-bai-block="28">エージェントのリソースグループを変更する方法については、<a href="#set-schedulable-status-of-agent-nodes">エージェントノードのスケジュール可能ステータスの設定</a>を参照してください。リソースグループ自体は、リソース管理ページのリソースグループタブで管理できます。</p>
 <p><figure data-bai-block="29" class="doc-figure"><img src="./images/resource_group_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 46.7</figcaption></figure>
 </p>
-<p data-bai-block="30">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するリソースグループを切り替えられます。その隣の
-プロパティフィルターでは、<strong>名前</strong>、<strong>説明</strong>、<strong>公開</strong>、<strong>デフォルト</strong> で一覧を絞り込めます。</p>
-<p data-bai-block="31"><strong>デフォルト</strong> 列は既定のリソースグループを示します。既定のリソースグループは同時に1つだけ存在し、解決可能な
-リソースグループ名を持たずに登録されたエージェントはこのリソースグループに割り当てられます。</p>
-<p data-bai-block="32">各リソースグループのキーと値のラベルは <strong>ラベル</strong> 列に表示されます。行の <strong>ラベルを編集</strong> でラベルを変更するか、
-複数のリソースグループを選択して <strong>ラベルを追加</strong> をクリックすると、まとめてラベルを付けられます。</p>
+<p data-bai-block="30">一覧の上にある <strong>アクティブ</strong>、<strong>非アクティブ</strong> ボタンで表示するリソースグループを切り替えられます。その隣のプロパティフィルターでは、<strong>名前</strong>、<strong>説明</strong>、<strong>公開</strong>、<strong>デフォルト</strong> で一覧を絞り込めます。</p>
+<p data-bai-block="31"><strong>デフォルト</strong> 列は既定のリソースグループを示します。既定のリソースグループは同時に1つだけ存在し、解決可能なリソースグループ名を持たずに登録されたエージェントはこのリソースグループに割り当てられます。</p>
+<p data-bai-block="32">各リソースグループのキーと値のラベルは <strong>ラベル</strong> 列に表示されます。行の <strong>ラベルを編集</strong> でラベルを変更するか、複数のリソースグループを選択して <strong>ラベルを追加</strong> をクリックすると、まとめてラベルを付けられます。</p>
 <p><a id="scheduling-methods"></a></p>
 <p data-bai-block="33">リソースグループ名をクリックして<a href="#resource-group-detail-drawer">詳細ドロワー</a>を開き、そこにある <strong>リソースグループの変更</strong> アクションで編集ダイアログを開きます。<strong>スケジューラー</strong> フィールドで、コンピュートセッション作成のスケジューリング方法を選択できます。現在、<code>FIFO</code>、<code>LIFO</code>、<code>DRF</code>、<code>Fair Share</code>の4種類があります。<code>FIFO</code>と<code>LIFO</code>はジョブキューで最初または最後にキューイングされたコンピュートセッションを作成するスケジューリング方法です。<code>DRF</code>はDominant Resource Fairnessの略で、各ユーザーにできるだけ公平にリソースを提供することを目指します。<code>Fair Share</code>は過去の使用パターンに基づいてコンピュートリソースを割り当てます。詳細については、<a href="./admin_scheduler.html#fair-share-scheduler">フェアシェアスケジューラ</a>セクションを参照してください。<strong>アクティブ</strong> をオフにすることでリソースグループを無効化できます。<strong>保存</strong> をクリックすると変更が適用されます。</p>
 <p><figure data-bai-block="34" class="doc-figure"><img src="./images/modify_resource_group.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="2104" /><figcaption>図 46.8</figcaption></figure>
@@ -264,16 +244,9 @@
 <ul>
 <li data-bai-block="36"><strong>許可されたセッションタイプ</strong>: ユーザーがセッションタイプを選択できるため、リソースグループで特定のタイプを許可できます。少なくとも1つのセッションタイプを許可する必要があります。許可されるセッションタイプは Interactive、Batch、Inference、System です。</li>
 <li data-bai-block="37"><strong>App Proxy サーバアドレス</strong>: リソースグループのエージェントが使用するApp Proxyアドレスを設定します。このフィールドにURLを設定すると、App ProxyがJupyterなどのアプリのトラフィックをManagerをバイパスしてエージェント経由でコンピュートセッションに直接中継します。</li>
-<li data-bai-block="38"><strong>SFTPストレージプロキシ</strong>: このリソースグループのユーザーがSFTPでフォルダーにファイルを転送するときに使用する
-ストレージプロキシです。このフィールドはスーパー管理者に提供され、現在このリソースグループを担当している
-プロキシがあらかじめ入力されます。保存すると、このリソースグループの所属だけが同期されます。つまり新たに選んだ
-プロキシには追加され、外したプロキシからは削除されますが、それらのプロキシ上の他のリソースグループはそのまま
-維持されます。プロキシを1つも選ばない場合、そのリソースグループは特定のプロキシに限定されません。</li>
+<li data-bai-block="38"><strong>SFTPストレージプロキシ</strong>: このリソースグループのユーザーがSFTPでフォルダーにファイルを転送するときに使用するストレージプロキシです。このフィールドはスーパー管理者に提供され、現在このリソースグループを担当しているプロキシがあらかじめ入力されます。保存すると、このリソースグループの所属だけが同期されます。つまり新たに選んだプロキシには追加され、外したプロキシからは削除されますが、それらのプロキシ上の他のリソースグループはそのまま維持されます。プロキシを1つも選ばない場合、そのリソースグループは特定のプロキシに限定されません。</li>
 <li data-bai-block="39"><strong>アクティブ</strong>: リソースグループの有効/無効を切り替えます。</li>
-<li data-bai-block="40"><strong>公開</strong>: 無効にすると、このリソースグループはSFTPアップロードなどのシステムセッション専用になります。
-一般ユーザーのリソースグループ一覧からは非表示になり、通常のセッション作成も拒否されますが、管理者には
-引き続き表示されます。有効にしても利用範囲が広がるわけではありません。どのドメイン・プロジェクト・
-キーペアがこのリソースグループを使用できるかは、それぞれの関連付け設定で決まります。</li>
+<li data-bai-block="40"><strong>公開</strong>: 無効にすると、このリソースグループはSFTPアップロードなどのシステムセッション専用になります。一般ユーザーのリソースグループ一覧からは非表示になり、通常のセッション作成も拒否されますが、管理者には引き続き表示されます。有効にしても利用範囲が広がるわけではありません。どのドメイン・プロジェクト・キーペアがこのリソースグループを使用できるかは、それぞれの関連付け設定で決まります。</li>
 <li data-bai-block="41"><strong>保留中のタイムアウト</strong>: コンピュートセッションが保留中のタイムアウトより長く <code>PENDING</code> 状態を維持すると取り消されます。セッションが無期限に PENDING 状態のままになるのを防ぎたい場合に、この時間を設定します。この値をゼロ（0）に設定すると、この機能は適用されません。</li>
 <li data-bai-block="42"><strong>保留中のセッションをスキップするために再試行します</strong>: スケジューラがPENDINGセッションをスキップする前に試行する回数です。1つのPENDINGセッションが後続のセッションのスケジューリングを無期限に妨げる状況（Head-of-line blocking、HOL）を防ぐために設定できます。値を指定しない場合は、Etcdのグローバル値（<code>num retries to skip</code>、デフォルトは3回）が使用されます。</li>
 </ul>
@@ -302,12 +275,9 @@
 <p data-bai-block="54">詳細ドロワーでは、リソースグループの設定を一覧で確認し、編集できます。</p>
 <p><figure data-bai-block="55" class="doc-figure"><img src="./images/resource_group_detail_drawer.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="2830" /><figcaption>図 46.10</figcaption></figure>
 </p>
-<p data-bai-block="56"><strong>デフォルトセッションオプション</strong> と <strong>デフォルトデプロイメントオプション</strong> タブには、このリソースグループで
-作成されるセッションやデプロイメントが値を指定しない場合に適用される既定値があります。各セクションには
-それぞれ編集操作があります。</p>
+<p data-bai-block="56"><strong>デフォルトセッションオプション</strong> と <strong>デフォルトデプロイメントオプション</strong> タブには、このリソースグループで作成されるセッションやデプロイメントが値を指定しない場合に適用される既定値があります。各セクションにはそれぞれ編集操作があります。</p>
 <ul>
-<li data-bai-block="57"><strong>セッション実行オプション</strong>: セッションが既定で使用するイメージ、リソース、起動設定で、ブートストラップ
-スクリプトも含みます。</li>
+<li data-bai-block="57"><strong>セッション実行オプション</strong>: セッションが既定で使用するイメージ、リソース、起動設定で、ブートストラップスクリプトも含みます。</li>
 <li data-bai-block="58"><strong>スケジューラオプション</strong>: 優先度、プリエンプト可能、失敗ポリシー、エージェント選択ポリシーです。</li>
 <li data-bai-block="59"><strong>Handler オプション</strong>: デフォルトタイムアウトと最大リトライ回数で、Handlerごとに上書きできます。</li>
 </ul>
@@ -323,12 +293,10 @@
 <p><figure data-bai-block="66" class="doc-figure"><img src="./images/bulk_edit_resource_groups_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>図 46.11</figcaption></figure>
 </p>
 <p data-bai-block="67">ダイアログ上部のアラートには、変更対象となるすべてのリソースグループが並びます。その下には
-<strong>SFTPストレージプロキシ</strong> フィールドがあり、選択したリソースグループのいずれかが既に利用しているプロキシが
-すべてあらかじめ入力されます。</p>
+<strong>SFTPストレージプロキシ</strong> フィールドがあり、選択したリソースグループのいずれかが既に利用しているプロキシがすべてあらかじめ入力されます。</p>
 <ul>
 <li data-bai-block="68">プロキシを選択すると、選択した <strong>すべての</strong> リソースグループがそのプロキシに登録されます。</li>
-<li data-bai-block="69">プロキシを外すと、選択したリソースグループがそのプロキシから削除されます。SFTPアクセスが失われる変更のため、
-対象のプロキシを明示したうえで適用前に確認が求められます。</li>
+<li data-bai-block="69">プロキシを外すと、選択したリソースグループがそのプロキシから削除されます。SFTPアクセスが失われる変更のため、対象のプロキシを明示したうえで適用前に確認が求められます。</li>
 </ul>
 <p data-bai-block="70">いずれの場合も、選択しなかったリソースグループのプロキシ設定はそのまま維持されます。</p>
 
@@ -336,7 +304,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/admin_resources/admin_resources.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resource_policies.html">

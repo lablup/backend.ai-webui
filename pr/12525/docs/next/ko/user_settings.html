@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>사용자 설정 - Backend.AI WebUI User Guide - 한국어</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="사용자 설정" />
   <meta name="twitter:description" content="사용자 설정 대화 상자에서는 Backend.AI WebUI 환경을 사용자 정의할 수 있습니다. 우측 상단의 사람 아이콘을 클릭한 후 설정 메뉴를 선택하면 보고 있던 페이지 위에 열리므로, 닫으면 하던 작업으로 그대로 돌아갑니다." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자 설정","inLanguage":"ko","description":"사용자 설정 대화 상자에서는 Backend.AI WebUI 환경을 사용자 정의할 수 있습니다. 우측 상단의 사람 아이콘을 클릭한 후 설정 메뉴를 선택하면 보고 있던 페이지 위에 열리므로, 닫으면 하던 작업으로 그대로 돌아갑니다.","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ko/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"사용자 설정","inLanguage":"ko","description":"사용자 설정 대화 상자에서는 Backend.AI WebUI 환경을 사용자 정의할 수 있습니다. 우측 상단의 사람 아이콘을 클릭한 후 설정 메뉴를 선택하면 보고 있던 페이지 위에 열리므로, 닫으면 하던 작업으로 그대로 돌아갑니다.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ko/user_settings.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/user_settings.html" />
   <link rel="alternate" hreflang="en" href="../en/user_settings.html" />
   <link rel="alternate" hreflang="ja" href="../ja/user_settings.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (456ae02)">v26.11.0-alpha.0 (456ae02)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (9ef7b04)">v26.11.0-alpha.0 (9ef7b04)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -323,8 +323,10 @@ English, 한국어, brasileiro, 简体中文, 繁體中文, Français, Suomalain
 <h2 data-bai-block="63" id="user_settings-로그">로그<a class="hash-link" href="#user_settings-로그" aria-label="Direct link to 로그">#</a></h2>
 <p data-bai-block="64">클라이언트 측에서 기록된 각종 로그의 상세 정보를 출력합니다. 요청 오류가
 발생했을 때 자세한 내용을 확인하고 싶다면 이 범주를 살펴볼 수 있습니다.
-로그를 검색하거나 에러 메시지를 필터링하고, 로그를 새로고침하거나 우측 상단의
-<strong>로그 삭제</strong> 버튼을 클릭해서 모든 로그를 지울 수 있습니다.</p>
+로그를 검색하거나 필터링하고 목록을 새로고침할 수 있습니다. 모든 로그를
+삭제하려면 우측 상단의 <strong>로그 삭제</strong> 버튼을 클릭하십시오. 비밀번호나 토큰과 같은
+민감한 값은 가려지므로 <strong>요청 주소</strong>와 <strong>파라미터</strong> 열에 <code>********</code>가 표시될 수
+있습니다.</p>
 <p><figure data-bai-block="65" class="doc-figure"><img src="./images/user_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 8.7</figcaption></figure>
 </p>
 <div class="admonition admonition-note">
@@ -339,16 +341,29 @@ English, 한국어, brasileiro, 简体中文, 繁體中文, Français, Suomalain
 </div></div>
 
 
-<p data-bai-block="68">특정 열을 숨기거나 보이게 하려면, 테이블 우측 하단의 기어 아이콘을 클릭하십시오.
+<p data-bai-block="68"><strong>로그 삭제</strong> 버튼을 클릭하면 확인 대화 상자가 나타납니다. 확인 입력란에
+<strong>로그 삭제</strong>를 입력하면 <strong>삭제</strong> 버튼이 활성화되며, 이 버튼을 클릭하면 로그가
+삭제됩니다.</p>
+<p><figure data-bai-block="69" class="doc-figure"><img src="./images/clear_logs_confirm.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>그림 8.8</figcaption></figure>
+</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="70" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="71">로그 삭제는 <strong>되돌릴 수 없습니다</strong>. 한 번 삭제된 로그는 복구할 수 없습니다.</p>
+</div></div>
+
+
+<p data-bai-block="72">특정 열을 숨기거나 보이게 하려면, 테이블 우측 하단의 기어 아이콘을 클릭하십시오.
 그러면 아래와 같은 다이얼로그가 나타나며, 보고 싶은 열을 선택할 수 있습니다.</p>
-<p><figure data-bai-block="69" class="doc-figure"><img src="./images/logs_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="866" /><figcaption>그림 8.8</figcaption></figure>
+<p><figure data-bai-block="73" class="doc-figure"><img src="./images/logs_table_setting.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="866" /><figcaption>그림 8.9</figcaption></figure>
 </p>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/user_settings/user_settings.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
-  <span class="last-updated">마지막 업데이트 2026년 12월 28일</span>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./my_account.html">

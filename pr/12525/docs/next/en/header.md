@@ -34,6 +34,7 @@ switching you to another project.
 If you do not belong to any project, the page shows
 `No accessible projects.` together with
 `Ask your administrator to grant you access to a project.`
+The project selector is disabled and its list does not open.
 
 :::note
 The project selector is not shown on the administration pages under
@@ -57,6 +58,14 @@ time in `HH:mm:ss` format (or includes a day count if longer than 24 hours).
 
 Click the extend button (repeat icon) next to the timer to reset the session
 expiration and extend your login session.
+
+In one browser, all tabs of the same login session show the same remaining time.
+When you extend the session in one tab, the timers in the other tabs are updated
+too. When you log out in one tab, the other tabs show the
+`Your login session has expired.` screen.
+
+Opening a new tab or reloading the page while the timer is still running does
+not extend the session. To extend it, click the extend button.
 
 :::note
 The login session timer is only visible when the server supports login session
