@@ -3412,10 +3412,16 @@ details > :last-child {
 /* ==========================================================================
    CJK Language Rules (via :lang() selectors for shared stylesheet)
    ========================================================================== */
-:lang(ja) body,
-:lang(ko) body,
-:lang(zh) body,
-:lang(zh-CN) body,
-:lang(zh-TW) body {
+:lang(ko) body {
+  word-break: keep-all;
+}
+:lang(ja) body {
+  line-break: strict;
+}
+:lang(zh) body {
+  line-break: strict;
+}
+:lang(ja) :is(th, td),
+:lang(zh) :is(th, td) {
   word-break: keep-all;
 }

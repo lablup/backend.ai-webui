@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ストレージフォルダの共有 - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="ストレージフォルダの共有" />
   <meta name="twitter:description" content="ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"ストレージフォルダの内容を他のユーザーやプロジェクトメンバーと共有して共同作業を行う必要があるかもしれません。この目的のために、Backend.AIは柔軟なフォルダ共有機能を提供します。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
   <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
   <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (93b7beb)">v26.11.0-alpha.0 (93b7beb)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (da1cca5)">v26.11.0-alpha.0 (da1cca5)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -208,8 +208,7 @@
 <div data-bai-block="36" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="37">Backend.AIはプロジェクトメンバーへのプロジェクトフォルダの共有機能も提供しています。
-詳細については、<a href="#share-project-storage-folders-with-project-members">プロジェクトメンバーとプロジェクトストレージフォルダを共有する</a>を参照してください。</p>
+<p data-bai-block="37">Backend.AIはプロジェクトメンバーへのプロジェクトフォルダの共有機能も提供しています。詳細については、<a href="#share-project-storage-folders-with-project-members">プロジェクトメンバーとプロジェクトストレージフォルダを共有する</a>を参照してください。</p>
 </div></div>
 
 
@@ -236,21 +235,13 @@
 <p><figure data-bai-block="48" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.14</figcaption></figure>
 </p>
 <h2 data-bai-block="49" id="share_vfolder-保留中の招待">保留中の招待<a class="hash-link" href="#share_vfolder-保留中の招待" aria-label="Direct link to 保留中の招待">#</a></h2>
-<p data-bai-block="50">他のユーザーが自分のストレージフォルダを共有するために招待を送ると、データページの
-フォルダ一覧上部の右側に<strong>保留中の招待</strong>リンクが表示されます。リンクには、
-まだ応答していない保留中の招待の件数が表示されます。表示される招待は、トップバーの
-プロジェクトセレクターで選択したプロジェクトに従います。個人プロジェクトでは自分宛ての
-招待が表示され、それ以外のプロジェクトではそのプロジェクト宛ての招待が表示されます。</p>
+<p data-bai-block="50">他のユーザーが自分のストレージフォルダを共有するために招待を送ると、データページのフォルダ一覧上部の右側に<strong>保留中の招待</strong>リンクが表示されます。リンクには、まだ応答していない保留中の招待の件数が表示されます。表示される招待は、トップバーのプロジェクトセレクターで選択したプロジェクトに従います。個人プロジェクトでは自分宛ての招待が表示され、それ以外のプロジェクトではそのプロジェクト宛ての招待が表示されます。</p>
 <p><figure data-bai-block="51" class="doc-figure"><img src="./images/vfolder_invitation_badge.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2280" height="104" /><figcaption>図 24.15</figcaption></figure>
 </p>
-<p data-bai-block="52">リンクをクリックすると<strong>招待されたフォルダー</strong>モーダルが開き、保留中の各招待を受諾または
-辞退できます。受諾したフォルダは即座にフォルダ一覧に表示されます。</p>
+<p data-bai-block="52">リンクをクリックすると<strong>招待されたフォルダー</strong>モーダルが開き、保留中の各招待を受諾または辞退できます。受諾したフォルダは即座にフォルダ一覧に表示されます。</p>
 <p><a id="share-project-storage-folders-with-project-members"></a></p>
 <h2 data-bai-block="53" id="share_vfolder-プロジェクトメンバーとストレージフォルダを共有する">プロジェクトメンバーとストレージフォルダを共有する<a class="hash-link" href="#share_vfolder-プロジェクトメンバーとストレージフォルダを共有する" aria-label="Direct link to プロジェクトメンバーとストレージフォルダを共有する">#</a></h2>
-<p data-bai-block="54">すべてのフォルダはプロジェクトに属し、そのプロジェクトのメンバーは招待手続きなしで
-フォルダにアクセスできます。<strong>マイプロジェクト</strong> に作成したフォルダは自分だけが参照でき、
-他のユーザーと共有するプロジェクトに作成したフォルダは、そのプロジェクトのすべての
-メンバーと共有されます。</p>
+<p data-bai-block="54">すべてのフォルダはプロジェクトに属し、そのプロジェクトのメンバーは招待手続きなしでフォルダにアクセスできます。<strong>マイプロジェクト</strong> に作成したフォルダは自分だけが参照でき、他のユーザーと共有するプロジェクトに作成したフォルダは、そのプロジェクトのすべてのメンバーと共有されます。</p>
 <div class="admonition admonition-note">
 <div data-bai-block="55" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
@@ -259,16 +250,10 @@
 </div></div>
 
 
-<p data-bai-block="57">ユーザーコンソールのデータページで「フォルダー作成」をクリックしてフォルダ作成ダイアログを開き、<strong>対象プロジェクト</strong> で
-フォルダを所有するプロジェクトを選択し、フォルダ名を入力します。新しいフォルダは読み取り専用で
-作成され、デフォルトのマウント権限は作成後にフォルダの <strong>共有フォルダ</strong> ダイアログの
-<strong>フォルダー情報</strong> → <strong>編集</strong> から変更します。
-このダイアログでは、新しいフォルダの<a href="./mount_vfolder.html#automount-folder">自動マウント</a>を併せて設定し、
-そのプロジェクトで作成されるすべてのセッションにフォルダをマウントすることもできます。</p>
+<p data-bai-block="57">ユーザーコンソールのデータページで「フォルダー作成」をクリックしてフォルダ作成ダイアログを開き、<strong>対象プロジェクト</strong> でフォルダを所有するプロジェクトを選択し、フォルダ名を入力します。新しいフォルダは読み取り専用で作成され、デフォルトのマウント権限は作成後にフォルダの <strong>共有フォルダ</strong> ダイアログの<strong>フォルダー情報</strong> → <strong>編集</strong> から変更します。このダイアログでは、新しいフォルダの<a href="./mount_vfolder.html#automount-folder">自動マウント</a>を併せて設定し、そのプロジェクトで作成されるすべてのセッションにフォルダをマウントすることもできます。</p>
 <p><figure data-bai-block="58" class="doc-figure"><img src="./images/group_folder_creation.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="1008" /><figcaption>図 24.16</figcaption></figure>
 </p>
-<p data-bai-block="59">フォルダが作成されたことを確認した後、同じプロジェクトの別のメンバーのアカウントでログインし、
-作成したばかりのフォルダが招待手続きなしでデータページに表示されることを確認します。</p>
+<p data-bai-block="59">フォルダが作成されたことを確認した後、同じプロジェクトの別のメンバーのアカウントでログインし、作成したばかりのフォルダが招待手続きなしでデータページに表示されることを確認します。</p>
 <p><figure data-bai-block="60" class="doc-figure"><img src="./images/group_folder_listed_in_B.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2320" height="361" /><figcaption>図 24.17</figcaption></figure>
 </p>
 <!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->
@@ -277,7 +262,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./folder_transfer.html">

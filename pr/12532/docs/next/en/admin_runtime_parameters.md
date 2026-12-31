@@ -8,7 +8,7 @@ navTitle: Runtime Parameters
 
 Superadmins decide here which parameters of a runtime users can find and set in a deployment. In the admin console, open **Deployments** and select the **Runtime Parameters** tab.
 
-A runtime is the program that serves a model, such as vLLM. This list holds the parameters of every runtime. Users see the parameters of their runtime under [Runtime Parameters](#runtime-parameters) when they add a revision.
+A runtime is the program that serves a model, such as vLLM. This list holds the parameters of every runtime. Users see the parameters of their runtime under [Runtime Parameters](deployment_settings.md#runtime-parameters) when they add a revision.
 
 ![](images/runtime_variant_preset_list.webp)
 
