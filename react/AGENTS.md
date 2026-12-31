@@ -3,7 +3,7 @@
 Project-specific guidance for AI coding agents.
 
 <!-- UI-COMMON:START -->
-@lablup/ui-common v0.3.3-pr-227-20261231062200-9480d4c85 · Astryx v0.7.26 · 179 components
+@lablup/ui-common v0.3.3-pr-227-20261231063935-bd524d02b · Astryx v0.7.26 · 179 components
 CLI: run every command as `pnpm exec ui-common <cmd>` (shown below as `ui-common ...`).
 
 SETUP (once, first in your entry stylesheet) — without these, components render unstyled:
@@ -38,7 +38,7 @@ RULES:
   upgrade --from <old version> --apply   run after a dependency bump
 To remove this block, run `ui-common init --remove-agents`, which removes it from the agent files at the project root and in the folder you run it in; from any other file it leaves, delete everything from ASTRYX:START to ASTRYX:END.
 
-UI-COMMON (@lablup/ui-common v0.3.3-pr-227-20261231062200-9480d4c85 wraps Astryx v0.7.26):
+UI-COMMON (@lablup/ui-common v0.3.3-pr-227-20261231063935-bd524d02b wraps Astryx v0.7.26):
 - Import only from @lablup/ui-common: the root, or the same subpath Astryx uses (@lablup/ui-common/Button, /theme/tokens.stylex, /lab). Never import @astryxdesign/* directly.
 - Layers: declare `@layer reset, theme, base, astryx-base, astryx-theme, ui-common, components, utilities;` once, first, in the entry stylesheet. ui-common's styles sit in `ui-common`; yours go in `components` / `utilities`.
 - Use AlertModal (@lablup/ui-common/AlertModal), not AlertDialog: ui-common hides AlertDialog.

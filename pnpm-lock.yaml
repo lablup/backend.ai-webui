@@ -205,11 +205,11 @@ catalogs:
       specifier: ^10.0.1
       version: 10.0.1
     '@lablup/ui-common':
-      specifier: 0.3.3-pr-227-20261231062200-9480d4c85
-      version: 0.3.3-pr-227-20261231062200-9480d4c85
+      specifier: 0.3.3-pr-227-20261231063935-bd524d02b
+      version: 0.3.3-pr-227-20261231063935-bd524d02b
     '@lablup/ui-common-cli':
-      specifier: 0.3.3-pr-227-20261231062200-9480d4c85
-      version: 0.3.3-pr-227-20261231062200-9480d4c85
+      specifier: 0.3.3-pr-227-20261231063935-bd524d02b
+      version: 0.3.3-pr-227-20261231063935-bd524d02b
     '@stylexjs/babel-plugin':
       specifier: 0.19.2
       version: 0.19.2
@@ -690,7 +690,7 @@ importers:
     dependencies:
       '@lablup/ui-common':
         specifier: 'catalog:'
-        version: 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       graphql:
         specifier: 'catalog:'
         version: 16.14.2
@@ -715,7 +715,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@lablup/ui-common':
         specifier: 'catalog:'
-        version: 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: 'catalog:'
         version: 22.20.1
@@ -833,7 +833,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@lablup/ui-common':
         specifier: 'catalog:'
-        version: 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@storybook/addon-docs':
         specifier: 10.6.2
         version: 10.6.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(storybook@10.6.2(@types/react@19.3.0)(bufferutil@4.1.0)(prettier@3.9.6)(react@19.3.1)(utf-8-validate@6.0.6))
@@ -1022,7 +1022,7 @@ importers:
         version: 9.4.2(@dicebear/core@9.4.3)
       '@lablup/ui-common':
         specifier: 'catalog:'
-        version: 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@melloware/react-logviewer':
         specifier: ^5.3.2
         version: 5.3.2(patch_hash=55de1ba86c716cac12f25f8ca65cf90f654dca19cc5718de7fb4346244b4ecf0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1215,7 +1215,7 @@ importers:
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       '@lablup/ui-common-cli':
         specifier: 'catalog:'
-        version: 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@lablup/ui-common@0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)
+        version: 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@lablup/ui-common@0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)
       '@stylexjs/babel-plugin':
         specifier: 'catalog:'
         version: 0.19.2(supports-color@8.1.1)
@@ -2901,15 +2901,15 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@lablup/ui-common-cli@0.3.3-pr-227-20261231062200-9480d4c85':
-    resolution: {integrity: sha512-9WObg2zf/6RP4nTnCay2AOfPrXyqz8MgcM3sZALxn4Dp1lar0tobakBT3Qsdlb8VBUdvK4n07a0d+HAIAJJZlw==}
+  '@lablup/ui-common-cli@0.3.3-pr-227-20261231063935-bd524d02b':
+    resolution: {integrity: sha512-KLWaKuAa+gUH5GY3KsCJrjZmAxm+IVjqc6h+jaw/9LO4mkdTHKLYpovK0dV/cFftbNIylbvHicVhmZl5P/NzhQ==}
     engines: {node: '>=22.13.0'}
     hasBin: true
     peerDependencies:
-      '@lablup/ui-common': 0.3.3-pr-227-20261231062200-9480d4c85
+      '@lablup/ui-common': 0.3.3-pr-227-20261231063935-bd524d02b
 
-  '@lablup/ui-common@0.3.3-pr-227-20261231062200-9480d4c85':
-    resolution: {integrity: sha512-F9pTN+NRmb+sfuIMqQlYnollzmlX+tWnGkcbbPSnhRbkTnoNe4jx9RcVy2SPr5j3dxTO/EJDV3XROsB9PgSWug==}
+  '@lablup/ui-common@0.3.3-pr-227-20261231063935-bd524d02b':
+    resolution: {integrity: sha512-MszSpdzhkO1Jo7WS4l+8H7jgA52iR9OPQcsaY47BXNrXUU6kzcfoOYo+B+UfuMakVHwqkAlC2yt0zH6r5UZ9Nw==}
     engines: {node: '>=20'}
     peerDependencies:
       '@astryxdesign/cli': '>=0.6.7'
@@ -11873,10 +11873,10 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@lablup/ui-common-cli@0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@lablup/ui-common@0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)':
+  '@lablup/ui-common-cli@0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(@lablup/ui-common@0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(supports-color@8.1.1)':
     dependencies:
       '@astryxdesign/cli': 0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)
-      '@lablup/ui-common': 0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@lablup/ui-common': 0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       jscodeshift: 17.4.1(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1)
       postcss: 8.5.26
       postcss-selector-parser: 7.2.1
@@ -11886,7 +11886,7 @@ snapshots:
       - canvas
       - supports-color
 
-  '@lablup/ui-common@0.3.3-pr-227-20261231062200-9480d4c85(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@lablup/ui-common@0.3.3-pr-227-20261231063935-bd524d02b(@astryxdesign/cli@0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@babel/preset-env@7.29.7(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1))(supports-color@8.1.1))(@astryxdesign/lab@0.7.26-canary.g7dfb1fb(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@stylexjs/stylex@0.19.2)(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@astryxdesign/core': 0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@astryxdesign/theme-neutral': 0.7.26(@astryxdesign/core@0.7.26(@stylexjs/stylex@0.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/react@19.3.0)(react@19.3.1)
@@ -20233,8 +20233,8 @@ time:
   '@eslint-react/eslint-plugin@5.30.8': '2026-12-02T15:15:05.224Z'
   '@eslint/js@10.0.1': '2026-02-06T22:34:56.290Z'
   '@iarna/toml@2.2.5': '2020-04-22T20:16:59.382Z'
-  '@lablup/ui-common-cli@0.3.3-pr-227-20261231062200-9480d4c85': '2026-12-31T06:27:20.451Z'
-  '@lablup/ui-common@0.3.3-pr-227-20261231062200-9480d4c85': '2026-12-31T06:27:47.981Z'
+  '@lablup/ui-common-cli@0.3.3-pr-227-20261231063935-bd524d02b': '2026-12-31T06:44:46.977Z'
+  '@lablup/ui-common@0.3.3-pr-227-20261231063935-bd524d02b': '2026-12-31T06:45:43.710Z'
   '@melloware/react-logviewer@5.3.2': '2024-11-08T13:46:21.574Z'
   '@microsoft/fetch-event-source@2.0.1': '2021-04-25T18:54:56.287Z'
   '@playwright/test@1.58.2': '2026-02-06T16:42:52.725Z'

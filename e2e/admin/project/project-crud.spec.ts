@@ -194,7 +194,7 @@ test.describe(
         await projectRow
           .getByRole('button', { name: 'Deactivate', exact: true })
           .click();
-        // An anchored popover (role="dialog") named after the action title.
+        // An anchored popover (role="dialog") named by its question.
         const deactivatePopconfirm = page.getByRole('dialog', {
           name: 'Deactivate',
         });
