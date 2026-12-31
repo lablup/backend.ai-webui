@@ -40,7 +40,14 @@ export const deploymentAddressAddButtonQuery = graphql`
           protocol
         }
       }
-      # The apps are known by their addresses; 100 is the largest page.
+      # An app per port stays under 100, the largest page.
+      ingresses(limit: 100) {
+        items {
+          entityId
+          targetPort
+        }
+      }
+      # The search leaves out the apps the caller may not read.
       ingressFrontends(limit: 100) {
         items {
           ingressId
@@ -82,7 +89,15 @@ const DeploymentAddressAddButton: React.FC<DeploymentAddressAddButtonProps> = ({
   const deployment = useDeferredValue(latestDeployment);
   // Sorted, so that a new address does not change the permission query.
   const apps = sortBy(
-    uniqBy(deployment?.ingressFrontends.items ?? [], 'ingressId'),
+    uniqBy(
+      [
+        ...(deployment?.ingresses.items ?? []).map(
+          ({ entityId, targetPort }) => ({ ingressId: entityId, targetPort }),
+        ),
+        ...(deployment?.ingressFrontends.items ?? []),
+      ],
+      'ingressId',
+    ),
     ['targetPort', 'ingressId'],
   );
   // The apps first, then the deployment and the ingresses of its project.

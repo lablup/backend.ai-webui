@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<5e1e2fbf31ecf854ce701cc2d7737692>>
+ * @generated SignedSource<<dff6ac18ec7e2c33bd1300c6f224ae63>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,6 +28,12 @@ export type DeploymentAddressAddButtonQuery$data = {
     readonly ingressFrontends: {
       readonly items: ReadonlyArray<{
         readonly ingressId: string;
+        readonly targetPort: number | null | undefined;
+      }>;
+    };
+    readonly ingresses: {
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
         readonly targetPort: number | null | undefined;
       }>;
     };
@@ -138,15 +144,30 @@ v8 = {
   "selections": (v6/*: any*/),
   "storageKey": null
 },
-v9 = {
+v9 = [
+  {
+    "kind": "Literal",
+    "name": "limit",
+    "value": 100
+  }
+],
+v10 = {
   "alias": null,
-  "args": [
-    {
-      "kind": "Literal",
-      "name": "limit",
-      "value": 100
-    }
-  ],
+  "args": null,
+  "kind": "ScalarField",
+  "name": "entityId",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "targetPort",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": (v9/*: any*/),
   "concreteType": "IngressFrontendPage",
   "kind": "LinkedField",
   "name": "ingressFrontends",
@@ -167,13 +188,7 @@ v9 = {
           "name": "ingressId",
           "storageKey": null
         },
-        {
-          "alias": null,
-          "args": null,
-          "kind": "ScalarField",
-          "name": "targetPort",
-          "storageKey": null
-        }
+        (v11/*: any*/)
       ],
       "storageKey": null
     }
@@ -200,7 +215,31 @@ return {
           (v4/*: any*/),
           (v7/*: any*/),
           (v8/*: any*/),
-          (v9/*: any*/)
+          {
+            "alias": null,
+            "args": (v9/*: any*/),
+            "concreteType": "IngressPage",
+            "kind": "LinkedField",
+            "name": "ingresses",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Ingress",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v10/*: any*/),
+                  (v11/*: any*/)
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "ingresses(limit:100)"
+          },
+          (v12/*: any*/)
         ],
         "storageKey": null
       }
@@ -227,7 +266,32 @@ return {
           (v4/*: any*/),
           (v7/*: any*/),
           (v8/*: any*/),
-          (v9/*: any*/),
+          {
+            "alias": null,
+            "args": (v9/*: any*/),
+            "concreteType": "IngressPage",
+            "kind": "LinkedField",
+            "name": "ingresses",
+            "plural": false,
+            "selections": [
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "Ingress",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v10/*: any*/),
+                  (v11/*: any*/),
+                  (v5/*: any*/)
+                ],
+                "storageKey": null
+              }
+            ],
+            "storageKey": "ingresses(limit:100)"
+          },
+          (v12/*: any*/),
           (v5/*: any*/)
         ],
         "storageKey": null
@@ -235,16 +299,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "bebf7ed50d9bc7cc7bcfaeb8d33d46a0",
+    "cacheID": "dd0a99d319808cf03c43cbbc7d07a32c",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressAddButtonQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    currentRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    targetRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        targetPort\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAddressAddButtonQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    projectId\n    state\n    desiredState\n    currentRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    targetRevision {\n      id\n      ports {\n        port\n        protocol\n      }\n    }\n    ingresses(limit: 100) {\n      items {\n        entityId\n        targetPort\n        id\n      }\n    }\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        targetPort\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "39bf1ab0b6077739ab1e40115fd95079";
+(node as any).hash = "ab87cf6535b43b12e9e22db9a02cee26";
 
 export default node;
