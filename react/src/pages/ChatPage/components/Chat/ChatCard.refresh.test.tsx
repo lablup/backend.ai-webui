@@ -38,6 +38,8 @@ vi.mock('./ChatMessages', () => ({
     )),
 }));
 
+const ENDPOINT_URL = 'https://endpoint.example';
+
 const token = (name: string, createdAt: string) => ({
   node: { token: name, createdAt, expiresAt: null },
 });
@@ -90,7 +92,7 @@ const setup = (provider: Partial<ChatData['provider']>) => {
           ModelDeployment: () => ({
             id: 'deployment',
             entityId: 'deployment',
-            networkAccess: { endpointUrl: 'https://endpoint.example' },
+            networkAccess: { endpointUrl: ENDPOINT_URL },
             replicaState: { desiredReplicaCount: 1 },
             accessTokens: { edges },
           }),
@@ -100,10 +102,15 @@ const setup = (provider: Partial<ChatData['provider']>) => {
   return { environment, openCard, answerTokens };
 };
 
+// Only the endpoint's requests: i18next asks for its translation file through
+// the same `fetch`, and tries again 350 ms after the first failure.
 const usedTokens = () =>
-  mockFetch.mock.calls.map(([, init]) =>
-    new Headers(init?.headers).get('authorization'),
-  );
+  mockFetch.mock.calls
+    .filter(
+      ([input]) =>
+        new URL(String(input), window.location.href).origin === ENDPOINT_URL,
+    )
+    .map(([, init]) => new Headers(init?.headers).get('authorization'));
 
 describe('ChatCard, opened again', () => {
   beforeEach(() => {
