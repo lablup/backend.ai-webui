@@ -12,14 +12,14 @@ import { App } from '../../../app-shim';
 import AutoUpdateFetchKeyButton from '../../../components/AutoUpdateFetchKeyButton';
 import DeploymentRevisionDetailDrawer from '../../../components/DeploymentRevisionDetailDrawer';
 import DeploymentSettingModal from '../../../components/DeploymentSettingModal';
+import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
+import { buildPath } from '../../../helper/pathBuilder';
+import { useWebUINavigate, useCurrentDomain } from '../../../hooks';
 import DeploymentStatusCategoryControl, {
   type DeploymentStatusCategory,
   deploymentStatusCategoryFilter,
   deploymentStatusCategoryOf,
-} from '../../../components/DeploymentStatusCategoryControl';
-import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
-import { buildPath } from '../../../helper/pathBuilder';
-import { useWebUINavigate, useCurrentDomain } from '../../../hooks';
+} from '../../DeploymentListPage/components/DeploymentStatusCategoryControl';
 import { Link } from '@lablup/ui-common/Link';
 import { Text } from '@lablup/ui-common/Text';
 import {

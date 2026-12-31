@@ -26,7 +26,7 @@ vi.mock('../../../hooks', async (importOriginal) => ({
     user_uuid: 'user-1',
   }),
 }));
-vi.mock('../../../hooks/useMountableStorageHosts', () => ({
+vi.mock('../hooks/useMountableStorageHosts', () => ({
   useMountableStorageHosts: () => ['local:volume1'],
 }));
 
