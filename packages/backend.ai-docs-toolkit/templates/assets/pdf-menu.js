@@ -17,6 +17,13 @@
     if (document.body.classList.contains("bai-drawer-open")) {
       document.querySelector(".bai-scrim").click();
     }
+    // So would the question panel, at the widths where assistant.css lays it on top.
+    if (
+      document.body.hasAttribute("data-assistant-open") &&
+      window.matchMedia("(max-width: 1180px)").matches
+    ) {
+      document.querySelector("[data-assistant-close]").click();
+    }
     menu.hidden = false;
     trigger.setAttribute("aria-expanded", "true");
     // The language list closes when it loses the focus.
