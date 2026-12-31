@@ -3,12 +3,12 @@
 # and the legacy admin agent list still read it.
 type: Agent
 concept: agent
-docs: admin_resources#manage-agent-nodes
+docs: admin_resources#agents
 meaning: One agent, read through the pre-node API that the Agent Summary page still uses.
 fields:
   status:
     meaning: Whether the manager can still reach the agent, and therefore whether it can take new sessions.
-    docs: admin_resources#manage-agent-nodes
+    docs: admin_resources#agents
     values:
       ALIVE:
         label: Alive
@@ -28,11 +28,11 @@ fields:
         variant: neutral
   schedulable:
     meaning: Whether an administrator allows the scheduler to place new sessions on this agent.
-    docs: admin_resources#manage-agent-nodes
+    docs: admin_resources#agents
   scaling_group:
     meaning: The resource group this agent contributes its resources to.
     concept: resource-group
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   live_stat:
     label: Utilization
     meaning: The agent's most recent utilization sample, which the Agent Summary panels chart.

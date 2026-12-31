@@ -152,6 +152,12 @@ project_admin.md#terminate-sessions: project_admin.md#project-admin-terminate-se
 
 
 # Administration: resources and environments
+admin_menu.md#gitlab-container-registry-configuration: admin_environments.md#gitlab-container-registry-configuration
+admin_menu.md#resource-group: admin_scheduler.md#set-up-a-resource-group
+admin_menu.md#resource-group-fair-share-settings: admin_scheduler.md#set-up-a-resource-group
+admin_menu.md#domain: admin_scheduler.md#editing-fair-share-weights
+admin_menu.md#editing-fair-share-weights: admin_scheduler.md#editing-fair-share-weights
+admin_menu.md#viewing-usage-history: admin_scheduler.md#viewing-usage-history
 
 
 # Administration: system pages

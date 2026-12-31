@@ -63,7 +63,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ResourcePreset',
     reason: 'name-exact',
     contains: [
-      'docs:admin_environments#admin_environments-manage-resource-preset',
+      'docs:admin_environments#admin_environments-manage-resource-presets',
       'schema:Query.resource_preset',
       // The `verb-delete` verb names the preset in its context, so it rides along.
       'term:verb-delete',
@@ -149,7 +149,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:agent',
     reason: 'exact-title',
     contains: [
-      'docs:admin_resources#admin_resources-manage-agent-nodes',
+      'docs:admin_resources#admin_resources-agents',
       'schema:Agent',
     ],
     uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
@@ -177,7 +177,7 @@ const EXPECTATIONS: Expectation[] = [
     // (the trailing `v2` does not count), but the manual's own heading carries
     // all three too and wins at 75.
     query: 'resource policy keypair',
-    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy',
+    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy-settings',
     reason: 'heading-tokens',
     contains: ['schema:KeypairResourcePolicyV2'],
   },
@@ -188,7 +188,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:resource-group',
     reason: 'exact-title',
     contains: [
-      'docs:admin_scheduler#admin_scheduler-resource-group',
+      'docs:admin_resources#admin_resources-resource-groups',
       'schema:ScalingGroup',
       'schema:ComputeSessionNode.scaling_group',
     ],

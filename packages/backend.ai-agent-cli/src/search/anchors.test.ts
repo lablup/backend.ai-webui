@@ -27,7 +27,7 @@ const DEPLOYED_ANCHORS: Array<[string, string, string]> = [
   [
     'en',
     'admin_environments/admin_environments.md',
-    'admin_environments-manage-images',
+    'admin_environments-install-images',
   ],
   ['en', 'admin_users/admin_users.md', 'admin_users-find-and-export-users'],
   [

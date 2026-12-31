@@ -4,210 +4,178 @@ navTitle: Environments
 
 # Environments
 
+On this page you decide which images people can start sessions from, which registries those images come from, and which resource presets the session launcher offers.
+
+Only superadmins can open it: in the admin console, **Operations** > **Environments**. Changes apply to new sessions. Running sessions keep what they started with.
+
+<a id="make-registry-images-available"></a>
+
+## Make the images of a registry available
+
+1. On the **Registries** tab, click **Add Registry**.
+2. Fill in the [registry settings](#registry-settings). In **Allowed Projects**, choose the projects that can use the images. While it is empty, no project can use the new registry.
+3. Click **Add**.
+4. Turn on the **Enabled** switch of the registry. The switch counts for your current domain only.
+5. Click **Rescan Images** next to the registry name. Backend.AI reads the list of images from the registry.
+
+The images are now on the **Images** tab. The session launcher offers only images that an agent has already downloaded, so [install the ones people need](#install-images). To offer every image instead, turn on **Show non-installed images** in the [system settings](#system-settings).
+
+If you need only a few images of a large registry, [import only those](#import-images) instead of rescanning.
+
 <a id="manage-images"></a>
 
-## Manage images
+## Find an image
 
-Admins can manage images, which are used in creating a compute session, in the
-Images tab of the Environments page. In the tab, meta information of all images
-currently in the Backend.AI server is displayed. You can check information such
-as registry, architecture, namespace, image name, digest, and minimum
-resources required for each image. For images downloaded to one or more agent
-nodes, there will be an `installed` tag in the Status column. Private images
-additionally show a `Private` tag in the Status column, and a private image
-cannot be selected in the session launcher even when it is installed.
-
-:::note
-The feature to install images by selecting specific agents is currently
-under development.
-:::
+The **Images** tab lists the images of your current domain, newest first. To see what one project can use, choose it in **Project**.
 
 ![](../images/image_list_page.webp)
 
+The **Status** column shows these marks:
 
-The image list displays additional columns for more detailed image information:
+- **installed**: at least one agent has already downloaded the image.
+- **installing**: an installation that you started here is running.
+- **Private**: the image cannot be selected in the session launcher, even when it is installed. A label inside the image decides this.
 
-- **Architecture**: The CPU architecture of the image (e.g., x86_64, aarch64).
-- **Namespace**: The namespace of the image within the registry.
-- **Base Image Name**: The base name of the image, with alias tags for easier identification.
-- **Version**: The version tag of the image.
-- **Tags**: Detailed tags associated with the image, displayed as double tags with aliases.
-- **Image Status**: The image's lifecycle status — `ALIVE`, `DELETED`, `PURGING`, or `PURGE_ERROR`.
-- **Type**: The image's type — `COMPUTE`, `SERVICE`, or `SYSTEM`.
-- **Local**: Whether the image comes from an agent's local Docker daemon instead of a registry.
-- **Size**: The image size, shown in binary units.
-- **Aliases**: The aliases registered for the image.
-- **Supported Accelerators**: The accelerator types the image can run on.
+The list leaves out deleted images. To see them, add a filter on **Image Status**. To show more columns, such as **Type**, **Aliases** or **Supported Accelerators**, click **Table Setting**.
 
-You can select multiple uninstalled images and click the **Install Image** button to install them in
-bulk. Installing an image enqueues a short-lived session that pulls the image, so the dialog asks
-where that session runs:
+<a id="install-images"></a>
 
-- **Install Session Project**: The project the install session runs in. The session is created in this
-  project as your own session, so only projects you belong to are listed.
-- **Target Resource Group**: The resource group the image is pulled into. Only resource groups
-  accessible from the selected project are listed.
+## Install images
 
-Both fields are required, and the dialog's own button — which reads **Install** — stays disabled until
-you have chosen a project and a resource group. Images in your selection that are already installed
-are excluded from the request.
+Installing downloads an image to one agent, and the session launcher then offers the image. For each image, the installation runs a short session of your own. Other agents download the image when a session first needs it there, and that session starts slowly.
+
+1. On the **Images** tab, select the images.
+2. Click **Install Image**.
+3. In **Install Session Project**, choose the project the session runs in. It must be one that can use the image's registry. Only your own projects are listed, so if the list is empty, first add yourself to a [project](#manage-projects).
+4. In **Target Resource Group**, choose the resource group whose agent downloads the images.
+5. Click **Install**.
 
 ![=520px](../images/image_install_modal.webp)
 
-Superadmins can register specific images without rescanning a whole registry. Click **Import Image**
-to open the **Import Image from Registry** dialog, enter one full image reference per line — tag
-included — under **Image references**, choose the **Architecture** to look up, review the
-**Images to import** list, and click **Import Image**. An NVIDIA NGC catalog container URL can be
-pasted in place of a reference.
+An image that any agent already has is skipped, even if no agent of the chosen resource group has it.
+
+<a id="import-images"></a>
+
+## Import only the images you need
+
+1. On the **Images** tab, click **Import Image**.
+2. In **Image references**, enter one image per line, with the registry host and the tag. For example: `nvcr.io/nvidia/pytorch:26.09-py3`. The address of a container page in the NVIDIA NGC catalog works too, but you may have to add the tag.
+3. Choose the **Architecture**.
+4. Check the list under **Images to import**. If a registry is missing or turned off, use **Add Registry** or **Enable Registry** in that line.
+5. Click **Import Image**. This only adds the images to the list. To let people select them, [install them](#install-images).
 
 ![=720px](../images/import_image_modal.webp)
 
-Superadmins can also refresh a single image's metadata from its registry with the **Rescan** action
-in the image's row.
+If some images fail, correct the cause and click **Retry Failed**.
 
-You can change the minimum resource requirements for each image by clicking the
-**Edit** (pencil) action in the **Control** column, which opens the
-**Edit Minimum Image Resource Limit** dialog. Each image has hardware and resource
-requirements for minimal operation. (For example, for GPU-only images, there
-must be a minimum allocated GPU.) The default value for the minimum resource
-amount is provided as embedded in the image's metadata. If an attempt is made to
-create a compute session with a resource that is less than the amount of
-resources specified in each image, the request is automatically adjusted to the
-minimum resource requirements for the image and then generated, not cancelled.
+To read the details of one listed image again, click **Rescan** in its row.
+
+<a id="change-image-minimum-resources"></a>
+
+## Change the minimum resources of an image
+
+A session that asks for less than the minimum of its image is refused. The minimum comes with the image and was tested with it, so change it only for a clear reason.
+
+1. On the **Images** tab, click **Edit Minimum Image Resource Limit** in the row of the image.
+2. Enter the new values. CPU must be at least 1 and memory at least 1 GiB.
+3. Click **Save**.
 
 ![=640px](../images/update_image_resource_setting.webp)
 
-:::note
-The minimum resource requirements included in the image metadata are values
-that have been tested and determined, so unless you have a clear reason to
-change the minimum resource amounts, it is recommended to keep the default values.
-A changed limit applies to newly created sessions only.
-:::
+<a id="change-image-apps"></a>
 
-Additionally, you can add or modify the supported apps for each image by clicking the `Apps` icon located in the **Control** column.
-Once you click the icon, the name of the app and its corresponding port number will be displayed accordingly.
+## Add an app to an image
+
+The apps of an image are the buttons people see when they open an app in a session.
+
+1. On the **Images** tab, click **Manage Apps** in the row of the image.
+2. Click **Add app**.
+3. Enter the **App Name**.
+4. Enter the **Protocol**: `http` for a web app, `tcp` for another app, or `preopen` for an app that the image starts by itself. An app with `pty` is ignored.
+5. Enter the **Port** that the app listens on in the container.
+6. Click **OK**.
 
 ![=800px](../images/manage_app_dialog.webp)
 
-In this interface, you can add supported custom applications by clicking the **Add app** button. To delete an application, click the **Remove** button on the row.
-
-:::note
-App and port changes apply to newly created sessions only. Sessions that are already running are not affected.
-:::
+Each app needs a port of its own, from 1025 to 65534. The ports 2000 to 2003, 2200 and 7681 are reserved.
 
 <a id="manage-docker-registry"></a>
 
-## Manage docker registry
+## Manage registries
 
-You can click on the Registries tab in Environments page to see the information
-of the docker registry that are currently connected. `cr.backend.ai` is
-registered by default, and it is a registry provided by Harbor.
-
-:::note
-In the offline environment, the default registry is not accessible, so
-click the **Delete** (trash can) action in its **Registry Name** column and type the
-confirmation text to delete it.
-:::
-
-Click the **Rescan Images** action in the **Registry Name** column to update image metadata for Backend.AI from
-the connected registry. Image information which does not have labels for
-Backend.AI among the images stored in the registry is not updated.
+The **Registries** tab lists the container registries. `cr.backend.ai` is there from the start.
 
 ![](../images/image_registries_page.webp)
 
-You can add your own private docker registry by clicking the **Add Registry**
-button. The registry creation dialog contains the following fields:
+- To change a registry, click **Edit** next to its name. The name itself cannot be changed.
+- When new images have been pushed to the registry, click **Rescan Images**.
+- To hide the images of a registry from your current domain, turn off **Enabled**.
+- To remove a registry, click **Delete** and type the registry name. A registry cannot be deleted while Backend.AI still has images from it, deleted ones included. Turn off **Enabled** instead.
+- On a site without internet access, `cr.backend.ai` cannot be reached. If you do not use its images, delete it or turn it off. If its images were loaded onto the agents beforehand, keep it on, or nobody can select them.
 
-- **Registry Name**: A unique name for the registry (up to 50 characters). Must match the prefix used in image names stored in the registry.
-- **Registry URL**: The URL of the registry. A scheme such as `http://` or `https://` must be explicitly included.
-- **Username**: Optional. Fill in if you have separate authentication settings in the registry.
-- **Password**: Optional. When editing an existing registry, check the "Change Password" checkbox to modify it.
-- **Registry Type**: Select the type of registry. Supported types include: `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr`, and `ecr-public`.
-- **Project Name**: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.
-- **Extra Information**: A JSON string for additional configuration needed for each registry type.
-- **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
-- **Allowed Projects**: Select the projects allowed to use the registry.
+<a id="registry-settings"></a>
+
+### Registry settings
 
 ![=520px](../images/container_registry_editor_modal.webp)
 
-### GitLab container registry configuration
+| Setting | What to enter |
+|---|---|
+| **Registry Name** | Up to 50 characters. It must match the first part of the image names in the registry, for example `nvcr.io` for `nvcr.io/nvidia/pytorch`. It cannot be changed later. |
+| **Registry URL** | The address, with `http://` or `https://`. |
+| **Username**, **Password** | Only if the registry asks for them. A password needs a username. To replace the password of an existing registry, select **Change Password** first. |
+| **Registry Type** | `docker`, `harbor`, `harbor2`, `github`, `gitlab`, `ecr` or `ecr-public`. Use `harbor2` for Harbor 2 or later, and `docker` for a registry that has no type of its own here. |
+| **Project Name** | The project or namespace in the registry. Required. For several projects, add the registry once for each. |
+| **SSL Verification** | Whether Backend.AI checks the certificate of the registry. Keep it on. Turn it off only for a registry with a self-signed certificate on a network you trust, because the connection can then be intercepted. |
+| **Allowed Projects** | The projects whose members can choose the images. Registries that came with the installation, such as `cr.backend.ai`, are open to every project, whatever you choose here. Only active projects of your current domain are listed. A project must also be on this list before the registry can store the images that its members commit. |
+| **Extra Information** | More settings as JSON. GitLab needs them: see [Connect a GitLab registry](#gitlab-container-registry-configuration). |
 
-When adding a GitLab container registry, you must specify the `api_endpoint`
-in the Extra Information field. This is required because GitLab uses separate
-endpoints for the container registry and the GitLab API.
+<a id="gitlab-container-registry-configuration"></a>
 
-For **GitLab.com (public instance)**:
+### Connect a GitLab registry
 
-- Registry URL: `https://registry.gitlab.com`
-- Extra Information: `{"api_endpoint": "https://gitlab.com"}`
+GitLab has one address for its registry and another for its API. Give both:
 
-For **self-hosted (on-premise) GitLab**:
+| | GitLab.com | Your own GitLab |
+|---|---|---|
+| **Registry URL** | `https://registry.gitlab.com` | The registry address, for example `https://registry.example.com` |
+| **Extra Information** | `{"api_endpoint": "https://gitlab.com"}` | The GitLab address, for example `{"api_endpoint": "https://gitlab.example.com"}` |
 
-- Registry URL: Your GitLab registry URL (e.g., `https://registry.example.com`)
-- Extra Information: `{"api_endpoint": "https://gitlab.example.com"}`
-
-:::note
-The `api_endpoint` should point to your GitLab instance URL, not the registry URL.
-:::
-
-Additional configuration notes:
-
-- **Project path format**: When specifying the project, use the full path including
-  namespace and project name (e.g., `namespace/project-name`). Both components
-  are required for the registry to function correctly.
-
-- **Access token permissions**: The access token used for the registry must have
-  both `read_registry` and `read_api` scopes. The `read_api` scope is
-  required for Backend.AI to query the GitLab API for image metadata during
-  rescan operations.
-
-You can also change the settings of an existing registry, except the
-Registry Name, from the **Edit Registry** dialog.
-
-After creating a registry and updating the image metadata, users still cannot
-use the images immediately. You must enable the registry by toggling the
-Enabled switch in the registry list to allow users to access images from
-the registry.
+In **Project Name**, enter the full path, for example `namespace/project-name`. As the password, use an access token with the scopes `read_registry` and `read_api`. Without `read_api`, rescanning fails.
 
 <a id="manage-resource-preset"></a>
 
-## Manage resource preset
+## Manage resource presets
 
-The following predefined resource presets are displayed in the Resource
-allocation panel when creating a compute session. Superadmin can manage these
-resource presets.
+A resource preset is a ready-made amount of CPU, memory and accelerators that people choose in the session launcher.
 
-![](../images/resource_presets_in_resource_monitor.webp)
+A preset that needs more than the person can use now is listed but cannot be selected, and the launcher says why. A preset of another resource group is not listed at all.
 
-Go to the Resource Presets tab on the Environments page. You can check the list
-of currently defined resource presets.
+<a id="create-a-resource-preset"></a>
 
-![](../images/resource_preset_list.webp)
+### Create a preset
 
-You can set resources such as CPU, RAM, fGPU, etc. to be provided by the
-resource preset by clicking the **Edit** (pencil) action in the Name column.
-The **Create Resource Preset** / **Edit Resource Preset** modal shows fields of the resources currently
-available. Depending on your server's settings, certain resources may not be visible.
-After setting the resources with the desired values, click **Save** and check if the corresponding preset is displayed
-when creating a compute session. If available resources are less
-than the amount of resources defined in the preset, the corresponding preset
-would not be shown.
-
-The resource preset dialog includes:
-
-- **Preset Name**: A unique name for the preset (only alphanumeric characters, periods, hyphens, and underscores allowed).
-- **Resource Group**: Associate the preset with a specific resource group. This field is optional — leave it empty (or clear it) to keep the preset global, so it applies regardless of the resource group.
-- **Resource Preset**: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (`MiB`, `GiB`, `TiB`, `PiB`).
-- **Shared Memory**: The amount of shared memory allocated for the preset. This value must be less than the **Memory** value.
-
-![=520px](../images/modify_resource_preset_dialog.webp)
-
-You can also create a resource preset by clicking the **Create Preset** button in the
-right top of the Resource Presets tab. Resource preset names must still be
-unique. If you enter a name that already exists, the server rejects the request
-when you click **Create** and an error message is displayed.
+1. On the **Resource Presets** tab, click **Create Preset**.
+2. Enter a **Preset Name** with letters, digits, `.`, `_` and `-`. It cannot be changed later.
+3. To offer the preset in one resource group only, choose it in **Resource Group**. Leave it empty to offer the preset everywhere.
+4. Enter the resources. CPU and memory are required.
+5. Enter **Shared Memory** if the preset needs it. The memory must be at least the minimum of the image plus the shared memory, or sessions with this preset are refused.
+6. Click **Create**.
 
 ![=520px](../images/create_resource_preset_dialog.webp)
 
-To delete a resource preset, click the **Delete** (trash can) action in the Name column and type the
-preset name to confirm.
+Two presets of the same resource group cannot have the same name, and neither can two presets that are offered everywhere.
+
+To change a preset, click **Edit** next to its name.
+
+<a id="delete-a-resource-preset"></a>
+
+### Delete a preset
+
+:::danger
+A deleted preset cannot be restored. Sessions that were started with it are not affected.
+:::
+
+1. Click **Delete** next to the preset name.
+2. Type the preset name.
+3. Click **Delete**.

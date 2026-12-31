@@ -1,139 +1,124 @@
 ---
-navTitle: Storage Hosts and Quotas
+navTitle: Storages
 ---
-
-# Storage Hosts and Quotas
 
 <a id="storages"></a>
 
-## Storages
+# Storages
 
-On the Storages tab, you can see what kind of mount volumes (usually NFS) exist.
-Backend.AI provides per-user/per-project quota setting on storage that supports quota management.
-By using this feature, admin can easily manage and monitor the exact amount of storage usage for each user and project based folder.
+A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how much space they get.
 
-![](../images/storage_list.webp)
-
-To manage a storage host, click the storage host name in the Storages list. This opens the **Storage Host
-Detail Drawer**, where capacity (quota) and folder permissions are configured.
+Only superadmins can open it: in the admin console, **Infrastructure** > **Resources**, tab **Storages**.
 
 <a id="storage-host-detail-drawer"></a>
 
-### Storage host detail drawer
+## Open a storage host
 
-The Storage Host Detail Drawer is the single place to inspect and manage a
-storage host. You can open it by clicking the host name in the Storages list. The
-top displays basic information about the host, while the bottom provides tabs for
-configuring folder permissions and capacity (quota).
+On the **Storages** tab, click the name of a host. **Storage Host Info** opens with the usage of the host at the top and three tabs below.
 
 ![](../images/storage_host_detail_drawer.webp)
 
-The drawer contains the following tabs:
+| Tab | Use it to |
+|---|---|
+| **Project Folder Permissions** | Choose which domains and projects can use the host for project folders |
+| **User Folder Permissions** | Choose what users can do with their own folders on the host |
+| **Capacity** | Limit the space of one user or project |
 
-- **Project Folder Permissions**: View and manage which domains and projects can
-  access the host's project folders. See the [Project Folder Permissions](#project-folder-permission) section below.
-- **User Folder Permissions**: View and manage the permissions that apply to user
-  folders on the host. User folder permissions are determined by the keypair
-  resource policy linked to a user's main access key.
-- **Capacity**: Configure per-user and per-project storage quotas. For a storage host that does not
-  support quotas, this tab only shows a message that says so.
+<a id="storage-permissions"></a>
+
+## What the permissions mean
+
+| Permission | What it allows on this host |
+|---|---|
+| **Create**, **Modify**, **Delete** | Create, change and delete folders |
+| **Mount** | Mount folders in sessions |
+| **Download**, **Upload** | Download and upload files |
+| **Invite** | Invite others to a user folder |
+| **Set Permission** | Set the permission of single users on a project folder |
+
+If **Mount** is on and **Download** or **Upload** is off, users cannot transfer files in that direction on the **Data** page. They can still read and change the files in a session. The dialog asks you to confirm this combination.
 
 <a id="project-folder-permission"></a>
 
-### Project folder permissions
+## Set the permissions for project folders
 
-The **Project Folder Permissions** tab of the [Storage Host Detail Drawer](#storage-host-detail-drawer) lets administrators view and manage the permissions of the project folders created on the selected storage host.
+In a project folder, permissions come from the domain, from projects, and from the [keypair resource policy](#keypair-resource-policy) of the user's [main access key](#create-and-update-users). To take a permission away, remove it everywhere it is granted: in the domain, in the projects the user belongs to, and in that policy. **Create** is different: only the domain and the project of the new folder count. The permissions of the domain and the projects also apply to users' own folders.
 
 ![](../images/project_folder_permission_tab.webp)
-<!-- TODO: Capture screenshot of project_folder_permission_tab.webp — Project Folder Permissions tab with the tri-state effective-permission indicators -->
 
-Project folder permissions consist of permissions for the current domain and permissions for the projects under that domain.
+1. Open the **Project Folder Permissions** tab. It shows only your current domain and its projects. To change another domain, log in with a superadmin account of that domain.
+2. Click **Edit Permissions** next to the domain or a project.
+3. Select the permissions.
+4. Click **Save**.
 
-In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain's permissions by default.
+In the **Projects** table, the marks show where a permission comes from: **Set on project** or **Inherited from domain**. If both grant it, you see only **Set on project**. The table also lists the personal project of each user, named after the user.
 
-To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
+To give several projects the same permissions, select them and click **Edit Permissions**. You can select only projects that are on the same page of the list.
 
-In the Projects table, you can also edit several projects at once: select them with the row checkboxes and click **Edit Permissions**. When more than one project is selected, the modal opens with all permissions selected, and saving overwrites the permissions of every selected project with exactly the set you choose.
+:::warning
+For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.
+:::
 
 <a id="user-folder-permission"></a>
 
-### User folder permissions
+## Set the permissions for user folders
 
-User folder permissions are the permissions configured in the keypair resource policy. To narrow the list
-to one person, add a **User** condition in the filter bar above the table: the value is a searchable
-dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
-address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
-resulting filter tag displays the user's email address. The **Assigned Keypairs** column then lists the
-user's keypairs that use each policy, with the main access key marked at the top. Picking another user replaces the existing
-condition instead of adding a second one.
+For their own folders, users have every permission that at least one of these grants:
+
+- the [keypair resource policy](#keypair-resource-policy) of their [main access key](#create-and-update-users)
+- their domain
+- a project they belong to
+
+This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the **Project Folder Permissions** tab. They apply to project folders too.
 
 ![](../images/user_folder_permission_tab.webp)
-<!-- TODO: Capture screenshot of user_folder_permission_tab.webp — User Folder Permissions tab with the user selector and the Assigned Keypair column. -->
+
+1. Open the **User Folder Permissions** tab.
+2. To find the policy of one person, add a filter on **User**. The filter offers only users of your current domain. **Assigned Keypairs** then shows which keypairs of this person use each policy, with the main access key first.
+3. Click **Edit Permissions** next to the policy.
+4. Select the permissions.
+5. Click **Save**.
+
+The change applies to everyone with that policy, in project folders too. To change one person only, [create another policy](#create-a-resource-policy) and assign it to that person's main access key.
 
 <a id="quota-settings"></a>
 
-### Quota settings
+## Limit the space of a user or project
 
-Please note that quota setting is only available in storage that provides quota setting
-(e.g. XFS, CephFS, NetApp, Purestorage, etc.). The usage of the storage host is shown at the top
-of the drawer, whether or not the host supports quotas.
+A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the **Capacity** tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, **Edit** and **Unset** change nothing, although a success message appears.
+
+When the first folder of a project is created on a host, the **Max Folder Size** of the [project policy](#project-resource-policy) becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user and the folders created there on the **Data** page. For folders created by importing a GitHub or GitLab repository, or through the API without naming a project, the [user policy](#user-resource-policy) sets the limit. They also appear in **My Project**. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.
 
 <a id="set-user-quota"></a>
-
-### Set user quota
-
-In Backend.AI, there are two types of vfolders created by user and admin(project). In this section,
-we would like to show how to check current quota setting per-user and how to configure it.
-First, on the Capacity tab, make sure the active sub-tab of the Quota Settings panel is `For User`. Then, select user you desire to
-check and edit the quota. You can see the quota id that corresponds to user's id and the configuration already set
-in the table, if you already set the quota.
-
-![](../images/per_user_quota.webp)
-<!-- TODO: Re-capture per_user_quota.webp — needs update. -->
-
-Click the Edit button in the Quota Scope ID column to open the modal for configuring the quota.
-
-![](../images/quota_settings_panel.webp)
-<!-- TODO: Re-capture quota_settings_panel.webp — needs update. -->
-
 <a id="set-project-quota"></a>
 
-### Set project quota
+### Set a quota
 
-Setting a quota on project-folder is similar to setting a user quota. The only difference is that you
-set the active sub-tab of the Quota Settings panel to `For Project` and then select the project, as in
-the picture below. The rest are the same.
+1. Open the **Capacity** tab.
+2. Choose **For Project**, also for folders that a user created in **My Project** on the **Data** page. **For User** is for folders created by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. It is also for users' own folders from before server version 26.10.
+3. Choose the project or user. The personal project of a user is named after the user. The list of users has only those of your current domain.
+4. Click **Edit** next to the quota scope ID. **Quota Settings** opens.
+5. Enter the **Hard Limit** in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.
+6. Click **OK**.
 
-![](../images/per_project_quota.webp)
-<!-- TODO: Re-capture per_project_quota.webp — needs update. -->
+![](../images/per_user_quota.webp)
 
 <a id="unset-quota"></a>
 
-### Unset quota
+### Remove a quota
 
-You can also unset the quota. Click the `Unset` button in the Quota Scope ID column and confirm. The quota
-setting is deleted, and the user or project uses the default quota again. The default quota is the
-**Max Folder Size** of the [user resource policy](#user-resource-policy) or the
-[project resource policy](#project-resource-policy).
+1. On the **Capacity** tab, choose the user or project.
+2. Click **Unset** next to the quota scope ID and confirm.
 
-![](../images/unset_quota.webp)
-<!-- TODO: Re-capture unset_quota.webp — needs update. -->
-
-:::note
-If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
-is used as the default value.
-:::
+The user or project then has no limit on this host. The **Max Folder Size** of the policy does not come back. If you still need a limit, change it with **Edit** instead of **Unset**. On WEKA, you cannot set a quota again after **Unset**. On some storage, such as XFS and NetApp, a quota cannot be removed and **Unset** shows an error. Set a larger **Hard Limit** there instead.
 
 <a id="admin-storage-folders"></a>
 
-## Manage storage folders of all projects
+## Manage the folders of all users and projects
 
-Select **Data** from the admin sidebar menu to see the storage folders of every user and project in the cluster.
-The Data page of the user console lists only the folders you can access in your projects.
+**Data** in the **Operations** group of the admin console lists every storage folder of the cluster. The **Data** page of the user console shows only the folders you can use yourself.
 
-The folders are listed in the **Active**, **Trash**, and **Permanently Deleted** tabs. To find a folder, use the
-property filter, for example with **Name**, **Location**, or **Status**. You can move folders to the trash,
-and restore or permanently delete the folders in the trash. For what each action does, refer to the
-[Data page](#vfolders) chapter.
-
-You cannot create a deployment from this page. Use the Data page of the project instead.
+- To find a folder, choose the usage mode, such as **General** or **Models**, or add a filter, for example on **Name**, **Location** or **Status**.
+- To delete a folder, move it to the trash first. **Restore** and **Delete** are then on the **Trash** tab. A folder that you delete there cannot be restored. The [Data page](#vfolders) describes these steps.
+- **Create Folder** always creates a project folder here, so you choose the project in the dialog.
+- You cannot deploy a model from this list. To deploy one, use the **Data** page of the project that the folder belongs to.

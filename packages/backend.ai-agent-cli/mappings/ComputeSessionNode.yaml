@@ -134,7 +134,7 @@ fields:
   scaling_group:
     meaning: The resource group whose agents the session was scheduled onto.
     concept: resource-group
-    docs: admin_scheduler#resource-group
+    docs: admin_resources#resource-groups
   queue_position:
     label: Queue Position
     meaning: How far down the pending queue the session currently sits, counted from one in the UI.
