@@ -32,7 +32,7 @@ import {
   generateRandomString,
 } from 'backend.ai-ui';
 import { isEmpty, map, split, trim } from 'lodash-es';
-import React from 'react';
+import React, { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 type ConnectionType = 'backendai' | 'external';
@@ -145,6 +145,9 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
       };
 
   const connectionType = Form.useWatch('connectionType', form);
+  // Whether the token field holds the saved token, was emptied for another
+  // address, or is the user's own input.
+  const tokenSourceRef = useRef<'saved' | 'emptied' | 'user'>('saved');
 
   const buildProfile = (values: AgentFormValues): AgentProfile => {
     const now = new Date().toISOString();
@@ -270,6 +273,35 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
         layout="vertical"
         preserve={false}
         initialValues={initialValues}
+        onValuesChange={(changed) => {
+          // Switching remounts the fields with their saved values (`preserve`).
+          if ('connectionType' in changed) {
+            tokenSourceRef.current = 'saved';
+            return;
+          }
+          const savedToken = existingBinding?.endpoint_token;
+          if (!savedToken) return;
+          if (
+            'apiKey' in changed &&
+            (tokenSourceRef.current !== 'saved' || !changed.apiKey)
+          ) {
+            tokenSourceRef.current = 'user';
+          }
+          // The saved token belongs to the saved address.
+          const isSavedURL =
+            form.getFieldValue('endpointUrl') === existingBinding.endpoint_url;
+          if (
+            !isSavedURL &&
+            tokenSourceRef.current === 'saved' &&
+            form.getFieldValue('apiKey') === savedToken
+          ) {
+            tokenSourceRef.current = 'emptied';
+            form.setFieldsValue({ apiKey: '' });
+          } else if (isSavedURL && tokenSourceRef.current === 'emptied') {
+            tokenSourceRef.current = 'saved';
+            form.setFieldsValue({ apiKey: savedToken });
+          }
+        }}
       >
         <BAIFormItem
           label={t('aiAgent.Name')}

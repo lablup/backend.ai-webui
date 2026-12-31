@@ -116,7 +116,10 @@ const WebUIAssistantDrawer: React.FC = () => {
     setIsConnectOpen(false);
   }
 
-  const apiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
+  const apiKey = useCustomEndpointApiKey(
+    WEBUI_ASSISTANT_KEY_ID,
+    connection?.baseURL ?? '',
+  );
   const customBaseURLThisLoad = useCustomConnectionThisLoad();
   // A deployment reconnects after a reload; a custom endpoint asks for its key again.
   const isConnected =

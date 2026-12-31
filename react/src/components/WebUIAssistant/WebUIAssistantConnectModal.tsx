@@ -83,8 +83,6 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     'userConfig',
     WEBUI_ASSISTANT_CONFIG_KEY,
   );
-  const savedApiKey = useCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID);
-
   const [isCustom, setIsCustom] = useState(
     !!saved?.baseURL && !saved.deploymentId,
   );
@@ -103,6 +101,10 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
   };
   const savedCustomURL =
     saved && !saved.deploymentId ? saved.baseURL : undefined;
+  const savedApiKey = useCustomEndpointApiKey(
+    WEBUI_ASSISTANT_KEY_ID,
+    savedCustomURL ?? '',
+  );
 
   // Only the endpoint is saved; the key stays in memory, as on the chat page.
   const save = async ({
@@ -110,7 +112,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
     ...connection
   }: WebUIAssistantConnection & { apiKey?: string }) => {
     await setSaved({ ...connection, hasApiKey: !!apiKey });
-    setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, apiKey);
+    setCustomEndpointApiKey(WEBUI_ASSISTANT_KEY_ID, apiKey, connection.baseURL);
     message.success(t('webuiAssistant.Connected'));
     onConnected?.();
     onRequestClose();
@@ -260,7 +262,7 @@ const WebUIAssistantConnectModal: React.FC<WebUIAssistantConnectModalProps> = ({
           <WebUIAssistantEndpointForm
             ref={endpointFormRef}
             baseURL={savedCustomURL}
-            apiKey={savedCustomURL ? savedApiKey : undefined}
+            apiKey={savedApiKey}
             onSubmit={async (values) => {
               setCustomConnectionThisLoad(values.baseURL);
               try {

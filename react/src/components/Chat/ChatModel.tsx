@@ -97,6 +97,11 @@ export function normalizeCustomEndpointURL(value: string) {
   }
 }
 
+export function getCustomEndpointOrigin(value: string = '') {
+  const url = normalizeCustomEndpointURL(value);
+  return url ? new URL(url).origin : undefined;
+}
+
 export function getCustomEndpointHost(baseURL?: string) {
   if (!baseURL) return undefined;
   try {

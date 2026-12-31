@@ -4,13 +4,17 @@
  */
 import { Form } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
-import { normalizeCustomEndpointURL, type ChatModel } from '../Chat/ChatModel';
+import {
+  getCustomEndpointOrigin,
+  normalizeCustomEndpointURL,
+  type ChatModel,
+} from '../Chat/ChatModel';
 import { fetchOpenAIModels, type ModelsFetchError } from '../Chat/openAIModels';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { useTheme } from '@lablup/ui-common/theme';
 import { BAIFlex, BAITextInput } from 'backend.ai-ui';
-import { useImperativeHandle, useState, type Ref } from 'react';
+import { useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 export type WebUIAssistantEndpointFormValues = {
@@ -55,6 +59,8 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { token } = useTheme();
+  // Kept on `useForm` (ADR 0040): saving moves the address, which remounts the
+  // Form, and the typed values must survive a failed save.
   const [form] = Form.useForm<WebUIAssistantEndpointFormValues>();
   const [isBusy, setIsBusy] = useState(false);
 
@@ -63,11 +69,43 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     baseURL: string;
   }>();
 
+  // Keys filled in or sent since the field was last empty, with their server.
+  const keysRef = useRef<Map<string, { origin?: string; isFilled: boolean }>>(
+    new Map(
+      apiKey
+        ? [
+            [
+              apiKey,
+              { origin: getCustomEndpointOrigin(baseURL), isFilled: true },
+            ],
+          ]
+        : [],
+    ),
+  );
+  const emptyKey = () => {
+    keysRef.current.clear();
+    form.setFieldsValue({ apiKey: '' });
+  };
+  const keyInField = () =>
+    keysRef.current.get(form.getFieldValue('apiKey')?.trim() ?? '');
+  // Run on a complete address only: a half-typed one names other servers.
+  const clearKeyOfOtherServer = () => {
+    const known = keyInField();
+    const origin = getCustomEndpointOrigin(form.getFieldValue('baseURL'));
+    if (known && origin && origin !== known.origin) emptyKey();
+  };
+
   const connect = async (values: WebUIAssistantEndpointFormValues) => {
     const normalized = normalizeCustomEndpointURL(values.baseURL) ?? '';
     const key = values.apiKey?.trim() || undefined;
     setIsBusy(true);
     setFailure(undefined);
+    if (key && !keysRef.current.has(key)) {
+      keysRef.current.set(key, {
+        origin: getCustomEndpointOrigin(normalized),
+        isFilled: false,
+      });
+    }
     try {
       const result = await fetchOpenAIModels(normalized, key);
       if (result.error) {
@@ -84,11 +122,15 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
     }
   };
 
-  const submit = () => form.validateFields().then(connect, () => undefined);
+  const submit = () => {
+    clearKeyOfOtherServer();
+    return form.validateFields().then(connect, () => undefined);
+  };
   useImperativeHandle(ref, () => ({ submit }));
 
   const retryWithV1 = (url: string) => {
     form.setFieldsValue({ baseURL: url });
+    clearKeyOfOtherServer();
     connect({ baseURL: url, apiKey: form.getFieldValue('apiKey') });
   };
 
@@ -159,6 +201,16 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
+        onValuesChange={(changed) => {
+          // An emptied field holds no key; the same text typed again is a new one.
+          if ('apiKey' in changed && !changed.apiKey) keysRef.current.clear();
+          if ('baseURL' in changed) {
+            // Its retry button would put the failed address back under a newer key.
+            setFailure(undefined);
+            // A filled key belongs to the saved address; a typed one stays.
+            if (keyInField()?.isFilled) emptyKey();
+          }
+        }}
       >
         {failureView ? (
           <Banner
@@ -204,6 +256,12 @@ const WebUIAssistantEndpointForm: React.FC<WebUIAssistantEndpointFormProps> = ({
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
+            onBlur={(event) => {
+              // Switching windows blurs the input too, but it stays the active element.
+              if (event.target !== document.activeElement) {
+                clearKeyOfOtherServer();
+              }
+            }}
             onEnter={() => void submit()}
           />
         </BAIFormItem>
