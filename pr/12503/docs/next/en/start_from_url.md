@@ -4,120 +4,65 @@ navTitle: Start From URL
 
 <a id="start-from-url"></a>
 
-# Start from URL
+# Start From URL
 
-The **Start From URL** dialog has one tab per import source: **Import
-Notebook**, **Import GitHub Repository**, and **Import GitLab Repository**. An
-additional **Import Hugging Face Model** tab appears when the experimental
-Hugging Face import is turned on.
+You can bring a notebook, a repository or a model into Backend.AI from its web address, without downloading it to your computer first.
 
-## Import notebook
+On the [dashboard](dashboard.md#dashboard), click **Start Now** on the **Start From URL** card, and choose the tab for your source.
+
+If an import fails with **No such environment image.**, ask your administrator to set **Default import environment** in the [system settings](admin_system_settings.md#system-settings). You can run a notebook without that setting: use **Start with options** and select an environment.
+
+<a id="import-notebook"></a>
+
+## Run a notebook
+
+The session downloads the notebook, not your browser. The address must be reachable from the session, so `localhost` and `127.0.0.1` do not work. Addresses with a port, a space (`%20`) or a `?` part are not accepted.
+
+1. In **Import Notebook**, enter the address of the notebook in **Notebook URL**. It must end with `.ipynb`. The address of a notebook page on GitHub works too.
+2. Click **Import & Run**. A session starts and downloads the notebook to `/home/work`. To choose the environment and resources yourself, or to mount a folder where you can keep the notebook, open the menu next to the button and click **Start with options**.
+3. When the session runs, open **Jupyter Notebook** from the [app launcher](session_apps.md#use_session) of the session and click the notebook. The Jupyter button in the notification can open an error page instead.
+
+The notebook is deleted when the session ends. To keep it, copy it to a mounted folder. If the session has none, download it to your computer in Jupyter.
 
 ![=800px](images/start_from_url_notebook.webp)
 
-1. Enter a Jupyter Notebook URL (must end with `.ipynb`) in the **Notebook URL**
-   field
-2. Click **Import & Run** to automatically create a session and open the
-   notebook in Jupyter
+To share your notebook, enter its address and copy the badge code at the bottom of the tab into your README or web page. People with an account on this WebUI click the badge and then **Import & Run**.
 
-   You can also click the dropdown arrow next to the button and select
-   **Start with options** to customize the session environment before launching.
+<a id="import-github-repository"></a>
 
-:::note
-The notebook is downloaded from inside the compute session (its bootstrap
-script runs `curl -O <url>`), so the URL must be reachable from the session.
-Local addresses such as `localhost` or `127.0.0.1` resolve to the session
-container itself — not your own machine — and will not work. Use a URL that is
-reachable from the compute session.
+## Copy a GitHub repository
+
+Only public repositories on github.com and gitlab.com work. GitLab projects in a subgroup are not accepted.
+
+1. In **Import GitHub Repository**, enter the address of the repository in **GitHub URL**. For a branch other than the default one, use the address of that branch.
+2. Select the **Storage Host**, the storage in which the new folder is created. If you are not sure, keep the one that is selected.
+3. If **Folder Usage Mode** is shown, select **General**, or **Models** for a model you want to deploy.
+4. Click **Get To Folder**.
+
+A new folder is created in **My Project**, and a batch session copies the files into it. When the session has finished, open the folder to check that the files are there. You can then [mount it](sessions_all.md#data-and-storage). It has no Git history, and hidden files at the top level, such as `.gitignore`, are missing.
+
+<a id="import-gitlab-repository"></a>
+
+## Copy a GitLab repository
+
+In **Import GitLab Repository**, follow the same steps as for GitHub, but enter a branch in **GitLab Branch Name**, not in the address. Always enter it if the default branch of the project is not `master` but, for example, `main`. Without the right name, the session still finishes but the folder stays empty.
+
+<a id="import-hugging-face-model"></a>
+
+## Download a Hugging Face model
+
+This tab is an [experimental feature](user_settings.md#experimental-features). To see it, turn on **Import from Hugging Face** in the user settings. It also needs the deployment feature, which your administrator controls.
+
+:::warning
+Administrators can see the token you enter here. Use a read-only token.
 :::
 
-:::note
-Turn off your browser's pop-up blocker so the running notebook window can open
-automatically. If there are not enough resources to start the session, the
-imported notebook will not run.
-:::
-
-At the bottom of the tab, you can generate a "Run on Backend.AI" badge code.
-Copy the HTML or Markdown badge code to embed a direct-launch link in your
-project documentation.
-
-## Import GitHub repository
-
-![=800px](images/start_from_url_github.webp)
-
-1. Enter a valid GitHub repository URL in the **GitHub URL** field
-2. Select a **Storage Host** where the repository will be saved
-3. Optionally set the **Folder Usage Mode** (General or Models)
-4. Click **Get To Folder** to clone the repository into a new storage folder
-
-The imported repository is converted to a storage folder that can be mounted
-when starting a session.
-
-## Import GitLab repository
-
-![=800px](images/start_from_url_gitlab.webp)
-
-1. Enter a valid GitLab repository URL in the **GitLab URL** field
-2. Optionally specify a **GitLab Branch Name** (defaults to `master`)
-3. Select a **Storage Host** where the repository will be saved
-4. Optionally set the **Folder Usage Mode** (General or Models)
-5. Click **Get To Folder** to clone the repository into a new storage folder
-
-## Import Hugging Face Model
-
-The **Import Hugging Face Model** tab downloads a model from Hugging Face into
-one of your model folders, so you can later mount it in a compute session or
-serve it as a deployment.
-
-:::warning[Experimental feature]
-This tab is hidden until you turn on **Import from Hugging Face** in the
-**Experimental features** section of the [User Settings](user_settings.md#user-settings) page.
-Experimental features may change or be removed in future updates.
-:::
+1. In **Import Hugging Face Model**, enter the address of the model or its ID, such as `openai/gpt-oss-20b`. A card shows the size of the model and when it was last updated.
+2. To download a certain branch, tag or commit, enter it in **Revision**.
+3. For a private or gated model, enter a **Hugging Face Token**. For a gated model, accept its license on Hugging Face too. For a private model you see **Model not found, or it is private.** instead of the card, even with a token. You can go on.
+4. In **Model Folder**, select a folder, or create one with the button next to the field. The list shows the model folders of the current project that you can write to. The model must fit into the space left in the folder; the card shows its size.
+5. Click **Download Model To Folder**.
 
 ![=800px](images/start_from_url_huggingface.webp)
 
-1. Enter the model in the **Hugging Face Model URL or ID** field. Both a model
-   page URL such as `https://huggingface.co/openai/gpt-oss-20b` and a plain
-   model ID such as `openai/gpt-oss-20b` are accepted. Addresses that point to
-   a dataset, a space, or any other non-model page are rejected.
-
-   Once the field contains a valid model, the dialog looks it up on Hugging
-   Face after a short pause — a loading indicator shows while it checks — and
-   displays a preview card below the field before you start the import. The
-   card shows the model ID as a link to its Hugging Face page, the model's
-   task and library tags, its size, and when it was last updated.
-
-2. Optionally enter a **Revision** — the branch, tag, or commit of the model
-   repository to download. Leave it empty to download the default revision. If
-   the address you entered already contains a revision, that revision is used.
-3. Optionally enter a **Hugging Face Token**. A token is required for gated or
-   private models.
-4. Select the **Model Folder** to download into. As the helper text under the
-   field notes, only model folders in the current project that you can mount
-   with write permission are listed — the download session writes into the
-   folder, so folders you can only mount read-only are excluded. The buttons
-   next to the selector let you open the selected folder, create a new model
-   folder, and refresh the list.
-5. Click **Download Model To Folder**.
-
-The dialog closes and Backend.AI starts a batch session that performs the
-download. Because the download runs inside that session, you can follow its
-progress on the Sessions page; the model is ready once the session finishes
-successfully. If the session fails, the download did not complete and the
-model is not ready to use.
-
-The model is stored in a subfolder named after the model, inside the folder you
-selected — `openai/gpt-oss-20b`, for example, is downloaded to `gpt-oss-20b/`.
-Several models can therefore share a single model folder.
-
-:::warning
-The token is passed to the download session as the `HF_TOKEN` environment
-variable and can be viewed by administrators. Use a read-only token.
-:::
-
-:::note
-The tab downloads into model folders, so it is only available when the
-deployment feature is enabled for your account. Large models take a long time
-to download and consume the storage quota of the target folder.
-:::
+A batch session downloads the model into a subfolder with its name, for example `gpt-oss-20b/`. Follow it on the [Sessions page](session_page.md#session-page): the model is ready when the session has finished without an error. Large models take long and use up the quota of the folder.

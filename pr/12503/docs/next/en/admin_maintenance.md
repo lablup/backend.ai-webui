@@ -4,104 +4,80 @@ navTitle: Maintenance
 
 # Maintenance
 
-<a id="server-management"></a>
-
-## Server management
-
-Go to the Maintenance page and you will see the server management actions, grouped by purpose. A search
-bar at the top of the page filters the list when you are looking for a specific entry.
+Correct usage figures, refresh the list of images, and set how long Backend.AI keeps old data and client IP addresses. Only superadmins can open this page. In the admin console, click **Maintenance** in the sidebar. Everything on this page applies to the whole server.
 
 ![](images/maintenance_page.webp)
 
-**Fix**
+<a id="server-management"></a>
 
-- **Match usage database with current state**: Occasionally, due to unstable network connections or
-  container management problem of Docker daemon, there may be a case where the
-  resource occupied by Backend.AI does not match the resource actually used by
-  the container. In this case, click **Recalculate Usage** to manually
-  correct the resource occupancy.
+## Run a maintenance task
 
-**Images / Environment**
+On the **Maintenance** tab, click the button of the task. It runs in the background, and a notification shows the progress.
 
-- **Rescan image list from repository**: Click **Rescan Images** to update image meta information from
-  all registered Docker registries. It can be used when a new image is pushed to a
-  Backend.AI-connected docker registry. The scan can take a long time; progress is reported in the
-  notification area.
+| Task | Button | When you need it |
+|---|---|---|
+| **Match usage database with current state** | **Recalculate Usage** | The resources shown as in use do not match the running sessions, for example after a network or Docker failure. Only the records are corrected; running sessions go on. |
+| **Rescan image list from repository** | **Rescan Images** | New images were pushed to a registered container registry and do not show up yet. Rescanning can take a long time. To rescan one registry only, see [Manage registries](admin_environments.md#manage-docker-registry). |
 
-:::note
-We will continue to add other settings needed for management, such as
-removing unused images or registering periodic maintenance schedules.
-:::
-
-<a id="system-announcement"></a>
-
-### System announcement
-
-Superadmins can publish a short message that every user sees as a banner at the top of
-every page — for example, a planned maintenance window. The announcement is written in Markdown and is
-managed entirely from the WebUI, whether or not one has been published before.
-
-Open the editor in either of two ways:
-
-- From the **System Settings** tab of the System Settings page, click **Edit Announcement** in the
-  **System announcement** row. This works even when no announcement exists yet, so it is the way to
-  publish the first one.
-- From the announcement banner itself, when one is already published. Because the banner sits at the top
-  of every page, a superadmin can open the editor from anywhere in the WebUI.
-
-![](images/announcement_edit_modal.webp)
-
-Enter a **Title** for the announcement — a short line of plain text that the banner always shows. The
-message below it is optional; readers see it when they expand the banner. You write it in two panes:
-
-- **Message**: A code editor where you type the message directly in Markdown syntax — for example,
-  `**bold**`, `# Heading`, or `- item`. Markdown syntax is highlighted and long lines wrap to fit the
-  pane.
-- **Preview**: A live rendering of the message exactly as users will see it, updated as you type.
-
-The footer holds four actions:
-
-- **Publish**: Saves the announcement and makes the banner visible to every user. Other users see the
-  change after they reload the page.
-- **Save as Draft**: An option in the **Publish** menu. It saves the announcement without showing it to
-  users, and the dialog marks a saved draft as a **Draft**.
-- **Cancel**: Closes the dialog without saving.
-- **Delete**: Removes the published announcement so the banner disappears for everyone. A confirmation
-  dialog appears first.
+To write an announcement for all users, see [Publish an announcement](admin_system_settings.md#system-announcement).
 
 <a id="data-retention"></a>
 
-### Data retention
+## Set how long data is kept
 
-Superadmins can control how long Backend.AI keeps each target's data on the **Data Retention Policy** tab of
-the Maintenance page. Only targets with an enabled policy have data past its retention period cleaned up.
-The available policy targets are Logs, Login History, Reconcile History, Roles & Invitations, Deployments,
-Sessions, Usage Records, and Usage Buckets.
+A retention policy deletes old data of one kind. Data without an enabled policy is kept. The server looks for expired data about once an hour, unless its configuration says otherwise. The WebUI does not show what was deleted.
+
+:::danger
+Data that is older than the retention period is deleted for good the next time the server looks for it. This can be at any moment after you save an enabled policy. The **PROJECTS** policy deletes files too. It deletes the personal projects of permanently deleted users and everything still in them. That includes the shared folders, with their files, that an administrator kept when deleting the user. Session records and deployments that are left in the project are deleted too. If a session of the project is still running, the project is deleted only after it ends. First copy the files you still need to a folder that you create yourself.
+:::
+
+1. On the **Data Retention Policy** tab, find the row of the [kind of data](#retention-targets). The server starts with a policy for each kind, turned off.
+2. Click **Edit** in the row.
+3. Enter the **Retention Period (Days)**, 1 or more.
+4. Turn on **Enabled**. While it is off, nothing is deleted.
+5. Click **Save**.
 
 ![](images/admin_data_retention_policy_list.webp)
 
-- **Create Policy**: Click **Create Policy**, choose a **Policy Target**, enter a retention period of at least
-  1 day, and choose whether the policy is enabled. Only one policy can exist per target.
-- **Edit**: Use the edit action in the row to change the **Policy Target**, the retention period, or the
-  enabled setting.
-- **Delete**: Use the delete action in the row.
+To remove a policy, click **Delete** in its row and type the name of the target. To create it again, click **Create Policy** and select the kind in **Policy Target**. **Enabled** is already on there: turn it off if nothing may be deleted yet. **PROJECTS** cannot be selected there, so turn that policy off instead of deleting it.
+
+<a id="retention-targets"></a>
+
+### What each policy deletes
+
+Except for **PROJECTS**, a policy deletes only records in the database, not files in storage folders, and sessions and deployments that are running stay.
+
+| Target | What is deleted | The period starts when |
+|---|---|---|
+| **Logs** | Event logs, audit logs and error logs | the log is written |
+| **Login History** | The login history, and login sessions that have ended | the entry is written, or the login session ends |
+| **Reconcile History** | The history of how the server scheduled sessions and deployments | the entry last changes |
+| **Roles & Invitations** | Inactive roles, and folder invitations that have expired, were declined or were withdrawn | the role is deactivated, the invitation expires or its status last changes |
+| **Deployments** | Ended deployments with their revisions, and expired access tokens | the deployment ends or the token expires |
+| **Sessions** | Ended sessions | the session ends |
+| **Usage Records** | The detailed usage of each container | the recorded time span ends |
+| **Usage Buckets** | The usage totals per domain, project and user | the recorded time span ends |
+| **PROJECTS** | The personal projects of permanently deleted users, with what is still in them: session records, deployments, and the folders that an administrator kept (files included) | the project last changes, normally when the user is permanently deleted |
 
 <a id="client-ip-masking"></a>
 
-### Client IP masking
+## Mask client IP addresses
 
-Superadmins can set how client IP addresses are masked before they are stored on the **Client IP Masking**
-tab of the Maintenance page. The available policy targets are Default, Login History, and Audit Logs. A
-target without its own policy follows the Default policy, and when there is no Default policy the
-addresses are stored as observed.
+Backend.AI stores the IP addresses of clients in the login history and in the audit logs. A masking policy changes an address before it is stored. Addresses that are already stored stay as they are.
+
+1. On the **Client IP Masking** tab, click **Create Policy**.
+2. In **Policy Target**, select **Login History**, **Audit Logs**, or **Default** for every target without a policy of its own. Each target can have one policy.
+3. In **Masking Mode**, select what is stored:
+
+   | Mode | What is stored |
+   |---|---|
+   | **None** | The full address |
+   | **Truncate** | The first part of the address, the rest as zeros |
+   | **Drop** | No address |
+
+4. For **Truncate**, enter how many leading bits to keep, up to 32 in **IPv4 Prefix Length** and 128 in **IPv6 Prefix Length**. Empty fields mean 24 and 48.
+5. Click **Create**.
 
 ![](images/admin_client_ip_masking_policy_list.webp)
 
-- **Create Policy**: Click **Create Policy**, choose a **Policy Target**, and choose a **Masking Mode**.
-  Only one policy can exist per target.
-   * None: Client IPs are stored as observed.
-   * Truncate: Host bits are zeroed, keeping only the network prefix. Set the **IPv4 Prefix Length** and
-     **IPv6 Prefix Length** to choose how many leading bits are kept.
-   * Drop: No client IP is recorded.
-- **Edit**: Use the edit action in the row to change the masking mode or the prefix lengths.
-- **Delete**: Use the delete action in the row. The target then falls back to the Default policy.
+To change a policy, click **Edit** in its row. The target cannot be changed. To remove it, click **Delete** and type the name of the target. The target then follows the **Default** policy. If you delete the **Default** policy, targets without their own policy store full addresses.

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI supports FileBrowser. FileBrowser is a program that helps you manage files on a remote server through a web browser." />
+  <meta name="description" content="Move files between your computer and a storage folder in one of three ways:" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/folder_transfer.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Transfer Files" />
-  <meta property="og:description" content="Backend.AI supports FileBrowser. FileBrowser is a program that helps you manage files on a remote server through a web browser." />
+  <meta property="og:description" content="Move files between your computer and a storage folder in one of three ways:" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/folder_transfer.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Transfer Files" />
-  <meta name="twitter:description" content="Backend.AI supports FileBrowser. FileBrowser is a program that helps you manage files on a remote server through a web browser." />
+  <meta name="twitter:description" content="Move files between your computer and a storage folder in one of three ways:" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Transfer Files","inLanguage":"en","description":"Backend.AI supports FileBrowser. FileBrowser is a program that helps you manage files on a remote server through a web browser.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Transfer Files","inLanguage":"en","description":"Move files between your computer and a storage folder in one of three ways:","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/en/folder_transfer.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/folder_transfer.html" />
   <link rel="alternate" hreflang="en" href="../en/folder_transfer.html" />
   <link rel="alternate" hreflang="ja" href="../ja/folder_transfer.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3df92)">v26.11.0-alpha.0 (8b3df92)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b3e9a72)">v26.11.0-alpha.0 (b3e9a72)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -126,7 +126,7 @@
       <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
-      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">Storage Folders</a></li>
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">Data</a></li>
       <li><a class="doc-tree__link" href="./mount_vfolder.html">Mount Storage Folders</a></li>
       <li><a class="doc-tree__link" href="./folder_transfer.html" aria-current="page">Transfer Files</a></li>
       <li><a class="doc-tree__link" href="./share_vfolder.html">Share Storage Folders</a></li></ul>
@@ -146,176 +146,100 @@
   </ol>
 </nav>
     <section class="chapter" id="chapter-folder_transfer">
-<h1 data-bai-block="0" id="folder_transfer-transfer-files">Transfer Files<a class="hash-link" href="#folder_transfer-transfer-files" aria-label="Direct link to Transfer Files">#</a></h1>
-<h2 data-bai-block="1" id="folder_transfer-using-filebrowser">Using FileBrowser<a class="hash-link" href="#folder_transfer-using-filebrowser" aria-label="Direct link to Using FileBrowser">#</a></h2>
-<p data-bai-block="2">Backend.AI supports <a href="https://filebrowser.org">FileBrowser</a>. FileBrowser is a program that helps you manage files on a remote server
-through a web browser. This is especially useful when uploading a directory from
-the user&#39;s local machine.</p>
-<p data-bai-block="3">Currently, Backend.AI provides a FileBrowser as an application of a compute
-session. Therefore, the following conditions are required to launch it.</p>
-<ul>
-<li data-bai-block="4">User can create at least one compute session.</li>
-<li data-bai-block="5">User can allocated at least 1 core of CPU and 512 MB of memory.</li>
-<li data-bai-block="6">Image that supports FileBrowser must be installed.</li>
-<li data-bai-block="7">The current project must have a resource group that sessions can use. Resource groups used only for SFTP do not count. Otherwise, the <code>Execute filebrowser</code> button in the folder explorer is disabled.</li>
-</ul>
-<p data-bai-block="8">You can access FileBrowser in two ways.</p>
-<ul>
-<li data-bai-block="9">Execute FileBrowser from file explorer dialog of a storage folder.</li>
-<li data-bai-block="10">Launch a compute session directly from a FileBrowser image on Sessions page.</li>
-</ul>
-<h3 data-bai-block="11" id="folder_transfer-execute-filebrowser-from-folder-explorer-dialog">Execute FileBrowser from folder explorer dialog<a class="hash-link" href="#folder_transfer-execute-filebrowser-from-folder-explorer-dialog" aria-label="Direct link to Execute FileBrowser from folder explorer dialog">#</a></h3>
-<p data-bai-block="12">Go to the Data page and open the file explorer dialog of target
-storage folder. Click the folder name to open the file explorer.</p>
-<p><figure data-bai-block="13" class="doc-figure"><img src="./images/click_folder_name.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2298" height="830" /><figcaption>Figure 23.1</figcaption></figure>
-</p>
-<p data-bai-block="14">Click <code>Execute filebrowser</code> button in the upper-right corner of the explorer.</p>
-<p><figure data-bai-block="15" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 23.2</figcaption></figure>
-</p>
-<p data-bai-block="16">Backend.AI creates a dedicated compute session for the app and shows a
-notification for it. When the session is ready, click the <strong>Launch File browser</strong>
-button in the notification to open FileBrowser in a new window. The storage
-folder you opened the explorer dialog from becomes the root directory. From the
-FileBrowser window, you can freely upload, modify, and delete any directories
-and files.</p>
-<p><figure data-bai-block="17" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>Figure 23.3</figcaption></figure>
+<p><a id="transfer-files"></a></p>
+<h1 data-bai-block="0" id="folder_transfer-transfer-files">Transfer files<a class="hash-link" href="#folder_transfer-transfer-files" aria-label="Direct link to Transfer files">#</a></h1>
+<p data-bai-block="1">Move files between your computer and a storage folder in one of three ways:</p>
+<table>
+<thead>
+<tr data-bai-block="2">
+<th>You want to</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="3">
+<td>Transfer a few files, or a directory</td>
+<td><strong>Upload</strong> and <strong>Download</strong> in the <a href="./vfolder.html#explore-folder">folder explorer</a></td>
+</tr>
+<tr data-bai-block="4">
+<td>Move files between directories, or work with several folders at once</td>
+<td>FileBrowser</td>
+</tr>
+<tr data-bai-block="5">
+<td>Transfer many files or large ones, or copy files with <code>scp</code> or <code>rsync</code></td>
+<td>The SFTP server</td>
+</tr>
+</tbody></table>
+<p data-bai-block="6">FileBrowser and the SFTP server each run in a session of their own. Closing the window does not end the session. <a href="./session_page.html#delete_session">Terminate it</a> when you are done.</p>
+<p data-bai-block="7">An upload in the folder explorer stops when you close or reload the page, and starts from the beginning the next time.</p>
+<p><a id="using-filebrowser"></a></p>
+<h2 data-bai-block="8" id="folder_transfer-use-filebrowser">Use FileBrowser<a class="hash-link" href="#folder_transfer-use-filebrowser" aria-label="Direct link to Use FileBrowser">#</a></h2>
+<p data-bai-block="9"><a href="https://filebrowser.org">FileBrowser</a> manages the files of a storage folder in a browser window.</p>
+<p><a id="execute-filebrowser-from-folder-explorer-dialog"></a></p>
+<h3 data-bai-block="10" id="folder_transfer-open-filebrowser-from-a-folder">Open FileBrowser from a folder<a class="hash-link" href="#folder_transfer-open-filebrowser-from-a-folder" aria-label="Direct link to Open FileBrowser from a folder">#</a></h3>
+<ol>
+<li data-bai-block="11">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
+<li data-bai-block="12">At the top right of the folder explorer, click <strong>Execute filebrowser</strong>. A session starts, and a notification shows its progress.</li>
+<li data-bai-block="13">When the session is ready, click <strong>Launch File browser</strong> in the notification. FileBrowser opens in a new window and shows the folder.</li>
+</ol>
+<p><figure data-bai-block="14" class="doc-figure"><img src="./images/filebrowser_with_new_window.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2836" height="620" /><figcaption>Figure 23.1</figcaption></figure>
 </p>
 <!-- TODO: Capture FileBrowser or SFTP screenshots on an operational server -->
 
-<p data-bai-block="18">The dedicated compute session is listed in the Sessions page. It is user&#39;s
-responsibility to delete this compute session.</p>
-<p><figure data-bai-block="19" class="doc-figure"><img src="./images/filebrowser_in_session_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3459" height="592" /><figcaption>Figure 23.4</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="20" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="21">If you accidentally close the FileBrowser window and want to reopen it, just
-go to Sessions page and click the FileBrowser application button of the
-FileBrowser compute session.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/app_dialog_with_filebrowser.webp" alt="" class="doc-image" style="width:450px" loading="lazy" decoding="async" width="900" height="1266" /><figcaption>Figure 23.5</figcaption></figure>
-</p>
-</div></div>
-
-
-<h3 data-bai-block="23" id="folder_transfer-create-a-compute-session-with-filebrowser-image">Create a compute session with FileBrowser image<a class="hash-link" href="#folder_transfer-create-a-compute-session-with-filebrowser-image" aria-label="Direct link to Create a compute session with FileBrowser image">#</a></h3>
-<p data-bai-block="24">You can directly create a compute session with FileBrowser supported images.
-You need to mount at least one or more storage folders to access them. You can use
-FileBrowser without a problem even if you do not mount any storage folder, but
-every uploaded/updated files will be lost after the session is terminated.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="25" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="26">The root directory of FileBrowser will be <code>/home/work</code>. Therefore, you
-can access any mounted storage folders for the compute session.</p>
-</div></div>
-
-
-<h3 data-bai-block="27" id="folder_transfer-basic-usage-examples-of-filebrowser">Basic usage examples of FileBrowser<a class="hash-link" href="#folder_transfer-basic-usage-examples-of-filebrowser" aria-label="Direct link to Basic usage examples of FileBrowser">#</a></h3>
-<p data-bai-block="28">Here, we present some basic usage examples of FileBrowser in Backend.AI. Most
-of the FileBrowser operations are intuitive, but if you need more detailed
-guide, please refer to the
-<a href="https://filebrowser.org">FileBrowser documentation</a>.</p>
-<p data-bai-block="29"><strong>Upload local directory using FileBrowser</strong></p>
-<p data-bai-block="30">FileBrowser supports uploading one or more local directories while maintaining
-the tree structure. Click the upload button in the upper right corner of the
-window, and click Folder button. Then, local file explorer dialog will appear
-and you can select any directory you want to upload.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="32">If you try to upload a file to a read-only folder, FileBrowser will raise a
-server error.</p>
-</div></div>
-
-
-<p><figure data-bai-block="33" class="doc-figure"><img src="./images/filebrowser_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="612" height="789" /><figcaption>Figure 23.6</figcaption></figure>
-</p>
-<p data-bai-block="34">Let&#39;s upload a directory with the following structure.</p>
-<div data-bai-block="35" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">shell</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-shell shiki-host"><code><span class="line"><span style="color:#B392F0">foo</span></span>
-<span class="line"><span style="color:#B392F0">+--</span><span style="color:#9ECBFF"> test</span></span>
-<span class="line"><span style="color:#F97583">|</span><span style="color:#B392F0">   +--</span><span style="color:#9ECBFF"> test2.txt</span></span>
-<span class="line"><span style="color:#B392F0">+--</span><span style="color:#9ECBFF"> test.txt</span></span></code></pre></div>
-<p data-bai-block="36">After selecting <code>foo</code> directory, you can see the directory just uploaded
-successfully.</p>
-<p><figure data-bai-block="37" class="doc-figure"><img src="./images/filebrowser_upload_finished.webp" alt="" class="doc-image" style="width:796px" loading="lazy" decoding="async" width="1593" height="618" /><figcaption>Figure 23.7</figcaption></figure>
-</p>
-<p data-bai-block="38">You can also upload local files and directories by drag and drop.</p>
-<p data-bai-block="39"><strong>Move files or directories to another directory</strong></p>
-<p data-bai-block="40">Moving files or directories in storage folder is also possible from FileBrowser.
-You can move files or directories by following steps below.</p>
+<p data-bai-block="15">To choose the resources of the session yourself, open the menu next to the button and select <strong>Start with options</strong>.</p>
+<p data-bai-block="16">If you close the window, open it again from the session on the <strong>Sessions</strong> page.</p>
+<p data-bai-block="17">If <strong>Execute filebrowser</strong> is disabled, point at it to see the reason. It needs:</p>
+<ul>
+<li data-bai-block="18">a resource group for sessions in the current project. Resource groups used only for SFTP do not count.</li>
+<li data-bai-block="19">permission for the current project to mount folders from the folder&#39;s storage host.</li>
+<li data-bai-block="20">an installed image that supports FileBrowser.</li>
+</ul>
+<p data-bai-block="21">Even when the button is enabled, the session does not start until there are enough free resources for that image.</p>
+<p data-bai-block="22">If something in this list is missing, select another project in the top bar or ask your administrator.</p>
+<p><a id="create-a-compute-session-with-filebrowser-image"></a></p>
+<h3 data-bai-block="23" id="folder_transfer-use-filebrowser-with-several-folders">Use FileBrowser with several folders<a class="hash-link" href="#folder_transfer-use-filebrowser-with-several-folders" aria-label="Direct link to Use FileBrowser with several folders">#</a></h3>
 <ol>
-<li data-bai-block="41">Select directories or files from FileBrowser.</li>
+<li data-bai-block="24"><a href="./sessions_all.html#start-a-new-session">Start a session</a> with the <strong>FileBrowser</strong> image or another image that supports it, and mount the folders you need.</li>
+<li data-bai-block="25">When the session is ready, open <strong>FileBrowser</strong> from the <a href="./session_apps.html#use_session">app launcher</a>.</li>
 </ol>
-<p><figure data-bai-block="42" class="doc-figure"><img src="./images/select_folders.webp" alt="" class="doc-image" style="width:694px" loading="lazy" decoding="async" width="1389" height="835" /><figcaption>Figure 23.8</figcaption></figure>
-</p>
-<ol start="2">
-<li data-bai-block="43">Click the <code>arrow</code> button in the upper right corner of FileBrowser</li>
+<p data-bai-block="26">FileBrowser shows <code>/home/work</code>, with every folder mounted there. Files outside the mounted folders are lost when the session ends.</p>
+<p><a id="basic-usage-examples-of-filebrowser"></a></p>
+<h3 data-bai-block="27" id="folder_transfer-upload-and-move-files-in-filebrowser">Upload and move files in FileBrowser<a class="hash-link" href="#folder_transfer-upload-and-move-files-in-filebrowser" aria-label="Direct link to Upload and move files in FileBrowser">#</a></h3>
+<ul>
+<li data-bai-block="28">To upload a directory with its subdirectories, click the upload button at the top right and choose <strong>Folder</strong>. You can also drop files and directories on the window.</li>
+<li data-bai-block="29">To download a directory, you can use the folder explorer: click <strong>Download</strong> next to its name. You get one archive file.</li>
+<li data-bai-block="30">To move items, select them, click the arrow button at the top right, select the destination and click <strong>Move</strong>.</li>
+</ul>
+<p data-bai-block="31">An upload to a folder that is mounted read-only fails with a server error. The <a href="https://filebrowser.org">FileBrowser documentation</a> describes the other functions.</p>
+<p><a id="using-sftp-server"></a></p>
+<h2 data-bai-block="32" id="folder_transfer-use-the-sftp-server">Use the SFTP server<a class="hash-link" href="#folder_transfer-use-the-sftp-server" aria-label="Direct link to Use the SFTP server">#</a></h2>
+<p data-bai-block="33">The SFTP server lets SSH and SFTP clients on your computer reach a storage folder.</p>
+<p data-bai-block="34">Before you start, register your SSH public key in <a href="./my_account.html#user-ssh-keypair-management">SSH Keypair Management</a> in the user settings. You connect with the matching private key.</p>
+<p><a id="execute-sftp-server-from-folder-explorer-dialog-in-data-page"></a></p>
+<h3 data-bai-block="35" id="folder_transfer-connect-to-a-folder-over-sftp">Connect to a folder over SFTP<a class="hash-link" href="#folder_transfer-connect-to-a-folder-over-sftp" aria-label="Direct link to Connect to a folder over SFTP">#</a></h3>
+<ol>
+<li data-bai-block="36">On the <strong>Data</strong> page, click the folder&#39;s name.</li>
+<li data-bai-block="37">At the top right of the folder explorer, click <strong>Run SFTP server</strong>. A session starts, and a notification shows its progress. This session does not affect your resource usage.</li>
+<li data-bai-block="38">Click <strong>Run SFTP server</strong> in the notification. <strong>SSH / SFTP Connection</strong> opens.</li>
+<li data-bai-block="39">Connect with the <strong>Host</strong> and <strong>Port</strong> shown there, or copy a command from <strong>Connection Example</strong>. An SFTP program also asks for a user name, which is <code>work</code>, and for your private key file.</li>
 </ol>
-<p><figure data-bai-block="44" class="doc-figure"><img src="./images/click_arrow_icon.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="516" height="82" /><figcaption>Figure 23.9</figcaption></figure>
-</p>
-<ol start="3">
-<li data-bai-block="45">Select the destination</li>
-</ol>
-<p><figure data-bai-block="46" class="doc-figure"><img src="./images/select_the_destination.webp" alt="" class="doc-image" style="width:266px" loading="lazy" decoding="async" width="531" height="428" /><figcaption>Figure 23.10</figcaption></figure>
-</p>
-<ol start="4">
-<li data-bai-block="47">Click <code>Move</code> button</li>
-</ol>
-<p data-bai-block="48">You will see that moving operation is successfully finished.</p>
-<p><figure data-bai-block="49" class="doc-figure"><img src="./images/moving_operation_in_filebrowser_finished.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1415" height="549" /><figcaption>Figure 23.11</figcaption></figure>
-</p>
-<div class="admonition admonition-note">
-<div data-bai-block="50" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
+<p data-bai-block="40">If you closed the dialog, do not start another session. On the <strong>Sessions</strong> page, select <strong>Upload Sessions</strong>, click the session&#39;s name, and click <strong>Run SFTP server</strong> at the top right of the panel.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="41" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
 <div class="admonition-content">
 
-<p data-bai-block="51">FileBrowser is provided via application inside a compute session currently.
-We are planning to update FileBrowser so that it can run independently
-without creating a session.</p>
+<p data-bai-block="42">Copy your files into <code>/home/work/&lt;folder name&gt;</code>. Files in any other place are lost when the session ends. Before you terminate it, check in the folder explorer that your files are there.</p>
 </div></div>
 
 
-<h2 data-bai-block="52" id="folder_transfer-using-sftp-server">Using SFTP server<a class="hash-link" href="#folder_transfer-using-sftp-server" aria-label="Direct link to Using SFTP server">#</a></h2>
-<p data-bai-block="53">Backend.AI supports SSH / SFTP file upload from both desktop app and
-web-based WebUI. The SFTP server allows you to upload files quickly through reliable
-data streams.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="54" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="55">Depending on the system settings, running SFTP server from the file dialog may not
-be allowed.</p>
-<p data-bai-block="56">If the current project has no resource group visible to you, the <code>Run SFTP server</code> button is disabled. Resource groups used only for SFTP can be hidden from regular users, so the button may be disabled even when the project has one.</p>
-</div></div>
-
-
-<h3 data-bai-block="57" id="folder_transfer-execute-sftp-server-from-folder-explorer-dialog-in-data-page">Execute SFTP server from folder explorer dialog in Data page<a class="hash-link" href="#folder_transfer-execute-sftp-server-from-folder-explorer-dialog-in-data-page" aria-label="Direct link to Execute SFTP server from folder explorer dialog in Data page">#</a></h3>
-<p data-bai-block="58">Go to the Data page and open the file explorer dialog of target storage folder.
-Click the folder button or the folder name to open the file explorer.</p>
-<p data-bai-block="59">Click <code>Run SFTP server</code> button in the upper-right corner of the explorer.</p>
-<p><figure data-bai-block="60" class="doc-figure"><img src="./images/folder_explorer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3348" height="1380" /><figcaption>Figure 23.12</figcaption></figure>
-</p>
-<p data-bai-block="61">A new SFTP session is created automatically and a notification for it appears.
-(This session will not affect resource occupancy.) Click the <code>Run SFTP server</code>
-button in the notification to open the SSH / SFTP connection dialog.</p>
-<p><figure data-bai-block="62" class="doc-figure"><img src="./images/SSH_SFTP_connection.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1652" /><figcaption>Figure 23.13</figcaption></figure>
-</p>
-<p data-bai-block="63">For the connection, remember the host and port number, and use the private key of
-the SSH keypair you registered in User Settings. Then, you can copy your
-files to the session using the Connection Example code written in the dialog, or
-referring to the following guide: <a href="./sftp_to_container.html#ssh-sftp-container">SFTP Connection Guide</a>.
-To preserve the files, you need to transfer the files to the storage folder. Also,
-the session will be terminated when there is no transfer for some time.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="64" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="65">The connection uses the SSH public key registered in your user settings. Please
-refer to <a href="./my_account.html#user-ssh-keypair-management">managing user&#39;s SSH keypair</a>.</p>
-</div></div>
-
+<p data-bai-block="43">These sessions are listed under <strong>Upload Sessions</strong> on the <strong>Sessions</strong> page. Their number is limited, and a session that transfers nothing for some time may be terminated automatically.</p>
+<p data-bai-block="44">If <strong>Run SFTP server</strong> is disabled, point at it to see the reason. It needs:</p>
+<ul>
+<li data-bai-block="45">a resource group that you can see in the current project.</li>
+<li data-bai-block="46">permission for the current project to mount folders from the folder&#39;s storage host.</li>
+<li data-bai-block="47">a resource group for SFTP on that storage host, and an installed image for SFTP.</li>
+</ul>
+<p data-bai-block="48">If something in this list is missing, select another project in the top bar or ask your administrator.</p>
+<p data-bai-block="49">To connect to a session you already use for your work, see <a href="./sftp_to_container.html#ssh-sftp-container">SSH / SFTP connection</a>.</p>
 
 </section>
     <div class="page-footer">
@@ -339,12 +263,12 @@ refer to <a href="./my_account.html#user-ssh-keypair-management">managing user&#
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#folder_transfer-using-filebrowser" data-toc-target="folder_transfer-using-filebrowser">Using FileBrowser</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-execute-filebrowser-from-folder-explorer-dialog" data-toc-target="folder_transfer-execute-filebrowser-from-folder-explorer-dialog">Execute FileBrowser from folder explorer dialog</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-create-a-compute-session-with-filebrowser-image" data-toc-target="folder_transfer-create-a-compute-session-with-filebrowser-image">Create a compute session with FileBrowser image</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-basic-usage-examples-of-filebrowser" data-toc-target="folder_transfer-basic-usage-examples-of-filebrowser">Basic usage examples of FileBrowser</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#folder_transfer-using-sftp-server" data-toc-target="folder_transfer-using-sftp-server">Using SFTP server</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-execute-sftp-server-from-folder-explorer-dialog-in-data-page" data-toc-target="folder_transfer-execute-sftp-server-from-folder-explorer-dialog-in-data-page">Execute SFTP server from folder explorer dialog in Data page</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#folder_transfer-use-filebrowser" data-toc-target="folder_transfer-use-filebrowser">Use FileBrowser</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-open-filebrowser-from-a-folder" data-toc-target="folder_transfer-open-filebrowser-from-a-folder">Open FileBrowser from a folder</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-use-filebrowser-with-several-folders" data-toc-target="folder_transfer-use-filebrowser-with-several-folders">Use FileBrowser with several folders</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-upload-and-move-files-in-filebrowser" data-toc-target="folder_transfer-upload-and-move-files-in-filebrowser">Upload and move files in FileBrowser</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#folder_transfer-use-the-sftp-server" data-toc-target="folder_transfer-use-the-sftp-server">Use the SFTP server</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#folder_transfer-connect-to-a-folder-over-sftp" data-toc-target="folder_transfer-connect-to-a-folder-over-sftp">Connect to a folder over SFTP</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

@@ -4,224 +4,180 @@ navTitle: Manage a Deployment
 
 <a id="deployment-detail-page"></a>
 
-# Deployment detail page
+# Manage a deployment
 
-Click on a deployment name in the Deployments list to view detailed information about the deployment.
+On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it. To open the page, click the deployment's name on the **Deployments** page.
 
-## Deployment alerts
+On this page, only the owner of a deployment can manage its auto-scaling rules and access tokens.
 
-The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:
+<a id="deployment-alerts"></a>
 
-- **Deployment is ready**: Shown when the deployment's status is **Ready**, it has a revision, and at least one replica is running. Includes a **Test in Chat** button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.
-- **Private deployment - use an access token to access the endpoint.**: Shown when **Open to Public** is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an **Add Access Token** button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See [Access Tokens](deployment_access.md#generating-tokens).
-- **No revision is deployed - add a revision to activate this service.**: Shown when the deployment has no current revision. Click `Add Revision` to create the first revision and activate the service.
-- **The desired replica count is 0, so the deployment is unavailable. Set it to 1 or more to start serving requests.**: Shown when **Desired Replicas** is 0. Click **Edit** on the **Basic Information** card and set **Desired Replicas** to 1 or more.
-- **No replicas are available, so the deployment is unavailable. Check the revision settings and replica status.**: Shown when **Desired Replicas** is 1 or more but no replica is running. Check the current revision and the [Replicas](#replicas-tab-history) card.
-- **This deployment belongs to a different project**: Shown when the deployment belongs to a different project than the currently selected one. The `Add Revision` button is disabled while this alert is shown. Click the **Switch to '{project name}'** button in the alert to switch to that project and manage the deployment.
+## Check whether the deployment works
 
-## Basic information
+A banner at the top of the page tells you the state and what to do next.
 
-The **Basic Information** card shows the deployment's metadata:
+| Banner | What to do |
+|---|---|
+| **Deployment is ready** | Nothing. To try a language model, click **Test in Chat**. |
+| **Private deployment - use an access token to access the endpoint.** | Click **Add Access Token** to [create the first token](deployment_access.md#generating-tokens). |
+| **No revision is deployed** | Click **Add Revision** to [add one](deployment.md#add-revision). |
+| **The desired replica count is 0** | Click **Edit** and set **Desired Replicas** to 1 or more. |
+| **No replicas are available** | If you started the deployment a moment ago, wait. Otherwise see [If a deployment does not start](#deployment-does-not-start). |
+| **This deployment belongs to a different project** | Click the button in the banner to switch to that project. You cannot add a revision before you do. |
 
-- **Lifecycle**: The deployment's status. Click the **Scheduling History** button next to it to view the deployment's scheduling events. See [Scheduling history](#scheduling-history).
-- **Endpoint URL**: The URL for calling the deployment.
-- **Visibility**: Shown as a Public / Private tag. **Public** means the endpoint is reachable without an access token; **Private** means callers must supply a valid access token.
-- **Desired Replicas**: The number of replicas the deployment keeps running.
-- **Tags**
-- **Labels**: The key-value labels attached to the deployment. Click **Edit labels** in this row to change them.
-- **Deployment ID**
-- **Resource Group**: The resource group the deployment runs in. It is set once when the deployment is created and does not change per revision.
-- **Project** and **Domain**
-
-The model folder, resources, image, and environment variables of the running revision are shown in the [Current revision tab](#revisions-tab).
+The address for your apps is **Endpoint URL** in the **Basic Information** card.
 
 ![](images/endpoint_detail_visibility.webp)
 
-### More menu (edit and delete)
+<a id="deployment-does-not-start"></a>
 
-The **Basic Information** card's header exposes an **Edit** button alongside a **More** menu. The **Edit** button opens the **Edit Deployment** modal described in [Create deployment modal](deployment.md#create-deployment). The More menu contains **Delete Deployment**.
+### If a deployment does not start
 
-![=196px](images/endpoint_detail_more_menu.webp)
+1. In the **Replicas** card, select **Terminated**. Replicas that failed are listed here with **Terminated** or **Failed to Start**, not under **Running**. If the list is empty, select **Running**. A replica in **Provisioning** is still waiting to start; go on with step 3.
+2. Click the name in the **Session** column, then click **See Container Logs** and read the logs. They usually hold the reason.
+3. If there is no session or its logs say nothing, click the history button next to the replica's state. **Replica Scheduling History** shows which step failed, with a message and sometimes an error code. If that does not help either, look at [the scheduling history of the deployment](#scheduling-history).
+4. Remove the cause:
+   - If a setting is wrong, correct it in [a new revision](#new-revision-based-on-this).
+   - If a large model needs longer to load, raise [Startup Grace Period](deployment_settings.md#health-check-and-pre-start-actions) in a new revision. A replica that does not answer within this time is stopped.
+   - If there are not enough resources, ask for less in a new revision, or wait until other sessions end.
+   - If you do not understand the message, send it to your administrator.
+
+<a id="replicas-tab-history"></a>
+
+![](images/replica_scheduling_history.webp)
+
+<a id="revisions-tab"></a>
+
+## Change what the deployment runs
+
+You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in **Revision History**, so you can go back. A deployment keeps its 10 newest revisions and the current one. When you add another, the oldest is deleted. For a deployment made from [a preset](deployment.md#using-a-preset-when-deploying-a-model), the preset can set another number.
+
+When you apply a revision, the old replicas go on answering until new ones are running, unless a preset sets another way. During that time the extra replicas need free resources.
+
+<a id="new-revision-based-on-this"></a>
+
+### Change a few settings
+
+1. In **Revision History**, open the **More** menu of the revision you want to start from.
+2. Click **New revision based on this**. The form opens. If it is in **Preset Mode**, switch to **Advanced Mode** to see all values of that revision.
+3. Change what you need and click **Add Revision**. The new revision is applied at once, unless you turn off **Apply immediately after adding**.
+
+<a id="revision-history-tab"></a>
+
+### Go back to an earlier revision
+
+1. In **Revision History**, click **Apply** in the row of the revision.
+2. Click **Apply** again to confirm. The revision is marked **Applying** while the change is under way, and **Current** when it is done. The list does not update by itself: click its refresh button to see the change.
+
+![](images/revision_history_tab.webp)
+
+**Apply** is disabled for the current revision, for one that is already being applied, and when the deployment is being deleted or has been deleted.
+
+### Compare two revisions
+
+1. In **Revision History**, select two revisions.
+2. Click **Compare**. **Compare Revisions** shows only the settings that differ.
+3. To see every setting, turn on **Show unchanged**. If environment values are hidden, turn on **Show values**.
+
+![](images/revision_compare_drawer.webp)
+
+To compare one revision with the current one, open its **More** menu and click **Compare with current**.
+
+A superadmin can turn a revision into a [deployment preset](admin_deployment_presets.md#deployment-presets): open its **More** menu and click **Create preset from this**.
+
+<a id="more-menu-edit-and-delete"></a>
+
+## Change the number of replicas
+
+1. In the **Basic Information** card, click **Edit**.
+2. Set **Desired Replicas**. At 0 the deployment is paused: it answers no requests and keeps its address and its revisions. If it has an [auto-scaling rule](#auto-scaling-rules), delete the rule first, because the rule may add replicas again.
+3. Click **Save**.
+
+You can change the name and the tags in the same dialog. If the deployment has an auto-scaling rule, first set **Desired Replicas** to the number that the card shows, because saving always sends the number in the dialog. **Open to Public** is shown there but cannot be changed.
+
+<a id="auto-scaling-rules"></a>
+
+## Scale automatically
+
+A rule adds or removes replicas when a measured value crosses a threshold.
+
+:::warning
+**Min Replicas** starts at 0. If you leave it there, a rule with **Scale In** or **Scale In & Out** can remove every replica, and the deployment stops answering. To keep it answering, set **Min Replicas** to 1 or more.
+:::
+
+1. In the **Auto-scaling** card, click **Add Rules**.
+2. In **Metric Source**, select where the value comes from.
+   - **Kernel** measures the replicas themselves. In **Metric Name**, enter `cpu_util` for the CPU use or `mem` for the memory use. Both are measured in percent.
+   - **Prometheus** uses a query that an administrator has prepared. Select it from the list.
+3. In **Condition**, select when the rule acts, and enter the threshold, for example `80` for 80 percent of the memory:
+   - **Scale In** removes replicas when the value is below the threshold.
+   - **Scale Out** adds replicas when the value is above the threshold.
+   - **Scale In & Out** removes them below the lower threshold and adds them above the upper one.
+4. Set the remaining fields and click **OK**.
+
+![=520px](images/auto_scaling_rules_modal_v2.webp)
+
+| Field | Meaning | At the start |
+|---|---|---|
+| **Step Size** | How many replicas are added or removed each time | 1 |
+| **Cooldown (s)** | Seconds to wait after a change before the next one | 300, or the value of the Prometheus preset |
+| **Min Replicas** | The rule never goes below this number | 0 |
+| **Max Replicas** | The rule never goes above this number | 5 |
+
+A rule changes **Desired Replicas** in the **Basic Information** card, and that is how many replicas run. The **Edit** dialog still shows the number you set there, so [adjust it before you save](#more-menu-edit-and-delete). **Last Triggered** in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.
+
+<a id="terminating-a-deployment"></a>
+
+## Delete a deployment
+
+:::danger
+Deleting a deployment stops all its replicas, and its address no longer answers. You cannot undo this. To stop it only for a while, [set **Desired Replicas** to 0](#more-menu-edit-and-delete) instead.
+:::
+
+1. In the **Basic Information** card, open the **More** menu and click **Delete Deployment**.
+2. Type the name of the deployment.
+3. Click **Delete**.
+
+The deployment stays visible under **Terminated** on the **Deployments** page, until a [retention policy](admin_maintenance.md#data-retention) of your administrator deletes it.
+
+<a id="deployment-reference"></a>
+
+<a id="audit-log-tab"></a>
+
+## Reference
+
+To see who changed the deployment and when, open the **Audit Log** tab.
+
+<a id="replicas"></a>
+
+### Replica states
+
+Each replica has three separate states.
+
+| Column | Values | Meaning |
+|---|---|---|
+| **Lifecycle** | **Provisioning**, **Running**, **Terminating**, **Terminated**, **Failed to Start** | How far the replica has come. |
+| **Health Status** | **Healthy**, **Unhealthy**, **Degraded**, **Not Checked** | The last health check. **Unhealthy**: it failed too often in a row, so the replica is usually stopped and replaced soon. Read the logs of its session. **Degraded**: there is no recent check result. The replica may still get requests. **Not Checked** is not an error: no check has finished yet. |
+| **Traffic Status** | **Active**, **Inactive** | Whether the replica gets requests. |
+
+![](images/replica_status_filter.webp)
+
+<a id="current-revision-tab"></a>
+
+### Current Revision
+
+This tab shows all settings of the revision that is serving. **Runtime Parameters** and **Runtime Configuration** show `-` when nothing is set. The health check settings are there only if the revision has a health check. [Revision settings](deployment_settings.md#add-revision-field-reference) explains the fields.
+
+![](images/current_revision_tab.webp)
 
 <a id="scheduling-history"></a>
 
 ### Scheduling history
 
-Click the **Scheduling History** button next to the lifecycle status in the **Basic Information** card to open the **Deployment Scheduling History** modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.
+If the deployment stays in one state and the replicas do not tell you why, click **Scheduling History** next to **Lifecycle** in the **Basic Information** card. **Deployment Scheduling History** lists what the system did, newest first.
 
 ![](images/deployment_scheduling_history.webp)
 
 <a id="scheduling-history-substeps"></a>
 
-An event that recorded sub-steps has an expand arrow on the left of its row. Click it to reveal a compact inline table of that phase's sub-steps, one row per step, with the following columns:
-
-- **Step**: The name of the sub-step.
-- **Result**: The outcome of the sub-step, shown as a color-coded marker.
-- **Duration**: How long the sub-step took, for example `120 ms` or `1.35 s`.
-- **Time**: When the sub-step started, to the millisecond.
-- **Error Code**: The error code recorded for the sub-step, or `-` when there is none.
-- **Message**: Detail or error text for the sub-step, collapsed to a single line.
-
-The **Replica Scheduling History** modal, opened from the Replicas tab, uses the same table. See [Replicas](#replicas-tab-history).
-
-<a id="revisions-tab"></a>
-
-## Revisions tab
-
-The **Revisions** card on the deployment detail page has three tabs: **Current Revision**, **Revision History**, and **Audit Log**. The `Add Revision` button at the top of the card is available from all tabs and opens the Add Revision modal (see [Add Revision](deployment.md#add-revision)).
-
-### Current revision tab
-
-The **Current Revision** tab shows the full configuration of the revision that is currently active and serving traffic.
-
-![](images/current_revision_tab.webp)
-
-The following fields are displayed:
-
-- **Revision Number**: The auto-assigned sequential number of this revision (for example, *#3*).
-- **Revision ID**: The UUID of this revision.
-- **Created At**
-- **Resource Allocation**: The resource allocation (CPU, memory, and accelerators) for each replica, together with the **Shared Memory (SHM)** size. Shared memory is the size of `/dev/shm` available to the inference server, which matters for multi-GPU and multi-process inference workloads.
-- **Model Folder**: The model folder mounted into each replica, shown as a link, together with **Mount Destination For Model Folder**. When the revision mounts a subfolder, a `Subpath: <value>` line is shown as well.
-- **Model Definition File Path**: Path to the model definition file within the model folder.
-- **Additional Mounts**: Extra storage folders mounted into each replica.
-- **Runtime**: The serving runtime (for example, `vLLM`, `SGLang`, or `Custom`).
-- **Runtime Parameters**: Runtime-variant preset parameter values configured for this revision (for example, DType: float32, Quantization: awq). Shown only for `vLLM` or `SGLang` revisions that have preset parameter values configured. Shows a dash for the `Custom` runtime or revisions with no preset values.
-- **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.
-- **Image**: The container image used to run the replica.
-- **Cluster Mode**: The clustering layout of each replica's compute session (mode / size).
-- **Environment Variables**: Key-value pairs injected into the container, shown one per line as `KEY=VALUE` with each value exactly as it was saved.
-
-When the model definition file defines a model, the following fields are also shown:
-
-- **Model Name**, **Model Path**, **Start Command**, **Port**, **Shell**, **Pre-Start Actions**, **Health Check URL**, **Startup Grace Period**, **Max Retries**, **Interval (s)**, **Max Wait Time (s)**, **Expected Status Code**
-
-The health check fields are shown only for a revision that has a health check configured.
-
-**Applying-in-progress state**
-
-While a different revision is being applied, the **Current Revision** tab shows an alert: *"Applying revision N."* A **View Revision** button in the alert opens a detail drawer for the revision currently being applied. The tab refreshes automatically every 5 seconds until the apply completes.
-
-**Empty state**
-
-If no revision has been deployed yet, the tab shows: *"No revision is deployed - add a revision to activate this service."*
-
-### Revision history tab
-
-The **Revision History** tab lists all revisions added to the deployment, sorted from newest to oldest by default.
-
-![](images/revision_history_tab.webp)
-
-Above the table sit a property filter bar and a refresh button. You can narrow the list by **Revision Number**, **Created At**, **Cluster Mode**, **Image**, and **Model Folder**. The **Image** and **Model Folder** values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The **Model Folder** dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the **Invited** label in the same way.
-
-The table includes the following columns:
-
-- **Revision (ID)**: The revision number and its UUID. The revision number is an incrementing integer; lower numbers are older revisions. Click the revision number to open the revision detail drawer.
-- **Created At**
-- **Runtime**: The serving runtime used in this revision (for example, `vLLM`, `SGLang`, or `Custom`).
-- **Cluster Mode**: The clustering layout formatted as "mode / size". Hover over the column header for a description.
-
-The following columns are hidden by default but can be enabled from the column settings:
-
-- **Model Name**, **Image**, **Model Folder**
-
-**Applying a revision and other actions**
-
-Each row has an **Apply** button and a **More** menu.
-
-- **Apply**: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.
-- **New revision based on this**: Available from the **More** menu. It opens the Add Revision modal pre-filled with that revision's settings, so you can quickly modify and redeploy it.
-- **Create preset from this**: Available from the **More** menu for superadmins. It opens the [deployment preset](admin_deployment_presets.md#deployment-presets) form prefilled with that revision's values, so you can change what you need and save it as a new preset.
-
-To see what changed between two revisions, select two rows with their checkboxes and click **Compare**, or choose **Compare with current** from a row's **More** menu. The **Compare Revisions** drawer lists the settings that differ between them, grouped by area; turn on **Show unchanged** to list every setting, and **Apply #N** applies the revision that is compared against the current one.
-
-![](images/revision_compare_drawer.webp)
-
-- A green **Current** tag marks the revision that is currently active.
-- A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
-- The **Apply** button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.
-
-Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an **Apply** button and a **New revision based on this** button; the **Apply** button is disabled under the same conditions as in the table.
-
-:::note
-The **Runtime Parameters** field also appears in the revision detail drawer for `vLLM` and `SGLang` revisions, showing the same preset parameter values as the Current Revision tab.
-:::
-
-### Audit log tab
-
-The **Audit Log** tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.
-
-![](images/audit_log_tab.webp)
-
-## Replicas
-
-The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a **Running / Terminated** radio control at the top of the tab.
-
-![](images/replica_status_filter.webp)
-
-- **Running**: Shows replicas that are currently provisioning, running, or otherwise active.
-- **Terminated**: Shows replicas that have completed their lifecycle.
-
-Each replica row carries three **independent** status fields. They describe different axes and should be read together — a replica can be *Running* in its lifecycle while its health is still *Not Checked*, for example.
-
-- **Lifecycle Status**: Where the replica is in its lifecycle — for example, *Provisioning*, *Warming Up*, *Running*, *Terminating*, or *Terminated*. During **Warming Up**, the replica is inside its startup grace period: it is starting up and waiting for the first successful health check. Failed checks are tolerated during this window; the replica moves to *Running* on the first success, and is terminated if it never succeeds before the window ends. The column header reads **Lifecycle**.
-- **Health Status**: The current health of the replica process — *Healthy*, *Unhealthy*, *Degraded*, or *Not Checked*.
-   * **Not Checked** means the first health check has not completed yet — the replica is typically still in its **Warming Up** grace period. By itself it does not indicate a problem; read the **Lifecycle Status** to see where the replica is.
-- **Traffic Status**: Whether the replica is currently serving requests. A replica can be removed from traffic independently of its health (for example, when it is manually deactivated), which is why traffic is shown as its own status rather than being merged into Health Status.
-
-:::note
-The three statuses are independent axes. During the **Warming Up** lifecycle phase a replica is within its startup grace period, and its **Health Status** typically reads *Not Checked* until the first check completes — by itself that does not indicate a problem.
-:::
-
-Click the session name in the **Session** column to open the session detail drawer. Click the revision number in the **Revision (ID)** column to open the revision detail drawer.
-
-<a id="replicas-tab-history"></a>
-
-Next to the status tag in the **Lifecycle** column is a history icon button. Click it to open the **Replica Scheduling History** modal for that replica, where you can review the replica's scheduling events filtered by date range, status, and other criteria.
-
-![](images/replica_scheduling_history.webp)
-
-## Auto scaling rules
-
-Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.
-
-![](images/auto_scaling_rules.webp)
-
-The rule list provides:
-
-- A property filter bar to filter rules by **Created At** and **Last Triggered** datetime ranges.
-- Server-side pagination.
-- The following columns: **Metric Source**, **Condition**, **Cooldown (s)**, **Step Size**, **Min / Max Replicas**, **Created At**, and **Last Triggered**. The **Step Size** column automatically shows `+`, `−`, or `±` based on the direction derived from the thresholds you have set.
-- Per-row edit and delete icons shown next to the condition summary in each row.
-
-Click the `Add Rules` button to open the **Add Auto Scaling Rule** editor. The button is disabled for a deployment you do not own (*"Only the deployment owner can manage this deployment."*) and for a deployment that is stopping or no longer active.
-
-To modify an existing rule, click the edit icon on its row; the **Edit Auto Scaling Rule** editor opens with the rule's values pre-filled. The editor contains the following fields in order:
-
-- **Metric Source**: Select `Kernel` or `Prometheus`.
-- **Metric Name**: For `Kernel`, enter a metric name. Common metrics such as `cpu_util`, `mem`, `net_rx`, and `net_tx` are offered as autocomplete suggestions, and you can also type a custom name freely.
-- **Metric Name (Prometheus Preset)**: Shown only when **Metric Source** is `Prometheus`. Select a preset from the dropdown; the preset's metric name, query template, and (when defined) **Cooldown (s)** are filled in automatically.
-- **Condition**: A segmented control for choosing the scaling direction. It provides three options.
-
-   - **Scale In**: Decreases replicas when the metric falls below a threshold. Sets `Metric < [threshold]`.
-   - **Scale Out**: Increases replicas when the metric rises above a threshold. Sets `Metric > [threshold]`.
-   - **Scale In & Out**: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets `Metric < Min Threshold` or `Metric > Max Threshold`.
-
-![=472px](images/auto_scaling_condition_selector.webp)
-
-- **Step Size**: A positive integer specifying how many replicas to add or remove per scaling event. The `-`, `+`, or `±` sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In & Out).
-
-   - Only a minimum threshold is set: `[metric] < [minThreshold]` triggers **Scale In** (replicas decrease when the metric falls below the threshold).
-   - Only a maximum threshold is set: `[metric] > [maxThreshold]` triggers **Scale Out** (replicas increase when the metric rises above the threshold).
-   - Both thresholds are set: if `[metric] < [minThreshold]`, replicas **scale in**; if `[metric] > [maxThreshold]`, replicas **scale out**.
-
-- **Cooldown (s)**: The time, in seconds, to wait after a scaling event before the next evaluation.
-- **Min Replicas** and **Max Replicas**: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below **Min Replicas** or increase it above **Max Replicas**.
-
-![=520px](images/auto_scaling_rules_modal_v2.webp)
-
-## Terminating a deployment
-
-When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the **More** menu on the **Basic Information** card and select **Delete Deployment**. A typed-confirmation modal appears — type the deployment name to enable the **Delete** button. The terminated deployment then appears in the **Terminated** filter view.
-
-![=520px](images/terminate_model_service_dialog.webp)
+If a row has an arrow, click it to see the steps inside, each with its duration, error code and message.

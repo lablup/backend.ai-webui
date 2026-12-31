@@ -11,16 +11,16 @@
 - [Top Bar](header.md)
 - [Dashboard](dashboard.md)
 - [Account and Security](my_account.md)
-- [User Settings](user_settings.md)
+- [Settings & Logs](user_settings.md)
 
 ## Sessions
 
-- [Compute Sessions](sessions_all.md)
-- [Session Page](session_page.md)
+- [Start a New Session](sessions_all.md)
+- [Sessions](session_page.md)
 - [Apps in a Session](session_apps.md)
-- [SFTP to Container](sftp_to_container.md)
+- [SSH / SFTP Connection](sftp_to_container.md)
 - [SSH with the Client Package](ssh_client_package.md)
-- [Cluster Session](cluster_session.md)
+- [Cluster Sessions](cluster_session.md)
 - [Idle Sessions](session_idle_checks.md)
 - [My Environments](my_environments.md)
 - [Start From URL](start_from_url.md)
@@ -30,7 +30,7 @@
 
 ## Storage & Data
 
-- [Storage Folders](vfolder.md)
+- [Data](vfolder.md)
 - [Mount Storage Folders](mount_vfolder.md)
 - [Transfer Files](folder_transfer.md)
 - [Share Storage Folders](share_vfolder.md)
@@ -84,4 +84,3 @@
 - [Appendix](appendix.md)
 - [License Agreement](license_agreement.md)
 - [Disclaimer](disclaimer.md)
-- [References](references.md)

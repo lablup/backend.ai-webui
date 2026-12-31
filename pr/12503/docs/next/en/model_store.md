@@ -6,74 +6,60 @@ navTitle: Model Store
 
 # Model Store
 
-The Model Store provides a card-based gallery of pre-configured models that you can browse, search, and deploy. You can access the Model Store from the sidebar menu.
+The Model Store lists models that your administrator has prepared. Open one to read about it, then deploy it to get a running service of your own.
 
 ![](images/model_store_page_v2.webp)
 
-## Browsing and searching models
+<a id="browsing-and-searching-models"></a>
 
-The page uses a filter and sort layout at the top:
+## Find a model
 
-- **Property filter bar**: Add one or more conditions to narrow the card list. Two properties are available:
-   * **Model Name**: Match model cards by name.
-   * **Storage Host**: Match cards by the storage host that holds the model folder. Instead of typing a host name, pick one from the dropdown of storage hosts registered on the server; the value is committed as a filter condition as soon as you select it. Use the `equals` operator to keep only that host, or `not equals` to exclude it.
-- **Sort**: Choose how results are ordered. The available options are `Name (A→Z)`, `Name (Z→A)`, `Oldest first`, and `Newest first`.
-- **Refresh**: Click the refresh button to reload the card list.
+1. In the sidebar, click **Model Store**.
+2. Narrow the list with the filter bar, by **Model Name** or **Storage Host**. A model must match every condition you add. To leave out the models on one host, select **not equals**.
+3. Click a card to read the details.
 
-   Because you pick the host from a list rather than typing it, a mistyped host name cannot silently produce an empty result set. Conditions stack with `AND`, so you can combine a name condition with a storage-host condition.
+The newest models come first. To change the order, use the sort menu next to the filter bar.
 
-:::note
-The model list is automatically scoped to the current domain's MODEL_STORE project. There is no separate domain filter — all cards visible on this page already belong to your domain.
-:::
+A faded card has no deployment preset that fits the model. A preset is a set of deployment settings an administrator has prepared. You can read its details, but you cannot deploy it from here.
 
-Each card displays the model brand icon, title (or name when no title is set), task tag, relative creation time, and the author with an icon. Cards that have **no compatible presets** for the current project are shown at 50% opacity. You can still open such a card to view its details, but you cannot deploy it from the Model Store: the **Create New Deployment with Preset** modal shows **No deployment presets available.** and its **Deploy** button is disabled.
+If the page says **Model Store project not found**, the Model Store is not set up on this server, or your account has no access to it. Ask your administrator.
 
-If the `MODEL_STORE` project is not set up on the server, the page shows a *Model Store project not found* message with instructions to contact an administrator. If no model cards match your filters, the page displays *No models found*.
+<a id="model-card-details"></a>
 
-The list is paginated at the bottom. You can change the page size between `10`, `20`, and `50` entries.
+## Read the model card
 
-## Model card details
+The card opens on the right with the description, the labels and the license. Before you deploy, look at two items:
 
-Click a card to open the model card drawer on the right side of the page. The drawer shows the model title and description at the top, followed by the task, category, labels, and license tags, and then a details list with the following items:
+- **Min Resource** is the least CPU, memory and GPU the model needs.
+- **Model Folder** opens the folder with the files of the model.
 
-- **Author**
-- **Architecture**
-- **Framework** (each framework is shown with an icon)
-- **Version**
-- **Created** and **Last Modified** timestamps
-- **Model Folder**: A clickable link that opens the folder explorer for the model storage folder
-- **Min Resource**: The minimum resource requirements (CPU, memory, GPU)
-
-If the model card includes a README, it is rendered as a `README.md` card at the bottom of the drawer.
+If the model has a README, it is shown at the bottom.
 
 ![=800px](images/model_card_detail_drawer.webp)
 
 <a id="deploy-from-model-store"></a>
 
-## Deploying a model
+## Deploy the model
 
-Click the **Deploy** button in the drawer header to deploy the model as a service. The deploy flow behaves in one of two ways:
+:::warning
+If only one preset fits the model and the project selected in the top bar has only one resource group, the deployment is created as soon as you click **Deploy**. No dialog asks first, and you cannot change later whether the deployment is open to the public. To decide that yourself, [create the deployment](deployment.md#create-deployment) on the **Deployments** page.
+:::
 
-- **Auto-deploy**: If the model has exactly one available preset and the current project has exactly one accessible resource group, the deployment is created silently without showing a modal. You are then navigated to the Deployment Detail Page.
-- **Create New Deployment with Preset modal**: Otherwise, a **Create New Deployment with Preset** modal opens with the following required fields:
-
-   - **Preset**: A grouped dropdown of available deployment presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.
-   - **Resource Group**: The resource group where the service will run.
-
-   Click the **Deploy** button in the modal to start the deployment. A success toast confirms that the model has been deployed, and you are navigated to the Deployment Detail Page.
+1. In the model card, click **Deploy**. **Create New Deployment with Preset** opens.
+2. Check **Preset** and **Resource Group**. Both are already filled in. You cannot change the resource group or public access later. To see whether the deployment will be public, click the ⓘ button next to **Preset**.
+3. Click **Deploy**. The page of the new deployment opens.
 
 ![](images/model_card_deploy_modal.webp)
 
-:::note
-If the selected model has no compatible presets for the current project, the modal shows
-**No deployment presets available.** and its **Deploy** button is disabled. Follow the
-**Deployments page** link in the message to create the deployment there instead.
-:::
+The model answers once the banner **Deployment is ready** appears on [the deployment's page](deployment_manage.md#deployment-detail-page). Then [call it from your app](deployment_access.md#accessing-your-deployment).
 
-:::note
-If no resource group that can run deployments is assigned to the current project
-(SFTP-only resource groups do not count), the drawer's **Deploy** button is
-disabled and shows "Unavailable because no resource group is assigned to this
-project." when you hover over it. Ask your administrator to assign a resource
-group to the project.
-:::
+If the preset does not say whether the deployment is open to the public, the deployment is private, and [every request needs an access token](deployment_access.md#generating-tokens).
+
+The deployment uses resources until you pause or delete it. If you do not need it, [delete it](deployment_manage.md#terminating-a-deployment).
+
+<a id="cannot-deploy-from-model-store"></a>
+
+## If you cannot deploy
+
+- If the dialog says **No deployment presets available.**, no preset fits this model. Click the **Deployments page** link in the message and [create a deployment](deployment.md#create-deployment) there with your own settings. The model you chose here is not filled in for you. If its folder is not in the list when you add the revision, ask your administrator to prepare a preset for the model.
+- If **Deploy** is disabled in the model card, the project selected in the top bar has no resource group that can run deployments. Groups that only serve SFTP do not count. Ask your administrator to assign one.

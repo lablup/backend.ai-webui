@@ -4,90 +4,64 @@ navTitle: Overview
 
 # Overview
 
-Backend.AI is an open source cloud resource management platform, which makes it
-easy to utilize virtualized compute resource clusters in a cloud or on-premises
-environment. The container-based GPU virtualization technology of Backend.AI
-supports the efficient use of GPUs by flexibly dividing one physical GPU, so
-that multiple users can use it at the same time.
+With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it to give the resources back when you are done. Backend.AI WebUI is where you do all this. It runs in a browser or as a [desktop app](installation.md#install-the-desktop-app).
 
-Backend.AI offers a variety of performance-driven optimizations for machine
-learning and high-performance computing clusters, along with management and
-research features to support a diverse users, including researchers,
-administrators, and DevOps. The Enterprise Edition adds support for multi-domain
-management, a dedicated Control-Panel for superadmins, and the GPU
-virtualization plug-in.
+To see it in practice, follow the [Quickstart](quickstart.md#quickstart-log-in). For the words used in this manual, see [Key concepts](#key-concepts).
 
-A GUI client package is provided to easily take advantage of the features
-supported by the Backend.AI server. Backend.AI WebUI is a GUI client in the form
-of a web service or stand-alone app. It provides a convenient graphical
-interface for accessing the Backend.AI server to utilize computing resources and
-manage its environment. Backend.AI provides pre-made images which enable
-immediate creation of compute sessions without any need of installing separate
-programs.  Most tasks can be done with mouse clicks and brief typing, which
-achieves more intuitive use.
+<a id="who-can-do-what"></a>
+
+## Who can do what
+
+If you are an admin of the project selected in the top bar, **Project Settings** appears in the sidebar. If you are a superadmin, the menu that opens when you [click your name](header.md#user-menu) says so.
+
+| You are | What you can do |
+|---|---|
+| A user | Run your own sessions, keep your own folders and deploy models, in the projects you belong to |
+| A project admin | Also manage the users, sessions, folders and deployments of a project. See [Project Settings](project_admin.md#project-admin-features). |
+| A superadmin | Manage everything on the server. See [Admin Console](admin_menu.md#admin-features). |
 
 <a id="key-concepts"></a>
 
 ## Key concepts
 
-![](images/key_concepts_2209.webp)
+<a id="where-you-work"></a>
 
-- User: The user is a person who connects to Backend.AI and performs work.
-  Users are divided into normal users, domain admins, and superadmins according
-  to their privileges. While ordinary users can only perform tasks related to
-  their computing sessions, domain admins have the authority to perform
-  tasks within a domain, and superadmins perform almost all tasks throughout the
-  system. A user can also be granted project admin authority over a specific
-  project; see [Project Admin Features](project_admin.md#project-admin-features). A user
-  belongs to one domain and can belong to multiple projects within a domain.
-- Compute session, container: An isolated virtual environment in which your
-  code runs. It looks like a real Linux server with full user rights,
-  and you can't see other user's session even if it's running on the same
-  server as your session. Backend.AI implements this virtual environment through
-  a technology called containers. You can only create compute sessions within
-  the domain and projects to which you belong.
-- Domain: This is the top layer for authority and resource control supported by
-  Backend.AI. For companies or organizations, you can view domains as an
-  affiliate and set up per-domain (or per-affiliate) permissions and resource
-  policies. Users should belong to only one domain, and can create sessions or
-  do some other jobs only in their own domain. A domain can have one domain admin or
-  more, who can set policies within the domain or manage
-  sessions. For example, if you set the total amount of resources available in a
-  domain, the resources of all containers created by users in the domain cannot
-  be greater than the amount set.
-- Projects: A hierarchy belonging to a domain. Multiple projects can exist in one
-  domain. You can think of a project as a project working unit. A user can belong to
-  multiple projects at the same time within a domain. Compute
-  sessions must belong to one project, and users can only create sessions within
-  their own projects. Domain admins can set policies or manage sessions for
-  projects within the domain. For example, if you set the total amount of
-  resources available within a project, the resources in all containers created by
-  users in the project cannot be greater than the amount set.
-- Image: Each container has a pre-installed language-specific runtime and
-  various computational frameworks. The state of such snapshots before they are
-  executed is called an image. You can choose to run an image provided by the
-  cluster admin or create your own image with the software you want to
-  use and ask the admin to register it.
-- Virtual Folder (vfolder): A "cloud" folder that is always accessible and
-  mountable in a container on a per-user basis, regardless of which node the
-  container runs on. After creating your own virtual folder, you can upload your
-  own program code, data, etc. in advance and mount the folder when you run the
-  compute session to read from and write to it as if it is on your local disk.
-- Application service, service port: A feature that allows you to access various
-  user applications (eg DIGITS, Jupyter Notebook, shell terminal, TensorBoard,
-  etc.) running within the compute session. You do not need to know the
-  container's address and port number directly, but you can use the provided CLI
-  client or GUI WebUI to directly access the desired daemon of the session.
-- WebUI: A GUI client that is served as a web or stand-alone app.
-  You can use the service after logging in by specifying the address of the
-  Backend.AI server and entering the user account information.
-- Local `wsproxy`: Proxy server built into the WebUI app. Local `wsproxy` converts
-  general HTTP requests between the server and WebUI app to websocket and
-  delivers the messages. If the WebUI app loses its connection to `wsproxy` or
-  the `wsproxy` server is dead, it will not be possible to access services such as
-  Jupyter Notebook and Terminal.
-- Web App Proxy: In the case of the WebUI provided in a web, the built-in
-  server cannot be used due to the nature of the browser. In this case, the App Proxy
-  is served as a standalone, separate web server that the WebUI app points to,
-  so that you can use services such as Jupyter Notebook, Terminal, etc. in the web
-  environment.
+### Where you work
+
+| Term | What it is |
+|---|---|
+| **Compute session** | An isolated environment on a server where your code runs. It is like a Linux computer of your own that you use for a while. When it ends, only the files in a mounted folder are left. |
+| **Image** | What a session starts with: the operating system, Python and frameworks such as PyTorch. They are already installed, and different images have different versions of them. |
+| **App** | A program you open in a session from the browser, such as Jupyter Notebook or a terminal |
+| **Storage folder** | A place for files that must stay when a session ends. You mount it in a session to use it there. It is also called a virtual folder, or vfolder. |
+| **Deployment** | A model that runs at an address, so that people and programs can use it |
+
+<a id="what-you-belong-to"></a>
+
+### What you belong to
+
+| Term | What it is |
+|---|---|
+| **Project** | A group of people who work together. Sessions, deployments and folders always belong to one project. You can be in several. |
+| **My Project** | A project of your own, for work that you do not share |
+| **Domain** | The organization that the projects belong to, such as a company. You are in one domain. The WebUI has no separate pages for domain admins. |
+
+<a id="what-your-work-runs-on"></a>
+
+### What your work runs on
+
+| Term | What it is |
+|---|---|
+| **Agent** | A server that runs sessions |
+| **Resource group** | Agents that are managed together, for example all servers with the same GPU. You choose one when you start a session. |
+| **Resource policy** | The limits set by your administrator: how much you, your keypair or your project can use at the same time |
+| **Resource preset** | A ready-made set of CPU, memory and GPU to choose when you start a session |
+| **Fractional GPU** | A part of a GPU, so that several sessions [share one](resource_sharing.md#gpu-virtualization-and-fractional-gpu-allocation). It needs the Enterprise edition. |
+
+<a id="how-programs-log-in"></a>
+
+### How programs log in
+
+| Term | What it is |
+|---|---|
+| **Keypair** | An access key and a secret key. Programs use them [instead of your password](my_account.md#my-keypair-information). |

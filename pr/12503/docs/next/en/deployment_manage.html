@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <meta name="description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/deployment_manage.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Manage a Deployment" />
-  <meta property="og:description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <meta property="og:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/deployment_manage.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Manage a Deployment" />
-  <meta name="twitter:description" content="Click on a deployment name in the Deployments list to view detailed information about the deployment." />
+  <meta name="twitter:description" content="On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"Click on a deployment name in the Deployments list to view detailed information about the deployment.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Manage a Deployment","inLanguage":"en","description":"On a deployment's own page you check whether it works, switch it to other settings, change how many replicas run, and delete it.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/en/deployment_manage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/deployment_manage.html" />
   <link rel="alternate" hreflang="en" href="../en/deployment_manage.html" />
   <link rel="alternate" hreflang="ja" href="../ja/deployment_manage.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3df92)">v26.11.0-alpha.0 (8b3df92)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b3e9a72)">v26.11.0-alpha.0 (b3e9a72)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -154,209 +154,221 @@
 </nav>
     <section class="chapter" id="chapter-deployment_manage">
 <p><a id="deployment-detail-page"></a></p>
-<h1 data-bai-block="0" id="deployment_manage-deployment-detail-page">Deployment detail page<a class="hash-link" href="#deployment_manage-deployment-detail-page" aria-label="Direct link to Deployment detail page">#</a></h1>
-<p data-bai-block="1">Click on a deployment name in the Deployments list to view detailed information about the deployment.</p>
-<h2 data-bai-block="2" id="deployment_manage-deployment-alerts">Deployment alerts<a class="hash-link" href="#deployment_manage-deployment-alerts" aria-label="Direct link to Deployment alerts">#</a></h2>
-<p data-bai-block="3">The Deployment Detail Page shows contextual alert banners at the top, reflecting the current state of the deployment:</p>
-<ul>
-<li data-bai-block="4"><strong>Deployment is ready</strong>: Shown when the deployment&#39;s status is <strong>Ready</strong>, it has a revision, and at least one replica is running. Includes a <strong>Test in Chat</strong> button as a shortcut to the LLM Chat Test interface so you can test the model without leaving the page.</li>
-<li data-bai-block="5"><strong>Private deployment - use an access token to access the endpoint.</strong>: Shown when <strong>Open to Public</strong> is disabled, the endpoint URL has been issued, and the deployment does not have an access token yet. Includes an <strong>Add Access Token</strong> button that opens the Create Access Token dialog directly from the banner. The banner disappears once you create the first token. See <a href="./deployment_access.html#generating-tokens">Access Tokens</a>.</li>
-<li data-bai-block="6"><strong>No revision is deployed - add a revision to activate this service.</strong>: Shown when the deployment has no current revision. Click <code>Add Revision</code> to create the first revision and activate the service.</li>
-<li data-bai-block="7"><strong>The desired replica count is 0, so the deployment is unavailable. Set it to 1 or more to start serving requests.</strong>: Shown when <strong>Desired Replicas</strong> is 0. Click <strong>Edit</strong> on the <strong>Basic Information</strong> card and set <strong>Desired Replicas</strong> to 1 or more.</li>
-<li data-bai-block="8"><strong>No replicas are available, so the deployment is unavailable. Check the revision settings and replica status.</strong>: Shown when <strong>Desired Replicas</strong> is 1 or more but no replica is running. Check the current revision and the <a href="#replicas-tab-history">Replicas</a> card.</li>
-<li data-bai-block="9"><strong>This deployment belongs to a different project</strong>: Shown when the deployment belongs to a different project than the currently selected one. The <code>Add Revision</code> button is disabled while this alert is shown. Click the <strong>Switch to &#39;{project name}&#39;</strong> button in the alert to switch to that project and manage the deployment.</li>
-</ul>
-<h2 data-bai-block="10" id="deployment_manage-basic-information">Basic information<a class="hash-link" href="#deployment_manage-basic-information" aria-label="Direct link to Basic information">#</a></h2>
-<p data-bai-block="11">The <strong>Basic Information</strong> card shows the deployment&#39;s metadata:</p>
-<ul>
-<li data-bai-block="12"><strong>Lifecycle</strong>: The deployment&#39;s status. Click the <strong>Scheduling History</strong> button next to it to view the deployment&#39;s scheduling events. See <a href="#scheduling-history">Scheduling history</a>.</li>
-<li data-bai-block="13"><strong>Endpoint URL</strong>: The URL for calling the deployment.</li>
-<li data-bai-block="14"><strong>Visibility</strong>: Shown as a Public / Private tag. <strong>Public</strong> means the endpoint is reachable without an access token; <strong>Private</strong> means callers must supply a valid access token.</li>
-<li data-bai-block="15"><strong>Desired Replicas</strong>: The number of replicas the deployment keeps running.</li>
-<li data-bai-block="16"><strong>Tags</strong></li>
-<li data-bai-block="17"><strong>Labels</strong>: The key-value labels attached to the deployment. Click <strong>Edit labels</strong> in this row to change them.</li>
-<li data-bai-block="18"><strong>Deployment ID</strong></li>
-<li data-bai-block="19"><strong>Resource Group</strong>: The resource group the deployment runs in. It is set once when the deployment is created and does not change per revision.</li>
-<li data-bai-block="20"><strong>Project</strong> and <strong>Domain</strong></li>
-</ul>
-<p data-bai-block="21">The model folder, resources, image, and environment variables of the running revision are shown in the <a href="#revisions-tab">Current revision tab</a>.</p>
-<p><figure data-bai-block="22" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>Figure 29.1</figcaption></figure>
+<h1 data-bai-block="0" id="deployment_manage-manage-a-deployment">Manage a deployment<a class="hash-link" href="#deployment_manage-manage-a-deployment" aria-label="Direct link to Manage a deployment">#</a></h1>
+<p data-bai-block="1">On a deployment&#39;s own page you check whether it works, switch it to other settings, change how many replicas run, and delete it. To open the page, click the deployment&#39;s name on the <strong>Deployments</strong> page.</p>
+<p data-bai-block="2">On this page, only the owner of a deployment can manage its auto-scaling rules and access tokens.</p>
+<p><a id="deployment-alerts"></a></p>
+<h2 data-bai-block="3" id="deployment_manage-check-whether-the-deployment-works">Check whether the deployment works<a class="hash-link" href="#deployment_manage-check-whether-the-deployment-works" aria-label="Direct link to Check whether the deployment works">#</a></h2>
+<p data-bai-block="4">A banner at the top of the page tells you the state and what to do next.</p>
+<table>
+<thead>
+<tr data-bai-block="5">
+<th>Banner</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="6">
+<td><strong>Deployment is ready</strong></td>
+<td>Nothing. To try a language model, click <strong>Test in Chat</strong>.</td>
+</tr>
+<tr data-bai-block="7">
+<td><strong>Private deployment - use an access token to access the endpoint.</strong></td>
+<td>Click <strong>Add Access Token</strong> to <a href="./deployment_access.html#generating-tokens">create the first token</a>.</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>No revision is deployed</strong></td>
+<td>Click <strong>Add Revision</strong> to <a href="./deployment.html#add-revision">add one</a>.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>The desired replica count is 0</strong></td>
+<td>Click <strong>Edit</strong> and set <strong>Desired Replicas</strong> to 1 or more.</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>No replicas are available</strong></td>
+<td>If you started the deployment a moment ago, wait. Otherwise see <a href="#deployment-does-not-start">If a deployment does not start</a>.</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>This deployment belongs to a different project</strong></td>
+<td>Click the button in the banner to switch to that project. You cannot add a revision before you do.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="12">The address for your apps is <strong>Endpoint URL</strong> in the <strong>Basic Information</strong> card.</p>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/endpoint_detail_visibility.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="802" /><figcaption>Figure 29.1</figcaption></figure>
 </p>
-<h3 data-bai-block="23" id="deployment_manage-more-menu-edit-and-delete">More menu (edit and delete)<a class="hash-link" href="#deployment_manage-more-menu-edit-and-delete" aria-label="Direct link to More menu (edit and delete)">#</a></h3>
-<p data-bai-block="24">The <strong>Basic Information</strong> card&#39;s header exposes an <strong>Edit</strong> button alongside a <strong>More</strong> menu. The <strong>Edit</strong> button opens the <strong>Edit Deployment</strong> modal described in <a href="./deployment.html#create-deployment">Create deployment modal</a>. The More menu contains <strong>Delete Deployment</strong>.</p>
-<p><figure data-bai-block="25" class="doc-figure"><img src="./images/endpoint_detail_more_menu.webp" alt="" class="doc-image" style="width:196px" loading="lazy" decoding="async" width="392" height="182" /><figcaption>Figure 29.2</figcaption></figure>
+<p><a id="deployment-does-not-start"></a></p>
+<h3 data-bai-block="14" id="deployment_manage-if-a-deployment-does-not-start">If a deployment does not start<a class="hash-link" href="#deployment_manage-if-a-deployment-does-not-start" aria-label="Direct link to If a deployment does not start">#</a></h3>
+<ol>
+<li data-bai-block="15">In the <strong>Replicas</strong> card, select <strong>Terminated</strong>. Replicas that failed are listed here with <strong>Terminated</strong> or <strong>Failed to Start</strong>, not under <strong>Running</strong>. If the list is empty, select <strong>Running</strong>. A replica in <strong>Provisioning</strong> is still waiting to start; go on with step 3.</li>
+<li data-bai-block="16">Click the name in the <strong>Session</strong> column, then click <strong>See Container Logs</strong> and read the logs. They usually hold the reason.</li>
+<li data-bai-block="17">If there is no session or its logs say nothing, click the history button next to the replica&#39;s state. <strong>Replica Scheduling History</strong> shows which step failed, with a message and sometimes an error code. If that does not help either, look at <a href="#scheduling-history">the scheduling history of the deployment</a>.</li>
+<li data-bai-block="18">Remove the cause:<ul>
+<li data-bai-block="19">If a setting is wrong, correct it in <a href="#new-revision-based-on-this">a new revision</a>.</li>
+<li data-bai-block="20">If a large model needs longer to load, raise <a href="./deployment_settings.html#health-check-and-pre-start-actions">Startup Grace Period</a> in a new revision. A replica that does not answer within this time is stopped.</li>
+<li data-bai-block="21">If there are not enough resources, ask for less in a new revision, or wait until other sessions end.</li>
+<li data-bai-block="22">If you do not understand the message, send it to your administrator.</li>
+</ul>
+</li>
+</ol>
+<p><a id="replicas-tab-history"></a></p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.2</figcaption></figure>
+</p>
+<p><a id="revisions-tab"></a></p>
+<h2 data-bai-block="24" id="deployment_manage-change-what-the-deployment-runs">Change what the deployment runs<a class="hash-link" href="#deployment_manage-change-what-the-deployment-runs" aria-label="Direct link to Change what the deployment runs">#</a></h2>
+<p data-bai-block="25">You cannot edit a revision. To change the model, the image, the resources or the start command, add a new revision and apply it. The older revisions stay in <strong>Revision History</strong>, so you can go back. A deployment keeps its 10 newest revisions and the current one. When you add another, the oldest is deleted. For a deployment made from <a href="./deployment.html#using-a-preset-when-deploying-a-model">a preset</a>, the preset can set another number.</p>
+<p data-bai-block="26">When you apply a revision, the old replicas go on answering until new ones are running, unless a preset sets another way. During that time the extra replicas need free resources.</p>
+<p><a id="new-revision-based-on-this"></a></p>
+<h3 data-bai-block="27" id="deployment_manage-change-a-few-settings">Change a few settings<a class="hash-link" href="#deployment_manage-change-a-few-settings" aria-label="Direct link to Change a few settings">#</a></h3>
+<ol>
+<li data-bai-block="28">In <strong>Revision History</strong>, open the <strong>More</strong> menu of the revision you want to start from.</li>
+<li data-bai-block="29">Click <strong>New revision based on this</strong>. The form opens. If it is in <strong>Preset Mode</strong>, switch to <strong>Advanced Mode</strong> to see all values of that revision.</li>
+<li data-bai-block="30">Change what you need and click <strong>Add Revision</strong>. The new revision is applied at once, unless you turn off <strong>Apply immediately after adding</strong>.</li>
+</ol>
+<p><a id="revision-history-tab"></a></p>
+<h3 data-bai-block="31" id="deployment_manage-go-back-to-an-earlier-revision">Go back to an earlier revision<a class="hash-link" href="#deployment_manage-go-back-to-an-earlier-revision" aria-label="Direct link to Go back to an earlier revision">#</a></h3>
+<ol>
+<li data-bai-block="32">In <strong>Revision History</strong>, click <strong>Apply</strong> in the row of the revision.</li>
+<li data-bai-block="33">Click <strong>Apply</strong> again to confirm. The revision is marked <strong>Applying</strong> while the change is under way, and <strong>Current</strong> when it is done. The list does not update by itself: click its refresh button to see the change.</li>
+</ol>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="566" /><figcaption>Figure 29.3</figcaption></figure>
+</p>
+<p data-bai-block="35"><strong>Apply</strong> is disabled for the current revision, for one that is already being applied, and when the deployment is being deleted or has been deleted.</p>
+<h3 data-bai-block="36" id="deployment_manage-compare-two-revisions">Compare two revisions<a class="hash-link" href="#deployment_manage-compare-two-revisions" aria-label="Direct link to Compare two revisions">#</a></h3>
+<ol>
+<li data-bai-block="37">In <strong>Revision History</strong>, select two revisions.</li>
+<li data-bai-block="38">Click <strong>Compare</strong>. <strong>Compare Revisions</strong> shows only the settings that differ.</li>
+<li data-bai-block="39">To see every setting, turn on <strong>Show unchanged</strong>. If environment values are hidden, turn on <strong>Show values</strong>.</li>
+</ol>
+<p><figure data-bai-block="40" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>Figure 29.4</figcaption></figure>
+</p>
+<p data-bai-block="41">To compare one revision with the current one, open its <strong>More</strong> menu and click <strong>Compare with current</strong>.</p>
+<p data-bai-block="42">A superadmin can turn a revision into a <a href="./admin_deployment_presets.html#deployment-presets">deployment preset</a>: open its <strong>More</strong> menu and click <strong>Create preset from this</strong>.</p>
+<p><a id="more-menu-edit-and-delete"></a></p>
+<h2 data-bai-block="43" id="deployment_manage-change-the-number-of-replicas">Change the number of replicas<a class="hash-link" href="#deployment_manage-change-the-number-of-replicas" aria-label="Direct link to Change the number of replicas">#</a></h2>
+<ol>
+<li data-bai-block="44">In the <strong>Basic Information</strong> card, click <strong>Edit</strong>.</li>
+<li data-bai-block="45">Set <strong>Desired Replicas</strong>. At 0 the deployment is paused: it answers no requests and keeps its address and its revisions. If it has an <a href="#auto-scaling-rules">auto-scaling rule</a>, delete the rule first, because the rule may add replicas again.</li>
+<li data-bai-block="46">Click <strong>Save</strong>.</li>
+</ol>
+<p data-bai-block="47">You can change the name and the tags in the same dialog. If the deployment has an auto-scaling rule, first set <strong>Desired Replicas</strong> to the number that the card shows, because saving always sends the number in the dialog. <strong>Open to Public</strong> is shown there but cannot be changed.</p>
+<p><a id="auto-scaling-rules"></a></p>
+<h2 data-bai-block="48" id="deployment_manage-scale-automatically">Scale automatically<a class="hash-link" href="#deployment_manage-scale-automatically" aria-label="Direct link to Scale automatically">#</a></h2>
+<p data-bai-block="49">A rule adds or removes replicas when a measured value crosses a threshold.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="50" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="51"><strong>Min Replicas</strong> starts at 0. If you leave it there, a rule with <strong>Scale In</strong> or <strong>Scale In &amp; Out</strong> can remove every replica, and the deployment stops answering. To keep it answering, set <strong>Min Replicas</strong> to 1 or more.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="52">In the <strong>Auto-scaling</strong> card, click <strong>Add Rules</strong>.</li>
+<li data-bai-block="53">In <strong>Metric Source</strong>, select where the value comes from.<ul>
+<li data-bai-block="54"><strong>Kernel</strong> measures the replicas themselves. In <strong>Metric Name</strong>, enter <code>cpu_util</code> for the CPU use or <code>mem</code> for the memory use. Both are measured in percent.</li>
+<li data-bai-block="55"><strong>Prometheus</strong> uses a query that an administrator has prepared. Select it from the list.</li>
+</ul>
+</li>
+<li data-bai-block="56">In <strong>Condition</strong>, select when the rule acts, and enter the threshold, for example <code>80</code> for 80 percent of the memory:<ul>
+<li data-bai-block="57"><strong>Scale In</strong> removes replicas when the value is below the threshold.</li>
+<li data-bai-block="58"><strong>Scale Out</strong> adds replicas when the value is above the threshold.</li>
+<li data-bai-block="59"><strong>Scale In &amp; Out</strong> removes them below the lower threshold and adds them above the upper one.</li>
+</ul>
+</li>
+<li data-bai-block="60">Set the remaining fields and click <strong>OK</strong>.</li>
+</ol>
+<p><figure data-bai-block="61" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>Figure 29.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="62">
+<th>Field</th>
+<th>Meaning</th>
+<th>At the start</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="63">
+<td><strong>Step Size</strong></td>
+<td>How many replicas are added or removed each time</td>
+<td>1</td>
+</tr>
+<tr data-bai-block="64">
+<td><strong>Cooldown (s)</strong></td>
+<td>Seconds to wait after a change before the next one</td>
+<td>300, or the value of the Prometheus preset</td>
+</tr>
+<tr data-bai-block="65">
+<td><strong>Min Replicas</strong></td>
+<td>The rule never goes below this number</td>
+<td>0</td>
+</tr>
+<tr data-bai-block="66">
+<td><strong>Max Replicas</strong></td>
+<td>The rule never goes above this number</td>
+<td>5</td>
+</tr>
+</tbody></table>
+<p data-bai-block="67">A rule changes <strong>Desired Replicas</strong> in the <strong>Basic Information</strong> card, and that is how many replicas run. The <strong>Edit</strong> dialog still shows the number you set there, so <a href="#more-menu-edit-and-delete">adjust it before you save</a>. <strong>Last Triggered</strong> in the list tells you when a rule last changed the number of replicas. To change or delete a rule, use the buttons next to it.</p>
+<p><a id="terminating-a-deployment"></a></p>
+<h2 data-bai-block="68" id="deployment_manage-delete-a-deployment">Delete a deployment<a class="hash-link" href="#deployment_manage-delete-a-deployment" aria-label="Direct link to Delete a deployment">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>DANGER</div>
+<div class="admonition-content">
+
+<p data-bai-block="70">Deleting a deployment stops all its replicas, and its address no longer answers. You cannot undo this. To stop it only for a while, <a href="#more-menu-edit-and-delete">set <strong>Desired Replicas</strong> to 0</a> instead.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="71">In the <strong>Basic Information</strong> card, open the <strong>More</strong> menu and click <strong>Delete Deployment</strong>.</li>
+<li data-bai-block="72">Type the name of the deployment.</li>
+<li data-bai-block="73">Click <strong>Delete</strong>.</li>
+</ol>
+<p data-bai-block="74">The deployment stays visible under <strong>Terminated</strong> on the <strong>Deployments</strong> page, until a <a href="./admin_maintenance.html#data-retention">retention policy</a> of your administrator deletes it.</p>
+<p><a id="deployment-reference"></a></p>
+<p><a id="audit-log-tab"></a></p>
+<h2 data-bai-block="75" id="deployment_manage-reference">Reference<a class="hash-link" href="#deployment_manage-reference" aria-label="Direct link to Reference">#</a></h2>
+<p data-bai-block="76">To see who changed the deployment and when, open the <strong>Audit Log</strong> tab.</p>
+<p><a id="replicas"></a></p>
+<h3 data-bai-block="77" id="deployment_manage-replica-states">Replica states<a class="hash-link" href="#deployment_manage-replica-states" aria-label="Direct link to Replica states">#</a></h3>
+<p data-bai-block="78">Each replica has three separate states.</p>
+<table>
+<thead>
+<tr data-bai-block="79">
+<th>Column</th>
+<th>Values</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="80">
+<td><strong>Lifecycle</strong></td>
+<td><strong>Provisioning</strong>, <strong>Running</strong>, <strong>Terminating</strong>, <strong>Terminated</strong>, <strong>Failed to Start</strong></td>
+<td>How far the replica has come.</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>Health Status</strong></td>
+<td><strong>Healthy</strong>, <strong>Unhealthy</strong>, <strong>Degraded</strong>, <strong>Not Checked</strong></td>
+<td>The last health check. <strong>Unhealthy</strong>: it failed too often in a row, so the replica is usually stopped and replaced soon. Read the logs of its session. <strong>Degraded</strong>: there is no recent check result. The replica may still get requests. <strong>Not Checked</strong> is not an error: no check has finished yet.</td>
+</tr>
+<tr data-bai-block="82">
+<td><strong>Traffic Status</strong></td>
+<td><strong>Active</strong>, <strong>Inactive</strong></td>
+<td>Whether the replica gets requests.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="83" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.6</figcaption></figure>
+</p>
+<p><a id="current-revision-tab"></a></p>
+<h3 data-bai-block="84" id="deployment_manage-current-revision">Current Revision<a class="hash-link" href="#deployment_manage-current-revision" aria-label="Direct link to Current Revision">#</a></h3>
+<p data-bai-block="85">This tab shows all settings of the revision that is serving. <strong>Runtime Parameters</strong> and <strong>Runtime Configuration</strong> show <code>-</code> when nothing is set. The health check settings are there only if the revision has a health check. <a href="./deployment_settings.html#add-revision-field-reference">Revision settings</a> explains the fields.</p>
+<p><figure data-bai-block="86" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 29.7</figcaption></figure>
 </p>
 <p><a id="scheduling-history"></a></p>
-<h3 data-bai-block="26" id="deployment_manage-scheduling-history">Scheduling history<a class="hash-link" href="#deployment_manage-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h3>
-<p data-bai-block="27">Click the <strong>Scheduling History</strong> button next to the lifecycle status in the <strong>Basic Information</strong> card to open the <strong>Deployment Scheduling History</strong> modal. It lists the scheduling events recorded for this deployment, newest first, with a property filter bar (ID, Phase, Result, From Status, To Status, Error Code, Message, Created At, Updated At) and a refresh button.</p>
-<p><figure data-bai-block="28" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.3</figcaption></figure>
+<h3 data-bai-block="87" id="deployment_manage-scheduling-history">Scheduling history<a class="hash-link" href="#deployment_manage-scheduling-history" aria-label="Direct link to Scheduling history">#</a></h3>
+<p data-bai-block="88">If the deployment stays in one state and the replicas do not tell you why, click <strong>Scheduling History</strong> next to <strong>Lifecycle</strong> in the <strong>Basic Information</strong> card. <strong>Deployment Scheduling History</strong> lists what the system did, newest first.</p>
+<p><figure data-bai-block="89" class="doc-figure"><img src="./images/deployment_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.8</figcaption></figure>
 </p>
 <p><a id="scheduling-history-substeps"></a></p>
-<p data-bai-block="29">An event that recorded sub-steps has an expand arrow on the left of its row. Click it to reveal a compact inline table of that phase&#39;s sub-steps, one row per step, with the following columns:</p>
-<ul>
-<li data-bai-block="30"><strong>Step</strong>: The name of the sub-step.</li>
-<li data-bai-block="31"><strong>Result</strong>: The outcome of the sub-step, shown as a color-coded marker.</li>
-<li data-bai-block="32"><strong>Duration</strong>: How long the sub-step took, for example <code>120 ms</code> or <code>1.35 s</code>.</li>
-<li data-bai-block="33"><strong>Time</strong>: When the sub-step started, to the millisecond.</li>
-<li data-bai-block="34"><strong>Error Code</strong>: The error code recorded for the sub-step, or <code>-</code> when there is none.</li>
-<li data-bai-block="35"><strong>Message</strong>: Detail or error text for the sub-step, collapsed to a single line.</li>
-</ul>
-<p data-bai-block="36">The <strong>Replica Scheduling History</strong> modal, opened from the Replicas tab, uses the same table. See <a href="#replicas-tab-history">Replicas</a>.</p>
-<p><a id="revisions-tab"></a></p>
-<h2 data-bai-block="37" id="deployment_manage-revisions-tab">Revisions tab<a class="hash-link" href="#deployment_manage-revisions-tab" aria-label="Direct link to Revisions tab">#</a></h2>
-<p data-bai-block="38">The <strong>Revisions</strong> card on the deployment detail page has three tabs: <strong>Current Revision</strong>, <strong>Revision History</strong>, and <strong>Audit Log</strong>. The <code>Add Revision</code> button at the top of the card is available from all tabs and opens the Add Revision modal (see <a href="./deployment.html#add-revision">Add Revision</a>).</p>
-<h3 data-bai-block="39" id="deployment_manage-current-revision-tab">Current revision tab<a class="hash-link" href="#deployment_manage-current-revision-tab" aria-label="Direct link to Current revision tab">#</a></h3>
-<p data-bai-block="40">The <strong>Current Revision</strong> tab shows the full configuration of the revision that is currently active and serving traffic.</p>
-<p><figure data-bai-block="41" class="doc-figure"><img src="./images/current_revision_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="1374" /><figcaption>Figure 29.4</figcaption></figure>
-</p>
-<p data-bai-block="42">The following fields are displayed:</p>
-<ul>
-<li data-bai-block="43"><strong>Revision Number</strong>: The auto-assigned sequential number of this revision (for example, <em>#3</em>).</li>
-<li data-bai-block="44"><strong>Revision ID</strong>: The UUID of this revision.</li>
-<li data-bai-block="45"><strong>Created At</strong></li>
-<li data-bai-block="46"><strong>Resource Allocation</strong>: The resource allocation (CPU, memory, and accelerators) for each replica, together with the <strong>Shared Memory (SHM)</strong> size. Shared memory is the size of <code>/dev/shm</code> available to the inference server, which matters for multi-GPU and multi-process inference workloads.</li>
-<li data-bai-block="47"><strong>Model Folder</strong>: The model folder mounted into each replica, shown as a link, together with <strong>Mount Destination For Model Folder</strong>. When the revision mounts a subfolder, a <code>Subpath: &lt;value&gt;</code> line is shown as well.</li>
-<li data-bai-block="48"><strong>Model Definition File Path</strong>: Path to the model definition file within the model folder.</li>
-<li data-bai-block="49"><strong>Additional Mounts</strong>: Extra storage folders mounted into each replica.</li>
-<li data-bai-block="50"><strong>Runtime</strong>: The serving runtime (for example, <code>vLLM</code>, <code>SGLang</code>, or <code>Custom</code>).</li>
-<li data-bai-block="51"><strong>Runtime Parameters</strong>: Runtime-variant preset parameter values configured for this revision (for example, DType: float32, Quantization: awq). Shown only for <code>vLLM</code> or <code>SGLang</code> revisions that have preset parameter values configured. Shows a dash for the <code>Custom</code> runtime or revisions with no preset values.</li>
-<li data-bai-block="52"><strong>Runtime Configuration</strong>: Additional <code>vLLM</code> or <code>SGLang</code> settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.</li>
-<li data-bai-block="53"><strong>Image</strong>: The container image used to run the replica.</li>
-<li data-bai-block="54"><strong>Cluster Mode</strong>: The clustering layout of each replica&#39;s compute session (mode / size).</li>
-<li data-bai-block="55"><strong>Environment Variables</strong>: Key-value pairs injected into the container, shown one per line as <code>KEY=VALUE</code> with each value exactly as it was saved.</li>
-</ul>
-<p data-bai-block="56">When the model definition file defines a model, the following fields are also shown:</p>
-<ul>
-<li data-bai-block="57"><strong>Model Name</strong>, <strong>Model Path</strong>, <strong>Start Command</strong>, <strong>Port</strong>, <strong>Shell</strong>, <strong>Pre-Start Actions</strong>, <strong>Health Check URL</strong>, <strong>Startup Grace Period</strong>, <strong>Max Retries</strong>, <strong>Interval (s)</strong>, <strong>Max Wait Time (s)</strong>, <strong>Expected Status Code</strong></li>
-</ul>
-<p data-bai-block="58">The health check fields are shown only for a revision that has a health check configured.</p>
-<p data-bai-block="59"><strong>Applying-in-progress state</strong></p>
-<p data-bai-block="60">While a different revision is being applied, the <strong>Current Revision</strong> tab shows an alert: <em>&quot;Applying revision N.&quot;</em> A <strong>View Revision</strong> button in the alert opens a detail drawer for the revision currently being applied. The tab refreshes automatically every 5 seconds until the apply completes.</p>
-<p data-bai-block="61"><strong>Empty state</strong></p>
-<p data-bai-block="62">If no revision has been deployed yet, the tab shows: <em>&quot;No revision is deployed - add a revision to activate this service.&quot;</em></p>
-<h3 data-bai-block="63" id="deployment_manage-revision-history-tab">Revision history tab<a class="hash-link" href="#deployment_manage-revision-history-tab" aria-label="Direct link to Revision history tab">#</a></h3>
-<p data-bai-block="64">The <strong>Revision History</strong> tab lists all revisions added to the deployment, sorted from newest to oldest by default.</p>
-<p><figure data-bai-block="65" class="doc-figure"><img src="./images/revision_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.5</figcaption></figure>
-</p>
-<p data-bai-block="66">Above the table sit a property filter bar and a refresh button. You can narrow the list by <strong>Revision Number</strong>, <strong>Created At</strong>, <strong>Cluster Mode</strong>, <strong>Image</strong>, and <strong>Model Folder</strong>. The <strong>Image</strong> and <strong>Model Folder</strong> values are picked from dropdowns instead of being typed as identifiers, and the resulting filter tag shows the name you selected. The <strong>Model Folder</strong> dropdown lists only model-usage folders, excluding deleted ones, from the same scope as the folder picker in the Add Revision modal, and shows the owning project and the <strong>Invited</strong> label in the same way.</p>
-<p data-bai-block="67">The table includes the following columns:</p>
-<ul>
-<li data-bai-block="68"><strong>Revision (ID)</strong>: The revision number and its UUID. The revision number is an incrementing integer; lower numbers are older revisions. Click the revision number to open the revision detail drawer.</li>
-<li data-bai-block="69"><strong>Created At</strong></li>
-<li data-bai-block="70"><strong>Runtime</strong>: The serving runtime used in this revision (for example, <code>vLLM</code>, <code>SGLang</code>, or <code>Custom</code>).</li>
-<li data-bai-block="71"><strong>Cluster Mode</strong>: The clustering layout formatted as &quot;mode / size&quot;. Hover over the column header for a description.</li>
-</ul>
-<p data-bai-block="72">The following columns are hidden by default but can be enabled from the column settings:</p>
-<ul>
-<li data-bai-block="73"><strong>Model Name</strong>, <strong>Image</strong>, <strong>Model Folder</strong></li>
-</ul>
-<p data-bai-block="74"><strong>Applying a revision and other actions</strong></p>
-<p data-bai-block="75">Each row has an <strong>Apply</strong> button and a <strong>More</strong> menu.</p>
-<ul>
-<li data-bai-block="76"><strong>Apply</strong>: Click it to open a confirmation dialog. On confirm, the selected revision becomes the current revision and the deployment begins serving traffic with the new configuration. The previous revision is preserved in the history.</li>
-<li data-bai-block="77"><strong>New revision based on this</strong>: Available from the <strong>More</strong> menu. It opens the Add Revision modal pre-filled with that revision&#39;s settings, so you can quickly modify and redeploy it.</li>
-<li data-bai-block="78"><strong>Create preset from this</strong>: Available from the <strong>More</strong> menu for superadmins. It opens the <a href="./admin_deployment_presets.html#deployment-presets">deployment preset</a> form prefilled with that revision&#39;s values, so you can change what you need and save it as a new preset.</li>
-</ul>
-<p data-bai-block="79">To see what changed between two revisions, select two rows with their checkboxes and click <strong>Compare</strong>, or choose <strong>Compare with current</strong> from a row&#39;s <strong>More</strong> menu. The <strong>Compare Revisions</strong> drawer lists the settings that differ between them, grouped by area; turn on <strong>Show unchanged</strong> to list every setting, and <strong>Apply #N</strong> applies the revision that is compared against the current one.</p>
-<p><figure data-bai-block="80" class="doc-figure"><img src="./images/revision_compare_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1920" height="1016" /><figcaption>Figure 29.6</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="81">A green <strong>Current</strong> tag marks the revision that is currently active.</li>
-<li data-bai-block="82">A yellow <strong>Applying</strong> tag (with a loading spinner) marks a revision that is being applied.</li>
-<li data-bai-block="83">The <strong>Apply</strong> button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.</li>
-</ul>
-<p data-bai-block="84">Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an <strong>Apply</strong> button and a <strong>New revision based on this</strong> button; the <strong>Apply</strong> button is disabled under the same conditions as in the table.</p>
-<div class="admonition admonition-note">
-<div data-bai-block="85" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="86">The <strong>Runtime Parameters</strong> field also appears in the revision detail drawer for <code>vLLM</code> and <code>SGLang</code> revisions, showing the same preset parameter values as the Current Revision tab.</p>
-</div></div>
-
-
-<h3 data-bai-block="87" id="deployment_manage-audit-log-tab">Audit log tab<a class="hash-link" href="#deployment_manage-audit-log-tab" aria-label="Direct link to Audit log tab">#</a></h3>
-<p data-bai-block="88">The <strong>Audit Log</strong> tab shows a chronological record of all actions taken on this deployment. Use it to track who changed the deployment and when.</p>
-<p><figure data-bai-block="89" class="doc-figure"><img src="./images/audit_log_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="578" /><figcaption>Figure 29.7</figcaption></figure>
-</p>
-<h2 data-bai-block="90" id="deployment_manage-replicas">Replicas<a class="hash-link" href="#deployment_manage-replicas" aria-label="Direct link to Replicas">#</a></h2>
-<p data-bai-block="91">The Replicas tab shows the routing nodes that make up the deployment. Replica entries are filtered by a <strong>Running / Terminated</strong> radio control at the top of the tab.</p>
-<p><figure data-bai-block="92" class="doc-figure"><img src="./images/replica_status_filter.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="502" /><figcaption>Figure 29.8</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="93"><strong>Running</strong>: Shows replicas that are currently provisioning, running, or otherwise active.</li>
-<li data-bai-block="94"><strong>Terminated</strong>: Shows replicas that have completed their lifecycle.</li>
-</ul>
-<p data-bai-block="95">Each replica row carries three <strong>independent</strong> status fields. They describe different axes and should be read together — a replica can be <em>Running</em> in its lifecycle while its health is still <em>Not Checked</em>, for example.</p>
-<ul>
-<li data-bai-block="96"><strong>Lifecycle Status</strong>: Where the replica is in its lifecycle — for example, <em>Provisioning</em>, <em>Warming Up</em>, <em>Running</em>, <em>Terminating</em>, or <em>Terminated</em>. During <strong>Warming Up</strong>, the replica is inside its startup grace period: it is starting up and waiting for the first successful health check. Failed checks are tolerated during this window; the replica moves to <em>Running</em> on the first success, and is terminated if it never succeeds before the window ends. The column header reads <strong>Lifecycle</strong>.</li>
-<li data-bai-block="97"><strong>Health Status</strong>: The current health of the replica process — <em>Healthy</em>, <em>Unhealthy</em>, <em>Degraded</em>, or <em>Not Checked</em>.<ul>
-<li data-bai-block="98"><strong>Not Checked</strong> means the first health check has not completed yet — the replica is typically still in its <strong>Warming Up</strong> grace period. By itself it does not indicate a problem; read the <strong>Lifecycle Status</strong> to see where the replica is.</li>
-</ul>
-</li>
-<li data-bai-block="99"><strong>Traffic Status</strong>: Whether the replica is currently serving requests. A replica can be removed from traffic independently of its health (for example, when it is manually deactivated), which is why traffic is shown as its own status rather than being merged into Health Status.</li>
-</ul>
-<div class="admonition admonition-note">
-<div data-bai-block="100" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>NOTE</div>
-<div class="admonition-content">
-
-<p data-bai-block="101">The three statuses are independent axes. During the <strong>Warming Up</strong> lifecycle phase a replica is within its startup grace period, and its <strong>Health Status</strong> typically reads <em>Not Checked</em> until the first check completes — by itself that does not indicate a problem.</p>
-</div></div>
-
-
-<p data-bai-block="102">Click the session name in the <strong>Session</strong> column to open the session detail drawer. Click the revision number in the <strong>Revision (ID)</strong> column to open the revision detail drawer.</p>
-<p><a id="replicas-tab-history"></a></p>
-<p data-bai-block="103">Next to the status tag in the <strong>Lifecycle</strong> column is a history icon button. Click it to open the <strong>Replica Scheduling History</strong> modal for that replica, where you can review the replica&#39;s scheduling events filtered by date range, status, and other criteria.</p>
-<p><figure data-bai-block="104" class="doc-figure"><img src="./images/replica_scheduling_history.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>Figure 29.9</figcaption></figure>
-</p>
-<h2 data-bai-block="105" id="deployment_manage-auto-scaling-rules">Auto scaling rules<a class="hash-link" href="#deployment_manage-auto-scaling-rules" aria-label="Direct link to Auto scaling rules">#</a></h2>
-<p data-bai-block="106">Auto Scaling Rules automatically increase or decrease the number of replicas for a model service based on live metrics. This conserves resources during low usage and prevents request delays or failures during high usage.</p>
-<p><figure data-bai-block="107" class="doc-figure"><img src="./images/auto_scaling_rules.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="592" /><figcaption>Figure 29.10</figcaption></figure>
-</p>
-<p data-bai-block="108">The rule list provides:</p>
-<ul>
-<li data-bai-block="109">A property filter bar to filter rules by <strong>Created At</strong> and <strong>Last Triggered</strong> datetime ranges.</li>
-<li data-bai-block="110">Server-side pagination.</li>
-<li data-bai-block="111">The following columns: <strong>Metric Source</strong>, <strong>Condition</strong>, <strong>Cooldown (s)</strong>, <strong>Step Size</strong>, <strong>Min / Max Replicas</strong>, <strong>Created At</strong>, and <strong>Last Triggered</strong>. The <strong>Step Size</strong> column automatically shows <code>+</code>, <code>−</code>, or <code>±</code> based on the direction derived from the thresholds you have set.</li>
-<li data-bai-block="112">Per-row edit and delete icons shown next to the condition summary in each row.</li>
-</ul>
-<p data-bai-block="113">Click the <code>Add Rules</code> button to open the <strong>Add Auto Scaling Rule</strong> editor. The button is disabled for a deployment you do not own (<em>&quot;Only the deployment owner can manage this deployment.&quot;</em>) and for a deployment that is stopping or no longer active.</p>
-<p data-bai-block="114">To modify an existing rule, click the edit icon on its row; the <strong>Edit Auto Scaling Rule</strong> editor opens with the rule&#39;s values pre-filled. The editor contains the following fields in order:</p>
-<ul>
-<li data-bai-block="115"><p><strong>Metric Source</strong>: Select <code>Kernel</code> or <code>Prometheus</code>.</p>
-</li>
-<li data-bai-block="116"><p><strong>Metric Name</strong>: For <code>Kernel</code>, enter a metric name. Common metrics such as <code>cpu_util</code>, <code>mem</code>, <code>net_rx</code>, and <code>net_tx</code> are offered as autocomplete suggestions, and you can also type a custom name freely.</p>
-</li>
-<li data-bai-block="117"><p><strong>Metric Name (Prometheus Preset)</strong>: Shown only when <strong>Metric Source</strong> is <code>Prometheus</code>. Select a preset from the dropdown; the preset&#39;s metric name, query template, and (when defined) <strong>Cooldown (s)</strong> are filled in automatically.</p>
-</li>
-<li data-bai-block="118"><p><strong>Condition</strong>: A segmented control for choosing the scaling direction. It provides three options.</p>
-<ul>
-<li data-bai-block="119"><strong>Scale In</strong>: Decreases replicas when the metric falls below a threshold. Sets <code>Metric &lt; [threshold]</code>.</li>
-<li data-bai-block="120"><strong>Scale Out</strong>: Increases replicas when the metric rises above a threshold. Sets <code>Metric &gt; [threshold]</code>.</li>
-<li data-bai-block="121"><strong>Scale In &amp; Out</strong>: Automatically scales in or out depending on which side of the configured range the metric crosses. Sets <code>Metric &lt; Min Threshold</code> or <code>Metric &gt; Max Threshold</code>.</li>
-</ul>
-</li>
-</ul>
-<p><figure data-bai-block="122" class="doc-figure"><img src="./images/auto_scaling_condition_selector.webp" alt="" class="doc-image" style="width:472px" loading="lazy" decoding="async" width="944" height="292" /><figcaption>Figure 29.11</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="123"><p><strong>Step Size</strong>: A positive integer specifying how many replicas to add or remove per scaling event. The <code>-</code>, <code>+</code>, or <code>±</code> sign is shown automatically based on the selected condition (Scale In / Scale Out / Scale In &amp; Out).</p>
-<ul>
-<li data-bai-block="124">Only a minimum threshold is set: <code>[metric] &lt; [minThreshold]</code> triggers <strong>Scale In</strong> (replicas decrease when the metric falls below the threshold).</li>
-<li data-bai-block="125">Only a maximum threshold is set: <code>[metric] &gt; [maxThreshold]</code> triggers <strong>Scale Out</strong> (replicas increase when the metric rises above the threshold).</li>
-<li data-bai-block="126">Both thresholds are set: if <code>[metric] &lt; [minThreshold]</code>, replicas <strong>scale in</strong>; if <code>[metric] &gt; [maxThreshold]</code>, replicas <strong>scale out</strong>.</li>
-</ul>
-</li>
-<li data-bai-block="127"><p><strong>Cooldown (s)</strong>: The time, in seconds, to wait after a scaling event before the next evaluation.</p>
-</li>
-<li data-bai-block="128"><p><strong>Min Replicas</strong> and <strong>Max Replicas</strong>: The lower and upper bounds that auto-scaling enforces on the replica count. Auto-scaling will not reduce the number of replicas below <strong>Min Replicas</strong> or increase it above <strong>Max Replicas</strong>.</p>
-</li>
-</ul>
-<p><figure data-bai-block="129" class="doc-figure"><img src="./images/auto_scaling_rules_modal_v2.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1584" /><figcaption>Figure 29.12</figcaption></figure>
-</p>
-<h2 data-bai-block="130" id="deployment_manage-terminating-a-deployment">Terminating a deployment<a class="hash-link" href="#deployment_manage-terminating-a-deployment" aria-label="Direct link to Terminating a deployment">#</a></h2>
-<p data-bai-block="131">When a deployment is no longer needed, it is recommended to terminate it to free up scheduler resources. To terminate the deployment, open the <strong>More</strong> menu on the <strong>Basic Information</strong> card and select <strong>Delete Deployment</strong>. A typed-confirmation modal appears — type the deployment name to enable the <strong>Delete</strong> button. The terminated deployment then appears in the <strong>Terminated</strong> filter view.</p>
-<p><figure data-bai-block="132" class="doc-figure"><img src="./images/terminate_model_service_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="520" /><figcaption>Figure 29.13</figcaption></figure>
-</p>
+<p data-bai-block="90">If a row has an arrow, click it to see the steps inside, each with its duration, error code and message.</p>
 
 </section>
     <div class="page-footer">
@@ -380,17 +392,19 @@
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-deployment-alerts" data-toc-target="deployment_manage-deployment-alerts">Deployment alerts</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-basic-information" data-toc-target="deployment_manage-basic-information">Basic information</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-more-menu-edit-and-delete" data-toc-target="deployment_manage-more-menu-edit-and-delete">More menu (edit and delete)</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-check-whether-the-deployment-works" data-toc-target="deployment_manage-check-whether-the-deployment-works">Check whether the deployment works</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-if-a-deployment-does-not-start" data-toc-target="deployment_manage-if-a-deployment-does-not-start">If a deployment does not start</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-change-what-the-deployment-runs" data-toc-target="deployment_manage-change-what-the-deployment-runs">Change what the deployment runs</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-change-a-few-settings" data-toc-target="deployment_manage-change-a-few-settings">Change a few settings</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-go-back-to-an-earlier-revision" data-toc-target="deployment_manage-go-back-to-an-earlier-revision">Go back to an earlier revision</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-compare-two-revisions" data-toc-target="deployment_manage-compare-two-revisions">Compare two revisions</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-change-the-number-of-replicas" data-toc-target="deployment_manage-change-the-number-of-replicas">Change the number of replicas</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-scale-automatically" data-toc-target="deployment_manage-scale-automatically">Scale automatically</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-delete-a-deployment" data-toc-target="deployment_manage-delete-a-deployment">Delete a deployment</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-reference" data-toc-target="deployment_manage-reference">Reference</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-replica-states" data-toc-target="deployment_manage-replica-states">Replica states</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-current-revision" data-toc-target="deployment_manage-current-revision">Current Revision</a></li>
       <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-scheduling-history" data-toc-target="deployment_manage-scheduling-history">Scheduling history</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-revisions-tab" data-toc-target="deployment_manage-revisions-tab">Revisions tab</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-current-revision-tab" data-toc-target="deployment_manage-current-revision-tab">Current revision tab</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-revision-history-tab" data-toc-target="deployment_manage-revision-history-tab">Revision history tab</a></li>
-      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_manage-audit-log-tab" data-toc-target="deployment_manage-audit-log-tab">Audit log tab</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-replicas" data-toc-target="deployment_manage-replicas">Replicas</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-auto-scaling-rules" data-toc-target="deployment_manage-auto-scaling-rules">Auto scaling rules</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_manage-terminating-a-deployment" data-toc-target="deployment_manage-terminating-a-deployment">Terminating a deployment</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">

@@ -12,20 +12,20 @@
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="The Branding page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization's corporate identity." />
+  <meta name="description" content="Give the WebUI the colors, logos and font of your organization." />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_branding.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Branding" />
-  <meta property="og:description" content="The Branding page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization's corporate identity." />
+  <meta property="og:description" content="Give the WebUI the colors, logos and font of your organization." />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_branding.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Branding" />
-  <meta name="twitter:description" content="The Branding page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization's corporate identity." />
+  <meta name="twitter:description" content="Give the WebUI the colors, logos and font of your organization." />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"The Branding page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization's corporate identity.","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Branding","inLanguage":"en","description":"Give the WebUI the colors, logos and font of your organization.","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/en/admin_branding.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/admin_branding.html" />
   <link rel="alternate" hreflang="en" href="../en/admin_branding.html" />
   <link rel="alternate" hreflang="ja" href="../ja/admin_branding.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (8b3df92)">v26.11.0-alpha.0 (8b3df92)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b3e9a72)">v26.11.0-alpha.0 (b3e9a72)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -183,25 +183,106 @@
     <section class="chapter" id="chapter-admin_branding">
 <p><a id="branding"></a></p>
 <h1 data-bai-block="0" id="admin_branding-branding">Branding<a class="hash-link" href="#admin_branding-branding" aria-label="Direct link to Branding">#</a></h1>
-<p data-bai-block="1">The <strong>Branding</strong> page lets superadmins customize the visual identity of the WebUI — colors, logos, and fonts — to match an organization&#39;s corporate identity. It is available from the admin sidebar.</p>
+<p data-bai-block="1">Give the WebUI the colors, logos and font of your organization. The theme applies to every user of the current domain, which is the domain of your account. Only superadmins can open this page. In the admin console, click <strong>Branding</strong> in the sidebar.</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/branding_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1600" /><figcaption>Figure 51.1</figcaption></figure>
 </p>
-<p data-bai-block="3">Your edits on this page are a draft: use <code>Preview</code> to check them, then click <code>Apply</code> to save the theme and apply it to every user in the domain.</p>
-<p data-bai-block="4">The toolbar provides:</p>
-<ul>
-<li data-bai-block="5"><code>Apply</code>: Saves the current settings as the theme.</li>
-<li data-bai-block="6"><code>Preview</code>: Opens a new window that previews the current theme changes.</li>
-<li data-bai-block="7"><code>JSON Config</code>: Opens a modal where the theme configuration can be edited directly as JSON and exported. An imported file is loaded into the draft, which you then save with <code>Apply</code>.</li>
-<li data-bai-block="8">A reset control that restores all branding settings to their defaults.</li>
-<li data-bai-block="9">A search bar to filter the settings.</li>
-</ul>
-<p data-bai-block="10">The settings are divided into the following groups:</p>
-<ul>
-<li data-bai-block="11"><strong>Theme</strong>: Color pickers for the primary, header background, link, info, error, and success colors. Each color can be set independently for light and dark mode and reset individually.</li>
-<li data-bai-block="12"><strong>Logo CI</strong>: Upload the main sidebar logo for light and dark mode, along with the collapsed-sidebar logo, and configure their display sizes.</li>
-<li data-bai-block="13"><strong>Detail Logo CI</strong>: Upload the logos shown on the login page and in the About modal, for both light and dark mode, with configurable sizes.</li>
-<li data-bai-block="14"><strong>Font</strong>: Select the font family used throughout the interface.</li>
-</ul>
+<p><a id="change-the-theme"></a></p>
+<h2 data-bai-block="3" id="admin_branding-change-the-theme">Change the theme<a class="hash-link" href="#admin_branding-change-the-theme" aria-label="Direct link to Change the theme">#</a></h2>
+<p data-bai-block="4">Before a larger change, keep a copy of the theme: click <strong>JSON Config</strong>, then <strong>Export JSON</strong>.</p>
+<ol>
+<li data-bai-block="5">Change the <a href="#branding-settings">settings</a> you want. The changes are a draft that only you see.</li>
+<li data-bai-block="6">Click <strong>Preview</strong>. A new tab opens the admin console with your draft. To see the colors that users see, click <strong>Switch to User Console</strong> in the user menu of that tab.</li>
+<li data-bai-block="7">In the first tab, click <strong>Apply</strong> and confirm. The theme is saved for the domain, and the page reloads. Other users get it the next time they load the page.</li>
+</ol>
+<p data-bai-block="8">If you leave the page before you apply, a dialog asks whether to discard the draft.</p>
+<p data-bai-block="9">To undo a change in the draft, move the pointer over the setting and click the gear icon next to its name (<strong>Reset</strong>). For all settings, click <strong>Reset</strong> at the top of the page. Both go back to the theme that is applied now, not to the original theme. To get the original back, open <code>&lt;WebUI address&gt;/resources/theme.json</code> in the browser, save it as a file, and <a href="#theme-json">load that file</a>.</p>
+<p><a id="theme-json"></a></p>
+<h2 data-bai-block="10" id="admin_branding-load-a-theme-from-a-file">Load a theme from a file<a class="hash-link" href="#admin_branding-load-a-theme-from-a-file" aria-label="Direct link to Load a theme from a file">#</a></h2>
+<p data-bai-block="11">You can go back to an exported theme later, or use it in another domain. For another domain, first open the WebUI address of that domain and log in with a superadmin account of that domain.</p>
+<ol>
+<li data-bai-block="12">Click <strong>JSON Config</strong>.</li>
+<li data-bai-block="13">Click <strong>Import JSON</strong> and select the file.</li>
+<li data-bai-block="14">Click <strong>OK</strong>. The theme becomes your draft.</li>
+<li data-bai-block="15">Click <strong>Apply</strong> on the page to save it for the domain.</li>
+</ol>
+<p><a id="branding-settings"></a></p>
+<h2 data-bai-block="16" id="admin_branding-settings">Settings<a class="hash-link" href="#admin_branding-settings" aria-label="Direct link to Settings">#</a></h2>
+<p data-bai-block="17">Colors and logos have separate values for light mode and dark mode.</p>
+<table>
+<thead>
+<tr data-bai-block="18">
+<th>Group</th>
+<th>Setting</th>
+<th>What it changes</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="19">
+<td><strong>Theme</strong></td>
+<td><strong>Primary Color</strong></td>
+<td>In the user console: main buttons, highlighted text and the logo area at the top of the sidebar</td>
+</tr>
+<tr data-bai-block="20">
+<td></td>
+<td><strong>Header Background Color</strong></td>
+<td>The top bar of the user console, except the logo area</td>
+</tr>
+<tr data-bai-block="21">
+<td></td>
+<td><strong>Link Color</strong></td>
+<td>Links</td>
+</tr>
+<tr data-bai-block="22">
+<td></td>
+<td><strong>Info Color</strong></td>
+<td>Notes. In the admin console also the main buttons, links, icons and the logo area</td>
+</tr>
+<tr data-bai-block="23">
+<td></td>
+<td><strong>Error Color</strong></td>
+<td>Errors and dangerous actions</td>
+</tr>
+<tr data-bai-block="24">
+<td></td>
+<td><strong>Success Color</strong></td>
+<td>Success messages</td>
+</tr>
+<tr data-bai-block="25">
+<td><strong>Logo CI</strong></td>
+<td><strong>Logo Size</strong></td>
+<td>The size of the logo in the sidebar, as it shows on the screen. An image with other proportions can look distorted. 180 × 30 pixels is recommended, 180 × 60 is the maximum.</td>
+</tr>
+<tr data-bai-block="26">
+<td></td>
+<td><strong>Light Mode Logo</strong>, <strong>Dark Mode Logo</strong></td>
+<td>The logo in the sidebar</td>
+</tr>
+<tr data-bai-block="27">
+<td></td>
+<td><strong>Collapsed Sider Logo Size</strong></td>
+<td>The size of the logo in the collapsed sidebar. 35 × 35 pixels is recommended, 74 × 60 is the maximum.</td>
+</tr>
+<tr data-bai-block="28">
+<td></td>
+<td><strong>Collapsed Sider Logo (light mode)</strong>, <strong>Collapsed Sider Logo (dark mode)</strong></td>
+<td>The logo in the collapsed sidebar</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>Detail Logo CI</strong></td>
+<td><strong>Login Logo Size</strong>, <strong>Login Logo (light mode)</strong>, <strong>Login Logo (dark mode)</strong></td>
+<td>The logo on the login page</td>
+</tr>
+<tr data-bai-block="30">
+<td></td>
+<td><strong>About Backend.AI Modal Logo Size</strong>, <strong>About Backend.AI Modal Logo (light mode)</strong>, <strong>About Backend.AI Modal Logo (dark mode)</strong></td>
+<td>The logo in the <strong>About Backend.AI</strong> dialog</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>Font</strong></td>
+<td><strong>Font Family</strong></td>
+<td>The font of the WebUI. Users see it only if it is installed on their computer.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="32">For a logo, enter the address of an image or its path on the web server. An example of a path is <code>/manifest/backend.ai-webui-white.svg</code>. If you cannot put a file on the web server, click <strong>Create path from image</strong> and select a file of up to 2 MB. If a logo under <strong>Detail Logo CI</strong> is empty, the sidebar logo of the other mode is used: <strong>Dark Mode Logo</strong> in light mode, and <strong>Light Mode Logo</strong> in dark mode. If that logo is hard to read there, fill in the empty one.</p>
 
 </section>
     <div class="page-footer">
@@ -222,10 +303,14 @@
     </div>
     
   </main>
-  <aside class="doc-toc" aria-labelledby="doc-toc-heading" data-empty="true">
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
-  <ul class="doc-toc__list"></ul>
-  
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-change-the-theme" data-toc-target="admin_branding-change-the-theme">Change the theme</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-load-a-theme-from-a-file" data-toc-target="admin_branding-load-a-theme-from-a-file">Load a theme from a file</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_branding-settings" data-toc-target="admin_branding-settings">Settings</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
     <div class="doc-toc__heading">Get help</div>
     <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_branding/admin_branding.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
