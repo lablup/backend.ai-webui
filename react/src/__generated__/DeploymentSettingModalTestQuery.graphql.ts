@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<47273d5f7967273db8e6c4211d96cc5f>>
+ * @generated SignedSource<<a680ecf4552698ea046cec53f6a9d614>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -116,13 +116,6 @@ return {
             "alias": null,
             "args": null,
             "kind": "ScalarField",
-            "name": "openToPublic",
-            "storageKey": null
-          },
-          {
-            "alias": null,
-            "args": null,
-            "kind": "ScalarField",
             "name": "replicaCount",
             "storageKey": null
           },
@@ -159,7 +152,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9b56ce7eb82c3489e62d40762c48e865",
+    "cacheID": "87d3a3d7d10ba385dd4bd285136e8197",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -191,12 +184,6 @@ return {
           "type": "DeploymentManager"
         },
         "deployment.name": (v4/*: any*/),
-        "deployment.openToPublic": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "Boolean"
-        },
         "deployment.replicaCount": {
           "enumValues": null,
           "nullable": false,
@@ -221,7 +208,7 @@ return {
     },
     "name": "DeploymentSettingModalTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentSettingModalTestQuery {\n  deployment(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...DeploymentSettingModal_deployment\n    id\n  }\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  openToPublic\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n"
+    "text": "query DeploymentSettingModalTestQuery {\n  deployment(id: \"00000000-0000-0000-0000-000000000001\") {\n    ...DeploymentSettingModal_deployment\n    id\n  }\n}\n\nfragment DeploymentSettingModal_deployment on Deployment {\n  id\n  entityId\n  name\n  tags\n  replicaCount\n  desiredReplicaCount\n  managedBy\n  resourceGroup {\n    id\n    name\n  }\n}\n"
   }
 };
 })();

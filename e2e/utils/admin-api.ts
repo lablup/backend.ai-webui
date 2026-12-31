@@ -920,7 +920,6 @@ export async function createDeploymentWithRevisionViaApi(
         projectId,
         resourceGroupId: resourceGroup.entityId,
         name: options.name,
-        openToPublic: false,
         strategy: 'rolling',
         replicaCount: 0,
         initialRevision: {
