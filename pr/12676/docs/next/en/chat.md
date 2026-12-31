@@ -141,7 +141,7 @@ If you see one of these messages, do what the table says:
 
 ### Choose a token
 
-**Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used. Your choice is not saved: after you reload the page, select the token again.
+**Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used. Your choice is not saved: after you reload the page, the newest one is used again.
 
 A token created with **No Expiration** shows the date `Dec 31, 2099`.
 
