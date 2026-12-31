@@ -254,7 +254,6 @@ describe('model deployment create window', () => {
       resourceGroupId: 'group-id',
       name: 'llama-chat',
       tags: null,
-      openToPublic: false,
       replicaCount: 1,
       initialRevision: {
         runtimeVariantId: 'vllm-id',

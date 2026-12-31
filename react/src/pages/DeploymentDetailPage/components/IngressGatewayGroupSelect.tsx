@@ -20,6 +20,8 @@ export type IngressGatewayGroupOption = NonNullable<
 
 export interface IngressGatewayGroupSelectProps {
   projectId: string;
+  /** Lists the groups of this purpose only. */
+  purpose?: 'PUBLIC' | 'AUTHENTICATED';
   /** Injected by `Form.Item`. */
   value?: IngressGatewayGroupOption;
   onChange?: (value: IngressGatewayGroupOption | undefined) => void;
@@ -27,6 +29,7 @@ export interface IngressGatewayGroupSelectProps {
 
 const IngressGatewayGroupSelect: React.FC<IngressGatewayGroupSelectProps> = ({
   projectId,
+  purpose,
   value,
   onChange,
   ...selectProps
@@ -72,9 +75,15 @@ const IngressGatewayGroupSelect: React.FC<IngressGatewayGroupSelectProps> = ({
       { limit: 10 },
       {
         projectId,
-        filter: deferredSearch
-          ? { name: { iContains: deferredSearch } }
-          : undefined,
+        filter:
+          deferredSearch || purpose
+            ? {
+                ...(deferredSearch
+                  ? { name: { iContains: deferredSearch } }
+                  : {}),
+                ...(purpose ? { purpose: { equals: purpose } } : {}),
+              }
+            : undefined,
       },
       { fetchPolicy: 'network-only' },
       { getPage: (r) => r.project?.usableIngressGatewayGroups },
@@ -86,13 +95,18 @@ const IngressGatewayGroupSelect: React.FC<IngressGatewayGroupSelectProps> = ({
   const labelOf = (group: IngressGatewayGroupOption) =>
     [
       group.name,
-      group.purpose === 'PUBLIC'
-        ? t('ingressGatewayGroup.Public')
-        : t('ingressGatewayGroup.Authenticated'),
+      // Every option has the purpose asked for.
+      purpose
+        ? null
+        : group.purpose === 'PUBLIC'
+          ? t('ingressGatewayGroup.Public')
+          : t('ingressGatewayGroup.Authenticated'),
       group.network === 'INTERNAL'
         ? t('ingressGatewayGroup.Internal')
         : t('ingressGatewayGroup.External'),
-    ].join(', ');
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   return (
     <BAIFlex direction="column" align="stretch" gap="xxs">

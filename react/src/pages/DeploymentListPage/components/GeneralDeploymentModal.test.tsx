@@ -10,7 +10,14 @@ import { App } from '../../../app-shim';
 import GeneralDeploymentModal from './GeneralDeploymentModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
 import { Suspense, useState } from 'react';
@@ -246,7 +253,20 @@ const preset = (
   available: true,
 });
 
+const gatewayGroup = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+  id: `${purpose}-node`,
+  entityId: `${purpose}-group`,
+  name: purpose.toLowerCase(),
+  purpose,
+  network: 'EXTERNAL',
+  wildcardDomain:
+    purpose === 'PUBLIC' ? 'open.example.com' : 'apps.example.com',
+  httpsPorts: [10443],
+});
+
 interface Server {
+  /** The purposes the project has a group of; `null` refuses the read. */
+  groups?: Array<'AUTHENTICATED' | 'PUBLIC'> | null;
   presets?: ReturnType<typeof preset>[];
   failsGroupName?: boolean;
   /** Leaves the image lookup before the mutation unanswered. */
@@ -261,6 +281,7 @@ interface Server {
 const answerQueries = (
   environment: RelayMockEnvironment,
   {
+    groups = ['AUTHENTICATED', 'PUBLIC'],
     presets = [],
     failsGroupName,
     holdsImageLookup,
@@ -289,6 +310,35 @@ const answerQueries = (
         (holdsImageLookup && name === 'GeneralDeploymentModalManualImageQuery')
       ) {
         return null;
+      }
+      if (name === 'useDefaultIngressGatewayGroupsQuery') {
+        const page = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+          items: groups?.includes(purpose) ? [gatewayGroup(purpose)] : [],
+        });
+        return {
+          data: {
+            project: groups && {
+              id: 'project-node',
+              defaultAuthenticated: page('AUTHENTICATED'),
+              authenticated: page('AUTHENTICATED'),
+              defaultPublic: page('PUBLIC'),
+              public: page('PUBLIC'),
+            },
+          },
+        };
+      }
+      if (name === 'IngressGatewayGroupSelectQuery') {
+        return {
+          data: {
+            project: {
+              id: 'project-node',
+              usableIngressGatewayGroups: {
+                totalCount: 1,
+                items: [gatewayGroup('AUTHENTICATED')],
+              },
+            },
+          },
+        };
       }
       if (
         failsGroupName &&
@@ -570,7 +620,9 @@ describe('general deployment window', () => {
       resourceGroupId: 'group-id',
       name: 'docs-web',
       tags: null,
-      openToPublic: false,
+      ingressFrontends: [
+        { targetPort: 8080, ingressGatewayGroupId: 'AUTHENTICATED-group' },
+      ],
       replicaCount: 1,
       initialRevision: {
         imageId: IMAGE_ID,
@@ -654,6 +706,11 @@ describe('general deployment window', () => {
     const environment = await renderAddRevision();
     await imageVersionSelected();
     await settle();
+
+    // A revision has no address of its own to choose.
+    expect(
+      screen.queryByRole('radiogroup', { name: /appAddress\.Access/ }),
+    ).not.toBeInTheDocument();
 
     const input = await addRevision(user, environment);
     expect(input.resourceSlots).toEqual(REVISION.resourceSlots);
@@ -1584,4 +1641,336 @@ describe('general deployment window with GPU memory', () => {
       ),
     ).toEqual({ slotName: 'cuda.mem', quantity: '17179869184' });
   });
+});
+
+describe('who reaches each port of a new general deployment', () => {
+  // A form ready to create, with the ports given.
+  const fillCreate = async (
+    user: ReturnType<typeof userEvent.setup>,
+    server?: Server,
+    ports: string[] = ['8080'],
+  ) => {
+    const environment = renderCreate(server);
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'docs-web',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await imageVersionSelected();
+    for (const [index, port] of ports.entries()) {
+      if (index) {
+        await user.click(
+          screen.getByRole('button', { name: 'deployment.AddPort' }),
+        );
+      }
+      await user.type(
+        screen.getByRole('spinbutton', {
+          name: `deployment.Port ${index + 1}`,
+        }),
+        port,
+      );
+      // The number input keeps the value to itself until it loses the focus.
+      await user.tab();
+    }
+    await resourcesShown();
+    return environment;
+  };
+  const access = (port: string) =>
+    screen.getByRole('radiogroup', { name: `appAddress.Access ${port}, HTTP` });
+  const choose = (
+    user: ReturnType<typeof userEvent.setup>,
+    port: string,
+    name: string,
+  ) => user.click(within(access(port)).getByRole('radio', { name }));
+  const create = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+  ) => {
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    const { input } = await sentInput(
+      environment,
+      'GeneralDeploymentModalCreateMutation',
+    );
+    return input;
+  };
+
+  it('asks for sign-in on the first port and previews its address', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, undefined, ['8080', '9000']);
+
+    expect(
+      screen.getByText('https://appAddress.AutomaticName.apps.example.com'),
+    ).toBeInTheDocument();
+    expect(
+      within(access('9000')).getByRole('radio', {
+        name: 'appAddress.NoAddress',
+      }),
+    ).toBeChecked();
+    const input = await create(user, environment);
+    expect(input.ingressFrontends).toEqual([
+      { targetPort: 8080, ingressGatewayGroupId: 'AUTHENTICATED-group' },
+    ]);
+    expect(input).not.toHaveProperty('openToPublic');
+    expect(input).not.toHaveProperty('routePort');
+  });
+
+  it('sends the public group of a port opened to the public', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+
+    await choose(user, '8080', 'ingressGatewayGroup.Public');
+
+    expect((await create(user, environment)).ingressFrontends).toEqual([
+      { targetPort: 8080, ingressGatewayGroupId: 'PUBLIC-group' },
+    ]);
+  });
+
+  it('sends an empty list when no port has an address', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+
+    await choose(user, '8080', 'appAddress.NoAddress');
+
+    expect((await create(user, environment)).ingressFrontends).toEqual([]);
+  });
+
+  it('says why a port cannot be public without a public group', async () => {
+    const user = userEvent.setup();
+    await fillCreate(user, { groups: ['AUTHENTICATED'] });
+
+    expect(
+      within(access('8080')).getByRole('radio', {
+        name: 'ingressGatewayGroup.Public',
+      }),
+    ).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByText('appAddress.NoPublicGroup')).toBeInTheDocument();
+  });
+
+  it('keeps a port without an address protocol out of the list', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, undefined, ['22', '8080']);
+
+    await user.click(
+      screen.getByRole('button', { name: /deployment\.Protocol 1/ }),
+    );
+    await user.click(await screen.findByRole('option', { name: 'TCP' }));
+
+    expect(
+      screen.getByText('appAddress.ProtocolHasNoAddress'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('radiogroup', { name: /appAddress\.Access/ }),
+    ).toHaveLength(1);
+    expect((await create(user, environment)).ingressFrontends).toEqual([
+      { targetPort: 8080, ingressGatewayGroupId: 'AUTHENTICATED-group' },
+    ]);
+  });
+
+  it('shows a name in use on the field of the port it was sent for', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, undefined, ['8080', '9000']);
+    await choose(user, '8080', 'appAddress.NoAddress');
+    await choose(user, '9000', 'ingressGatewayGroup.Authenticated');
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', { name: 'appAddress.AddressName' }),
+      'taken',
+    );
+    const input = await create(user, environment);
+    expect(input.ingressFrontends).toEqual([
+      {
+        targetPort: 9000,
+        ingressGatewayGroupId: 'AUTHENTICATED-group',
+        subdomain: 'taken',
+      },
+    ]);
+
+    await act(async () => {
+      environment.mock.reject(
+        operationNamed(environment, 'GeneralDeploymentModalCreateMutation')!,
+        {
+          message: 'in use',
+          source: {
+            errors: [
+              {
+                message: 'in use',
+                extensions: {
+                  errors: [
+                    {
+                      field: 'ingressFrontends[0].subdomain',
+                      rule: 'in_use',
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        } as unknown as Error,
+      );
+    });
+
+    const name = screen.getByRole('textbox', {
+      name: 'appAddress.AddressName',
+    });
+    expect(await screen.findByText('appAddress.NameInUse')).toBeInTheDocument();
+    expect(name).toHaveValue('taken');
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  // The answer of a create refused for one of the values sent.
+  const refuseCreate = (
+    environment: RelayMockEnvironment,
+    field: string,
+    rule: string,
+  ) =>
+    act(async () => {
+      environment.mock.reject(
+        operationNamed(environment, 'GeneralDeploymentModalCreateMutation')!,
+        {
+          message: 'refused by the server',
+          source: {
+            errors: [
+              {
+                message: 'refused by the server',
+                extensions: { errors: [{ field, rule }] },
+              },
+            ],
+          },
+        } as unknown as Error,
+      );
+    });
+
+  it('drops the error of a port in use once the port changes', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    const port = await screen.findByRole('spinbutton', {
+      name: 'appAddress.Port',
+    });
+    await user.type(port, '10443');
+    await user.tab();
+    await create(user, environment);
+    await refuseCreate(environment, 'ingressFrontends[0].port', 'in_use');
+    expect(await screen.findByText('appAddress.PortInUse')).toBeInTheDocument();
+
+    await user.clear(port);
+    await user.type(port, '10444');
+    await user.tab();
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText('appAddress.PortInUse'),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('shows a refusal with no field on the row of the port it was sent for', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, undefined, ['8080', '9000']);
+    await choose(user, '8080', 'appAddress.NoAddress');
+    await choose(user, '9000', 'ingressGatewayGroup.Authenticated');
+    await create(user, environment);
+
+    await refuseCreate(environment, 'ingressFrontends[0]', 'refused');
+
+    // The settings of the second port alone open, with the server's words.
+    expect(
+      await screen.findByRole('textbox', { name: 'appAddress.AddressName' }),
+    ).toBeInTheDocument();
+    // The banner at the top says it too; the row's copy follows its control.
+    const inRow = () =>
+      screen
+        .queryAllByText(/refused by the server/)
+        .filter(
+          (element) =>
+            access('9000').compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+    expect(inRow()).toHaveLength(1);
+
+    await choose(user, '9000', 'ingressGatewayGroup.Public');
+    expect(inRow()).toHaveLength(0);
+  });
+
+  it('drops the refusal of the row once the name changes', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    const name = await screen.findByRole('textbox', {
+      name: 'appAddress.AddressName',
+    });
+    await create(user, environment);
+    await refuseCreate(environment, 'ingressFrontends[0]', 'refused');
+    // The banner at the top says it too; the row's copy follows its control.
+    const inRow = () =>
+      screen
+        .queryAllByText(/refused by the server/)
+        .filter(
+          (element) =>
+            access('8080').compareDocumentPosition(element) &
+            Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+    expect(inRow()).toHaveLength(1);
+
+    await user.type(name, 'mine');
+
+    expect(inRow()).toHaveLength(0);
+  });
+
+  it('shows no address when the groups are unread and the first port is TCP', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user, { groups: null }, [
+      '22',
+      '8080',
+    ]);
+
+    await user.click(
+      screen.getByRole('button', { name: /deployment\.Protocol 1/ }),
+    );
+    await user.click(await screen.findByRole('option', { name: 'TCP' }));
+
+    expect(
+      within(access('8080')).getByRole('radio', {
+        name: 'appAddress.NoAddress',
+      }),
+    ).toBeChecked();
+    expect(await create(user, environment)).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('offers no detailed settings when the groups are unread', async () => {
+    const user = userEvent.setup();
+    await fillCreate(user, { groups: null });
+
+    expect(
+      screen.queryByRole('button', { name: 'appAddress.DetailedSettings' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['as it is', undefined],
+    ['turned off', []],
+  ])(
+    'leaves the addresses to the server when the groups are unread and the access is %s',
+    async (change, sent) => {
+      const user = userEvent.setup();
+      const environment = await fillCreate(user, { groups: null });
+
+      expect(
+        screen.getByText('appAddress.GroupsUnreadable'),
+      ).toBeInTheDocument();
+      if (change === 'turned off') {
+        await choose(user, '8080', 'appAddress.NoAddress');
+      }
+
+      expect((await create(user, environment)).ingressFrontends).toEqual(sent);
+    },
+  );
 });

@@ -6093,6 +6093,32 @@ input CreateDeploymentIngressInput {
 }
 
 """
+Added in 27.01.0. An ingress frontend a create of a deployment asks for. The fields other than `targetPort` are those of `CreateIngressFrontendInput`.
+"""
+input DeploymentIngressFrontendInput {
+  """
+  Port of the deployment that takes the requests, an HTTP or preopen port of the first revision.
+  """
+  targetPort: Int!
+  """
+  UUID of the ingress gateway group. The domain and the project of the deployment both allow it.
+  """
+  ingressGatewayGroupId: UUID!
+  """
+  Name of the address: 1 to 63 lower case letters, digits and `-`, starting and ending with a letter or a digit. Leave it out to assign one.
+  """
+  subdomain: String = null
+  """
+  Port of the address: 443 or an HTTPS port of the pool of the ingress gateway group. Leave it out for 443.
+  """
+  port: Int = null
+  """
+  `STRICT` when left out.
+  """
+  portEnforcement: IngressPortEnforcement = null
+}
+
+"""
 Added in 27.01.0. Input for creating a deployment. A value left out comes from the revision preset, then from the system default (1 replica, not open, 10 revisions, `rolling`). The domain is the domain of the project. The deployment, its session group, its primary replica group and its first revision are created in one transaction.
 """
 input CreateDeploymentInput {
@@ -6108,13 +6134,10 @@ input CreateDeploymentInput {
   """Tags."""
   tags: [String!] = null
 
-  """Whether the deployment is open to the public."""
-  openToPublic: Boolean = null
-
   """
-  The port the route opens, one of the ports of the active revision. `null` chooses none, and each replica takes the first port of its revision. A revision activated before its ports were filled may lack the port, and the route takes its first port.
+  Ingress frontends of the deployment, at most 100, each port and group once. Left out or `null` is not specified: one in the default authenticated ingress gateway group on the port of the recipe, else on the first port, and none when that port is not HTTP. An empty list makes no address. With a list the port of a recipe is not used.
   """
-  routePort: Int = null
+  ingressFrontends: [DeploymentIngressFrontendInput!] = null
 
   """Number of replicas, 0 or more."""
   replicaCount: Int = null
@@ -6609,14 +6632,6 @@ input CreateModelDeploymentInput {
 
   """Tags."""
   tags: [String!] = null
-
-  """Whether the deployment is open to the public."""
-  openToPublic: Boolean = null
-
-  """
-  The port the route opens, one of the ports of the model definition. `null` chooses none.
-  """
-  routePort: Int = null
 
   """Number of replicas, 0 or more."""
   replicaCount: Int = null
@@ -11525,6 +11540,14 @@ Added in 27.01.0. How the requests of the apps of an ingress gateway group are a
 enum IngressGatewayGroupPurpose {
   PUBLIC
   AUTHENTICATED
+}
+
+"""
+Added in 27.01.0. What a write does when another ingress frontend holds the port asked for: `STRICT` answers a conflict, and `PREFERRED` takes a free port of the pool of the ingress gateway group.
+"""
+enum IngressPortEnforcement {
+  STRICT
+  PREFERRED
 }
 
 """

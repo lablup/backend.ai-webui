@@ -1,6 +1,6 @@
 # AppAddressDetailPage
 
-- `DeploymentDetailPage` also uses `helper/address` and `helper/ports`; `AppAddressListPage` uses the token dialogs of `components/`.
+- `DeploymentDetailPage` and `DeploymentListPage` also use `helper/address` and `helper/ports`; `AppAddressListPage` uses the token dialogs of `components/`.
 - Route: `/project/:projectName/app-addresses/:addressId`, any project member; the breadcrumb is the page's own and leads to `AppAddressListPage`, whose menu item stays selected.
 - Shows one address (ingress frontend): an overview, the access tokens of its ingress (`?tab=access-tokens`) and its ingress gateway group (`?tab=ingress-gateway`, ADR 0021).
 - The server reads the frontend with the READ of its ingress, so a user the app alone is shared with opens the page. A missing or refused one shows "not found" (`ingress-frontend_read_bad-request` unless a superadmin asks); other errors propagate.

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fa541fb0aa5f24a0c26aa476e786eda6>>
+ * @generated SignedSource<<445719e45dc1be8448dc1e27102cc320>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,20 +11,27 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
 export type DeploymentPortProtocol = "HTTP" | "PREOPEN" | "RDP" | "TCP" | "VNC" | "%future added value";
+export type IngressPortEnforcement = "PREFERRED" | "STRICT" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type CreateDeploymentInput = {
   agentIds?: ReadonlyArray<string> | null | undefined;
+  ingressFrontends?: ReadonlyArray<DeploymentIngressFrontendInput> | null | undefined;
   initialRevision: InitialDeploymentRevisionInput;
   name: string;
-  openToPublic?: boolean | null | undefined;
   projectId: string;
   replicaCount?: number | null | undefined;
   resourceGroupId: string;
   revisionHistoryLimit?: number | null | undefined;
-  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
+};
+export type DeploymentIngressFrontendInput = {
+  ingressGatewayGroupId: string;
+  port?: number | null | undefined;
+  portEnforcement?: IngressPortEnforcement | null | undefined;
+  subdomain?: string | null | undefined;
+  targetPort: number;
 };
 export type InitialDeploymentRevisionInput = {
   bootstrapScript?: string | null | undefined;

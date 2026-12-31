@@ -441,7 +441,6 @@ describe('DeploymentSettingModal edit of a model deployment', () => {
           entityId: 'deployment-id',
           name: 'old-name',
           tags: [],
-          openToPublic: false,
           replicaCount: 1,
           managedBy,
         }),

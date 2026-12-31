@@ -17,7 +17,6 @@ import BAIFormItem from './BAIFormItem';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
-  BAICheckboxInput,
   BAINumberInput,
   BAITagsInput,
   BAITextInput,
@@ -42,7 +41,6 @@ import {
 interface FormValues {
   name: string;
   tags: string[];
-  openToPublic: boolean;
   replicaCount: number;
   resourceGroup: string;
 }
@@ -113,27 +111,6 @@ export type DeploymentSettingModalProps = BAIModalProps & {
   FirstRevisionModal?: React.ComponentType<DeploymentFirstRevisionModalProps>;
 } & DeploymentSettingModalProjectProps;
 
-// Bridge for `BAIFormItem name="openToPublic" valuePropName="checked"`: the
-// form engine injects `checked` + `onChange`, Astryx CheckboxInput wants
-// `value` + value-first `onChange`.
-const PublicCheckbox: React.FC<{
-  checked?: boolean;
-  onChange?: (next: boolean) => void;
-  label: string;
-  disabled?: boolean;
-}> = ({ checked, onChange, label, disabled }) => {
-  'use memo';
-  return (
-    <BAICheckboxInput
-      value={checked ?? false}
-      onChange={(next) => onChange?.(next)}
-      disabled={disabled}
-    >
-      {label}
-    </BAICheckboxInput>
-  );
-};
-
 const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   deploymentFrgmt,
   project,
@@ -163,7 +140,6 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         entityId
         name
         tags
-        openToPublic
         replicaCount
         desiredReplicaCount
         managedBy
@@ -271,7 +247,6 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             .map((t) => t.trim())
             .filter(Boolean),
         ),
-        openToPublic: deployment.openToPublic,
         replicaCount: deployment.replicaCount,
         resourceGroup: deployment.resourceGroup?.id ?? '',
       }
@@ -370,7 +345,6 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           resourceGroupId: values.resourceGroup,
           name: values.name,
           tags: values.tags?.length ? values.tags : null,
-          openToPublic: values.openToPublic,
           replicaCount: values.replicaCount,
           initialRevision,
         },
@@ -465,33 +439,10 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           tokenSeparators={[',', ' ']}
         />
       </BAIFormItem>
-      {/* TODO(needs-backend): the manager currently rejects changes to
-              openToPublic after a deployment is created, so the field is
-              forced read-only in edit mode. Drop the `disabled` prop and the
-              `extra` note once the backend supports updating this setting. */}
-      <BAIFormItem
-        name="openToPublic"
-        valuePropName="checked"
-        label={t('deployment.OpenToPublic')}
-        tooltip={t('deployment.OpenToPublicTooltip')}
-        // The constraint is field-level metadata, not an explanation of a
-        // disabled control: it already holds while creating, when nothing
-        // is disabled yet. So it sits in the same `extra` slot as Resource
-        // Group's identical note above instead of CheckboxInput's
-        // `disabledMessage`, which only surfaces on hover of an
-        // already-disabled control and so never reached create mode.
-        extra={t('deployment.OpenToPublicCannotBeChanged')}
-      >
-        <PublicCheckbox
-          label={t('deployment.Public')}
-          disabled={!!deployment}
-        />
-      </BAIFormItem>
     </>
   );
   const formStyle = { marginTop: token('--spacing-2') };
   const createInitialValues = {
-    openToPublic: false,
     replicaCount: 1,
     tags: [],
   };

@@ -52,6 +52,13 @@ import type { EnvVarFormListValue } from '../../../types/envVar';
 import type { ImageEnvironmentFormInput } from '../../../types/image';
 import type { ProjectContext } from '../../../types/projectContext';
 import type { ResourceAllocationFormValue } from '../../../types/resourceAllocation';
+import {
+  defaultPortAccess,
+  type PortAccessValue,
+  toIngressFrontends,
+} from '../helper/portAccess';
+import { useDefaultIngressGatewayGroups } from '../hooks/useDefaultIngressGatewayGroups';
+import DeploymentPortAccessField from './DeploymentPortAccessField';
 import { Banner } from '@lablup/ui-common/Banner';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -77,6 +84,7 @@ import {
   useVFolderMountConfigFormRule,
   type VFolderMountConfigValue,
   formatResourceSlotAmount,
+  getInputValidationErrors,
   isBytesResourceSlot,
   resourceSlotUnit,
   useBAIResourceSlots,
@@ -112,6 +120,8 @@ const PORT_PROTOCOLS: DeploymentPortProtocol[] = [
 interface PortFormValue {
   port?: number;
   protocol: DeploymentPortProtocol;
+  /** A create only. */
+  address?: PortAccessValue;
 }
 
 type FormValues = ImageEnvironmentFormInput &
@@ -120,7 +130,6 @@ type FormValues = ImageEnvironmentFormInput &
     resourceGroupId?: string;
     replicaCount: number;
     tags: string[];
-    openToPublic: boolean;
     startupCommand?: string;
     ports: PortFormValue[];
     healthCheckPath?: string;
@@ -226,13 +235,25 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   const { message } = App.useApp();
   const { logger } = useBAILogger();
   const { mergedResourceSlots } = useBAIResourceSlots();
-  const { getFormFieldErrors } = useErrorMessageResolver();
+  const { getErrorMessage, getFormFieldErrors } = useErrorMessageResolver();
   const relayEnvironment = useRelayEnvironment();
   const navigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const commonEnvVars = useCommonEnvVarConfigs();
   const formRef = useRef<FormInstance<FormValues>>(null);
   const [refusal, setRefusal] = useState<unknown>(null);
+  // The port row of each entry of the `ingressFrontends` last sent.
+  const sentPortRows = useRef<number[]>([]);
+  const [addressErrors, setAddressErrors] = useState<
+    Array<{ name: Array<string | number>; errors: string[] }>
+  >([]);
+  // After the render that mounts the fields of the settings just opened.
+  useEffect(() => {
+    formRef.current?.setFields(addressErrors);
+  }, [addressErrors]);
+  const gatewayGroups = useDefaultIngressGatewayGroups(
+    open ? project?.id : undefined,
+  );
   const [autoActivate, setAutoActivate] = useState(true);
   // From the click to the mutation: validation and the lookups before it.
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -457,7 +478,6 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     {
       replicaCount: 1,
       tags: [],
-      openToPublic: false,
       ports: [{ protocol: 'HTTP' }],
       environ: [],
       vfolderMounts: [],
@@ -678,11 +698,56 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
   // The window stays open with what was entered.
   const refuse = (error: unknown) => {
     setRefusal(error);
+    setAddressErrors(
+      getInputValidationErrors(error).flatMap(({ field, rule }) => {
+        const [, index, key] =
+          /^ingressFrontends\[(\d+)\](?:\.(\w+))?$/.exec(field) ?? [];
+        const row = sentPortRows.current[Number(index)];
+        if (row === undefined) return [];
+        const open = () =>
+          formRef.current?.setFieldValue(
+            ['ports', row, 'address', 'isDetailed'],
+            true,
+          );
+        // No field: the whole entry is refused, for instance its group.
+        if (!key) {
+          open();
+          formRef.current?.setFieldValue(
+            ['ports', row, 'address', 'refusal'],
+            getErrorMessage(error),
+          );
+          return [];
+        }
+        const isInUse = rule === 'in_use';
+        if (key === 'targetPort') {
+          const text = isInUse
+            ? t('appAddress.PortHasApp')
+            : t('appAddress.TargetPortRefused');
+          return [{ name: ['ports', row, 'port'], errors: [text] }];
+        }
+        const at = {
+          ingressGatewayGroupId: ['group', t('appAddress.GroupInUse')],
+          subdomain: ['subdomain', t('appAddress.NameInUse')],
+          port: ['port', t('appAddress.PortInUse')],
+          portEnforcement: ['port', t('appAddress.PortInUse')],
+        }[key];
+        if (!at) return [];
+        const [name, inUse] = at;
+        open();
+        return [
+          {
+            name: ['ports', row, 'address', name],
+            errors: [isInUse ? inUse : getErrorMessage(error)],
+          },
+        ];
+      }),
+    );
     formRef.current?.setFields(
       getFormFieldErrors(error, {
         mapPath: (path) => {
           const [head, ...rest] =
             path[0] === 'initialRevision' ? path.slice(1) : path;
+          if (head === 'ingressFrontends') return null;
           if (head === 'imageId') return ['environments', 'version'];
           if (head === 'healthCheck') return ['healthCheckPath'];
           if (head === 'mounts') return ['vfolderMounts'];
@@ -800,6 +865,19 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
 
   const submit = async (values: FormValues) => {
     setRefusal(null);
+    // The last answer about the addresses is not about what is sent now.
+    values.ports.forEach((_port, index) => {
+      const path = ['ports', index, 'address'];
+      formRef.current?.setFields(
+        ['group', 'subdomain', 'port'].map((key) => ({
+          name: [...path, key],
+          errors: [],
+        })),
+      );
+      if (values.ports[index]?.address?.refusal) {
+        formRef.current?.setFieldValue([...path, 'refusal'], undefined);
+      }
+    });
     let imageId: string | null | undefined;
     try {
       imageId = safeDecodeUuid((await resolveImageId(values)) ?? '');
@@ -933,6 +1011,11 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
     };
 
     if (project) {
+      const { ingressFrontends, rows } = toIngressFrontends(
+        values.ports,
+        gatewayGroups,
+      );
+      sentPortRows.current = rows;
       commitCreate({
         variables: {
           input: {
@@ -940,7 +1023,7 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
             resourceGroupId: values.resourceGroupId ?? '',
             name: values.name,
             tags: values.tags?.length ? values.tags : null,
-            openToPublic: values.openToPublic,
+            ...(ingressFrontends ? { ingressFrontends } : {}),
             replicaCount: values.replicaCount,
             initialRevision: revision,
           },
@@ -1008,7 +1091,10 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
       okText={project ? t('button.Create') : t('deployment.AddRevision')}
       okButtonProps={{
         disabled:
-          !projectContext || (!!deployment && !deployment.resourceGroup?.name),
+          !projectContext ||
+          (!!deployment && !deployment.resourceGroup?.name) ||
+          // What a create sends depends on the groups.
+          (!!project && gatewayGroups.status === 'loading'),
       }}
       confirmLoading={isCreating || isAdding || isSubmitting}
       onOk={() => {
@@ -1225,20 +1311,25 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
         >
           <BAITextInput aria-label={t('deployment.StartCommand')} />
         </BAIFormItem>
-        <BAIFormItem label={t('deployment.Ports')} required>
-          <Form.List
-            name="ports"
-            rules={[
-              {
-                validator: (_rule: unknown, value?: PortFormValue[]) =>
-                  value?.length
-                    ? Promise.resolve()
-                    : Promise.reject(new Error(t('deployment.PortRequired'))),
-              },
-            ]}
-          >
-            {(fields, { add, remove }, { errors }) => (
-              <>
+        <Form.List
+          name="ports"
+          rules={[
+            {
+              validator: (_rule: unknown, value?: PortFormValue[]) =>
+                value?.length
+                  ? Promise.resolve()
+                  : Promise.reject(new Error(t('deployment.PortRequired'))),
+            },
+          ]}
+        >
+          {(fields, { add, remove }, { errors }) => (
+            <>
+              <BAIFormItem
+                label={t(
+                  project ? 'deployment.PortsAndAccess' : 'deployment.Ports',
+                )}
+                required
+              >
                 <BAIDynamicList
                   items={fields}
                   addButton={{
@@ -1313,10 +1404,43 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
                   ]}
                 />
                 <Form.ErrorList errors={errors} />
-              </>
-            )}
-          </Form.List>
-        </BAIFormItem>
+              </BAIFormItem>
+              {/* Outside that item, whose label would name the controls. */}
+              {project ? (
+                <Form.Item noStyle shouldUpdate>
+                  {({ getFieldValue }) => {
+                    const ports: PortFormValue[] = getFieldValue('ports') ?? [];
+                    return (
+                      <BAIFlex
+                        direction="column"
+                        align="stretch"
+                        gap="md"
+                        style={{ marginTop: token('--spacing-4') }}
+                      >
+                        {fields.map(({ key, name }) => (
+                          <DeploymentPortAccessField
+                            key={key}
+                            projectId={project.id}
+                            name={[name, 'address']}
+                            path={['ports', name, 'address']}
+                            port={ports[name]?.port}
+                            protocol={ports[name]?.protocol}
+                            defaultAccess={defaultPortAccess(
+                              ports,
+                              name,
+                              gatewayGroups,
+                            )}
+                            groups={gatewayGroups}
+                          />
+                        ))}
+                      </BAIFlex>
+                    );
+                  }}
+                </Form.Item>
+              ) : null}
+            </>
+          )}
+        </Form.List>
         <BAIFormItem noStyle shouldUpdate>
           {({ getFieldValue }) => {
             const ports: PortFormValue[] = getFieldValue('ports') ?? [];
@@ -1439,15 +1563,6 @@ const GeneralDeploymentModal: React.FC<GeneralDeploymentModalProps> = ({
                 placeholder={t('deployment.TagsPlaceholder')}
                 tokenSeparators={[',', ' ']}
               />
-            </BAIFormItem>
-            <BAIFormItem
-              name="openToPublic"
-              valuePropName="checked"
-              label={t('deployment.OpenToPublic')}
-              tooltip={t('deployment.OpenToPublicTooltip')}
-              extra={t('deployment.OpenToPublicCannotBeChanged')}
-            >
-              <FormCheckbox label={t('deployment.Public')} />
             </BAIFormItem>
           </>
         ) : null}

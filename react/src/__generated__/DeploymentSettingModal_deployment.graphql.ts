@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a5553220b42ef1a95189de3df0169cad>>
+ * @generated SignedSource<<444ab7759604791a2201511ac35eee28>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,7 +17,6 @@ export type DeploymentSettingModal_deployment$data = {
   readonly id: string;
   readonly managedBy: DeploymentManager | null | undefined;
   readonly name: string;
-  readonly openToPublic: boolean;
   readonly replicaCount: number;
   readonly resourceGroup: {
     readonly id: string;
@@ -72,13 +71,6 @@ return {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
-      "name": "openToPublic",
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "kind": "ScalarField",
       "name": "replicaCount",
       "storageKey": null
     },
@@ -115,6 +107,6 @@ return {
 };
 })();
 
-(node as any).hash = "3985dd3c7c3981d433c3c34513374b4f";
+(node as any).hash = "3a1e5875d43dcc17beb69cd08100a47b";
 
 export default node;
