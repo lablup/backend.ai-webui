@@ -82,7 +82,6 @@
 #
 #   pnpm install --frozen-lockfile
 #   pnpm --filter backend.ai-docs-toolkit run build
-#   pnpm install --frozen-lockfile
 #   pnpm --filter backend.ai-webui-docs run build:web
 #
 # Produces `packages/backend.ai-webui-docs/dist/web/`. The toolkit's
@@ -110,7 +109,10 @@ applications:
             # Use the Node version pinned by `.nvmrc` (currently 24).
             # Amplify's Linux build images ship with `nvm`. `.nvmrc`
             # lives at the repo root; nvm walks up to find it.
-            - nvm install
+            # The build image lists global packages (Cypress, Hugo, …) that nvm
+            # installs again into a new Node version. The docs use none of them.
+            # An nvm without this option rejects it, and the plain install runs.
+            - nvm install --skip-default-packages || nvm install
             - nvm use
             # Pin pnpm to the version declared by `package.json#packageManager`.
             # With that field present, `corepack
@@ -131,31 +133,12 @@ applications:
             # without re-testing `corepack enable` + `pnpm --version` here.
             - corepack enable
             # Reproducible installs only — never `--no-frozen-lockfile`.
-            # `pnpm install` from anywhere in the workspace installs the
-            # entire monorepo by default (it locates the workspace root
-            # via `pnpm-workspace.yaml`).
-            - pnpm install --frozen-lockfile
-            # backend.ai-docs-toolkit ships its `docs-toolkit` CLI as
-            # the package bin, but it lives at dist/cli.js which only
-            # exists after `tsc` runs. On a fresh `pnpm install` the
-            # dist directory is empty, so pnpm cannot create the
-            # `.bin/docs-toolkit` symlink — it emits a warning and skips
-            # the link. After building the toolkit we have to ask pnpm
-            # to (re)wire the bin links.
-            #
-            # Subtle pnpm-v11 behavior: a second `pnpm install
-            # --frozen-lockfile` here is a no-op (`Already up to date`,
-            # ~100ms) because the lockfile is already satisfied — it
-            # does NOT revisit bin links. `pnpm rebuild` is what
-            # actually re-runs link creation against the now-populated
-            # `dist/`. Without this the later `pnpm exec docs-toolkit`
-            # call fails with `[ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL]
-            # Command "docs-toolkit" not found`. (Same chicken-and-egg
-            # pattern as FR-2719's build_docs job in package.yml and
-            # the docs-archive workflow; the v10→v11 bump in #7307
-            # silently regressed the old install/build/install dance.)
+            # The filter installs this package, the toolkit it depends on and,
+            # as pnpm always does, the root project; not the other packages.
+            - pnpm install --frozen-lockfile --filter "backend.ai-webui-docs..."
+            # The `docs-toolkit` command is a committed file that loads the
+            # toolkit's `dist/`, so the install links it before `tsc` has run.
             - pnpm --filter backend.ai-docs-toolkit run build
-            - pnpm rebuild
         build:
           commands:
             # The toolkit's website-generator (FR-2710 F6) iterates
@@ -186,45 +169,40 @@ applications:
                   | grep -oE 'docs-archive/[0-9]+\.[0-9]+' | sort -u
               )
               echo "Archive refs from config: ${ARCHIVE_REFS[*]:-(none)}"
-              # Git LFS (#11040): replaces manual-image pointers with the real
-              # images and fails if any remains. The Amplify image has no
-              # git-lfs; the script installs the pinned, sha256-verified release
-              # only when a pointer exists, so it is a no-op until then.
-              PULL_IMAGES="$(git rev-parse --show-toplevel)/.github/scripts/lfs/pull-docs-images.sh"
-              bash "$PULL_IMAGES"
+              dirs=()
+              specs=()
               for ref in ${ARCHIVE_REFS[@]+"${ARCHIVE_REFS[@]}"}; do
-                sanitized="${ref//\//__}"
-                worktree=".docs-archive/${sanitized}"
-                # Idempotency check: a plain `[ -d "${worktree}" ]` is
-                # too shallow — a stray empty directory or a stale path
-                # from a previous archive ref would pass it, but
-                # `git worktree add` would then fail or behave
-                # incorrectly. Ask git directly whether the path is a
-                # registered worktree.
-                worktree_abs="$(realpath -m "${worktree}")"
+                worktree=".docs-archive/${ref//\//__}"
+                dirs+=("$worktree")
+                # Ask git whether the path is a registered worktree: a plain
+                # directory check would accept a stray or stale one.
+                worktree_abs="$(realpath -m "$worktree")"
                 if git worktree list --porcelain | grep -q "^worktree ${worktree_abs}$"; then
-                  echo "Archive worktree already registered: ${worktree}"
-                  bash "$PULL_IMAGES" "${worktree}"
+                  echo "Archive worktree already registered: $worktree"
                   continue
                 fi
-                # If a stray non-worktree directory exists at the path,
-                # remove it before `git worktree add` (which would refuse
-                # to write into a non-empty existing directory).
-                if [ -d "${worktree}" ]; then
-                  echo "Removing stray directory at ${worktree} (not a registered worktree)"
-                  rm -rf "${worktree}"
-                fi
-                echo "Fetching ${ref} ..."
-                # `git` operates on the enclosing repo regardless of
-                # cwd — this works even though cwd is a subdirectory
-                # of the workspace root.
-                # `resolve` listed only refs it saw on origin, so a failure
-                # here is an outage: fail rather than publish a site without
-                # this version.
-                git fetch --depth=1 origin "${ref}:${ref}"
-                git worktree add --detach "${worktree}" "${ref}"
-                bash "$PULL_IMAGES" "${worktree}"
+                # `git worktree add` refuses an existing non-empty directory.
+                rm -rf "$worktree"
+                specs+=("$ref:$ref")
               done
+              if [ "${#specs[@]}" -gt 0 ]; then
+                # One call for all archives. `resolve` listed only refs it saw
+                # on origin, so a failure here is an outage: fail rather than
+                # publish a site without a version.
+                git fetch --depth=1 origin "${specs[@]}"
+                for spec in "${specs[@]}"; do
+                  ref="${spec%%:*}"
+                  git worktree add --detach ".docs-archive/${ref//\//__}" "$ref"
+                done
+              fi
+              # Git LFS (#11040): replaces manual-image pointers with the real
+              # images, here and in the archives, and fails if any remains or
+              # does not match its hash. The Amplify image has no git-lfs; the
+              # script installs the pinned, sha256-verified release only when a
+              # pointer exists. git-lfs downloads 8 objects at a time by default.
+              git config lfs.concurrenttransfers 32
+              bash "$(git rev-parse --show-toplevel)/.github/scripts/lfs/pull-docs-images.sh" \
+                . ${dirs[@]+"${dirs[@]}"}
             # Bypass the `build:web` script's wrapper (which re-runs
             # `build:toolkit` redundantly — toolkit is already built in
             # preBuild) and invoke the toolkit CLI directly so we can
@@ -246,16 +224,8 @@ applications:
         baseDirectory: dist/web
         files:
           - "**/*"
-      cache:
-        # pnpm's content-addressable store lives in the user's home
-        # dir and is unaffected by the appRoot setting. Caching the
-        # workspace-root `node_modules/` from a subdirectory appRoot
-        # is awkward and mostly contains symlinks for pnpm — we rely
-        # on the store cache plus a clean `pnpm install --frozen-lockfile`
-        # (fast when the store is warm).
-        paths:
-          - $HOME/.local/share/pnpm/store/**/*
-          - $HOME/.cache/pnpm/**/*
+      # No `cache:` block: Amplify ignores paths outside the project, and pnpm's
+      # store (2.3 GB) would take longer to save and restore than to download.
 
   # ─────────────────────────────────────────────────────────────────
   # WebUI (React app) — FR-2766
