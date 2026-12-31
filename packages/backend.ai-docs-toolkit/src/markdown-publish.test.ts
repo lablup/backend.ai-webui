@@ -230,16 +230,23 @@ const entry = (
   resolvedId: "unused",
 });
 
-test("anchorPageResolver — same-page anchors stay local, explicit anchors win", () => {
+test("anchorPageResolver — an <a id> wins, here first, then a heading here", () => {
   const resolve = anchorPageResolver(
     registry({
-      local: [entry("a", "heading"), entry("b", "explicit")],
+      local: [entry("b", "heading"), entry("a", "heading")],
+      own: [entry("b", "explicit"), entry("a", "explicit")],
+      repeated: [entry("b", "explicit"), entry("a", "heading")],
+      elsewhere: [entry("a", "heading"), entry("b", "explicit")],
       shared: [entry("b", "heading"), entry("c", "explicit")],
       other: [entry("b", "heading")],
     }),
     "a",
+    new Set(["repeated"]),
   );
   assert.equal(resolve("local"), undefined);
+  assert.equal(resolve("own"), undefined);
+  assert.equal(resolve("repeated"), undefined);
+  assert.equal(resolve("elsewhere"), "b");
   assert.equal(resolve("shared"), "c");
   assert.equal(resolve("other"), "b");
   assert.equal(resolve("unknown"), undefined);
