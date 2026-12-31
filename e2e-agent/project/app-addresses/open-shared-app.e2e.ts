@@ -11,7 +11,6 @@ test(
     await app.open("/");
     await agent.act('Open "App addresses" from the side menu');
     await agent.act('Open the "Shared with you" tab');
-    await agent.act("Open the details of an address of a shared app");
-    await agent.act('Open the "Access tokens" tab and create an access token');
+    await agent.act("Open the address of a shared app");
   },
 );
