@@ -36,7 +36,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          'Pass a `callbackUrl` that your application actually serves. It is resolved to an absolute `http:` / `https:` URL before being handed to the provider page, which reads it with `new URL(callback).origin` and then navigates to it; any other scheme, or a value that does not parse, is refused as `invalid_callback` instead of being forwarded.',
+          'Pass a `callbackUrl` that your application actually serves. It is resolved to an absolute `http:` / `https:` URL before being handed to the provider page, which reads it with `new URL(callback).origin` and then navigates to it; any other scheme, a value with userinfo, or a value that does not parse, is refused as `invalid_callback` instead of being forwarded. The provider page also refuses a callback that is not same-site (same scheme and registrable domain) with the webserver and keeps its Login button disabled.',
       },
       {
         guidance: true,
