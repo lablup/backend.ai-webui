@@ -14,11 +14,11 @@ import {
 } from '../../../__generated__/UserSettingModalBulkCreateMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
-import BAIPanelItem from '../../../components/BAIPanelItem';
 import { passwordPattern } from '../../../components/LoginFormPanel';
 import ProjectSelect from '../../../components/ProjectSelect';
-import UserResourcePolicySelect from '../../../components/UserResourcePolicySelect';
 import { Form } from '../../../form-engine';
+import { downloadBlob, parseCSV } from '../../../helper/csv-util';
+import { useCurrentDomainValue } from '../../../hooks';
 import {
   CanonicalUserColumn,
   RawUserRow,
@@ -29,15 +29,15 @@ import {
   mapUserCSVColumns,
   mergeColumnAliases,
   parseBoolean,
-} from '../../../helper/bulkUserCSV';
-import { downloadBlob, parseCSV } from '../../../helper/csv-util';
-import { useCurrentDomainValue } from '../../../hooks';
+} from '../helper/bulkUserCSV';
+import BAIPanelItem from './BAIPanelItem';
 import {
   BulkCreateUserErrorModal,
   toFailedUserCreations,
   type FailedUserCreation,
 } from './BulkCreateUserFailure';
 import GeneratedKeypairListModal from './GeneratedKeypairListModal';
+import UserResourcePolicySelect from './UserResourcePolicySelect';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
 import { Text } from '@lablup/ui-common/Text';

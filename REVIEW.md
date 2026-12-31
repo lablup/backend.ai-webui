@@ -80,6 +80,10 @@ Report these. Each points at the rule that defines it; cite the rule in the find
   Report these even though behaviour does not change.
   (`.github/instructions/react.instructions.md` — Composition;
   `.claude/rules/extracting-functions-and-hooks.md`.)
+- **A lint baseline that grew.** A rule's total in `react/eslint-suppressions.json` or
+  `packages/backend.ai-ui/eslint-suppressions.json` is higher than on `main`, or a file's count
+  went up without code moving into it. No script checks this. (`.claude/rules/eslint-bulk-suppressions.md`,
+  ADR 0054.)
 - **A decision that contradicts an ADR in force** without a superseding ADR in the same PR.
   (`.claude/rules/adr.md`.)
 
@@ -114,7 +118,8 @@ Pre-existing.
 
    Only the **set** of generated files is worth a glance: a `graphql` tag changed with no
    matching `__generated__` file, or generated files changed with no input that explains them.
-   This list is kept in sync with `.claude/rules/review-ignored-paths.md`; change both together.
+   Never ask the author to hand-edit a generated file: the fix is in its input or a rerun of
+   the generator.
 
 ## Tags and summary format
 

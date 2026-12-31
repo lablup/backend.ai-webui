@@ -5,15 +5,15 @@
 import { App } from '../../../../app-shim';
 import ValidationIssueAlert from '../../../../components/ValidationIssueAlert';
 import { BAIFormItem, Form, type FormInstance } from '../../../../form-engine';
+import { downloadBlob } from '../../../../helper/csv-util';
+import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
+import { useSchemaCheck } from '../../../../hooks/useSchemaCheck';
+import { useTypingPauseValidation } from '../../../../hooks/useTypingPauseValidation';
 import {
   isV1AppearanceConfig,
   migrateV1AppearanceConfig,
-} from '../../../../helper/appearanceConfigV1';
-import { downloadBlob } from '../../../../helper/csv-util';
-import { pickValidAppearanceConfig } from '../../../../helper/customThemeConfig';
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
-import { useSchemaCheck } from '../../../../hooks/useSchemaCheck';
-import { useTypingPauseValidation } from '../../../../hooks/useTypingPauseValidation';
+} from '../../helper/appearanceConfigV1';
+import { usePreviewThemeConfig } from '../../hooks/usePreviewThemeConfig';
 import { Button } from '@lablup/ui-common/Button';
 import {
   BAIAlert,
