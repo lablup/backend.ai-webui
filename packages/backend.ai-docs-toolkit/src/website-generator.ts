@@ -1342,6 +1342,7 @@ async function buildLanguage(args: {
     optionalAsset(args.assetsDir, args.assetManifest, name);
   const isTree = hasSubpages(navGroups);
   const hasAssistant = config.website?.assistant?.endpoint !== undefined;
+  const hasPdfMenu = Boolean(args.pdfs?.full ?? args.pdfs?.small);
   const pageAssets: PageAssets = {
     ...args.pageAssets,
     ...(navGroups.some(
@@ -1350,10 +1351,12 @@ async function buildLanguage(args: {
     extraStyles: [
       ...(isTree ? [asset("nav-tree.css")] : []),
       ...(config.website?.footer ? [asset("site-footer.css")] : []),
+      ...(hasPdfMenu ? [asset("pdf-menu.css")] : []),
       ...(hasAssistant ? [asset("assistant.css")] : []),
     ],
     extraScripts: [
       ...(isTree ? [asset("nav-tree.js")] : []),
+      ...(hasPdfMenu ? [asset("pdf-menu.js")] : []),
       ...(hasAssistant ? [asset("assistant.js")] : []),
     ],
   };

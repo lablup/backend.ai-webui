@@ -99,6 +99,7 @@ export function generateWebStyles(
   lang?: string,
   branding?: StyleBrandingTokens,
 ): string {
+
   // Validate every interpolated color so a misconfigured value cannot
   // break out of the surrounding declaration and inject CSS rules.
   const safe = (
@@ -847,35 +848,6 @@ body.bai-palette-open .bai-palette {
 .bai-select__list--lang {
   right: 0;
   min-width: max-content;
-}
-
-/* The header's PDF menu (release-pdfs.ts) has the look of the language list,
-   with links and without the slot for a checkmark. */
-.pdf-menu {
-  position: relative;
-  display: inline-flex;
-}
-.pdf-menu__list {
-  right: 0;
-  min-width: max-content;
-}
-.pdf-menu__list .bai-select__option {
-  display: block;
-  padding-left: 10px;
-  text-decoration: none;
-}
-.pdf-menu__note {
-  display: block;
-  font-size: 12px;
-  color: var(--bai-text-2);
-}
-.pdf-menu__list .bai-select__option:focus {
-  background: var(--bai-bg-muted);
-  outline: none;
-}
-.pdf-menu__list .bai-select__option:focus-visible {
-  outline: 2px solid var(--bai-primary);
-  outline-offset: -2px;
 }
 
 /* The version popup anchors to the whole .doc-sidebar-version row (the
@@ -3296,29 +3268,6 @@ details > :last-child {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.5rem;
-  }
-}
-
-/* All header buttons fit a 320px screen; the logo gives way last. */
-@media (max-width: 480px) {
-  .bai-topbar {
-    gap: 2px;
-    padding-inline: 16px;
-  }
-  .bai-topbar__actions {
-    gap: 2px;
-  }
-  .bai-topbar .bai-iconbtn {
-    padding: 0;
-  }
-  .bai-topbar__brandgroup,
-  .bai-topbar__brand {
-    flex-shrink: 1;
-    min-width: 0;
-  }
-  .bai-topbar .bai-brand-logo {
-    max-width: 100%;
-    object-fit: contain;
   }
 }
 `;

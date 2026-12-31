@@ -124,10 +124,15 @@ export async function readReleasePdfs(
       readPdf(`${folder}/${encodeURIComponent(name)}`, options),
     ),
   );
+  if (!full && !small) {
+    console.log(
+      `No PDF menu for ${tag} (${lang}): no ${filename} in ${folder}`,
+    );
+  }
   return { full, small };
 }
 
-/** Empty without a file. `interactions.js` opens and closes the menu. */
+/** Empty without a file. `pdf-menu.js` opens and closes the menu. */
 export function renderPdfMenu(
   pdfs: ReleasePdfs | undefined,
   lang: string,

@@ -312,10 +312,12 @@ website:
 ```
 
 The build looks there for the file named by `pdfFilenameTemplate` and for its `.min.pdf`
-variant (`pdf --min`), and shows their sizes. A file that is not there is left out; a
-version without files or without a `pdfTag` has no menu. The build goes on, with a
-warning, when it cannot read a file. The names of the items and the icon are at the top
-of `src/release-pdfs.ts`. An offline copy (`--standalone`) has no menu.
+variant (`pdf --min`), and shows their sizes. `{version}` in the name is the `pdfTag` with
+its `v`, so a `version:` set in this file needs the `v` too when the PDFs are built. A
+file that is not there is left out; a version without files or without a `pdfTag` has no
+menu. The build goes on, with a warning, when it cannot read a file. The names of the
+items and the icon are at the top of `src/release-pdfs.ts`. An offline copy
+(`--standalone`) has no menu.
 
 **Question panel.** The panel sends a reader's question to an API of yours and shows the
 answer with its sources. It appears only when the build has an address:

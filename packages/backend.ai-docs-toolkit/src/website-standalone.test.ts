@@ -280,10 +280,12 @@ describe("generateWebsite — PDF menu", () => {
     for (const page of ["index.html", "quickstart.html", "sessions.html"]) {
       assert.deepEqual(links(`26.4/en/${page}`), ["en.pdf", "en.min.pdf"]);
       assert.deepEqual(links(`26.4/ko/${page}`), ["ko.pdf"]);
-      assert.doesNotMatch(
-        fs.readFileSync(path.join(web, `next/en/${page}`), "utf-8"),
-        /data-pdf-menu/,
-      );
+      const read = (version: string) =>
+        fs.readFileSync(path.join(web, `${version}/en/${page}`), "utf-8");
+      assert.match(read("26.4"), /pdf-menu\.[^"]+\.css/);
+      assert.match(read("26.4"), /pdf-menu\.[^"]+\.js/);
+      // Neither the menu nor its assets.
+      assert.doesNotMatch(read("next"), /pdf-menu/);
     }
   });
 });
