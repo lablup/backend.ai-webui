@@ -113,12 +113,7 @@ In `document` mode, editing any `.md` file under `src/{lang}/` triggers an autom
 
 ## AI Agent Workflow
 
-Four Claude Code agents handle the documentation lifecycle. Generate or update them with:
-
-```bash
-pnpm run agents          # generate (skip existing)
-pnpm run agents:force    # regenerate all
-```
+Four Claude Code agents handle the documentation lifecycle. They are in `.claude/agents/` at the repository root: read and change them there.
 
 | Agent | Purpose |
 |-------|---------|
@@ -127,7 +122,7 @@ pnpm run agents:force    # regenerate all
 | `docs-update-reviewer` | Reviews for accuracy, consistency, and translation quality |
 | `docs-screenshot-capturer` | Captures screenshots using Playwright MCP |
 
-Agent files are stored in `.claude/agents/` and can be customized after generation. Configuration is in the `agents` section of `docs-toolkit.config.yaml`.
+In this package's own `.claude/agents/`, the three `docs-update-*` files only point to the root. `pnpm run agents` leaves existing files alone. Do not run `pnpm run agents:force` here: it replaces them, and this package's `CLAUDE.md`, with the toolkit's general templates, which do not have this manual's writing rules.
 
 ## Configuration
 
@@ -171,7 +166,7 @@ packages/backend.ai-webui-docs/
 │   ├── ko/                       # Korean
 │   ├── ja/                       # Japanese
 │   └── th/                       # Thai
-├── .claude/agents/               # Generated Claude Code agent files
+├── .claude/agents/               # See "AI Agent Workflow": the agents are at the repository root
 ├── dist/                         # Generated output (gitignored)
 ├── CLAUDE.md                     # AI agent instructions
 ├── TERMINOLOGY.md                # Standardized terms across languages
