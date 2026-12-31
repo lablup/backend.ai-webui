@@ -1868,6 +1868,16 @@ describe('who reaches each port of a new general deployment', () => {
     );
   });
 
+  it('shows a port in use while the settings were closed', async () => {
+    const user = userEvent.setup();
+    const environment = await fillCreate(user);
+    await create(user, environment);
+
+    await refuseCreate(environment, 'ingressFrontends[0].port', 'in_use');
+
+    expect(await screen.findByText('appAddress.PortInUse')).toBeInTheDocument();
+  });
+
   it('shows a refusal with no field on the row of the port it was sent for', async () => {
     const user = userEvent.setup();
     const environment = await fillCreate(user, undefined, ['8080', '9000']);

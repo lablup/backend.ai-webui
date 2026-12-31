@@ -1057,6 +1057,50 @@ describe('who reaches a new model deployment', () => {
     expect(name).toHaveValue('taken');
   });
 
+  it.each([
+    ['subdomain', 'appAddress.NameInUse', 'textbox', 'appAddress.AddressName'],
+    ['port', 'appAddress.PortInUse', 'spinbutton', 'appAddress.Port'],
+  ])(
+    'shows why the %s was refused while the details were closed',
+    async (field, reason, role, label) => {
+      const user = userEvent.setup();
+      const environment = await openWindow(user, {
+        'preset-id': { port: 8000 },
+      });
+      await choose(user, 'ingressGatewayGroup.Authenticated');
+      await create(user, environment);
+      expect(screen.queryByRole(role, { name: label })).not.toBeInTheDocument();
+
+      await act(async () => {
+        environment.mock.reject(
+          operationNamed(environment, 'DeploymentSettingModalCreateMutation')!,
+          {
+            message: 'in use',
+            source: {
+              errors: [
+                {
+                  message: 'in use',
+                  extensions: {
+                    errors: [
+                      { field: `ingressFrontends[0].${field}`, rule: 'in_use' },
+                    ],
+                  },
+                },
+              ],
+            },
+          } as unknown as Error,
+        );
+      });
+
+      expect(await screen.findByText(reason)).toBeInTheDocument();
+      await user.type(await screen.findByRole(role, { name: label }), '1');
+      await user.tab();
+      await waitFor(() =>
+        expect(screen.queryByText(reason)).not.toBeInTheDocument(),
+      );
+    },
+  );
+
   // The window after a press that must not send anything.
   const expectRefused = async (
     user: ReturnType<typeof userEvent.setup>,
