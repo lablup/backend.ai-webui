@@ -38,10 +38,26 @@ describe('customEndpointKeyStore', () => {
     expect(getCustomEndpointApiKey('/chat/a')).toBeUndefined();
   });
 
-  it('copies a key to a cloned panel', () => {
-    setCustomEndpointApiKey('/chat/a', 'key-a');
+  it('reads a key back only for the address it was entered for', () => {
+    setCustomEndpointApiKey('/chat/a', 'key-a', 'https://a.example.com');
+    expect(getCustomEndpointApiKey('/chat/a', 'https://a.example.com')).toBe(
+      'key-a',
+    );
+    expect(
+      getCustomEndpointApiKey('/chat/a', 'https://b.example.com'),
+    ).toBeUndefined();
+    expect(getCustomEndpointApiKey('/chat/a')).toBeUndefined();
+  });
+
+  it('copies a key with its address to a cloned panel', () => {
+    setCustomEndpointApiKey('/chat/a', 'key-a', 'https://a.example.com');
     copyCustomEndpointApiKey('/chat/a', '/chat/b');
-    expect(getCustomEndpointApiKey('/chat/b')).toBe('key-a');
+    expect(getCustomEndpointApiKey('/chat/b', 'https://a.example.com')).toBe(
+      'key-a',
+    );
+    expect(
+      getCustomEndpointApiKey('/chat/b', 'https://b.example.com'),
+    ).toBeUndefined();
   });
 
   it('notifies subscribed panels of their own key only', () => {

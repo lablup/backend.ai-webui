@@ -40,7 +40,7 @@ const aiAgent = vi.hoisted(() => ({
   binding: undefined as { endpoint_url?: string } | undefined,
   bindings: {} as Record<
     string,
-    { endpoint_url?: string; endpoint_id?: string }
+    { endpoint_url?: string; endpoint_id?: string; endpoint_token?: string }
   >,
 }));
 
@@ -89,10 +89,22 @@ vi.mock('../../hooks/reactQueryAlias', async () => {
 vi.mock('./ChatHeader', () => ({
   default: ({
     onChangeAgent,
+    onChangeDeployment,
+    onSelectCustomEndpoint,
   }: {
     onChangeAgent: (agent: { id: string }) => void;
+    onChangeDeployment: (deploymentId: string) => void;
+    onSelectCustomEndpoint: () => void;
   }) => (
     <>
+      <button
+        onClick={() =>
+          onChangeDeployment('00000000-0000-4000-8000-000000000002')
+        }
+      >
+        other deployment
+      </button>
+      <button onClick={onSelectCustomEndpoint}>custom endpoint</button>
       {['agent-1', 'agent-2', 'agent-3'].map((id) => (
         <button key={id} onClick={() => onChangeAgent({ id })}>
           {id}
@@ -378,7 +390,7 @@ describe('ChatCard changing its AI agent', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
     );
-    await waitFor(() => expect(getCustomEndpointApiKey('chat-1')).toBe(key));
+    await waitFor(() => expect(getCustomEndpointApiKey('chat-1', A)).toBe(key));
   };
   const sendTo = async (origin: string) => {
     models.result = { data: [{ id: 'model-1' }] };
@@ -434,7 +446,7 @@ describe('ChatCard changing its AI agent', () => {
     changeAgent('agent-3');
 
     await waitFor(() => expect(requestsTo(B, '/models')).not.toEqual([]));
-    expect(getCustomEndpointApiKey('chat-1')).toBeUndefined();
+    expect(getCustomEndpointApiKey('chat-1', A)).toBeUndefined();
     expect(requestsTo(B, '/models').join()).not.toContain('key-of-a');
   });
 
@@ -456,6 +468,114 @@ describe('ChatCard changing its AI agent', () => {
 
     changeAgent('agent-1');
 
-    expect(getCustomEndpointApiKey('chat-1')).toBe('key-of-a');
+    expect(getCustomEndpointApiKey('chat-1', A)).toBe('key-of-a');
+  });
+});
+
+describe('ChatCard with a key or token of another address', () => {
+  const A = 'https://a.example.com';
+  const B = 'https://b.example.com';
+  const DEPLOYMENT = '00000000-0000-4000-8000-000000000001';
+
+  const sendTo = async (origin: string) => {
+    models.result = { data: [{ id: 'model-1' }] };
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    await waitFor(() =>
+      expect(requestsTo(origin, '/chat/completions')).not.toEqual([]),
+    );
+  };
+  const enterKey = async (key: string) => {
+    fireEvent.change(await screen.findByLabelText('modelService.Token'), {
+      target: { value: key },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'button.RefreshModelInformation' }),
+    );
+    await waitFor(() =>
+      expect(requestsTo(A, '/models')).toContain(`Bearer ${key}`),
+    );
+  };
+
+  beforeEach(() => {
+    models.result = { data: [] };
+  });
+
+  it('keeps the key on the same address', async () => {
+    aiAgent.bindings = { 'agent-1': { endpoint_url: A } };
+    renderCard(undefined, { agentId: 'agent-1' });
+    await enterKey('key-of-a');
+
+    await sendTo(A);
+
+    expect(requestsTo(A, '/chat/completions')).toEqual(['Bearer key-of-a']);
+  });
+
+  it('sends no key after the address of the agent changes', async () => {
+    aiAgent.bindings = { 'agent-1': { endpoint_url: A } };
+    const environment = renderCard(undefined, { agentId: 'agent-1' });
+    await enterKey('key-of-a');
+    fireEvent.change(screen.getByLabelText('modelService.Token'), {
+      target: { value: 'half typed' },
+    });
+
+    aiAgent.bindings = { 'agent-1': { endpoint_url: B } };
+    environment.rerenderCard();
+
+    await waitFor(() => expect(requestsTo(B, '/models')).not.toEqual([]));
+    expect(screen.getByLabelText('modelService.Token')).toHaveValue('');
+    await sendTo(B);
+    expect(requestsTo(B, '/models').join()).not.toContain('key-of-a');
+    expect(requestsTo(B, '/chat/completions').join()).not.toContain('key-of-a');
+  });
+
+  it('sends no saved token of an agent to an entered address', async () => {
+    aiAgent.bindings = {
+      'agent-1': { endpoint_id: DEPLOYMENT, endpoint_token: 'saved-token' },
+    };
+    fetchMock.mockImplementation(async () =>
+      Response.json({ data: [{ id: 'model-1' }] }),
+    );
+    renderCard(undefined, { url: A });
+    fireEvent.click(await screen.findByRole('button', { name: 'agent-1' }));
+    await waitFor(() =>
+      expect(requestsTo(A, '/models')).toContain('Bearer saved-token'),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'custom endpoint' }));
+    fireEvent.change(screen.getByLabelText('chatui.customEndpoint.BaseURL'), {
+      target: { value: `${B}/v1` },
+    });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'chatui.customEndpoint.Connect' }),
+    );
+
+    // The probe of the form, then the model list of the chat.
+    await waitFor(() => expect(requestsTo(B, '/v1/models')).toHaveLength(2));
+    expect(requestsTo(B, '/v1/models').join()).not.toContain('saved-token');
+  });
+
+  it('sends no saved token of an agent to another deployment', async () => {
+    aiAgent.bindings = {
+      'agent-1': { endpoint_id: DEPLOYMENT, endpoint_token: 'saved-token' },
+    };
+    const environment = renderCard(undefined, { url: A });
+    fireEvent.click(await screen.findByRole('button', { name: 'agent-1' }));
+    await waitFor(() =>
+      expect(requestsTo(A, '/models')).toContain('Bearer saved-token'),
+    );
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        Deployment: () => ({ url: B, ingressFrontends: { items: [] } }),
+      }),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'other deployment' }));
+
+    await waitFor(() => expect(requestsTo(B, '/models')).not.toEqual([]));
+    await sendTo(B);
+    expect(requestsTo(B, '/models').join()).not.toContain('saved-token');
+    expect(requestsTo(B, '/chat/completions').join()).not.toContain(
+      'saved-token',
+    );
   });
 });
