@@ -4,6 +4,7 @@
  */
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
+import { useProjectPath } from '../hooks/useRouteScope';
 import { useUrlProjectValidity } from '../hooks/useUrlProjectValidity';
 import { toProjectContext } from '../types/projectContext';
 import { BAIUnmountAfterClose } from 'backend.ai-ui';
@@ -20,6 +21,7 @@ const FolderInvitationResponseModalOpener = () => {
   const isProjectAgnosticPage = useIsProjectAgnosticPage();
   const currentProject = useCurrentProjectValue();
   const urlProjectId = useUrlProjectValidity().resolvedId;
+  const buildProjectPath = useProjectPath();
   const project = isProjectAgnosticPage
     ? null
     : toProjectContext(currentProject);
@@ -44,6 +46,7 @@ const FolderInvitationResponseModalOpener = () => {
       <BAIUnmountAfterClose>
         <FolderInvitationResponseModal
           targetType="ingress"
+          sharedAppsPath={`${buildProjectPath('app-addresses', { scope: 'project' })}?tab=shared`}
           open={isInvitationOpen === 'app'}
           // The list's project is the URL's; the header's follows a beat later.
           project={urlProjectId ? { id: urlProjectId } : project}

@@ -51,12 +51,20 @@ interface FolderInvitationResponseModalProps extends Omit<
   /** The page's project (ADR-0001): the invitations listed are the ones addressed to it; without one a superadmin gets them all. */
   project: Pick<ProjectContext, 'id'> | null;
   targetType?: InvitationTargetType;
+  /** Where an accepted app is listed. */
+  sharedAppsPath?: string;
   onCancel?: () => void;
 }
 
 const FolderInvitationResponseModal: React.FC<
   FolderInvitationResponseModalProps
-> = ({ project, targetType = 'vfolder', onCancel, ...baiModalProps }) => {
+> = ({
+  project,
+  targetType = 'vfolder',
+  sharedAppsPath,
+  onCancel,
+  ...baiModalProps
+}) => {
   'use memo';
   const { message } = App.useApp();
   const { t } = useTranslation();
@@ -170,6 +178,10 @@ const FolderInvitationResponseModal: React.FC<
                     ? {
                         key: `app-invitation-success-${item.id}`,
                         message: acceptedMessage,
+                        ...(sharedAppsPath && {
+                          toText: t('appAddress.OpenSharedApps'),
+                          to: sharedAppsPath,
+                        }),
                         open: true,
                       }
                     : {

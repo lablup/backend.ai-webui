@@ -52,6 +52,9 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
 vi.mock('../../../hooks/useAccessibleProjects', () => ({
   useIsPersonalProject: (id?: string) => id === 'personal',
 }));
+vi.mock('../../../hooks/useRouteScope', () => ({
+  useProjectPath: () => (key: string) => `/project/p/${key}`,
+}));
 vi.mock('../../../hooks/useUrlProjectValidity', () => ({
   useUrlProjectValidity: () => ({ resolvedId: urlProject.id }),
 }));
@@ -305,6 +308,8 @@ describe('app invitations of the app addresses page', () => {
         key: 'app-invitation-success-share-app',
         message:
           'qwen3-chat:8000: data.invitation.SuccessfullyAcceptedInvitation',
+        toText: 'appAddress.OpenSharedApps',
+        to: '/project/p/app-addresses?tab=shared',
         open: true,
       });
     }

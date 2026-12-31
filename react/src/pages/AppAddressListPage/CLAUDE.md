@@ -1,8 +1,8 @@
 # AppAddressListPage
 
 - Route: `/project/:projectName/app-addresses` (menu "App addresses", key `app-addresses`), any project member; an address opens `AppAddressDetailPage`.
-- Two tabs (`?tab=`, ADR 0021): addresses (default) and access tokens. Only the active one is mounted.
-- A project switch takes both tabs, the hidden one too, back to their first page (`pageScope` of `useTabQuerySnapshot`).
+- Three tabs (`?tab=`, ADR 0021): addresses (default), access tokens and apps shared with you (`shared`). Only the active one is mounted.
+- A project switch takes every tab, the hidden ones too, back to their first page (`pageScope` of `useTabQuerySnapshot`).
 
 ## App invitations
 
@@ -31,3 +31,13 @@
 - The app and its addresses are the token's `ingress`; the first address not `RELEASING` is linked, the rest counted. Target names are read by `hooks/useAppTargetNames`, as on the addresses tab, 100 or fewer to a request.
 - Delete shows only for apps the caller holds `UPDATE` on (`myHeldPermissions`, one item per app of the page); a token with no expiry cannot be deleted.
 - A failed first read of the tokens or the permissions shows an error; a failed read again keeps the table and reads again. The permissions are read by `hooks/useAppUpdatePermissions`: an earlier answer stands only when it covers every app on screen. The app field asks only the apps it has not read yet; a dialog opened again reads anew.
+
+## Shared with you tab
+
+- Lists the accepted app shares: the viewer's own (`myEntityShares`) on the personal project, else those of the URL project (`scopedEntityShares`). A shared app is in no `Project.ingresses` or `Project.ingressFrontends`, so only this tab finds it.
+- Another project needs `READ` of `entity_share` there (`myHeldPermissions`); without it a notice stands in and nothing is listed.
+- Every address of an app (`targetEntity.frontends`) is listed with its state; its URL opens in a new window. No address page is linked: the server still reads one with the READ of its deployment or session.
+- An app that cannot be read (`targetEntity` null), one with no address and one with no `targetName` (deleted) each say so. The permissions read as in the invitation modal.
+- Newest share first; there is no date column, as a share carries no accept time (`updatedAt` also moves on a new invitation).
+- An invitation accepted (`acceptedAppShareCountAtom`) reads the list again, and its notification links here.
+- A failed first read shows an error; a failed read again keeps the list and reads again.

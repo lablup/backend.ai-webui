@@ -8,6 +8,7 @@ import AppAddressAccessTokenModal, {
   type IssuedAccessToken,
 } from '../AppAddressDetailPage/components/AppAddressAccessTokenModal';
 import AppAddressInvitationAlert from './components/AppAddressInvitationAlert';
+import AppAddressSharedTab from './components/AppAddressSharedTab';
 import AppAddressTab from './components/AppAddressTab';
 import AppAddressTokenTab from './components/AppAddressTokenTab';
 import {
@@ -24,6 +25,7 @@ import { useParams } from 'react-router-dom';
 const tabParser = parseAsStringLiteral([
   'addresses',
   'access-tokens',
+  'shared',
 ]).withDefault('addresses');
 
 const AppAddressListPage: React.FC = () => {
@@ -64,6 +66,7 @@ const AppAddressListPage: React.FC = () => {
         tabList={[
           { key: 'addresses', label: t('ingressGatewayGroup.Addresses') },
           { key: 'access-tokens', label: t('appAddress.AccessTokens') },
+          { key: 'shared', label: t('appAddress.SharedApps') },
         ]}
         extra={
           currentTab === 'access-tokens' ? (
@@ -75,6 +78,8 @@ const AppAddressListPage: React.FC = () => {
       >
         {currentTab === 'addresses' ? (
           <AppAddressTab />
+        ) : currentTab === 'shared' ? (
+          <AppAddressSharedTab />
         ) : (
           <AppAddressTokenTab
             isIssuing={issuingIn !== null}
