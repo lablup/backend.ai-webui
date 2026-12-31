@@ -1848,8 +1848,7 @@ function buildBaiTopbar(
   ${searchHtml}${buildAssistantButton(config, metadata.lang)}
   <div class="bai-topbar__actions">
     ${langSwitcherHtml}
-    ${themeToggleHtml}
-    ${renderPdfMenu(metadata.pdfs, metadata.lang)}
+    ${themeToggleHtml}${renderPdfMenu(metadata.pdfs, metadata.lang)}
     ${githubLinkHtml}
   </div>
 </header>`;
