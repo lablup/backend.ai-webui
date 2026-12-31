@@ -249,7 +249,8 @@ applications:
       phases:
         preBuild:
           commands:
-            - nvm install
+            # See the docs entry above for the option and the fallback.
+            - nvm install --skip-default-packages || nvm install
             - nvm use
             # `corepack enable` is sufficient when `package.json#packageManager`
             # is set (see the docs entry above for the rationale).
@@ -304,10 +305,7 @@ applications:
         baseDirectory: ../build/web
         files:
           - "**/*"
-      cache:
-        paths:
-          - $HOME/.local/share/pnpm/store/**/*
-          - $HOME/.cache/pnpm/**/*
+      # No `cache:` block: see the docs entry above.
 
   # ─────────────────────────────────────────────────────────────────
   # Storybook (backend.ai-ui component library) — FR-2766
@@ -325,7 +323,8 @@ applications:
       phases:
         preBuild:
           commands:
-            - nvm install
+            # See the docs entry above for the option and the fallback.
+            - nvm install --skip-default-packages || nvm install
             - nvm use
             # `corepack enable` is sufficient when `package.json#packageManager`
             # is set (see the docs entry above for the rationale).
@@ -347,7 +346,4 @@ applications:
         baseDirectory: storybook-static
         files:
           - "**/*"
-      cache:
-        paths:
-          - $HOME/.local/share/pnpm/store/**/*
-          - $HOME/.cache/pnpm/**/*
+      # No `cache:` block: see the docs entry above.
