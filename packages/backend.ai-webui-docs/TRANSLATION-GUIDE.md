@@ -24,7 +24,7 @@ Write or update English first, then Korean, Japanese and Thai from it.
 All 4 language versions must have:
 - Identical directory and file structure
 - Same heading hierarchy (H1, H2, H3)
-- Same image references (images are shared)
+- Same image references: the filename is the same, and each language directory holds its own capture
 - Same cross-reference anchors
 - Equivalent content coverage (no missing sections)
 
