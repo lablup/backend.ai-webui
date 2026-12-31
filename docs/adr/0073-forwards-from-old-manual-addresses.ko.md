@@ -96,6 +96,7 @@ admin_menu.md#manage-users: admin_users.md#user-accounts
 ## 출처
 
 - #12497
+- 2026-12-28 결정.
 
 관련: [0023 — Multi-version docs site from source archive branches](0023-multi-version-docs-site-from-source-archive-branches.ko.md), [0071 — Opt-in site settings in the docs toolkit](0071-opt-in-site-settings-in-the-docs-toolkit.ko.md)
 
