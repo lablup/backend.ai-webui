@@ -79,6 +79,21 @@ sessions_all.md#utilizing-converted-images-of-ongoing-sessions: my_environments.
 
 
 # Storage and chat
+vfolder.md#file-operations: vfolder.md#file-operations
+vfolder.md#edit-text-files: vfolder.md#edit-text-files
+vfolder.md#audit-log-tab: vfolder.md#audit-log-tab
+vfolder.md#rename-folder: vfolder.md#rename-folder
+vfolder.md#delete-folder: vfolder.md#delete-folder
+vfolder.md#delete-several-folders-at-once: vfolder.md#delete-several-folders-at-once
+vfolder.md#restore-or-permanently-delete: vfolder.md#restore-or-permanently-delete
+vfolder.md#pipeline-folders: vfolder.md#pipeline-folders
+vfolder.md#pending-invitations: share_vfolder.md#pending-invitations
+vfolder.md#using-filebrowser: folder_transfer.md#using-filebrowser
+vfolder.md#execute-filebrowser-from-folder-explorer-dialog: folder_transfer.md#execute-filebrowser-from-folder-explorer-dialog
+vfolder.md#create-a-compute-session-with-filebrowser-image: folder_transfer.md#create-a-compute-session-with-filebrowser-image
+vfolder.md#basic-usage-examples-of-filebrowser: folder_transfer.md#basic-usage-examples-of-filebrowser
+vfolder.md#using-sftp-server: folder_transfer.md#using-sftp-server
+vfolder.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page: folder_transfer.md#execute-sftp-server-from-folder-explorer-dialog-in-data-page
 
 
 # Deployments

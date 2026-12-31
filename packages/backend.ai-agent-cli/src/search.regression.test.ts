@@ -114,7 +114,7 @@ const EXPECTATIONS: Expectation[] = [
     query: 'storage folder',
     top: 'term:storage-folder',
     reason: 'exact-title',
-    contains: ['docs:vfolder#vfolder-create-storage-folder'],
+    contains: ['docs:vfolder#vfolder-create-a-storage-folder'],
     normalisedTo: ['storage folder'],
   },
   {
@@ -264,7 +264,7 @@ describe('terminology verbs', () => {
     expect(verb!.reason).toBe('exact-title');
     expect(verb!.score).toBe(SCORE.exactTitle);
     expect(verb!.title).toBe('Delete');
-    expect(topHits('delete')).toContain('docs:vfolder#vfolder-delete-folder');
+    expect(topHits('delete')).toContain('docs:vfolder#vfolder-delete-a-folder');
   });
 
   it('resolves a verb through its avoid[] spellings', () => {
@@ -625,7 +625,7 @@ describe('search, docs and schema commands', () => {
   });
 
   it('shows exactly one section, and the whole page with --full', async () => {
-    const id = 'docs:vfolder#vfolder-models';
+    const id = 'docs:vfolder#vfolder-find-a-folder';
     const section = await invoke(['docs', 'show', id, '--json']);
     const full = await invoke(['docs', 'show', id, '--full', '--json']);
     const sectionData = JSON.parse(section.stdout).data;
@@ -633,9 +633,9 @@ describe('search, docs and schema commands', () => {
 
     expect(sectionData.full).toBe(false);
     expect(sectionData.content.split('\n')[0]).toMatch(/^## /);
-    expect(sectionData.content).not.toContain('# Handling Data');
+    expect(sectionData.content).not.toContain('# Data');
     expect(fullData.full).toBe(true);
-    expect(fullData.content).toContain('# Handling Data');
+    expect(fullData.content).toContain('# Data');
     expect(fullData.content.length).toBeGreaterThan(sectionData.content.length);
   });
 
@@ -643,11 +643,13 @@ describe('search, docs and schema commands', () => {
     const { exitCode, stdout } = await invoke([
       'docs',
       'show',
-      'vfolder#vfolder-models',
+      'vfolder#vfolder-find-a-folder',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
-    expect(JSON.parse(stdout).data.id).toBe('docs:vfolder#vfolder-models');
+    expect(JSON.parse(stdout).data.id).toBe(
+      'docs:vfolder#vfolder-find-a-folder',
+    );
   });
 
   it('exits 5 with suggestions on an unknown id', async () => {
