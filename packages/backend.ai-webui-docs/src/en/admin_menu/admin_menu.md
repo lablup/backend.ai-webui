@@ -291,6 +291,12 @@ account can have multiple keypairs, which brings it hard to decide which credent
 should be reactivated.
 :::
 
+An account that was created with another status than **Active**, for example by
+signing up, has an inactive keypair. So has an account whose owner used **Leave
+Service**. After you activate the account, open the **Credentials** tab, click
+**Inactive**, and click **Activate** in the row of the keypair. Until then the
+user cannot log in.
+
 Repeated failed sign-in attempts can block a user from signing in even though
 the account is still active. To let the user sign in again, select **Unblock
 login** from the more (`...`) menu in the user's row and confirm.
@@ -422,9 +428,8 @@ The dialog contains the following fields:
 - **Resource Policy**: The keypair resource policy to apply to the new keypair.
 - **Rate Limit (for 15 min)**: The maximum number of requests that can be sent to the Backend.AI server
   in 15 minutes. For example, if set to 1000 and the keypair sends more than 1000 API requests in 15
-  minutes, the server throws an error and does not accept the request. It is recommended to use the
-  default value and increase it when the API request frequency goes up high according to the user's
-  pattern.
+  minutes, the server throws an error and does not accept the request. This field is required and has no
+  default value.
 
    The maximum accepted value is 50000. Entering a larger number shows the validation message
    `Rate Limit should be greater than zero and below 50000.` and blocks the submission, so the value you
@@ -444,8 +449,9 @@ its members.
 Creating a folder in a shared project may be restricted based on user permissions.
 :::
 
-On the Data page of the user console, click `Create Folder` to open the folder creation dialog, choose the project that
-will own the folder in the **Target Project** field, then enter the folder name.
+In the user console, first switch to the project that will own the folder. On the Data page, click `Create Folder` to
+open the folder creation dialog, choose that project in the **Target Project** field, then enter the folder name. The
+field offers only the current project and **My Project**.
 A new folder is created read-only; its default mount permission is changed
 afterwards from the folder's **Share Folder** modal, under **Folder Info** →
 **Edit**. The dialog can also set an [auto-mount](#automount-folder) for the new
@@ -471,12 +477,13 @@ Data page without any invitation procedure.
 
 ![](../images/admin_serving_page.webp)
 
-The Admin Deployments page has up to four tabs:
+The Admin Deployments page has up to five tabs:
 
 - **Deployments**: Displays the deployment list across all projects.
 - **Model Store Management**: See the [Admin Model Store Management](#admin-model-store-management) section below.
 - **Prometheus Preset**: Lets administrators manage reusable Prometheus query presets. See the [Prometheus Query Presets](#prometheus-query-presets) section below.
 - **Deployment Presets**: Lets administrators manage reusable deployment presets that end users can apply when deploying a model. See the [Deployment Presets](#deployment-presets) section below.
+- **Runtime Parameters**: Lets administrators define the parameters that users can set for a runtime. See the [Manage runtime parameters](#runtime-variant-presets) section below.
 
 Each deployment's key-value labels appear in the **Labels** column. Use the row's **Edit labels** action to change them.
 
@@ -551,11 +558,11 @@ Click the `Create Model Card` button to open the creation modal. Fill in the fol
 - **License**: The license under which the model is distributed.
 - **Architecture**: The model architecture (e.g., Transformer).
 - **README**: A markdown README for the model.
-- **Model Storage Folder** (required): The storage folder containing the model files.
+- **Model Storage Folder** (required): The storage folder containing the model files. Only folders of the Model Store project can be selected. If there is no such project, an error is shown instead of the list.
 - **Access Level**: Controls who can see the model card in the user-facing Model Store.
 
-   * `Private`: Visible only to administrators of the owning project. Regular users cannot see private cards in their Model Store.
-   * `Public`: Visible to all users who have access to the owning project.
+   * `Private` (default): Not listed in the Model Store. Superadmins can see the card on this tab.
+   * `Public`: Listed in the Model Store.
 
 ![=520px](../images/model_card_create_modal.webp)
 
@@ -685,7 +692,10 @@ Each preset stores the following deployment defaults:
 - **Resources**: Resource slots (CPU, memory, GPU), shared memory (SHM), and resource options.
 - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
 - **Model & Execution**: Startup command, bootstrap script, and environment variables.
-- **Model Definition** (optional): Model name, model path, service configuration (port, startup command, pre-start actions), Health Check, and metadata.
+- **Service Configuration**: Execution mode (Shell or Exec), shell, command, and port — stored for runtimes that read their configuration from the model folder, such as Custom.
+- **Health Check**: Optional periodic health check, gated behind an *Enable Health Check* toggle.
+- **Pre-Start Actions**: Actions to run before the model service starts.
+- **Model Definition** (optional): The served model's name and path, plus optional metadata.
 - **Deployment**: Replica count, revision history limit, and the *Open to Public* visibility default.
 
 <a id="managing-deployment-presets"></a>
@@ -715,23 +725,26 @@ Additional columns are hidden by default and can be shown using the column-setti
       * **Description**: A short summary of the preset's intended use.
       * **Runtime** (required): The runtime variant (for example, vLLM, SGLang, or Custom).
       * **Runtime Parameters** (appears only when a non-Custom runtime such as **vLLM** or **SGLang** is selected): The serving framework parameters for this preset. Search for a parameter by flag, name, or description in the **Add parameter** input to add it, then set its value in the row that appears. Parameters you do not add use the runtime's default values. A flag the server does not define is added as a **Custom** argument; when you save the preset, custom arguments are stored in `VLLM_EXTRA_ARGS` (vLLM) or `SGLANG_EXTRA_ARGS` (SGLang), after any value you entered in that environment variable yourself. The **Review** step lists the custom arguments together with the runtime parameters.
+      * **Service Configuration** (appears when the selected runtime reads its configuration from the model folder, such as Custom): **Execution** (**Shell** or **Exec**), **Shell**, **Command** / **Command (argv)**, and **Port** — the same fields as the Add Revision modal, described in [Service configuration](#service-configuration) on the Deployments page. Leaving **Port** blank makes deployments created from this preset inherit the runtime variant's default port.
+      * **Health Check**: This section has an **Enable Health Check** toggle, which is **off** by default. When the toggle is off, the health check fields are hidden. When you turn it on, the health check fields appear and become configurable: Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period. Each of these fields is optional — a field left blank keeps its default value.
+      * **Pre-Start Actions**: Actions to execute before the model service starts. Click **Add Pre-Start Action** to add a row, then fill in **Action** and **Args (JSON)**.
       * **Image** (required): The container image to use when deploying. Images are listed in `<canonicalName>@<architecture>` format (for example, `cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64`), which helps distinguish images by CPU architecture on mixed-architecture clusters.
    - **Resources**: Resource slots (CPU, memory, GPU), shared memory, and resource options (key/value pairs).
-   - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size.
+   - **Cluster**: Cluster mode (Single Node or Multi Node) and cluster size. Select Multi Node only if your cluster is set up for it. Otherwise, sessions created from the preset fail to start.
    - **Deployment**:
       * **Replica Count** (required): Default number of replicas created from this preset.
       * **Revision History Limit**: Number of past revisions kept for each deployment created from this preset.
       * **Open to Public**: A checkbox controlling whether the endpoint of deployments created from this preset is reachable without an access token by default.
    - **Model & Execution**: **Startup Command**, bootstrap script, and environment variables. The Startup Command field shows a shell-syntax hint (`Shell syntax: /bin/bash -c "cmd1; cmd2"`) because the command is executed as `/bin/bash -c <command>`. This means you can use shell operators such as `;`, `|`, and `&&` directly in the field.
-   - **Model Definition** (optional): Enable the toggle to configure a structured model definition. When enabled:
-      * **Model Name** and **Model Path**: The model identifier and its location in the container.
-      * **Service Configuration**: Port, shell, startup command, and pre-start actions.
-      * **Health Check**: An **Enable Health Check** toggle, which is **off** by default. When the toggle is off, the health check fields are hidden. When you turn it on, the health check fields appear and become configurable: Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period.
-      * **Metadata**: Author, title, version, task, category, and other descriptive fields.
+   - **Model Definition** (optional): A switch in the card header turns the model definition on. When it is on, fill in **Model Name** and **Model Path** — both required — and, optionally, expand the **Metadata** section for the served model's title, author, version, license, description, task, category, architecture, framework, and labels.
 
    ![=800px](../images/deployment_preset_create_modal.webp)
 
+   ![=768px](../images/deployment_preset_service_configuration.webp)
+
 3. On the **Review** step, check the summary and click `Create` to save. A success notification confirms the preset has been created.
+
+Use **Startup Command** for preparation work — installing packages, fetching assets, writing config files. Use **Command** for the command that actually launches the serving framework. The placeholder text on each field shows an example of the right kind of command.
 
 :::tip
 If a required field is missing or invalid, the `Create` button on the **Review** step stays disabled until the error is resolved. Required fields show inline validation messages as you type.
@@ -763,7 +776,7 @@ Deleting a deployment preset is **irreversible**. The preset itself is removed, 
 
 End users apply a deployment preset through the **Create New Deployment with Preset** modal, which opens when you deploy a model from a storage folder on the Data page.
 
-1. From the Data page, locate the model folder you want to deploy.
+1. From the Data page of a project, not of the admin console, locate the model folder you want to deploy.
 2. Click **Deploy as Service** on the folder row.
 3. The **Create New Deployment with Preset** modal opens. Select the deployment preset to apply and the target resource group. If only one preset and one resource group are available, the deployment is created right away without the modal.
 4. To inspect the preset's configuration before deploying, click the **ⓘ** (Info) button next to the preset selector to open the **Deployment Preset Detail** view.
@@ -777,6 +790,71 @@ The **Deployment Preset Detail** view shows the main settings of the preset — 
 - When health check is disabled: the card shows **Disabled**.
 
 For advanced configuration, go to the Deployments page and create a new deployment manually. The revision-add modal offers two modes: **Preset Mode** (applies the preset directly) and **Advanced Mode**, where the deployment launcher opens pre-filled with the preset's values so you can review and adjust them — image, runtime variant, resource slots, shared memory, resource options, cluster mode, cluster size, startup command, and environment variables — before confirming. The resource group, replica count, revision history limit, and **Open to Public** visibility belong to the deployment, not to a revision, so they are not in this modal. Editing a field in **Advanced Mode** does **not** modify the underlying preset; it only changes the values used for that one deployment.
+
+<a id="runtime-variant-presets"></a>
+
+### Manage runtime parameters
+
+The **Runtime Parameters** tab on the Admin Deployments page (`/admin/deployments`) defines the individual parameters that a runtime exposes. Each entry describes one parameter — the key it is passed to the container as, its value type, its default, and how it is rendered — and together they make up the parameters that users can add in the **Runtime Parameters** section when they add a deployment revision (see [Runtime parameters](#runtime-parameters) on the Deployments page).
+
+![](../images/runtime_variant_preset_list.webp)
+
+Above the table sit a property filter (**Name**, **Runtime**), a refresh button, and the **Create Parameter** button. The **Runtime** value is chosen from a dropdown of the runtimes defined on this server instead of being typed as an ID, and the resulting filter tag shows the runtime's name. The following columns are shown by default:
+
+- **Name**: The parameter's name. This column also carries the per-row edit and delete buttons.
+- **Runtime Variant (ID)**: The runtime the parameter belongs to, shown as the runtime's name followed by its ID in parentheses. The ID has a copy button next to it.
+- **Parameter Target**: How the value reaches the container — **Environment Variable** or **Command-line Argument**.
+- **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**.
+- **UI Type**: The control this parameter is rendered with in the deployment form — **Text Input**, **Number Input**, **Checkbox**, **Select**, or **Slider**. A control that this version of the WebUI does not recognize is shown as its stored value, and `-` means no control is configured. In the deployment form, a parameter whose configured control cannot render its value type falls back to a plain text input.
+- **Key**: The environment variable name or command-line argument the value is passed as.
+- **Default Value**: The value the runtime uses when the user leaves the parameter unchanged.
+- **Required**: Whether the parameter must be supplied when a revision is built from this runtime.
+- **Rank**: Display ordering among parameters of the same runtime. Lower values are shown first.
+- **Created At**: When the parameter was created.
+
+**Description**, **Category**, **Display Name**, and **Modified At** are hidden by default and can be shown with the column visibility gear button (⚙) at the right of the table header.
+
+#### Create or edit a runtime parameter
+
+Click **Create Parameter** above the table to open the **Create Parameter** modal, or the edit button on a row to open **Edit Parameter** with the current values pre-filled. The runtime variant of an existing parameter cannot be changed.
+
+![=720px](../images/deployment_create_parameter_modal.webp)
+
+The modal contains the following fields, in the order they appear:
+
+- **Runtime Variant**: The runtime this parameter belongs to. Required.
+- **Name**: A readable name for the parameter, for example `Tensor Parallel Size`. Required.
+- **Description**: What the parameter controls and how it affects inference behavior. Shown with the parameter in the deployment form.
+- **Category**: The UI category used to organize related parameters together. The category is shown next to each parameter in the list of the **Add parameter** input. The field is free text; categories already in use are listed in its placeholder as a hint.
+- **Display Name**: The label shown for the parameter in the revision details. When it is empty, **Name** is shown there. In the deployment form, the row of the parameter shows its **Key**.
+- **Parameter Target**: **Environment Variable** or **Command-line Argument**. Required.
+- **Value Type**: **String**, **Integer**, **Float**, **Boolean**, or **Flag**. Required. Choose the value type before the **UI Type** below: changing it clears the selected control, because a control picked for the previous type may no longer be able to render the new one.
+- **UI Type**: The control used to render this parameter in the deployment form. Leave it empty to render the parameter as a plain text input. Only the controls that can render the selected **Value Type** can be chosen; the others are disabled. Choosing a type reveals its own settings:
+   * **Text Input** (String, Integer, Float): **Input Placeholder** — the hint text shown while the field is empty.
+   * **Number Input** (Integer, Float): **Minimum** and **Maximum**. A value outside the range shows a warning on the deployment form but is still accepted.
+   * **Checkbox** (Boolean, Flag): No additional settings.
+   * **Select** (String): **Choices** — one **Value** / **Label** row per option. Click **Add Choice** to add a row and the trash button to remove one; at least one choice is required.
+   * **Slider** (Integer, Float): **Minimum** and **Maximum** (both required, and the maximum must be greater than the minimum) and **Step**, the increment the slider moves by (defaults to `1`).
+- **Key**: The environment variable name or command-line argument the value is passed as, for example `TENSOR_PARALLEL_SIZE`. Required.
+- **Default Value**: The value the runtime uses when the user leaves the parameter unchanged. It is shown as the field's placeholder in the deployment form rather than pre-filled, so a required parameter still asks for an explicit value. A slider is the exception: it starts at the default value, or at its minimum when there is no default.
+- **Requirement**: Select the **Required** checkbox to make users supply this parameter when they build a revision. Required parameters show a red asterisk (`*`) in the deployment form.
+- **Rank** *(edit only)*: Display ordering among parameters of the same runtime. Lower values are shown first.
+
+:::note
+A parameter that was stored with a control and a value type that do not fit each other — for example one created through the API — opens with a warning that the saved value type cannot be rendered by the saved UI type. If you save without changing it, the field is marked with **The selected UI type cannot render this value type.** Change either half to resolve it before saving.
+
+On a server that does not offer the **UI Type** field, the pairing is enforced from the other side: the control already stored on the parameter restricts which **Value Type** entries you can choose.
+:::
+
+Click `Create` (or `Save` when editing) to store the parameter. A notification confirms that the runtime parameter has been created or updated, and the list refreshes.
+
+#### Delete a runtime parameter
+
+Click the delete button on the parameter row. A typed-confirmation dialog appears asking you to type the parameter's name; the **Delete** button stays disabled until the typed value matches exactly.
+
+:::danger
+Deleting a runtime parameter is **irreversible**. The parameter disappears from the **Runtime Parameters** section of every deployment form that uses this runtime variant.
+:::
 
 <a id="manage-resource-policy"></a>
 
@@ -1315,10 +1393,8 @@ You can change the minimum resource requirements for each image by clicking the
 **Edit Minimum Image Resource Limit** dialog. Each image has hardware and resource
 requirements for minimal operation. (For example, for GPU-only images, there
 must be a minimum allocated GPU.) The default value for the minimum resource
-amount is provided as embedded in the image's metadata. If an attempt is made to
-create a compute session with a resource that is less than the amount of
-resources specified in each image, the request is automatically adjusted to the
-minimum resource requirements for the image and then generated, not cancelled.
+amount is provided as embedded in the image's metadata. A request to create a
+compute session with fewer resources than the image's minimum is refused.
 
 ![=640px](../images/update_image_resource_setting.webp)
 
@@ -1416,7 +1492,8 @@ Registry Name, from the **Edit Registry** dialog.
 After creating a registry and updating the image metadata, users still cannot
 use the images immediately. You must enable the registry by toggling the
 Enabled switch in the registry list to allow users to access images from
-the registry.
+the registry. Also select the projects in **Allowed Projects**: a new registry
+with no project selected cannot be used by any project.
 
 <a id="manage-resource-preset"></a>
 
@@ -1439,8 +1516,8 @@ The **Create Resource Preset** / **Edit Resource Preset** modal shows fields of 
 available. Depending on your server's settings, certain resources may not be visible.
 After setting the resources with the desired values, click **Save** and check if the corresponding preset is displayed
 when creating a compute session. If available resources are less
-than the amount of resources defined in the preset, the corresponding preset
-would not be shown.
+than the amount of resources defined in the preset, the preset is listed but
+cannot be selected.
 
 The resource preset dialog includes:
 
@@ -2046,6 +2123,7 @@ Superadmins can view every project in the cluster on the Projects page and creat
 activate, and purge them. Each row also carries a shortcut for granting Project Admin authority.
 
 The list excludes personal projects by default; remove the pre-applied **Type** filter to include them.
+The personal project of a user cannot be deactivated or purged here.
 
 ![](../images/projects_page.webp)
 

@@ -212,12 +212,10 @@ For each active keypair, the **Controls** column provides these actions:
   key cannot be deactivated — switch to another key first
   (*"Cannot deactivate the main access key. Switch to another key first."*).
 
-:::note[Re-Login Required]
-When the main access key changes (for example, after issuing a new keypair and
-setting it as the main one), the WebUI shows a **Re-Login Required**
-notification with the message *"The main access key has been changed. Please log
-in again to apply the change."* Log out and sign in again so that the new main
-access key is applied to your session.
+:::warning[Re-Login Required]
+Save your work before you change the main access key. After the change, a
+**Re-Login Required** dialog appears that you cannot dismiss, and clicking
+**Confirm** logs you out. Sign in again to use the new main access key.
 :::
 
 #### Managing inactive keypairs
@@ -242,10 +240,10 @@ into the confirmation field before the delete is allowed.
 ### SSH keypair management
 
 When using the WebUI app, you can create SSH/SFTP connections directly to a
-compute session. Once you sign up for Backend.AI, a public keypair is
-provided. If you click the button on the right of the SSH Keypair Management
+compute session. If you click the button on the right of the SSH Keypair Management
 section, the following dialog appears. The **Public Key** field shows the SSH
-public key currently registered, and you can edit it directly.
+public key currently registered, and you can edit it directly. If no key is
+registered yet, enter your public key and click **Save**.
 
 ![=520px](../images/ssh_keypair_dialog.webp)
 

@@ -226,17 +226,10 @@ A confirmation modal will appear asking you to type the folder name. Once you en
 
 ![=520px](../images/vfolder_delete_dialog.webp)
 
-:::warning[Cascading model card deletion]
-If the folder you are deleting is associated with a **model card**, the
-confirmation modal additionally surfaces the option *"Also delete the
-associated model folder"* with the warning *"Deleting the associated model
-folder will also delete every model card that uses it."* Proceeding with the
-deletion permanently removes every model card backed by this storage folder —
-not just the folder's files. Review the listed model cards before confirming;
-this action cannot be undone.
+:::note
+A folder that a **model card** uses cannot be deleted permanently. Delete the
+model card first.
 :::
-
-![](../images/vfolder_cascading_delete_warning.webp)
 
 ## Using FileBrowser
 
@@ -432,7 +425,7 @@ for each instance of work (computing session).
 
 A folder with an auto-mount configured is mounted into compute sessions on its
 own, without being selected when the session is created. Use it to configure
-user packages or environments — a `pip` prefix, Homebrew, `pyenv` — that stay
+user packages or environments — a `pip` prefix, `pyenv` — that stay
 the same across different kinds of compute session.
 
 An auto-mount is set either on a project, so the folder is mounted in every
