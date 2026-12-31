@@ -173,6 +173,10 @@ markdown:
   fileLinks: true # default: false
 ```
 
+A `#anchor` link opens the `<a id>` of that name, on this page first, then on another.
+Only when no page has one does it open the heading whose title makes that name.
+With `headingIds: source` it always means this page.
+
 With `pageUrls: folder` file and folder names are used as written, capitals and dots
 included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
 any other name. With `headingIds: source` some ids belong to the page itself:
