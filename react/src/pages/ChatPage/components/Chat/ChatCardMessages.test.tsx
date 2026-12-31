@@ -79,8 +79,11 @@ const mockFetch = vi.fn(async (input: RequestInfo | URL) => {
 
 const stopRequest = async () => {
   await userEvent.click(screen.getByText('stop'));
-  const [, init] = mockFetch.mock.lastCall as unknown as [string, RequestInit];
-  expect(init.signal?.aborted).toBe(true);
+  // Not `lastCall`: i18next loads its translation file through the same `fetch`.
+  const chatRequest = mockFetch.mock.calls.findLast(([input]) =>
+    String(input).endsWith('/chat/completions'),
+  ) as unknown as [string, RequestInit];
+  expect(chatRequest[1].signal?.aborted).toBe(true);
 };
 
 /** Stores messages like `useHistory`: only finished answers are saved. */
