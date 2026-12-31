@@ -36,7 +36,7 @@ Do this before you maintain a machine: running sessions continue, and no new ses
 2. Turn off **Schedulable**.
 3. Click **OK**.
 
-![](../images/agent_settings.webp)
+![=400px](../images/agent_settings.webp)
 
 In the same dialog, **Resource Group** moves the agent to another resource group. This is refused while sessions run on the agent.
 
