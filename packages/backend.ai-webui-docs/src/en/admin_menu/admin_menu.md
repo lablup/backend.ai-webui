@@ -291,12 +291,16 @@ this operation cannot be undone, you must type the confirmation phrase shown in
 the modal before the delete button becomes enabled. The modal also offers two
 options:
 
-- **Delete shared virtual folders as well?**: When checked, virtual folders
-  shared by the purged users are also deleted. When unchecked, those folders are
-  left in place.
+- **Delete shared virtual folders as well?**: Applies to folders of the purged users
+  that another user has accepted. When checked, these folders are deleted as well.
+  When unchecked, they are not deleted and you become their owner. Even then, a folder
+  can be deleted if the users who accepted it are purged at the same time. You can find
+  the remaining folders on the **Data** page of **Admin Settings**.
 - **Delete created deployments as well?**: When checked, deployments created by
-  the purged users are deleted as well. When unchecked, ownership of those
-  deployments is delegated instead of deleting them.
+  the purged users are deleted as well. When unchecked, the deployments are not handed
+  over to another user, and the server can refuse to purge a user who still has one.
+  Before you purge a user, delete the user's deployments and wait until their sessions
+  have ended.
 
 ![=520px](../images/purge_users_modal.png)
 
@@ -304,8 +308,10 @@ If some of the selected users cannot be permanently deleted, a failure dialog li
 user's email together with the error message, while the remaining users are purged normally.
 
 :::danger
-Purging a user is **irreversible**. The user's virtual folders, kernel history,
-and related keypairs are also deleted. Make sure you have selected the correct
+Purging a user is **irreversible**. The user's virtual folders and related keypairs
+are also deleted. Only shared folders that another user has accepted can be kept, by leaving
+**Delete shared virtual folders as well?** unchecked. If the invitation is
+still unanswered, the folder is deleted. Make sure you have selected the correct
 users before confirming.
 :::
 
