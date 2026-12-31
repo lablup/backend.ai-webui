@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3bb254dbd5cb5a1a9c3fa3f202e12018>>
+ * @generated SignedSource<<8f122544137f07dcb7dc4c1ddd3e2b05>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -23,6 +23,9 @@ export type ChatCardQuery$data = {
       readonly items: ReadonlyArray<{
         readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
         readonly ingressId: string;
+        readonly previousAddress: {
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        } | null | undefined;
         readonly url: string | null | undefined;
       }>;
     };
@@ -88,6 +91,13 @@ v6 = {
 },
 v7 = {
   "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
   "args": [
     {
       "kind": "Literal",
@@ -116,11 +126,17 @@ v7 = {
           "storageKey": null
         },
         (v4/*: any*/),
+        (v7/*: any*/),
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "ingressGatewayGroupPurpose",
+          "concreteType": "IngressFrontendPreviousAddress",
+          "kind": "LinkedField",
+          "name": "previousAddress",
+          "plural": false,
+          "selections": [
+            (v7/*: any*/)
+          ],
           "storageKey": null
         }
       ],
@@ -151,7 +167,7 @@ return {
             (v4/*: any*/),
             (v5/*: any*/),
             (v6/*: any*/),
-            (v7/*: any*/),
+            (v8/*: any*/),
             {
               "args": null,
               "kind": "FragmentSpread",
@@ -185,7 +201,7 @@ return {
           (v4/*: any*/),
           (v5/*: any*/),
           (v6/*: any*/),
-          (v7/*: any*/),
+          (v8/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -199,16 +215,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "dce4c0d71883e9a83ee1a6a0913c41e9",
+    "cacheID": "889fd3de1842d7652730eca70590579e",
     "id": null,
     "metadata": {},
     "name": "ChatCardQuery",
     "operationKind": "query",
-    "text": "query ChatCardQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    url\n    replicaCount\n    desiredReplicaCount\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        url\n        ingressGatewayGroupPurpose\n      }\n    }\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on Deployment {\n  id\n  entityId\n  name\n}\n"
+    "text": "query ChatCardQuery(\n  $deploymentId: UUID!\n) {\n  deployment(id: $deploymentId) {\n    id\n    entityId\n    url\n    replicaCount\n    desiredReplicaCount\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        url\n        ingressGatewayGroupPurpose\n        previousAddress {\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n    ...ChatHeader_Deployment\n  }\n}\n\nfragment ChatHeader_Deployment on Deployment {\n  id\n  entityId\n  name\n}\n"
   }
 };
 })();
 
-(node as any).hash = "165166b76b3b6f25e7854e8fd3a60f5a";
+(node as any).hash = "0d98cefd474377d7063293bc499da644";
 
 export default node;

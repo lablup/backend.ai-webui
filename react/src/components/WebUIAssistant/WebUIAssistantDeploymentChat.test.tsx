@@ -34,6 +34,7 @@ const renderChat = (url: string | null) => {
               ingressId: 'ing-1',
               url,
               ingressGatewayGroupPurpose: 'AUTHENTICATED',
+              previousAddress: null,
             },
           ],
         },

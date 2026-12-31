@@ -11193,6 +11193,26 @@ type IngressAccessTokenPage {
 }
 
 """
+Added in 27.01.0. The address an ingress frontend keeps open while it is being replaced. `url` of the ingress frontend stays this address until the new one is applied.
+"""
+type IngressFrontendPreviousAddress {
+  """UUID of the ingress gateway group."""
+  ingressGatewayGroupId: UUID!
+
+  """Name of the ingress gateway group."""
+  ingressGatewayGroupName: String!
+
+  """How the requests of the apps of the ingress gateway group are admitted."""
+  ingressGatewayGroupPurpose: IngressGatewayGroupPurpose!
+
+  """Name of the address under the domain of the ingress gateway group."""
+  subdomain: String!
+
+  """Port of the address."""
+  port: Int!
+}
+
+"""
 Added in 27.01.0. One address a user reaches: an app of a session or a port of a deployment, published through an ingress gateway group. The read permission of the session or the deployment shows it.
 """
 type IngressFrontend {
@@ -11251,6 +11271,9 @@ type IngressFrontend {
 
   """Why the address is not written. null when nothing failed."""
   failureReason: String
+
+  """The previous address that is still open. null when none is."""
+  previousAddress: IngressFrontendPreviousAddress
 }
 
 """

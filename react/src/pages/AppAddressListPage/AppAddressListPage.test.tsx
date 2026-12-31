@@ -63,6 +63,10 @@ interface Address {
   appName?: string | null;
   targetPort?: number | null;
   failureReason?: string | null;
+  previousAddress?: {
+    ingressGatewayGroupName: string;
+    ingressGatewayGroupPurpose: 'PUBLIC' | 'AUTHENTICATED';
+  } | null;
 }
 
 const ADDRESSES: Address[] = [
@@ -144,6 +148,7 @@ const renderPage = (
                 url: `https://${address.fieldId}.example.com`,
                 state: 'APPLIED',
                 failureReason: null,
+                previousAddress: null,
                 ...address,
               })),
             },
@@ -244,6 +249,25 @@ describe('AppAddressListPage', () => {
       screen.getByText('ingressGatewayGroup.Session, jupyter'),
     ).toBeInTheDocument();
     expect(screen.getByText('The group has no domain.')).toBeInTheDocument();
+  });
+
+  it('names the group of an address that is still the previous one', async () => {
+    renderPage({
+      addresses: [
+        {
+          ...ADDRESSES[0],
+          state: 'PENDING',
+          previousAddress: {
+            ingressGatewayGroupName: 'old-auth',
+            ingressGatewayGroupPurpose: 'AUTHENTICATED',
+          },
+        },
+        ADDRESSES[1],
+      ],
+    });
+
+    await screen.findByText('name-deployment-1');
+    expect(screen.getAllByText('appAddress.PreviousAddressOf')).toHaveLength(1);
   });
 
   it('names more than ten targets in one read of each search', async () => {

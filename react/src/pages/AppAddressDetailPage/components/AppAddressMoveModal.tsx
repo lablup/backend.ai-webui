@@ -66,6 +66,12 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         ingressGatewayGroupName
         ingressGatewayGroupPurpose
         ingressGatewayGroupNetwork
+        previousAddress {
+          ingressGatewayGroupId
+          ingressGatewayGroupPurpose
+          subdomain
+          port
+        }
       }
     `,
     frontendFrgmt,
@@ -238,6 +244,13 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
           {({ getFieldValue }) => {
             const group = getFieldValue('ingressGatewayGroup');
             const subdomain = getFieldValue('subdomain');
+            const { previousAddress } = frontend;
+            // The server drops the replacement on a move back to the open one.
+            const isMoveBack =
+              !!previousAddress &&
+              group?.entityId === previousAddress.ingressGatewayGroupId &&
+              subdomain === previousAddress.subdomain &&
+              getFieldValue('port') === previousAddress.port;
             return (
               <>
                 {group?.wildcardDomain &&
@@ -255,14 +268,17 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
                   type="info"
                   showIcon
                   title={
-                    frontend.url
-                      ? t('appAddress.MoveNotice')
-                      : t('appAddress.TokensKept')
+                    isMoveBack
+                      ? t('appAddress.MoveBackNotice')
+                      : frontend.url
+                        ? t('appAddress.MoveNotice')
+                        : t('appAddress.TokensKept')
                   }
                   description={
                     compact([
                       frontend.url && t('appAddress.TokensKept'),
-                      frontend.ingressGatewayGroupPurpose === 'PUBLIC' &&
+                      (previousAddress ?? frontend)
+                        .ingressGatewayGroupPurpose === 'PUBLIC' &&
                         group?.purpose === 'AUTHENTICATED' &&
                         t('appAddress.SignInNeededAfterMove'),
                     ]).join(' ') || undefined

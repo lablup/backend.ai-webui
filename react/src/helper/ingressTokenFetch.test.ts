@@ -81,10 +81,17 @@ afterEach(() => {
 });
 
 describe('ingressAccessOf', () => {
-  const frontend = (url: string, ingressGatewayGroupPurpose: string) => ({
+  const frontend = (
+    url: string,
+    ingressGatewayGroupPurpose: string,
+    previousPurpose?: string,
+  ) => ({
     ingressId: 'ing-1',
     url,
     ingressGatewayGroupPurpose,
+    previousAddress: previousPurpose
+      ? { ingressGatewayGroupPurpose: previousPurpose }
+      : null,
   });
 
   it('takes a token only for the authenticated address that is the url', () => {
@@ -101,6 +108,39 @@ describe('ingressAccessOf', () => {
       ]),
     ).toBeUndefined();
     expect(ingressAccessOf(null, [])).toBeUndefined();
+  });
+
+  it('goes by the group of the previous address while it is open', () => {
+    const url = `${APP}/`;
+
+    // Public to authenticated: the url is still the public address.
+    expect(
+      ingressAccessOf(url, [frontend(url, 'AUTHENTICATED', 'PUBLIC')]),
+    ).toBeUndefined();
+    // Authenticated to public: the url is still the authenticated address.
+    expect(
+      ingressAccessOf(url, [frontend(url, 'PUBLIC', 'AUTHENTICATED')]),
+    ).toEqual(ACCESS);
+  });
+
+  it('issues and sends no token to a public address still open, then does', async () => {
+    const { environment, server } = createServer();
+    const { sent } = stubApp();
+    const url = `${APP}/`;
+    const appFetch = (previousPurpose?: string) =>
+      createIngressFetch(
+        environment,
+        ingressAccessOf(url, [frontend(url, 'AUTHENTICATED', previousPurpose)]),
+        NO,
+      );
+
+    await appFetch('PUBLIC')(URL_OF_APP);
+    expect(server.issued).toBe(0);
+    expect(sent).toEqual([null]);
+
+    await appFetch()(URL_OF_APP);
+    expect(server.issued).toBe(1);
+    expect(sent[1]).toMatch(/^Bearer /);
   });
 });
 

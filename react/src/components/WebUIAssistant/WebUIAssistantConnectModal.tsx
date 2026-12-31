@@ -301,6 +301,9 @@ const DeploymentEndpoint: React.FC<{
                 ingressId
                 url
                 ingressGatewayGroupPurpose
+                previousAddress {
+                  ingressGatewayGroupPurpose
+                }
               }
             }
           }

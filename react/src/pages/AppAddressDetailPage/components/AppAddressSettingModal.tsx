@@ -22,7 +22,7 @@ import {
   getInputValidationErrors,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
-import { uniq } from 'lodash-es';
+import { compact, uniq } from 'lodash-es';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment, useMutation } from 'react-relay';
@@ -62,6 +62,9 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
         port
         url
         ingressGatewayGroupPurpose
+        previousAddress {
+          ingressGatewayGroupPurpose
+        }
       }
     `,
     frontendFrgmt,
@@ -159,9 +162,15 @@ const AppAddressSettingModal: React.FC<AppAddressSettingModalProps> = ({
           showIcon
           title={t('appAddress.PreviousAddressNotice')}
           description={
-            frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED'
-              ? t('appAddress.TokensKept')
-              : undefined
+            compact([
+              frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED' &&
+                t('appAddress.TokensKept'),
+              // A public address still open, ahead of an authenticated one.
+              frontend.previousAddress?.ingressGatewayGroupPurpose ===
+                'PUBLIC' &&
+                frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED' &&
+                t('appAddress.SignInNeededAfterMove'),
+            ]).join(' ') || undefined
           }
         />
       ) : null}

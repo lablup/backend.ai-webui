@@ -33,6 +33,7 @@ vi.mock('../../hooks', async (importOriginal) => ({
 }));
 
 interface GroupState {
+  isMoving?: boolean;
   isDefault?: boolean;
   addresses?: number;
   ingressGateways?: number;
@@ -61,12 +62,14 @@ const renderPage = async ({
   isDefault = false,
   addresses = 34,
   ingressGateways = 0,
+  isMoving = false,
 }: GroupState = {}) => {
   const environment = createMockEnvironment();
   const state = {
     isDefault,
     addresses,
     ingressGateways,
+    isMoving,
     wildcardDomain: 'apps.example.com',
   };
   const resolveQuery = (operation: OperationDescriptor) =>
@@ -99,6 +102,12 @@ const renderPage = async ({
                   url: null,
                   state: 'FAILED',
                   failureReason: 'no ingress gateway on the cluster',
+                  previousAddress: state.isMoving
+                    ? {
+                        ingressGatewayGroupName: 'default-auth',
+                        ingressGatewayGroupPurpose: 'AUTHENTICATED',
+                      }
+                    : null,
                 },
               ],
             },
@@ -180,6 +189,14 @@ describe('AdminIngressGatewayGroupDetailPage', () => {
       screen.getByText(
         'ingressGatewayGroup.Deployment, ingressGatewayGroup.PortNumber',
       ),
+    ).toBeInTheDocument();
+  });
+
+  it('names the group of an address that is still the previous one', async () => {
+    await renderPage({ isMoving: true });
+
+    expect(
+      await screen.findByText('appAddress.PreviousAddressOf'),
     ).toBeInTheDocument();
   });
 

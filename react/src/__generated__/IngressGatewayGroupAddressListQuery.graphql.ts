@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1add24c5db2e24c5cb39a4fd4b567fe4>>
+ * @generated SignedSource<<42e4e9a40d94918d84346e9575b00d54>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -97,6 +97,10 @@ export type IngressGatewayGroupAddressListQuery$data = {
         readonly entityType: string;
         readonly failureReason: string | null | undefined;
         readonly fieldId: string;
+        readonly previousAddress: {
+          readonly ingressGatewayGroupName: string;
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        } | null | undefined;
         readonly state: IngressFrontendState;
         readonly targetPort: number | null | undefined;
         readonly url: string | null | undefined;
@@ -235,6 +239,31 @@ v6 = {
           "kind": "ScalarField",
           "name": "failureReason",
           "storageKey": null
+        },
+        {
+          "alias": null,
+          "args": null,
+          "concreteType": "IngressFrontendPreviousAddress",
+          "kind": "LinkedField",
+          "name": "previousAddress",
+          "plural": false,
+          "selections": [
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "ingressGatewayGroupName",
+              "storageKey": null
+            },
+            {
+              "alias": null,
+              "args": null,
+              "kind": "ScalarField",
+              "name": "ingressGatewayGroupPurpose",
+              "storageKey": null
+            }
+          ],
+          "storageKey": null
         }
       ],
       "storageKey": null
@@ -305,16 +334,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c96bc81c94d3d4653d292eeec77b5aa1",
+    "cacheID": "4e881563adb2ac94c27be80b5a6a5c6c",
     "id": null,
     "metadata": {},
     "name": "IngressGatewayGroupAddressListQuery",
     "operationKind": "query",
-    "text": "query IngressGatewayGroupAddressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  ingressGatewayGroup(id: $id) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        appName\n        targetPort\n        url\n        state\n        failureReason\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query IngressGatewayGroupAddressListQuery(\n  $id: UUID!\n  $limit: Int!\n  $offset: Int!\n  $filter: IngressFrontendFilter\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  ingressGatewayGroup(id: $id) {\n    ingressFrontends(limit: $limit, offset: $offset, filter: $filter, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        entityType\n        appName\n        targetPort\n        url\n        state\n        failureReason\n        previousAddress {\n          ingressGatewayGroupName\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "0ac5dd59930139472f064245893cbea2";
+(node as any).hash = "51d389ade203beeb138141f2abb4c489";
 
 export default node;

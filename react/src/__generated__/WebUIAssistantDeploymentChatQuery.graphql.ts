@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<0cf3ad10684f15fdec10afe2e05d766e>>
+ * @generated SignedSource<<e3d567992c58c7553a7887b36a119256>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,6 +20,9 @@ export type WebUIAssistantDeploymentChatQuery$data = {
       readonly items: ReadonlyArray<{
         readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
         readonly ingressId: string;
+        readonly previousAddress: {
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        } | null | undefined;
         readonly url: string | null | undefined;
       }>;
     };
@@ -55,6 +58,13 @@ v2 = {
 },
 v3 = {
   "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v4 = {
+  "alias": null,
   "args": [
     {
       "kind": "Literal",
@@ -83,11 +93,17 @@ v3 = {
           "storageKey": null
         },
         (v2/*: any*/),
+        (v3/*: any*/),
         {
           "alias": null,
           "args": null,
-          "kind": "ScalarField",
-          "name": "ingressGatewayGroupPurpose",
+          "concreteType": "IngressFrontendPreviousAddress",
+          "kind": "LinkedField",
+          "name": "previousAddress",
+          "plural": false,
+          "selections": [
+            (v3/*: any*/)
+          ],
           "storageKey": null
         }
       ],
@@ -114,7 +130,7 @@ return {
           "plural": false,
           "selections": [
             (v2/*: any*/),
-            (v3/*: any*/)
+            (v4/*: any*/)
           ],
           "storageKey": null
         },
@@ -139,7 +155,7 @@ return {
         "plural": false,
         "selections": [
           (v2/*: any*/),
-          (v3/*: any*/),
+          (v4/*: any*/),
           {
             "alias": null,
             "args": null,
@@ -153,16 +169,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e03b9e976c06e953a1f7ddd5ec80b087",
+    "cacheID": "e298d030529b3ae92662bcc92da69131",
     "id": null,
     "metadata": {},
     "name": "WebUIAssistantDeploymentChatQuery",
     "operationKind": "query",
-    "text": "query WebUIAssistantDeploymentChatQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    url\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        url\n        ingressGatewayGroupPurpose\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query WebUIAssistantDeploymentChatQuery(\n  $id: UUID!\n) {\n  deployment(id: $id) {\n    url\n    ingressFrontends(limit: 100) {\n      items {\n        ingressId\n        url\n        ingressGatewayGroupPurpose\n        previousAddress {\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "90478a360f4f5d4f889226c1ab7e1d1a";
+(node as any).hash = "c9942e7074ca0948e76fc4cf53ea8d08";
 
 export default node;

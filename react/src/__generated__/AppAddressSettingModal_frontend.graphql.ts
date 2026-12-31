@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<4c7df7f647e9574f651a9424fd76eb01>>
+ * @generated SignedSource<<b3682ec6728d135121c0b723452a91bd>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,6 +15,9 @@ export type AppAddressSettingModal_frontend$data = {
   readonly fieldId: string;
   readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
   readonly port: number;
+  readonly previousAddress: {
+    readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+  } | null | undefined;
   readonly subdomain: string;
   readonly url: string | null | undefined;
   readonly " $fragmentType": "AppAddressSettingModal_frontend";
@@ -24,7 +27,15 @@ export type AppAddressSettingModal_frontend$key = {
   readonly " $fragmentSpreads": FragmentRefs<"AppAddressSettingModal_frontend">;
 };
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -58,18 +69,25 @@ const node: ReaderFragment = {
       "name": "url",
       "storageKey": null
     },
+    (v0/*: any*/),
     {
       "alias": null,
       "args": null,
-      "kind": "ScalarField",
-      "name": "ingressGatewayGroupPurpose",
+      "concreteType": "IngressFrontendPreviousAddress",
+      "kind": "LinkedField",
+      "name": "previousAddress",
+      "plural": false,
+      "selections": [
+        (v0/*: any*/)
+      ],
       "storageKey": null
     }
   ],
   "type": "IngressFrontend",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "33239c08fe20f971d1ae2ddee50e8d3d";
+(node as any).hash = "d8207f05d38e3f3df5d6f4d67dcb9c88";
 
 export default node;

@@ -36,16 +36,24 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         entityId
         appName
         targetPort
+        ingressGatewayGroupName
         ingressGatewayGroupPurpose
         port
         url
         state
         failureReason
+        previousAddress {
+          ingressGatewayGroupName
+          ingressGatewayGroupPurpose
+        }
       }
     `,
     frontendFrgmt,
   );
   const isDeployment = frontend.entityType === 'deployment';
+  const { previousAddress } = frontend;
+  // The group of the address that is open; the values below are the new one's.
+  const openPurpose = (previousAddress ?? frontend).ingressGatewayGroupPurpose;
 
   const { deployment, session } = useLazyLoadQuery<AppAddressOverviewQuery>(
     graphql`
@@ -66,16 +74,34 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
-      {/* The URL is the previous one until the change is written. */}
-      {frontend.state === 'PENDING' && frontend.url ? (
+      {previousAddress ? (
         <BAIAlert
-          type="info"
+          type={frontend.state === 'FAILED' ? 'warning' : 'info'}
           showIcon
-          title={t('appAddress.PreviousAddressNotice')}
+          // A releasing address is not being replaced any more.
+          title={
+            frontend.state === 'FAILED'
+              ? t('appAddress.ChangeNotAppliedPreviousKept')
+              : frontend.state === 'RELEASING'
+                ? undefined
+                : t('appAddress.PreviousAddressNotice')
+          }
+          description={[
+            t('appAddress.PreviousAddressOf', {
+              group: previousAddress.ingressGatewayGroupName,
+              access:
+                previousAddress.ingressGatewayGroupPurpose === 'PUBLIC'
+                  ? t('ingressGatewayGroup.Public')
+                  : t('ingressGatewayGroup.Authenticated'),
+            }),
+            t('appAddress.NewAddressValues', {
+              group: frontend.ingressGatewayGroupName,
+            }),
+          ].join(' ')}
         />
       ) : null}
       {/* A write fails without an edit too, so reachability is not claimed. */}
-      {frontend.state === 'FAILED' && frontend.url ? (
+      {!previousAddress && frontend.state === 'FAILED' && frontend.url ? (
         <BAIAlert
           type="warning"
           showIcon
@@ -141,7 +167,7 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
           </MetadataListItem>
         ) : null}
       </BAIMetadataList>
-      {frontend.ingressGatewayGroupPurpose === 'AUTHENTICATED' ? (
+      {openPurpose === 'AUTHENTICATED' ? (
         <BAIText type="secondary">{t('appAddress.AccessGuide')}</BAIText>
       ) : null}
     </BAIFlex>

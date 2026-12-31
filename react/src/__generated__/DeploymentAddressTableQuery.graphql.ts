@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<653b8870f61f93cfbeecb7e4d9eb4044>>
+ * @generated SignedSource<<3dceeaf027d04d63181a386d7fac5614>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -40,6 +40,10 @@ export type DeploymentAddressTableQuery$data = {
         } | null | undefined;
         readonly ingressGatewayGroupName: string;
         readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        readonly previousAddress: {
+          readonly ingressGatewayGroupName: string;
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+        } | null | undefined;
         readonly state: IngressFrontendState;
         readonly targetPort: number | null | undefined;
         readonly url: string | null | undefined;
@@ -159,10 +163,23 @@ v10 = {
   "name": "failureReason",
   "storageKey": null
 },
-v11 = [
+v11 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "IngressFrontendPreviousAddress",
+  "kind": "LinkedField",
+  "name": "previousAddress",
+  "plural": false,
+  "selections": [
+    (v6/*: any*/),
+    (v7/*: any*/)
+  ],
+  "storageKey": null
+},
+v12 = [
   (v3/*: any*/)
 ],
-v12 = {
+v13 = {
   "alias": null,
   "args": [
     {
@@ -175,20 +192,20 @@ v12 = {
   "kind": "LinkedField",
   "name": "accessTokens",
   "plural": false,
-  "selections": (v11/*: any*/),
+  "selections": (v12/*: any*/),
   "storageKey": "accessTokens(limit:1)"
 },
-v13 = {
+v14 = {
   "alias": "all",
   "args": null,
   "concreteType": "IngressFrontendPage",
   "kind": "LinkedField",
   "name": "ingressFrontends",
   "plural": false,
-  "selections": (v11/*: any*/),
+  "selections": (v12/*: any*/),
   "storageKey": null
 },
-v14 = {
+v15 = {
   "alias": "settling",
   "args": [
     {
@@ -208,10 +225,10 @@ v14 = {
   "kind": "LinkedField",
   "name": "ingressFrontends",
   "plural": false,
-  "selections": (v11/*: any*/),
+  "selections": (v12/*: any*/),
   "storageKey": "ingressFrontends(filter:{\"state\":{\"in\":[\"PENDING\",\"RELEASING\"]}})"
 },
-v15 = {
+v16 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -257,6 +274,7 @@ return {
                   (v8/*: any*/),
                   (v9/*: any*/),
                   (v10/*: any*/),
+                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -265,7 +283,7 @@ return {
                     "name": "ingress",
                     "plural": false,
                     "selections": [
-                      (v12/*: any*/)
+                      (v13/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -275,8 +293,8 @@ return {
             ],
             "storageKey": null
           },
-          (v13/*: any*/),
-          (v14/*: any*/)
+          (v14/*: any*/),
+          (v15/*: any*/)
         ],
         "storageKey": null
       }
@@ -322,6 +340,7 @@ return {
                   (v8/*: any*/),
                   (v9/*: any*/),
                   (v10/*: any*/),
+                  (v11/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -330,8 +349,8 @@ return {
                     "name": "ingress",
                     "plural": false,
                     "selections": [
-                      (v12/*: any*/),
-                      (v15/*: any*/)
+                      (v13/*: any*/),
+                      (v16/*: any*/)
                     ],
                     "storageKey": null
                   }
@@ -341,25 +360,25 @@ return {
             ],
             "storageKey": null
           },
-          (v13/*: any*/),
           (v14/*: any*/),
-          (v15/*: any*/)
+          (v15/*: any*/),
+          (v16/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "e49e5f1aec477ae92c0cfb9c9de5cae7",
+    "cacheID": "04f9671f03ddf243bc0f892f4c6f501a",
     "id": null,
     "metadata": {},
     "name": "DeploymentAddressTableQuery",
     "operationKind": "query",
-    "text": "query DeploymentAddressTableQuery(\n  $deploymentId: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  deployment(id: $deploymentId) {\n    ingressFrontends(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        targetPort\n        ingressGatewayGroupName\n        ingressGatewayGroupPurpose\n        url\n        state\n        failureReason\n        ingress {\n          accessTokens(limit: 1) {\n            totalCount\n          }\n          id\n        }\n      }\n    }\n    all: ingressFrontends {\n      totalCount\n    }\n    settling: ingressFrontends(filter: {state: {in: [PENDING, RELEASING]}}) {\n      totalCount\n    }\n    id\n  }\n}\n"
+    "text": "query DeploymentAddressTableQuery(\n  $deploymentId: UUID!\n  $limit: Int!\n  $offset: Int!\n  $orderBy: [IngressFrontendOrderBy!]\n) {\n  deployment(id: $deploymentId) {\n    ingressFrontends(limit: $limit, offset: $offset, orderBy: $orderBy) {\n      totalCount\n      items {\n        fieldId\n        targetPort\n        ingressGatewayGroupName\n        ingressGatewayGroupPurpose\n        url\n        state\n        failureReason\n        previousAddress {\n          ingressGatewayGroupName\n          ingressGatewayGroupPurpose\n        }\n        ingress {\n          accessTokens(limit: 1) {\n            totalCount\n          }\n          id\n        }\n      }\n    }\n    all: ingressFrontends {\n      totalCount\n    }\n    settling: ingressFrontends(filter: {state: {in: [PENDING, RELEASING]}}) {\n      totalCount\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "84f29e458696a8604eb98aac34ef6619";
+(node as any).hash = "7d904733eabc6f2bf19360a28f2d3d9a";
 
 export default node;
