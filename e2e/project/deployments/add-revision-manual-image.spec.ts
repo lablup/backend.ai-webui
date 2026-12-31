@@ -12,7 +12,11 @@ import {
   escapeForRegExp,
   selectRevisionModalOption,
 } from '../../utils/deployment-fixtures';
-import { loginAsAdmin, modifyConfigToml } from '../../utils/test-util';
+import {
+  exactText,
+  loginAsAdmin,
+  modifyConfigToml,
+} from '../../utils/test-util';
 import { getFormItemControlByLabel } from '../../utils/test-util-antd';
 import {
   test,
@@ -54,8 +58,9 @@ async function openAdvancedAddRevisionWithManualImage(
 
   // Switches to Advanced mode and prefills every required field.
   await modal.getByRole('button', { name: 'Load current revision' }).click();
+  // `first`: the message is also in the live region that announces it.
   await expect(
-    page.getByText('Current revision configuration loaded'),
+    page.getByText('Current revision configuration loaded').first(),
   ).toBeVisible({ timeout: 15_000 });
 
   // The resource fields mount under Suspense; wait for the prefilled CPU value
@@ -63,7 +68,9 @@ async function openAdvancedAddRevisionWithManualImage(
   const cpuSpin = modal
     .locator('.uic-form-item')
     .filter({
-      has: page.locator('.uic-form-item__label', { hasText: /^CPU$/ }),
+      has: page
+        .locator('.uic-form-item__label')
+        .filter({ has: exactText(page, 'CPU') }),
     })
     .locator('.uic-form-item__control-input')
     .getByRole('spinbutton')

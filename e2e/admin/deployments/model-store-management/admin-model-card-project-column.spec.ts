@@ -129,12 +129,9 @@ test.describe(
       const modifiedAtHeader = getSortableColumnHeader(page, 'Modified At');
       await expect(modifiedAtHeader).toBeVisible();
 
-      const headerIndex = await page
-        .getByRole('columnheader')
-        .evaluateAll((headers) =>
-          headers.findIndex((h) => h.textContent?.trim() === 'Modified At'),
-        );
-      expect(headerIndex).toBeGreaterThanOrEqual(0);
+      const headerIndex = await modifiedAtHeader.evaluate(
+        (header) => (header as HTMLTableCellElement).cellIndex,
+      );
       await expect(row.locator(`td:nth-child(${headerIndex + 1})`)).toHaveText(
         /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/,
       );

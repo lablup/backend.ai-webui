@@ -3,7 +3,10 @@
 import { createAdminApiContext } from '../../../utils/admin-api';
 import { createPrometheusPresetViaApi } from '../../../utils/api/admin-deployments';
 import { createTestResources } from '../../../utils/test-resources';
-import { loginAsAdmin } from '../../../utils/test-util';
+import {
+  getSortableColumnHeader,
+  loginAsAdmin,
+} from '../../../utils/test-util';
 import { test, expect, Page } from '@playwright/test';
 
 const PRESET_TAB_PATH = 'admin/deployments?tab=prometheus-preset';
@@ -19,15 +22,6 @@ function prometheusPresetTab(page: Page) {
   return page
     .getByRole('navigation', { name: 'Tabs' })
     .getByRole('button', { name: 'Prometheus Preset' });
-}
-
-// The sortable "Name" header is named by its sort button; match its exact
-// text so "Metric Name" does not match too.
-function presetColumnHeader(page: Page, label: string) {
-  const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return page
-    .getByRole('columnheader')
-    .filter({ hasText: new RegExp(`^${escaped}$`) });
 }
 
 // Astryx renders every toast twice (visible stack + screen-reader announcer).
@@ -103,7 +97,7 @@ test.describe(
         await expect(
           page.getByRole('button', { name: 'Table Settings' }),
         ).toBeVisible();
-        await expect(presetColumnHeader(page, 'Name')).toBeVisible();
+        await expect(getSortableColumnHeader(page, 'Name')).toBeVisible();
         for (const header of ['Metric Name', 'Query Template', 'Time Window']) {
           await expect(
             page.getByRole('columnheader', { name: header }),
