@@ -380,6 +380,10 @@
     "GroupInUse": "このポートはこの ingress gateway group にすでにアドレスがあります。",
     "GroupManagedNote": "ingress gateway group は管理者が登録し、プロジェクトに許可します。",
     "GroupsUnreadable": "ingress gateway group を読み込めませんでした。",
+    "InvitationCanManage": "アプリを開き、アドレスとアクセストークンを管理できます。",
+    "InvitationCannotOpen": "更新権限がないため、アプリを開けません。",
+    "InvitedApps": "招待されたアプリ",
+    "InviterEmail": "招待者のメール",
     "LessThanADayLeft": "残り1日未満",
     "MoreAddresses": "他{{num}}件",
     "NameAssigned": "空欄の場合は自動で割り当てます",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "このアプリの更新権限が必要です。",
     "NoUsableGroup": "このプロジェクトで使える ingress gateway group がありません。",
     "NotFound": "アプリアドレスが見つかりません。",
+    "PendingInvitations": "応答待ちのアプリ招待: {{num}}件",
     "Port": "接続ポート",
     "PortDefault": "空欄の場合は 443",
     "PortHasApp": "このポートにはすでにアプリがあります。",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "作成者の権限が変わっても有効期限まで使用できます。サービスから呼び出す場合に選択してください。",
     "TokenUser": "ユーザー",
     "TokensKept": "アクセストークンは引き続き使用できます。",
-    "Updated": "アプリアドレスを更新しました。"
+    "Updated": "アプリアドレスを更新しました。",
+    "ViewInvitations": "招待を確認"
   },
   "auditLog": {
     "Action": "アクション",

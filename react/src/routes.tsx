@@ -2122,7 +2122,9 @@ export const routes: RouteObject[] = [
                   // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                   fallback={null}
                 >
-                  <FolderInvitationResponseModalOpener />
+                  <Suspense fallback={null}>
+                    <FolderInvitationResponseModalOpener />
+                  </Suspense>
                 </ErrorBoundary>
                 <ErrorBoundary
                   // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049

@@ -380,6 +380,10 @@
     "GroupInUse": "Port ini sudah mempunyai alamat dalam ingress gateway group ini.",
     "GroupManagedNote": "Pentadbir mendaftarkan kumpulan ingress gateway dan membenarkan projek menggunakannya.",
     "GroupsUnreadable": "Tidak dapat memuatkan ingress gateway group.",
+    "InvitationCanManage": "Anda boleh membuka aplikasi serta mengurus alamat dan token aksesnya.",
+    "InvitationCannotOpen": "Anda tidak boleh membuka aplikasi tanpa kebenaran kemas kini.",
+    "InvitedApps": "Aplikasi yang dijemput",
+    "InviterEmail": "Dijemput oleh",
     "LessThanADayLeft": "Baki kurang daripada sehari",
     "MoreAddresses": "+{{num}} lagi",
     "NameAssigned": "Ditetapkan secara automatik jika dibiarkan kosong",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "Anda memerlukan kebenaran kemas kini untuk aplikasi ini.",
     "NoUsableGroup": "Tiada ingress gateway group tersedia untuk projek ini.",
     "NotFound": "Alamat aplikasi tidak ditemui.",
+    "PendingInvitations": "Jemputan aplikasi belum selesai: {{num}}",
     "Port": "Port",
     "PortDefault": "443 jika dibiarkan kosong",
     "PortHasApp": "Port ini sudah mempunyai aplikasi.",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "Ia terus berfungsi sehingga tamat tempoh walaupun kebenaran penciptanya berubah. Pilihnya untuk panggilan daripada perkhidmatan.",
     "TokenUser": "Pengguna",
     "TokensKept": "Token akses masih berfungsi.",
-    "Updated": "Alamat aplikasi dikemas kini."
+    "Updated": "Alamat aplikasi dikemas kini.",
+    "ViewInvitations": "Lihat jemputan"
   },
   "auditLog": {
     "Action": "Tindakan",

@@ -4,6 +4,12 @@
 - Two tabs (`?tab=`, ADR 0021): addresses (default) and access tokens. Only the active one is mounted.
 - A project switch takes both tabs, the hidden one too, back to their first page (`pageScope` of `useTabQuerySnapshot`).
 
+## App invitations
+
+- Above the card, a notice while app shares (`targetEntityType` `ingress`) wait for an answer: the viewer's own on the personal project, else the URL project's. Its button sets `?invitation=app`.
+- The modal is the folder invitations' (`FolderInvitationResponseModal`, `useVFolderInvitations`), mounted by the root opener, which takes the URL's project for `app`. Each kind is read and kept apart.
+- A failed read shows no notice; the page stays. A share with no `targetName` reads as deleted. An empty permission list is every permission; without `UPDATE` the app cannot be opened.
+
 ## Addresses tab
 
 - Lists the addresses (`Project.ingressFrontends`) of the sessions and deployments of the project that the viewer may read.

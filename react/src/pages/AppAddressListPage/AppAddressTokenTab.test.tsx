@@ -46,6 +46,10 @@ vi.mock('react-i18next', async (importOriginal) => ({
     i18n: { language: 'en' },
   }),
 }));
+// Its reads are covered by AppAddressInvitationAlert.test.tsx.
+vi.mock('./components/AppAddressInvitationAlert', () => ({
+  default: () => null,
+}));
 vi.mock('../../hooks/useUrlProjectValidity', () => ({
   useUrlProjectValidity: () => {
     const { projectName = '' } = useParams();

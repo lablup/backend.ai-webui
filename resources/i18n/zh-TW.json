@@ -380,6 +380,10 @@
     "GroupInUse": "此連接埠在該 ingress gateway group 中已有位址。",
     "GroupManagedNote": "ingress gateway group 由管理員註冊，並授權專案使用。",
     "GroupsUnreadable": "無法載入 ingress gateway group。",
+    "InvitationCanManage": "您可以開啟該應用程式並管理其位址和存取權杖。",
+    "InvitationCannotOpen": "沒有更新權限，無法開啟該應用程式。",
+    "InvitedApps": "受邀的應用程式",
+    "InviterEmail": "邀請人",
     "LessThanADayLeft": "剩餘不到一天",
     "MoreAddresses": "另外 {{num}} 個",
     "NameAssigned": "留空則自動指派",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "您需要此應用程式的更新權限。",
     "NoUsableGroup": "此專案沒有可用的 ingress gateway group。",
     "NotFound": "找不到應用程式位址。",
+    "PendingInvitations": "待處理的應用程式邀請：{{num}}",
     "Port": "存取連接埠",
     "PortDefault": "留空則為 443",
     "PortHasApp": "此連接埠已有應用程式。",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "即使建立者的權限有所變更，到期前仍然可用。從服務呼叫時請選擇此項。",
     "TokenUser": "使用者",
     "TokensKept": "存取權杖仍可使用。",
-    "Updated": "應用程式位址已更新。"
+    "Updated": "應用程式位址已更新。",
+    "ViewInvitations": "查看邀請"
   },
   "auditLog": {
     "Action": "操作名稱",

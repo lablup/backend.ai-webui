@@ -380,6 +380,10 @@
     "GroupInUse": "Esta porta já tem um endereço neste ingress gateway group.",
     "GroupManagedNote": "Um administrador regista os grupos de ingress gateway e permite que os projetos os utilizem.",
     "GroupsUnreadable": "Não foi possível carregar os ingress gateway group.",
+    "InvitationCanManage": "Pode abrir a aplicação e gerir os respetivos endereços e tokens de acesso.",
+    "InvitationCannotOpen": "Não pode abrir a aplicação sem a permissão de atualização.",
+    "InvitedApps": "Aplicações convidadas",
+    "InviterEmail": "Convidado por",
     "LessThanADayLeft": "Falta menos de um dia",
     "MoreAddresses": "+{{num}} mais",
     "NameAssigned": "Atribuído automaticamente se ficar vazio",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "Precisa da permissão de atualização desta aplicação.",
     "NoUsableGroup": "Nenhum ingress gateway group está disponível para este projeto.",
     "NotFound": "O endereço da aplicação não foi encontrado.",
+    "PendingInvitations": "Convites de aplicações pendentes: {{num}}",
     "Port": "Porta",
     "PortDefault": "443 se ficar vazio",
     "PortHasApp": "Esta porta já tem uma aplicação.",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "Continua a funcionar até expirar, mesmo que as permissões de quem o criou mudem. Escolha-o para chamadas de um serviço.",
     "TokenUser": "Utilizador",
     "TokensKept": "Os tokens de acesso continuam a funcionar.",
-    "Updated": "Endereço da aplicação atualizado."
+    "Updated": "Endereço da aplicação atualizado.",
+    "ViewInvitations": "Ver convites"
   },
   "auditLog": {
     "Action": "Ação",

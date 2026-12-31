@@ -380,6 +380,10 @@
     "GroupInUse": "此端口在该 ingress gateway group 中已有地址。",
     "GroupManagedNote": "ingress gateway group 由管理员注册，并授权项目使用。",
     "GroupsUnreadable": "无法加载 ingress gateway group。",
+    "InvitationCanManage": "您可以打开该应用并管理其地址和访问令牌。",
+    "InvitationCannotOpen": "没有更新权限，无法打开该应用。",
+    "InvitedApps": "受邀的应用",
+    "InviterEmail": "邀请人",
     "LessThanADayLeft": "剩余不到一天",
     "MoreAddresses": "另外 {{num}} 个",
     "NameAssigned": "留空则自动分配",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "您需要此应用的更新权限。",
     "NoUsableGroup": "此项目没有可用的 ingress gateway group。",
     "NotFound": "找不到应用地址。",
+    "PendingInvitations": "待处理的应用邀请：{{num}}",
     "Port": "访问端口",
     "PortDefault": "留空则为 443",
     "PortHasApp": "此端口已有应用。",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "即使创建者的权限发生变化，在到期前仍然可用。从服务调用时请选择此项。",
     "TokenUser": "用户",
     "TokensKept": "访问令牌仍可使用。",
-    "Updated": "应用地址已更新。"
+    "Updated": "应用地址已更新。",
+    "ViewInvitations": "查看邀请"
   },
   "auditLog": {
     "Action": "操作名称",

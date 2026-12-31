@@ -380,6 +380,10 @@
     "GroupInUse": "Cổng này đã có địa chỉ trong ingress gateway group này.",
     "GroupManagedNote": "Quản trị viên đăng ký các nhóm ingress gateway và cho phép dự án sử dụng.",
     "GroupsUnreadable": "Không thể tải các ingress gateway group.",
+    "InvitationCanManage": "Bạn có thể mở ứng dụng và quản lý địa chỉ cùng token truy cập của ứng dụng.",
+    "InvitationCannotOpen": "Bạn không thể mở ứng dụng nếu không có quyền cập nhật.",
+    "InvitedApps": "Ứng dụng được mời",
+    "InviterEmail": "Người mời",
     "LessThanADayLeft": "Còn chưa đến một ngày",
     "MoreAddresses": "+{{num}} khác",
     "NameAssigned": "Để trống sẽ được gán tự động",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "Bạn cần quyền cập nhật ứng dụng này.",
     "NoUsableGroup": "Không có ingress gateway group nào dùng được cho dự án này.",
     "NotFound": "Không tìm thấy địa chỉ ứng dụng.",
+    "PendingInvitations": "Lời mời ứng dụng đang chờ: {{num}}",
     "Port": "Cổng",
     "PortDefault": "Để trống sẽ dùng 443",
     "PortHasApp": "Cổng này đã có ứng dụng.",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "Mã vẫn dùng được đến khi hết hạn dù quyền của người tạo thay đổi. Chọn loại này để gọi từ một dịch vụ.",
     "TokenUser": "Người dùng",
     "TokensKept": "Mã thông báo truy cập vẫn dùng được.",
-    "Updated": "Đã cập nhật địa chỉ ứng dụng."
+    "Updated": "Đã cập nhật địa chỉ ứng dụng.",
+    "ViewInvitations": "Xem lời mời"
   },
   "auditLog": {
     "Action": "Hành động",

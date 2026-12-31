@@ -30,8 +30,8 @@ describe('toInvitationItems (#10329)', () => {
     expect(items.map((item) => item.id)).toEqual(['new', 'old']);
     expect(items[0]).toEqual({
       id: 'new',
-      vfolderId: 'vf-1',
-      vfolderName: 'data',
+      targetId: 'vf-1',
+      targetName: 'data',
       sharerEmail: 'admin@example.com',
       permissions: ['READ'],
       createdAt: '2026-10-20T00:00:00Z',
@@ -43,20 +43,20 @@ describe('toInvitationItems (#10329)', () => {
       share({ sharer: null, targetEntity: null }),
     ]);
     expect(item.sharerEmail).toBeNull();
-    expect(item.vfolderName).toBeNull();
-    expect(item.vfolderId).toBe('vf-1');
+    expect(item.targetName).toBeNull();
+    expect(item.targetId).toBe('vf-1');
   });
 
   it('names the folder by targetName even when the folder is not readable', () => {
     const [item] = toInvitationItems([
       share({ targetName: 'shared-data', targetEntity: null }),
     ]);
-    expect(item.vfolderName).toBe('shared-data');
+    expect(item.targetName).toBe('shared-data');
   });
 
   it('prefers targetName over the name of the target entity', () => {
     const [item] = toInvitationItems([share({ targetName: 'renamed' })]);
-    expect(item.vfolderName).toBe('renamed');
+    expect(item.targetName).toBe('renamed');
   });
 
   it('lists a share once when both the user and a project query return it', () => {

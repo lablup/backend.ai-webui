@@ -380,6 +380,10 @@
     "GroupInUse": "พอร์ตนี้มีที่อยู่ใน ingress gateway group นี้อยู่แล้ว",
     "GroupManagedNote": "ผู้ดูแลระบบเป็นผู้ลงทะเบียนกลุ่ม ingress gateway และอนุญาตให้โปรเจกต์ใช้งาน",
     "GroupsUnreadable": "ไม่สามารถโหลด ingress gateway group ได้",
+    "InvitationCanManage": "คุณสามารถเปิดแอปและจัดการที่อยู่กับโทเค็นการเข้าถึงได้",
+    "InvitationCannotOpen": "คุณไม่สามารถเปิดแอปได้หากไม่มีสิทธิ์อัปเดต",
+    "InvitedApps": "แอปที่ได้รับเชิญ",
+    "InviterEmail": "เชิญโดย",
     "LessThanADayLeft": "เหลือไม่ถึงหนึ่งวัน",
     "MoreAddresses": "อีก {{num}} รายการ",
     "NameAssigned": "หากเว้นว่างจะกำหนดให้อัตโนมัติ",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "คุณต้องมีสิทธิ์แก้ไขแอปนี้",
     "NoUsableGroup": "ไม่มี ingress gateway group ที่โปรเจกต์นี้ใช้ได้",
     "NotFound": "ไม่พบที่อยู่แอป",
+    "PendingInvitations": "คำเชิญแอปที่รอดำเนินการ: {{num}}",
     "Port": "พอร์ต",
     "PortDefault": "หากเว้นว่างจะใช้ 443",
     "PortHasApp": "พอร์ตนี้มีแอปอยู่แล้ว",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "ใช้ได้จนหมดอายุแม้สิทธิ์ของผู้สร้างจะเปลี่ยนไป เลือกเมื่อเรียกใช้จากบริการ",
     "TokenUser": "ผู้ใช้",
     "TokensKept": "โทเค็นการเข้าถึงยังใช้งานได้",
-    "Updated": "อัปเดตที่อยู่แอปแล้ว"
+    "Updated": "อัปเดตที่อยู่แอปแล้ว",
+    "ViewInvitations": "ดูคำเชิญ"
   },
   "auditLog": {
     "Action": "ชื่อการดำเนินการ",

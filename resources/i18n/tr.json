@@ -380,6 +380,10 @@
     "GroupInUse": "Bu portun bu ingress gateway group içinde zaten bir adresi var.",
     "GroupManagedNote": "Ingress gateway gruplarını bir yönetici kaydeder ve projelerin kullanmasına izin verir.",
     "GroupsUnreadable": "Ingress gateway group listesi yüklenemedi.",
+    "InvitationCanManage": "Uygulamayı açabilir, adreslerini ve erişim belirteçlerini yönetebilirsiniz.",
+    "InvitationCannotOpen": "Güncelleme izni olmadan uygulamayı açamazsınız.",
+    "InvitedApps": "Davet edilen uygulamalar",
+    "InviterEmail": "Davet eden",
     "LessThanADayLeft": "Bir günden az kaldı",
     "MoreAddresses": "+{{num}} tane daha",
     "NameAssigned": "Boş bırakılırsa otomatik atanır",
@@ -393,6 +397,7 @@
     "NoUpdateOnApp": "Bu uygulamada güncelleme iznine ihtiyacınız var.",
     "NoUsableGroup": "Bu proje için kullanılabilir bir ingress gateway group yok.",
     "NotFound": "Uygulama adresi bulunamadı.",
+    "PendingInvitations": "Bekleyen uygulama davetleri: {{num}}",
     "Port": "Bağlantı noktası",
     "PortDefault": "Boş bırakılırsa 443",
     "PortHasApp": "Bu portun zaten bir uygulaması var.",
@@ -430,7 +435,8 @@
     "TokenUseSharedHelp": "Oluşturanın izinleri değişse bile süresi dolana kadar çalışır. Bir hizmetten yapılan çağrılar için seçin.",
     "TokenUser": "Kullanıcı",
     "TokensKept": "Erişim belirteçleri çalışmaya devam eder.",
-    "Updated": "Uygulama adresi güncellendi."
+    "Updated": "Uygulama adresi güncellendi.",
+    "ViewInvitations": "Davetleri görüntüle"
   },
   "auditLog": {
     "Action": "Eylem",
