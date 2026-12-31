@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<45f33557d8973ad4f8f92302478ae153>>
+ * @generated SignedSource<<d19e87d7e3e8b594287d3086f749d0de>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,6 +20,7 @@ export type AppAddressMoveModal_frontend$data = {
   readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
   readonly port: number;
   readonly subdomain: string;
+  readonly url: string | null | undefined;
   readonly " $fragmentType": "AppAddressMoveModal_frontend";
 };
 export type AppAddressMoveModal_frontend$key = {
@@ -58,6 +59,13 @@ const node: ReaderFragment = {
       "alias": null,
       "args": null,
       "kind": "ScalarField",
+      "name": "url",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
       "name": "ingressGatewayGroupId",
       "storageKey": null
     },
@@ -87,6 +95,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "f09377b38c9f33a0b7a44a871de2fc46";
+(node as any).hash = "2886ad7528650f6cc251abc8a5d0ead5";
 
 export default node;

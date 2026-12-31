@@ -82,6 +82,8 @@ interface PageState {
   purpose?: 'PUBLIC' | 'AUTHENTICATED';
   failureReason?: string | null;
   deploymentState?: 'READY' | 'STOPPED';
+  groupId?: string;
+  groupDomain?: string;
   permissions?: string[];
   tokens?: Array<{
     fieldId: string;
@@ -134,6 +136,8 @@ const renderPage = async (
     permissions: ['READ', 'UPDATE'],
     failureReason: null,
     deploymentState: 'READY',
+    groupId: ADDRESS_ID,
+    groupDomain: 'apps.example.com',
     tokens: TOKENS,
     tokenCount: undefined as number | undefined,
     isTokenReadRefused: false,
@@ -158,7 +162,7 @@ const renderPage = async (
             entityId: DEPLOYMENT_ID,
             appName: state.entityType === 'session' ? 'jupyter' : null,
             targetPort: null,
-            ingressGatewayGroupId: ADDRESS_ID,
+            ingressGatewayGroupId: state.groupId,
             ingressGatewayGroupName: 'default-auth',
             ingressGatewayGroupPurpose: state.purpose,
             ingressGatewayGroupNetwork: 'EXTERNAL',
@@ -172,7 +176,7 @@ const renderPage = async (
   const resolveDetail = (operation: OperationDescriptor) => {
     const payload = MockPayloadGenerator.generate(operation, {
       IngressGatewayGroup: () => ({
-        wildcardDomain: 'apps.example.com',
+        wildcardDomain: state.groupDomain,
         httpsPorts: state.httpsPorts,
         tcpPorts: [20000],
         allowedClientIps: [],
@@ -1369,10 +1373,11 @@ describe('AppAddressDetailPage', () => {
       project: {
         id: 'project-node-id',
         usableIngressGatewayGroups: {
-          totalCount: 2,
+          totalCount: 3,
           items: [
             group(ADDRESS_ID, 'default-auth', 'AUTHENTICATED'),
             group('group-new', 'partner-auth', 'AUTHENTICATED'),
+            group('group-public', 'partner-public', 'PUBLIC'),
           ],
         },
       },
@@ -1409,8 +1414,8 @@ describe('AppAddressDetailPage', () => {
 
   const MOVE = 'AppAddressMoveModalMutation';
 
-  it('moves the address to the chosen group and reads it again', async () => {
-    const { page, dialog, choose, submit } = await openMoveDialog();
+  it('moves the address to the chosen group and shows the new one', async () => {
+    const { user, page, dialog, choose, submit } = await openMoveDialog();
     expect(
       dialog.getByText(
         'default-auth, ingressGatewayGroup.Authenticated, ingressGatewayGroup.External',
@@ -1418,9 +1423,9 @@ describe('AppAddressDetailPage', () => {
         { ignore: '[role="option"] *' },
       ),
     ).toBeInTheDocument();
-    await choose(/partner-auth/);
+    await choose(/partner-public/);
     expect(
-      dialog.getByText('https://qwen3-chat.partner-auth.example.com'),
+      dialog.getByText('https://qwen3-chat.partner-public.example.com'),
     ).toBeInTheDocument();
     expect(
       dialog.queryByText(/appAddress\.SignInNeededAfterMove/),
@@ -1431,10 +1436,16 @@ describe('AppAddressDetailPage', () => {
     expect(mutation.request.variables).toEqual({
       id: expect.any(String),
       input: {
-        ingressGatewayGroupId: 'group-new',
+        ingressGatewayGroupId: 'group-public',
         subdomain: 'qwen3-chat',
         port: 443,
       },
+    });
+    Object.assign(page.state, {
+      groupId: '00000000-0000-0000-0000-000000000007',
+      groupDomain: 'partner-public.example.com',
+      purpose: 'PUBLIC',
+      state: 'PENDING',
     });
     await act(async () => {
       page.environment.mock.resolve(
@@ -1447,7 +1458,54 @@ describe('AppAddressDetailPage', () => {
       'AppAddressDetailPageQuery',
       page.resolvePage,
     );
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+    expect(
+      await screen.findByText('ingressGatewayGroup.Public'),
+    ).toBeInTheDocument();
+
+    // The new group is not read yet: the buttons stay, and the edit dialog
+    // shows nothing of the group before.
+    const actions = await findMutation(
+      page.environment,
+      'AppAddressActionsQuery',
+    );
+    const edit = await openDialog(user, /button.Edit/);
+    expect(edit.queryByText(/apps\.example\.com/)).not.toBeInTheDocument();
+    expect(edit.queryByText('appAddress.PortHelp')).not.toBeInTheDocument();
+
+    await act(async () => {
+      page.environment.mock.resolve(actions, page.resolveDetail(actions));
+    });
+    expect(
+      await edit.findByText('https://qwen3-chat.partner-public.example.com'),
+    ).toBeInTheDocument();
+    expect(edit.getByText('appAddress.PortHelp')).toBeInTheDocument();
   });
+
+  it.each([
+    ['AUTHENTICATED' as const, false],
+    ['PUBLIC' as const, true],
+  ])(
+    'names no previous address for an %s one that has none',
+    async (purpose, needsSignIn) => {
+      const { dialog, choose } = await openMoveDialog({
+        purpose,
+        url: null,
+        state: 'FAILED',
+      });
+      await choose(/partner-auth/);
+
+      expect(
+        dialog.queryByText('appAddress.MoveNotice'),
+      ).not.toBeInTheDocument();
+      expect(dialog.getByText('appAddress.TokensKept')).toBeInTheDocument();
+      expect(!!dialog.queryByText('appAddress.SignInNeededAfterMove')).toBe(
+        needsSignIn,
+      );
+    },
+  );
 
   it.each([
     ['ingressGatewayGroupId', 'appAddress.GroupInUse'],
@@ -1537,14 +1595,12 @@ describe('AppAddressDetailPage', () => {
     ['https://qwen3-chat.apps.example.com', true],
     [null, false],
   ])(
-    'says the previous address stays for a failed address with URL %s: %s',
-    async (url, isKept) => {
+    'says the change was not applied to a failed address with URL %s: %s',
+    async (url, isShown) => {
       await renderPage({ state: 'FAILED', url, failureReason: 'no route' });
 
       expect(await screen.findByText('no route')).toBeInTheDocument();
-      expect(!!screen.queryByText('appAddress.PreviousAddressKept')).toBe(
-        isKept,
-      );
+      expect(!!screen.queryByText('appAddress.ChangeNotApplied')).toBe(isShown);
     },
   );
 });

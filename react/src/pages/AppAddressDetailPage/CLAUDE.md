@@ -8,9 +8,10 @@
 - The title, state and tabs draw from the frontend alone. Each tab and `AppAddressActions` reads the rest itself, so only the tab body shows a skeleton and no button shows before the permission is known.
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
 - Edit (name and port, only changed values), move and release show only for a deployment's address, to a caller holding `UPDATE` on its ingress (`myHeldPermissions`), not on the deployment; all are off while releasing or while a readable deployment stops.
-- Move (`moveIngressFrontend`) picks a group usable by the deployment's project, so it is also off when the deployment cannot be read. It always sends the name and port, so that a value in use names its field.
+- Move (`moveIngressFrontend`) picks a group usable by the deployment's project, so it is also off when the deployment cannot be read. It always sends the name and port, so that a value in use names its field. Its previous-address notice needs a URL.
+- While the group of a moved address is read, the edit dialog gets no group.
 - The group field and its select are `DeploymentDetailPage/components/IngressGatewayGroupField`.
-- A failed address with a URL says the previous address is still reachable.
+- A failed address with a URL says the change was not applied and the URL is the last one applied; it claims no reachability.
 - The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; issue and delete show only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
 - A token is shared (`createIngressAccessToken`) or personal (`createMyIngressAccessToken`, records the caller). The tab lists one kind (`?tokenUse=`, default `shared`, filter `hasUser`); the issue dialog starts at it and the list moves to the kind issued.
 - Only the personal list has a user column: the email for the viewer, else the ID, with no per-row user query.

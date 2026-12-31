@@ -61,6 +61,7 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
         fieldId
         subdomain
         port
+        url
         ingressGatewayGroupId
         ingressGatewayGroupName
         ingressGatewayGroupPurpose
@@ -249,16 +250,23 @@ const AppAddressMoveModal: React.FC<AppAddressMoveModalProps> = ({
                     )}
                   </BAIText>
                 ) : null}
+                {/* With no URL there is no previous address to speak of. */}
                 <BAIAlert
                   type="info"
                   showIcon
-                  title={t('appAddress.MoveNotice')}
-                  description={compact([
-                    t('appAddress.TokensKept'),
-                    frontend.ingressGatewayGroupPurpose === 'PUBLIC' &&
-                      group?.purpose === 'AUTHENTICATED' &&
-                      t('appAddress.SignInNeededAfterMove'),
-                  ]).join(' ')}
+                  title={
+                    frontend.url
+                      ? t('appAddress.MoveNotice')
+                      : t('appAddress.TokensKept')
+                  }
+                  description={
+                    compact([
+                      frontend.url && t('appAddress.TokensKept'),
+                      frontend.ingressGatewayGroupPurpose === 'PUBLIC' &&
+                        group?.purpose === 'AUTHENTICATED' &&
+                        t('appAddress.SignInNeededAfterMove'),
+                    ]).join(' ') || undefined
+                  }
                 />
               </>
             );

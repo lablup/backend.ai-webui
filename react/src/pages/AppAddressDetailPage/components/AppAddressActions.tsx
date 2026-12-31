@@ -141,7 +141,12 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
         <AppAddressSettingModal
           open={isEditing}
           frontendFrgmt={frontend}
-          ingressGatewayGroupFrgmt={ingressGatewayGroup}
+          // Not the group before, while the new one is read.
+          ingressGatewayGroupFrgmt={
+            groupId === frontend.ingressGatewayGroupId
+              ? ingressGatewayGroup
+              : null
+          }
           onRequestClose={(success) => {
             toggleEdit();
             if (success) onUpdated();
