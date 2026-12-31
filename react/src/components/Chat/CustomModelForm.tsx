@@ -8,6 +8,7 @@ import type { FormInstance } from '../../form-engine';
 import { theme } from '../../theme-shim';
 import BAIFormItem from '../BAIFormItem';
 import { AstryxFormTextInput } from '../astryxFormControls';
+import AgentKeyRejectedBanner from './AgentKeyRejectedBanner';
 import DeploymentTokenSelect from './DeploymentTokenSelect';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
@@ -27,6 +28,10 @@ type CustomModelFormProps = {
   deploymentUrl?: string;
   basePath?: string;
   token?: string;
+  /** `false` when the key is part of the agent. */
+  hasTokenField?: boolean;
+  /** The address answered 401 or 403 to the agent's key. */
+  isAgentKeyRejected?: boolean;
   deploymentId?: string | null;
   loading: boolean;
   hasNoDesiredReplicas?: boolean;
@@ -37,6 +42,8 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
   deploymentUrl,
   basePath,
   token,
+  hasTokenField = true,
+  isAgentKeyRejected = false,
   deploymentId,
   loading,
   hasNoDesiredReplicas,
@@ -84,11 +91,18 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             style={{ marginBottom: themeToken.size }}
           />
         ) : null}
-        <Banner
-          status="warning"
-          title={t('chatui.CannotFindModel')}
-          style={{ marginBottom: themeToken.size }}
-        />
+        {isAgentKeyRejected ? (
+          <AgentKeyRejectedBanner
+            status="warning"
+            style={{ marginBottom: themeToken.size }}
+          />
+        ) : (
+          <Banner
+            status="warning"
+            title={t('chatui.CannotFindModel')}
+            style={{ marginBottom: themeToken.size }}
+          />
+        )}
         <BAIFormItem label={t('modelService.BasePath')} name="basePath">
           {/* PILOT-DECISION: antd `Input prefix={deploymentUrl}` showed the
               deployment's base URL as a visual continuation before the path
@@ -103,16 +117,18 @@ const CustomModelForm: React.FC<CustomModelFormProps> = ({
             disabled={loading}
           />
         </BAIFormItem>
-        <BAIFormItem label={t('modelService.Token')} name="token">
-          <DeploymentTokenSelect
-            loading={loading}
-            disabled={loading}
-            deploymentId={deploymentId}
-            style={{
-              width: shrinkControlSize ? '100%' : '200px',
-            }}
-          />
-        </BAIFormItem>
+        {hasTokenField ? (
+          <BAIFormItem label={t('modelService.Token')} name="token">
+            <DeploymentTokenSelect
+              loading={loading}
+              disabled={loading}
+              deploymentId={deploymentId}
+              style={{
+                width: shrinkControlSize ? '100%' : '200px',
+              }}
+            />
+          </BAIFormItem>
+        ) : null}
         <Button
           icon={<RotateCw size="1em" />}
           isLoading={loading}

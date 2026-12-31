@@ -7,6 +7,7 @@ import { theme, useBAIBreakpoint } from '../../../theme-shim';
 import BAIButton from '../../BAIButton';
 import BAIFlex from '../../BAIFlex';
 import BAISelectionLabel from '../../BAISelectionLabel';
+import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import useConnectedBAIClient from '../../provider/BAIClientProvider/hooks/useConnectedBAIClient';
 import { VFolderFile } from '../../provider/BAIClientProvider/types';
 import { FolderInfoContext } from './BAIFileExplorer';
@@ -86,20 +87,11 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   const { targetVFolderId, targetVFolderName, currentPath } =
     use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
-  // QA-FINDINGS Q-28: the upload menu is driven by `set`, not `toggle`.
-  // `useToggle`'s `toggle` takes no argument — it flips whatever the current
-  // state is and ignores the boolean `onOpenChange` hands it. Astryx's
-  // `DropdownMenu` fires `onOpenChange` TWICE for one pointer transition (once
-  // from the trigger's own click handler, once from the popover lifecycle), so
-  // an argument-blind toggle flips twice and lands back where it started —
-  // and because each flip re-renders `isMenuOpen`, the lifecycle fires again
-  // and the menu oscillates open/closed indefinitely. `set(value)` is
-  // idempotent, so a duplicate notification with the same value is a no-op.
-  // (The keyboard path was never affected: it calls `popover.show()` directly
-  // and notifies once, which is why Enter always worked.)
+  // `set`, not `toggle`: the menu reports one change twice (Q-28), and a create
+  // dialog reports its close again when a save ends after Cancel (#11799).
   const [openUploadDropdown, { set: setUploadDropdownOpen }] = useToggle(false);
-  const [openCreateModal, { toggle: toggleCreateModal }] = useToggle(false);
-  const [openCreateFileModal, { toggle: toggleCreateFileModal }] =
+  const [openCreateModal, { set: setCreateModalOpen }] = useToggle(false);
+  const [openCreateFileModal, { set: setCreateFileModalOpen }] =
     useToggle(false);
   const [openDeleteModal, { toggle: toggleDeleteModal }] = useToggle(false);
   const lastFileListRef = useRef<Array<RcFile>>([]);
@@ -231,7 +223,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             aria-label={t('comp:FileExplorer.CreateFolder')}
             icon={<FolderPlus size="1em" />}
             onClick={() => {
-              toggleCreateModal();
+              setCreateModalOpen(true);
             }}
           >
             {lg ? t('comp:FileExplorer.CreateFolder') : undefined}
@@ -244,7 +236,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               aria-label={t('comp:FileExplorer.CreateFile')}
               icon={<FilePlus size="1em" />}
               onClick={() => {
-                toggleCreateFileModal();
+                setCreateFileModalOpen(true);
               }}
             >
               {lg ? t('comp:FileExplorer.CreateFile') : undefined}
@@ -290,7 +282,6 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
             />
             <DropdownMenu
               isMenuOpen={openUploadDropdown}
-              // Q-28: pass the value through; see the `useToggle` note above.
               onOpenChange={setUploadDropdownOpen}
               items={[
                 {
@@ -329,27 +320,31 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
           toggleDeleteModal();
         }}
       />
-      <CreateDirectoryModal
-        open={openCreateModal}
-        onRequestClose={(success: boolean, createdFolderName?: string) => {
-          if (success) {
-            onRequestClose(true);
-            if (createdFolderName) {
-              onFolderCreated?.(createdFolderName);
+      <BAIUnmountAfterClose>
+        <CreateDirectoryModal
+          open={openCreateModal}
+          onRequestClose={(success: boolean, createdFolderName?: string) => {
+            if (success) {
+              onRequestClose(true);
+              if (createdFolderName) {
+                onFolderCreated?.(createdFolderName);
+              }
             }
-          }
-          toggleCreateModal();
-        }}
-      />
-      <CreateFileModal
-        open={openCreateFileModal}
-        onRequestClose={(success: boolean) => {
-          if (success) {
-            onRequestClose(true);
-          }
-          toggleCreateFileModal();
-        }}
-      />
+            setCreateModalOpen(false);
+          }}
+        />
+      </BAIUnmountAfterClose>
+      <BAIUnmountAfterClose>
+        <CreateFileModal
+          open={openCreateFileModal}
+          onRequestClose={(success: boolean) => {
+            if (success) {
+              onRequestClose(true);
+            }
+            setCreateFileModalOpen(false);
+          }}
+        />
+      </BAIUnmountAfterClose>
       {extra}
     </BAIFlex>
   );

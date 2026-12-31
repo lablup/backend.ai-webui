@@ -820,17 +820,19 @@ const ImageListInScope: React.FC<ImageListInScopeProps> = ({
           })}
         />
       </BAIFlex>
-      <ManageImageResourceLimitModal
-        open={!!managingResourceLimit}
-        onRequestClose={(success) => {
-          setManagingResourceLimit(null);
-          if (success)
-            startTransition(() => {
-              updateFetchKey();
-            });
-        }}
-        imageFrgmt={managingResourceLimit}
-      />
+      <BAIUnmountAfterClose>
+        <ManageImageResourceLimitModal
+          open={!!managingResourceLimit}
+          onRequestClose={(success) => {
+            setManagingResourceLimit(null);
+            if (success)
+              startTransition(() => {
+                updateFetchKey();
+              });
+          }}
+          imageFrgmt={managingResourceLimit}
+        />
+      </BAIUnmountAfterClose>
       <ManageAppsModal
         open={!!managingApp}
         onRequestClose={(success) => {

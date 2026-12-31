@@ -6,16 +6,9 @@
  *   - the boundary mounts on both route aliases,
  *   - an invalid token surfaces the error card with a Retry button.
  *
- * URL handling differs from the LoginView path:
- *   - LoginView (`/`, `/interactive-login`) strips `sToken` from the URL
- *     on successful auth (security, via `clearSToken(null)` in
- *     `onSuccess`).
- *   - EduAppLauncher (`/edu-applauncher`, `/applauncher`) intentionally
- *     does NOT strip: `_createEduSession` re-reads `sToken` for the
- *     customer-specific `eduApp.get_user_credential(sToken)` call, and
- *     the `app` / `session_id` / resource-hint params drive downstream
- *     Relay loaders. The edu token URL is LMS-issued so leaving it in
- *     browser history is an accepted trade-off.
+ * URL handling matches the LoginView path: `sToken` is stripped from the
+ * URL on successful auth and kept on failure. The `app` / `session_id` /
+ * resource-hint params stay, since they drive downstream Relay loaders.
  *
  * Valid-token happy-path is out of scope here for the same reason as
  * `stoken-login.spec.ts`: a customer-specific auth plugin is required
@@ -23,8 +16,12 @@
  *
  * The missing-token branch is covered below at route level.
  */
+import { MIN_SUPPORTED_MANAGER_LINE } from '../../packages/backend.ai-client/src/manager-compat';
 import { webuiEndpoint } from '../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
+
+// The sign-in stops on a manager below the supported line.
+const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
 
 /**
  * Minimal ping + existing-session probes so the boundary reaches
@@ -33,9 +30,9 @@ import { expect, test, type Page } from '@playwright/test';
  * auth spec's mocks.
  */
 const MOCK_SERVER_VERSION = {
-  manager: '25.0.0',
+  manager: SUPPORTED_MANAGER_VERSION,
   version: 'v6.20220615',
-  'backend.ai': '25.0.0',
+  'backend.ai': SUPPORTED_MANAGER_VERSION,
 };
 
 /**

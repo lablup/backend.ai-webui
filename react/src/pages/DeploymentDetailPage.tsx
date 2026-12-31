@@ -388,7 +388,7 @@ const DeploymentDetailPage: React.FC = () => {
                   webuiNavigate({
                     pathname: buildProjectPath('chat', { scope: 'project' }),
                     search: new URLSearchParams({
-                      endpointId: deploymentId,
+                      deploymentId,
                     }).toString(),
                   });
                 }}

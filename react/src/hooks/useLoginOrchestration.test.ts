@@ -398,6 +398,18 @@ describe('useLoginOrchestration - auto-logout (single tab, fresh navigation)', (
     expect(options.onLogin).not.toHaveBeenCalled();
   });
 
+  it('shows the login panel when the stale session cannot be logged out', async () => {
+    backendaiOptions.set('last_window_close_time', Date.now() / 1000 - 10);
+
+    const { options } = await renderOrchestrationHook(true, true, {
+      onCheckLogin: vi.fn().mockResolvedValue(true),
+      onLogoutSession: vi.fn().mockRejectedValue(new Error('unreachable')),
+    });
+
+    expect(options.onOpen).toHaveBeenCalledTimes(1);
+    expect(options.onBlock).not.toHaveBeenCalled();
+  });
+
   it('silently re-logs in when window was closed recently (< 3s ago)', async () => {
     const now = Date.now() / 1000;
     backendaiOptions.set('last_window_close_time', now - 1); // 1 second ago

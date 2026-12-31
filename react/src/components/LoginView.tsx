@@ -38,6 +38,7 @@ import {
 } from '../helper/loginConfig';
 import { isCredentialMismatchLoginError } from '../helper/loginErrorType';
 import {
+  UnsupportedManagerVersionError,
   createBackendAIClient,
   connectViaGQL,
   loadConfigFromWebServer,
@@ -45,6 +46,11 @@ import {
   loginWithOpenID,
 } from '../helper/loginSessionAuth';
 import { resolveInitialLanguage } from '../helper/resolveInitialLanguage';
+import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
 import { useLoginOrchestration } from '../hooks/useLoginOrchestration';
 import {
   useInitializeConfig,
@@ -60,10 +66,17 @@ import LoginFormPanel from './LoginFormPanel';
 // children in this subtree (e.g. SignupModal) still read antd's context.
 import { Button } from '@astryxdesign/core/Button';
 import type { DropdownMenuOption } from '@astryxdesign/core/DropdownMenu';
-import { BAIModal, useBAILogger } from 'backend.ai-ui';
+import { Text } from '@astryxdesign/core/Text';
+import {
+  BAIFlex,
+  BAIMetadataList,
+  BAIMetadataListItem,
+  BAIModal,
+  useBAILogger,
+} from 'backend.ai-ui';
 import i18n from 'i18next';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { Trash2Icon } from 'lucide-react';
+import { CircleAlert, Trash2Icon } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -77,6 +90,22 @@ const extractErrorType = (typeUrl?: string): string => {
   if (!typeUrl) return '';
   const parts = typeUrl.split('/');
   return parts[parts.length - 1] || '';
+};
+
+// Logged-out: turn the splash into the login backdrop (keep the weave +
+// version/copyright metadata, hide the loader). The login modal renders
+// above it. Fall back to full dismissal on older index.html shells that
+// don't expose __enterLoginBackdrop.
+const enterLoginBackdrop = () => {
+  const splashApi = globalThis as unknown as {
+    __enterLoginBackdrop?: () => void;
+    __dismissSplash?: () => void;
+  };
+  if (typeof splashApi.__enterLoginBackdrop === 'function') {
+    splashApi.__enterLoginBackdrop();
+  } else {
+    splashApi.__dismissSplash?.();
+  }
 };
 
 const STORED_API_ENDPOINT_KEY = 'backendaiwebui.api_endpoint';
@@ -151,6 +180,8 @@ const LoginView: React.FC<{
     string | undefined
   >();
   const [isLoginPanelOpen, setIsLoginPanelOpen] = useState(false);
+  const [unsupportedManager, setUnsupportedManager] =
+    useState<UnsupportedManagerVersionError | null>(null);
   const [isBlockPanelOpen, setIsBlockPanelOpen] = useState(false);
   const [blockMessage, setBlockMessage] = useState('');
   const [blockType, setBlockType] = useState('');
@@ -322,19 +353,7 @@ const LoginView: React.FC<{
     }
     setIsLoginPanelOpen(true);
     setIsBlockPanelOpen(false);
-    // Logged-out: turn the splash into the login backdrop (keep the weave +
-    // version/copyright metadata, hide the loader). The login modal renders
-    // above it. Fall back to full dismissal on older index.html shells that
-    // don't expose __enterLoginBackdrop.
-    const splashApi = globalThis as unknown as {
-      __enterLoginBackdrop?: () => void;
-      __dismissSplash?: () => void;
-    };
-    if (typeof splashApi.__enterLoginBackdrop === 'function') {
-      splashApi.__enterLoginBackdrop();
-    } else {
-      splashApi.__dismissSplash?.();
-    }
+    enterLoginBackdrop();
 
     const urlParams = new URLSearchParams(window.location.search);
     const tokenParam = urlParams.get('token');
@@ -450,7 +469,18 @@ const LoginView: React.FC<{
       // hasn't re-rendered yet after the Jotai atom update.
       const cfg = jotaiStore.get(loginConfigState) ?? configRef.current;
 
-      const updatedEndpoints = await connectViaGQL(client, cfg, endpoints);
+      let updatedEndpoints: string[] | null;
+      try {
+        updatedEndpoints = await connectViaGQL(client, cfg, endpoints);
+      } catch (err: unknown) {
+        if (!(err instanceof UnsupportedManagerVersionError)) throw err;
+        // No `backend-ai-connected`: the app stays closed behind this notice.
+        close();
+        setIsLoading(false);
+        enterLoginBackdrop();
+        setUnsupportedManager(err);
+        return;
+      }
 
       // The session was ended; the logout handler reloads the page.
       if (!updatedEndpoints) return;
@@ -459,7 +489,7 @@ const LoginView: React.FC<{
 
       postConnectSetup(client);
     },
-    [endpoints, postConnectSetup],
+    [close, endpoints, postConnectSetup],
   );
 
   /**
@@ -700,6 +730,17 @@ const LoginView: React.FC<{
     [notification, t, open],
   );
 
+  const warnLogoutUnconfirmed = () =>
+    document.dispatchEvent(
+      new CustomEvent('add-bai-notification', {
+        detail: {
+          open: true,
+          type: 'warning',
+          message: t('webui.ServerLogoutFailed'),
+        },
+      }),
+    );
+
   const connectUsingSession = useCallback(
     async (
       showError = true,
@@ -712,12 +753,19 @@ const LoginView: React.FC<{
         open();
         return;
       }
+      if (!showError && isLogoutUnconfirmed(ep)) {
+        setIsBlockPanelOpen(false);
+        open();
+        setIsLoading(false);
+        warnLogoutUnconfirmed();
+        return;
+      }
 
       const userId = (form.getFieldValue('user_id') || '').trim();
       const password = form.getFieldValue('password') || '';
       const otp = form.getFieldValue('otp') || '';
 
-      const { client } = createBackendAIClient(userId, password, ep, 'SESSION');
+      let { client } = createBackendAIClient(userId, password, ep, 'SESSION');
       clientRef.current = client;
 
       try {
@@ -737,6 +785,22 @@ const LoginView: React.FC<{
       try {
         isLogon = !!(await client.check_login());
       } catch {
+        isLogon = false;
+      }
+
+      // End the current session first, so every sign-in from the panel is a new
+      // one (#10667).
+      if (showError && isLogon) {
+        markLogoutUnconfirmed(ep);
+        try {
+          await client.logout();
+          clearUnconfirmedLogout(ep);
+        } catch (err) {
+          // The sign-in below then reports the failure.
+          logger.error('[LoginView] logout before sign-in failed', err);
+        }
+        client = createBackendAIClient(userId, password, ep, 'SESSION').client;
+        clientRef.current = client;
         isLogon = false;
       }
 
@@ -766,6 +830,7 @@ const LoginView: React.FC<{
       // with structured info from _wrapWithPromise.
       try {
         await client.login(otp, forceLoginApprovedRef.current);
+        clearUnconfirmedLogout(ep);
         await doGQLConnect(client);
         return;
       } catch (err: unknown) {
@@ -890,40 +955,48 @@ const LoginView: React.FC<{
 
     setIsLoading(true);
 
-    if ((globalThis as Record<string, unknown>).isElectron) {
-      await loadConfigFromWebServer(ep);
-    }
-
-    if (connectionMode === 'SESSION') {
-      const userId = (form.getFieldValue('user_id') || '').trim();
-      const password = form.getFieldValue('password') || '';
-
-      if (
-        !userId ||
-        userId === 'undefined' ||
-        !password ||
-        password === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+    // Callers do not await this, so a throw here would leave the form locked.
+    try {
+      if ((globalThis as Record<string, unknown>).isElectron) {
+        await loadConfigFromWebServer(ep);
       }
-      await connectUsingSession(true, ep, isReloginAfterPasswordChange);
-    } else {
-      const apiKey = form.getFieldValue('api_key') || '';
-      const secretKey = form.getFieldValue('secret_key') || '';
 
-      if (
-        !apiKey ||
-        apiKey === 'undefined' ||
-        !secretKey ||
-        secretKey === 'undefined'
-      ) {
-        notification(t('login.PleaseInputLoginInfo'));
-        setIsLoading(false);
-        return;
+      if (connectionMode === 'SESSION') {
+        const userId = (form.getFieldValue('user_id') || '').trim();
+        const password = form.getFieldValue('password') || '';
+
+        if (
+          !userId ||
+          userId === 'undefined' ||
+          !password ||
+          password === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingSession(true, ep, isReloginAfterPasswordChange);
+      } else {
+        const apiKey = form.getFieldValue('api_key') || '';
+        const secretKey = form.getFieldValue('secret_key') || '';
+
+        if (
+          !apiKey ||
+          apiKey === 'undefined' ||
+          !secretKey ||
+          secretKey === 'undefined'
+        ) {
+          notification(t('login.PleaseInputLoginInfo'));
+          setIsLoading(false);
+          return;
+        }
+        await connectUsingAPI(true, ep);
       }
-      await connectUsingAPI(true, ep);
+    } catch (err) {
+      logger.error('[LoginView] login attempt failed', err);
+      open();
+      setIsLoading(false);
+      notification(t('error.LoginFailed'));
     }
   }, [
     loginConfig,
@@ -933,6 +1006,8 @@ const LoginView: React.FC<{
     connectUsingSession,
     connectUsingAPI,
     notification,
+    open,
+    logger,
     t,
   ]);
 
@@ -948,6 +1023,11 @@ const LoginView: React.FC<{
     }
     return ep.trim().replace(/\/+$/, '');
   }, [apiEndpoint]);
+
+  const openAfterPageLoad = () => {
+    open();
+    if (isLogoutUnconfirmed(resolveEndpoint())) warnLogoutUnconfirmed();
+  };
 
   // Login method: attempts silent or interactive login depending on mode.
   // Used by the orchestration hook as `onLogin`.
@@ -1000,7 +1080,10 @@ const LoginView: React.FC<{
   // Used by the orchestration hook as `onLogoutSession`.
   const logoutSession = useCallback(async (): Promise<void> => {
     if (clientRef.current) {
+      const { endpoint } = clientRef.current._config;
+      markLogoutUnconfirmed(endpoint);
       await clientRef.current.logout();
+      clearUnconfirmedLogout(endpoint);
     }
   }, []);
 
@@ -1008,7 +1091,7 @@ const LoginView: React.FC<{
   // This replaces the Lit shell's firstUpdated() login orchestration.
   useLoginOrchestration({
     onLogin: login,
-    onOpen: open,
+    onOpen: openAfterPageLoad,
     onBlock: block,
     onCheckLogin: checkLogin,
     onLogoutSession: logoutSession,
@@ -1111,26 +1194,46 @@ const LoginView: React.FC<{
     },
   ];
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter') {
-        handleLogin();
-      }
-    },
-    [handleLogin],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Buttons, links and menu rows in the form keep Enter for their own action.
+    if (!(e.target instanceof HTMLInputElement)) return;
+    // Safari reports the Enter that commits an IME composition with
+    // `isComposing: false`; only its keyCode 229 marks it.
+    const isComposing = e.nativeEvent.isComposing || e.keyCode === 229;
+    if (e.key === 'Enter' && !e.repeat && !isComposing && !isLoading) {
+      handleLogin();
+    }
+  };
 
-  const handleSAMLLogin = useCallback(() => {
+  // An SSO sign-in comes back as a page load, which an unconfirmed logout would
+  // stop at the login panel, so do not leave for one until it is confirmed.
+  const confirmLogoutBeforeSSO = async (
+    client: ReturnType<typeof createBackendAIClient>['client'],
+  ): Promise<boolean> => {
+    const { endpoint } = client._config;
+    if (!isLogoutUnconfirmed(endpoint)) return true;
+    try {
+      await client.logout();
+      clearUnconfirmedLogout(endpoint);
+      return true;
+    } catch (err) {
+      logger.warn('[LoginView] logout before the SSO sign-in failed', err);
+      warnLogoutUnconfirmed();
+      return false;
+    }
+  };
+
+  const handleSAMLLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithSAML(client);
-  }, [apiEndpoint]);
+    if (await confirmLogoutBeforeSSO(client)) loginWithSAML(client);
+  };
 
-  const handleOpenIDLogin = useCallback(() => {
+  const handleOpenIDLogin = async () => {
     const ep = apiEndpoint.trim();
     const { client } = createBackendAIClient('', '', ep, 'SESSION');
-    loginWithOpenID(client);
-  }, [apiEndpoint]);
+    if (await confirmLogoutBeforeSSO(client)) loginWithOpenID(client);
+  };
 
   // Credentials are intentionally held in a ref (not state) to keep plaintext
   // out of React state/DevTools; the ref is set alongside setNeedToResetPassword
@@ -1202,6 +1305,61 @@ const LoginView: React.FC<{
         <div style={{ textAlign: 'center', paddingTop: 15 }}>
           {blockMessage}
         </div>
+      </BAIModal>
+
+      {/* No way past this notice but another server. */}
+      <BAIModal
+        open={unsupportedManager !== null}
+        title={t('login.UnsupportedManagerVersion')}
+        footer={
+          showEndpointInput && !isEndpointDisabled ? (
+            <BAIFlex justify="end">
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setUnsupportedManager(null);
+                  // Nothing entered for the old server goes to the next one.
+                  setOtpRequired(false);
+                  setNeedsOtpRegistration(false);
+                  setNeedToResetPassword(false);
+                  expiredCredentialsRef.current = null;
+                  form.setFieldValue('otp', '');
+                  open();
+                }}
+                label={t('login.ChangeEndpoint')}
+              />
+            </BAIFlex>
+          ) : null
+        }
+        closable={false}
+        mask={{ closable: false }}
+      >
+        <BAIFlex direction="column" align="stretch" gap="md">
+          <Text as="p" display="block" style={{ margin: 0 }}>
+            {t('login.UnsupportedManagerVersionDesc', {
+              minVersion: unsupportedManager?.minManagerLine,
+            })}
+          </Text>
+          <BAIMetadataList columns="single" bordered size="small">
+            <BAIMetadataListItem label={t('login.WebUIVersion')}>
+              {globalThis.packageVersion}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem
+              label={t('login.MinCompatibleBackendAIVersion')}
+            >
+              {unsupportedManager?.minManagerLine}
+            </BAIMetadataListItem>
+            <BAIMetadataListItem label={t('login.CurrentManagerVersion')}>
+              <BAIFlex gap="xs" align="center">
+                <CircleAlert
+                  size="1em"
+                  style={{ color: 'var(--color-error)' }}
+                />
+                {unsupportedManager?.managerVersion}
+              </BAIFlex>
+            </BAIMetadataListItem>
+          </BAIMetadataList>
+        </BAIFlex>
       </BAIModal>
     </>
   );

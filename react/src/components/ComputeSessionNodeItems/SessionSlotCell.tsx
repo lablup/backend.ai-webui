@@ -92,11 +92,9 @@ const SessionSlotCell: React.FC<OccupiedSlotViewProps> = ({
       <UsageBadge
         percent={Math.min(CPUUtilPercent / CPUOccupiedSlot, 100)}
         text={CPUOccupiedSlot}
-        tooltip={
-          liveStat.cpu_util
-            ? `${CPUUtilPercent.toFixed(1)}% / ${CPUOccupiedSlot * 100}%`
-            : undefined
-        }
+        tooltip={`${
+          liveStat.cpu_util ? `${CPUUtilPercent.toFixed(1)}%` : '-'
+        } / ${CPUOccupiedSlot * 100}%`}
       />
     ) : (
       '-'
@@ -197,7 +195,12 @@ const UsageBadge: React.FC<UsageBadgeProps> = ({
 }) => {
   const { color, processing } = percentToSemantic(percent);
   return (
-    <Tooltip content={tooltip} placement="start">
+    // Astryx Tooltip opens an empty bubble when its content is empty.
+    <Tooltip
+      content={tooltip}
+      placement="start"
+      isEnabled={tooltip != null && tooltip !== ''}
+    >
       <div>
         <BAIBadge {...badgeProps} color={color} processing={processing} />
       </div>

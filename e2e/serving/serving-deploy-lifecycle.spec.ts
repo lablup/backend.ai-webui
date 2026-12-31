@@ -458,7 +458,7 @@ test.describe(
       }
 
       try {
-        await sweepServices(page);
+        await sweepServices(page, new RegExp(SERVICE_NAME));
       } catch {
         console.log('Could not sweep services');
       }
@@ -473,7 +473,7 @@ test.describe(
       }
 
       try {
-        await sweepVFolders(page);
+        await sweepVFolders(page, new RegExp(VFOLDER_NAME));
       } catch {
         console.log('Could not sweep vfolders');
       }

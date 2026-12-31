@@ -7,8 +7,17 @@ import {
   refreshConfigAfterLogin,
 } from '../hooks/useWebUIConfig';
 import { applyConfigToClient, type LoginConfigState } from './loginConfig';
-import { checkLoginSession, connectViaGQL } from './loginSessionAuth';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  checkLoginSession,
+  connectViaGQL,
+  tokenLogin,
+  UnsupportedManagerVersionError,
+} from './loginSessionAuth';
+import {
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from './unconfirmedLogout';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../hooks/useWebUIConfig', async () => {
   const { atom } = await import('jotai');
@@ -133,6 +142,61 @@ describe('connectViaGQL — manager version read (#10994)', () => {
   });
 });
 
+describe('connectViaGQL — manager below the supported line (#11879)', () => {
+  const previous = { ready: true };
+  const clientOn = (version: string, connectionMode = 'SESSION') => ({
+    get_manager_version: vi.fn().mockResolvedValue(version),
+    _config: { connectionMode },
+    query: vi.fn(),
+    logout: vi.fn().mockResolvedValue(undefined),
+  });
+
+  beforeEach(() => {
+    (globalThis as Record<string, unknown>).backendaiclient = previous;
+  });
+
+  afterEach(() => {
+    delete (globalThis as Record<string, unknown>).backendaiclient;
+  });
+
+  it('ends the session and never reads the user', async () => {
+    const client = clientOn('26.3.12');
+
+    const failure = await connectViaGQL(client, cfg, []).catch(
+      (err: unknown) => err,
+    );
+
+    expect(failure).toBeInstanceOf(UnsupportedManagerVersionError);
+    expect(failure).toMatchObject({
+      managerVersion: '26.3.12',
+      minManagerLine: '26.4',
+    });
+    expect(client.logout).toHaveBeenCalledTimes(1);
+    expect(client.query).not.toHaveBeenCalled();
+    expect((globalThis as Record<string, unknown>).backendaiclient).toBe(
+      previous,
+    );
+  });
+
+  it('lets a pre-release of the floor line in', async () => {
+    const stop = { isError: true, statusCode: 408, message: 'stop here' };
+    const client = clientOn('26.4.0rc1');
+    client.query.mockRejectedValue(stop);
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBe(stop);
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+
+  it('sends no logout for an API keypair sign-in, which has no session', async () => {
+    const client = clientOn('25.15.2', 'API');
+
+    await expect(connectViaGQL(client, cfg, [])).rejects.toBeInstanceOf(
+      UnsupportedManagerVersionError,
+    );
+    expect(client.logout).not.toHaveBeenCalled();
+  });
+});
+
 describe('connectViaGQL — post-login config re-fetch (#10912)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -184,6 +248,32 @@ describe('connectViaGQL — post-login config re-fetch (#10912)', () => {
     expect(vi.mocked(refreshConfigAfterLogin).mock.calls[0][2]).toEqual({
       webServerEndpoint: 'https://api.test',
     });
+  });
+
+  it('removes the chat history that names no account, with its stored apiKey', async () => {
+    (globalThis as Record<string, unknown>).backendaiutils = {
+      _readRecentProjectGroup: vi.fn().mockReturnValue(null),
+    };
+    (globalThis as Record<string, unknown>).backendaioptions = {
+      set: vi.fn(),
+    };
+    const key = 'backendaiwebui.cache.chat_history';
+    const provider = { deploymentId: 'd', apiKey: 'old-token' };
+    localStorage.setItem(
+      key,
+      JSON.stringify([
+        ['a', { id: 'a', chats: [{ id: '/chat/a', provider, messages: [] }] }],
+      ]),
+    );
+    localStorage.setItem(`${key}.account`, '[]');
+
+    await connectViaGQL(successClient(), cfg, []);
+
+    expect(localStorage.getItem(key)).toBeNull();
+    expect(
+      JSON.stringify([{ ...localStorage }, { ...sessionStorage }]),
+    ).not.toContain('old-token');
+    expect(localStorage.getItem(`${key}.account`)).toBe('[]');
   });
 
   it('re-applies the refreshed config to the client', async () => {
@@ -273,6 +363,27 @@ describe('connectViaGQL — post-login config re-fetch (#10912)', () => {
     await expect(connectViaGQL(client, cfg, [])).rejects.toBe(refusal);
     expect(refreshConfigAfterLogin).not.toHaveBeenCalled();
   });
+});
+
+describe('tokenLogin — unconfirmed logout', () => {
+  it.each([
+    ['clears', { authenticated: true }, false],
+    ['keeps', { fail_reason: 'expired' }, true],
+  ])(
+    '%s an unconfirmed logout when the server answers %j',
+    async (_, result, unconfirmed) => {
+      markLogoutUnconfirmed('https://api.test');
+      const client = {
+        _config: { endpoint: 'https://api.test' },
+        token_login: vi.fn().mockResolvedValue(result),
+        get_manager_version: vi.fn().mockRejectedValue(new Error('stop here')),
+      };
+      await tokenLogin(client, 'token', cfg, []).catch(() => {});
+
+      expect(isLogoutUnconfirmed('https://api.test')).toBe(unconfirmed);
+      localStorage.clear();
+    },
+  );
 });
 
 describe('checkLoginSession', () => {

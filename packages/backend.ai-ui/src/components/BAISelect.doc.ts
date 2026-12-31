@@ -102,6 +102,12 @@ export const docs = {
           description: 'Blocks interaction; maps to Astryx isDisabled.',
         },
         {
+          name: 'disabledMessage',
+          type: 'string',
+          description:
+            'Tooltip on the trigger while it is disabled, saying why.',
+        },
+        {
           name: 'loading',
           type: 'boolean',
           description:

@@ -4,9 +4,11 @@
  */
 import { ChatCardQuery } from '../../__generated__/ChatCardQuery.graphql';
 import { App } from '../../app-shim';
+import { CATALOG_FETCH_LIMIT } from '../../helper/const-vars';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useAIAgent } from '../../hooks/useAIAgent';
 import { theme } from '../../theme-shim';
+import AgentKeyRejectedBanner from './AgentKeyRejectedBanner';
 import PureChatHeader from './ChatHeader';
 import PureChatInput from './ChatInput';
 import ChatMessages from './ChatMessages';
@@ -18,6 +20,7 @@ import {
   getLatestUserMessage,
   ChatMessage,
   isCustomEndpointProvider,
+  DEFAULT_BASE_PATH,
 } from './ChatModel';
 import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
@@ -32,6 +35,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { Card } from '@astryxdesign/core/Card';
 import {
   convertToModelMessages,
+  APICallError,
   DefaultChatTransport,
   extractReasoningMiddleware,
   streamText,
@@ -40,12 +44,14 @@ import {
 import {
   BAIFlex,
   BAILogger,
+  filterOutNullAndUndefined,
   toGlobalId,
   toLocalId,
   useBAILogger,
   useEventNotStable,
   useUpdatableState,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import React, { memo, useEffect, useRef, useState, useTransition } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -124,16 +130,13 @@ function useModels(
     data: Array<ChatModel>;
     error?: number;
   }>({
-    queryKey: ['models', fetchKey, baseURL, effectiveApiKey ?? provider.apiKey],
+    queryKey: ['models', fetchKey, baseURL, effectiveApiKey],
     queryFn: async () => {
       if (!baseURL) {
         return { data: [] };
       }
       try {
-        const result = await fetchOpenAIModels(
-          baseURL,
-          effectiveApiKey ?? provider.apiKey,
-        );
+        const result = await fetchOpenAIModels(baseURL, effectiveApiKey);
         return {
           data: result.data,
           error: result.error
@@ -176,15 +179,23 @@ const ChatHeader = PureChatHeader;
 
 const ChatInput = React.memo(PureChatInput);
 
+// The agent editor stores the ID as typed.
+const normalizeDeploymentId = (id?: string) => id?.trim().toLowerCase();
+
 function createBaseURL(
   logger: BAILogger,
   basePath?: string,
   deploymentUrl?: string | null,
 ) {
+  if (!deploymentUrl) return undefined;
   try {
-    return deploymentUrl
-      ? new URL(basePath ?? '', deploymentUrl).toString()
-      : undefined;
+    // Only the path is taken from `basePath`, which is typed by hand.
+    const { pathname, search } = new URL(basePath ?? '', deploymentUrl);
+    const baseURL = new URL(deploymentUrl);
+    baseURL.pathname = pathname;
+    baseURL.search = search;
+    baseURL.hash = '';
+    return baseURL.toString();
   } catch {
     logger.error('Invalid base URL:', basePath, 'deploymentUrl', deploymentUrl);
   }
@@ -209,7 +220,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const { message: appMessage } = App.useApp();
   const deploymentResult = useLazyLoadQuery<ChatCardQuery>(
     graphql`
-      query ChatCardQuery($deploymentId: ID!) {
+      query ChatCardQuery($deploymentId: ID!, $tokenLimit: Int!) {
         deployment(id: $deploymentId) @catch {
           id
           networkAccess {
@@ -217,6 +228,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           }
           replicaState {
             desiredReplicaCount
+          }
+          # Same list DeploymentTokenSelect offers; expiry is filtered client-side.
+          accessTokens(
+            orderBy: [{ field: CREATED_AT, direction: DESC }]
+            limit: $tokenLimit
+          ) @catch(to: NULL) {
+            edges {
+              node {
+                token
+                createdAt
+                expiresAt
+              }
+            }
           }
           ...ChatHeader_Deployment
         }
@@ -230,6 +254,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
       deploymentId: chat.provider.deploymentId
         ? toGlobalId('ModelDeployment', chat.provider.deploymentId)
         : '',
+      tokenLimit: CATALOG_FETCH_LIMIT,
     },
     {
       fetchPolicy: chat.provider.deploymentId
@@ -266,9 +291,43 @@ const PureChatCard: React.FC<ChatCardProps> = ({
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const customApiKey = useCustomEndpointApiKey(chat.id);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
-  const effectiveApiKey =
-    agentEndpoint?.endpoint_token ||
-    (isCustomEndpoint ? customApiKey : chat.provider.apiKey);
+  // A stored key that is not one of the deployment's valid tokens (none,
+  // expired, deleted) yields to the newest valid one. DeploymentTokenSelect
+  // refetches the same field, so a token created later joins this list.
+  const now = dayjs();
+  const validDeploymentTokens = deployment?.accessTokens
+    ? filterOutNullAndUndefined(
+        deployment.accessTokens.edges?.map((edge) => edge?.node),
+      ).filter(
+        (node) =>
+          node.token && (!node.expiresAt || dayjs(node.expiresAt).isAfter(now)),
+      )
+    : undefined;
+  // The token in use stays while it is valid: another one starts `useChat` over.
+  const [tokenInUse, setTokenInUse] = useState(chat.provider.apiKey);
+  const isValidToken = (token?: string) =>
+    !!validDeploymentTokens?.some((node) => node.token === token);
+  const deploymentApiKey =
+    !validDeploymentTokens || isValidToken(chat.provider.apiKey)
+      ? chat.provider.apiKey
+      : isValidToken(tokenInUse)
+        ? tokenInUse
+        : _.maxBy(validDeploymentTokens, 'createdAt')?.token;
+  if (deploymentApiKey !== tokenInUse) setTokenInUse(deploymentApiKey);
+  const isAgentDeployment =
+    !!deploymentId &&
+    normalizeDeploymentId(agentEndpoint?.endpoint_id) === deploymentId;
+  const isAgentKeyInUse =
+    !!agentEndpointUrl ||
+    (!isCustomEndpoint && isAgentDeployment && !!agentEndpoint?.endpoint_token);
+  // Each address has its own key: the agent's URL or deployment the agent's
+  // key, a custom URL the key entered for it.
+  const effectiveApiKey = agentEndpointUrl
+    ? agentEndpoint.endpoint_token
+    : isCustomEndpoint
+      ? customApiKey
+      : (isAgentDeployment && agentEndpoint?.endpoint_token) ||
+        deploymentApiKey;
 
   const baseURL = isCustomEndpoint
     ? chat.provider.baseURL
@@ -282,26 +341,59 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const showCustomEndpointForm =
     isCustomFormOpen ||
     (isCustomEndpoint && !isLoadingModels && _.isEmpty(models));
+  // `models` is empty while a fetch is in flight, so the form (and its "cannot
+  // find model" banner) follows the last settled result: hidden on a first
+  // load, kept through a refresh started from it. A deployment with no desired
+  // replicas shows it at once, for its warning.
+  const modelFormOwner = agentEndpointUrl || deploymentId;
+  const hasNoModels =
+    !!baseURL &&
+    !isCustomEndpoint &&
+    !!(deployment || agentEndpointUrl) &&
+    _.isEmpty(models);
+  const [settledModelForm, setSettledModelForm] = useState<{
+    owner?: string;
+    show: boolean;
+  }>({ show: false });
+  if (
+    !isLoadingModels &&
+    (settledModelForm.owner !== modelFormOwner ||
+      settledModelForm.show !== hasNoModels)
+  ) {
+    setSettledModelForm({ owner: modelFormOwner, show: hasNoModels });
+  }
+  const showModelForm = isLoadingModels
+    ? hasNoModels &&
+      (hasNoDesiredReplicas ||
+        (settledModelForm.show && settledModelForm.owner === modelFormOwner))
+    : hasNoModels;
   const isApiKeyMissing =
     isCustomEndpoint && !customApiKey && modelsErrorStatus === 401;
 
   const [input, setInput] = useState('');
+  const [isAgentKeyRejected, setIsAgentKeyRejected] = useState(false);
+
+  // Because there is an issue(https://github.com/vercel/ai/issues/8956) with useChat that does not run a new transport without an id change,
+  // we have to change the id and use fetch by utilizing useEventNotStable.
+  const useChatId = `chat-${baseURL}-${modelId}-${effectiveApiKey}`;
+  // An answer is stored when it is complete, so not while it streams and not
+  // when it was stopped.
+  const hasUnstoredAnswerRef = useRef(false);
 
   const { error, messages, stop, status, sendMessage, setMessages } = useChat({
     experimental_throttle: 100,
     messages: chat.messages,
-    // Because there is an issue(https://github.com/vercel/ai/issues/8956) with useChat that does not run a new transport without an id change,
-    // we have to change the id and use fetch by utilizing useEventNotStable.
-    id: `chat-${baseURL}-${modelId}-${effectiveApiKey}`,
+    id: useChatId,
     transport: new DefaultChatTransport({
       api: baseURL,
       body: {
         modelId: modelId,
       },
-      headers: {
-        Authorization: effectiveApiKey ? `Bearer ${effectiveApiKey}` : '',
-      },
+      headers: effectiveApiKey
+        ? { Authorization: `Bearer ${effectiveApiKey}` }
+        : undefined,
       fetch: useEventNotStable(async (input, init) => {
+        hasUnstoredAnswerRef.current = true;
         // For custom models or client-side fetching, handle directly
         if (
           fetchOnClient ||
@@ -312,9 +404,10 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           const provider = createOpenAICompatible({
             name: 'backend-ai',
             baseURL: baseURL ?? '',
-            apiKey: effectiveApiKey || 'dummy',
+            apiKey: effectiveApiKey || (agentEndpointUrl ? undefined : 'dummy'),
           });
 
+          setIsAgentKeyRejected(false);
           try {
             const body = JSON.parse(init?.body as string);
             const result = streamText({
@@ -359,10 +452,18 @@ const PureChatCard: React.FC<ChatCardProps> = ({
                 }
               },
               onError: (error) => {
+                if (
+                  isAgentKeyInUse &&
+                  APICallError.isInstance(error) &&
+                  (error.statusCode === 401 || error.statusCode === 403)
+                ) {
+                  setIsAgentKeyRejected(true);
+                }
                 return getAIErrorMessage(error);
               },
               onFinish: (event) => {
                 if (!event.isAborted && event.responseMessage) {
+                  hasUnstoredAnswerRef.current = false;
                   onSaveMessage?.(event.responseMessage);
                 }
               },
@@ -459,8 +560,19 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   }, [modelsError, fetchKey, appMessage]);
 
   useEffect(() => {
+    // useChat starts over with the stored messages.
+    hasUnstoredAnswerRef.current = false;
+  }, [useChatId]);
+
+  useEffect(() => {
     if (chat.messages.length > 0) {
-      setMessages(chat.messages);
+      const hasUnstoredAnswer = hasUnstoredAnswerRef.current;
+      setMessages((shownMessages) => {
+        const lastShown = shownMessages.at(-1);
+        return hasUnstoredAnswer && lastShown?.role === 'assistant'
+          ? [...chat.messages, lastShown]
+          : chat.messages;
+      });
     }
   }, [setMessages, chat.messages]);
 
@@ -512,24 +624,50 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           agent={agent}
           onChangeAgent={(agent) => {
             const binding = getEndpointBinding(agent.id);
+            const keepsAddress = binding?.endpoint_url
+              ? binding.endpoint_url === agentEndpointUrl
+              : !agentEndpointUrl &&
+                (!binding?.endpoint_id ||
+                  normalizeDeploymentId(binding.endpoint_id) === deploymentId);
+            // An agent without an address of its own keeps the custom endpoint.
+            const hasOwnAddress = !!(
+              binding?.endpoint_url || binding?.endpoint_id
+            );
+            if (hasOwnAddress) {
+              setIsCustomFormOpen(false);
+              setCustomEndpointApiKey(chat.id, undefined);
+            }
             onUpdateChat?.({
               provider: {
                 agentId: agent.id,
+                baseURL: hasOwnAddress ? '' : undefined,
                 deploymentId: binding?.endpoint_url ? '' : binding?.endpoint_id,
-                apiKey: binding?.endpoint_token || undefined,
+                basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
+                // The key of an agent is read from the binding, never stored.
+                apiKey:
+                  keepsAddress && !agentEndpoint?.endpoint_token
+                    ? undefined
+                    : '',
                 modelId: agent.modelPreferences?.preferredModelId || undefined,
               },
             });
           }}
           // deployment
           deploymentFrgmt={deployment}
-          onChangeDeployment={(deploymentId) => {
+          onChangeDeployment={(nextDeploymentId) => {
+            const keepsAddress =
+              !isCustomEndpoint &&
+              !agentEndpointUrl &&
+              nextDeploymentId === deploymentId;
             setIsCustomFormOpen(false);
             setCustomEndpointApiKey(chat.id, undefined);
             onUpdateChat?.({
               provider: {
-                deploymentId,
+                deploymentId: nextDeploymentId,
                 baseURL: '',
+                basePath: keepsAddress ? undefined : DEFAULT_BASE_PATH,
+                // '' rather than undefined: the chat update merges, which skips undefined.
+                apiKey: keepsAddress ? undefined : '',
               },
             });
           }}
@@ -601,30 +739,45 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             }
             loading={isPendingUpdate || (isCustomEndpoint && isLoadingModels)}
             onSubmit={(values) => {
-              startUpdateTransition(() => {
-                setCustomEndpointApiKey(chat.id, values.apiKey);
-                setIsCustomFormOpen(false);
-                updateFetchKey();
-                onUpdateChat?.({
-                  provider: {
-                    deploymentId: '',
-                    agentId: '',
-                    baseURL: values.baseURL,
-                    modelId: '',
-                  },
-                });
-              });
+              // Not in a transition: the URL and its key change together.
+              // Storing the URL can throw, and no key is kept then.
+              setCustomEndpointApiKey(chat.id, undefined);
+              try {
+                if (onUpdateChat) {
+                  onUpdateChat({
+                    provider: {
+                      deploymentId: '',
+                      agentId: '',
+                      baseURL: values.baseURL,
+                      modelId: '',
+                      apiKey: '',
+                    },
+                  });
+                }
+              } catch (error) {
+                logger.error('Failed to store the custom endpoint', error);
+                appMessage.error(t('general.ErrorOccurred'));
+                return;
+              }
+              setCustomEndpointApiKey(chat.id, values.apiKey);
+              setIsCustomFormOpen(false);
+              updateFetchKey();
             }}
             onCancel={() => setIsCustomFormOpen(false)}
           />
         )}
-        {baseURL && (deployment || agentEndpointUrl) && _.isEmpty(models) && (
+        {showModelForm && (
           <CustomModelForm
             deploymentUrl={
               agentEndpointUrl || deployment?.networkAccess.endpointUrl || ''
             }
             basePath={chat.provider.basePath}
-            token={effectiveApiKey}
+            token={isAgentKeyInUse ? undefined : effectiveApiKey}
+            hasTokenField={!isAgentKeyInUse}
+            isAgentKeyRejected={
+              isAgentKeyInUse &&
+              (modelsErrorStatus === 401 || modelsErrorStatus === 403)
+            }
             deploymentId={deploymentId}
             loading={isPendingUpdate || isLoadingModels}
             hasNoDesiredReplicas={hasNoDesiredReplicas}
@@ -632,9 +785,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
               startUpdateTransition(() => {
                 updateFetchKey();
                 onUpdateChat?.({
-                  ...chat,
                   provider: {
-                    ...chat.provider,
                     basePath: data.basePath,
                     apiKey: data.token,
                   },
@@ -643,7 +794,15 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             }}
           />
         )}
-        {!_.isEmpty(error?.message) ? (
+        {error && isAgentKeyRejected ? (
+          <AgentKeyRejectedBanner
+            status="error"
+            style={{
+              marginBlock: token.paddingContentVertical,
+              marginInline: token.paddingContentHorizontal,
+            }}
+          />
+        ) : !_.isEmpty(error?.message) ? (
           <Banner
             title={error?.message ?? ''}
             status="error"

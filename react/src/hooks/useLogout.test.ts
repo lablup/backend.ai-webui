@@ -18,6 +18,11 @@
  */
 import { backendaiOptions, backendaiUtils } from '../global-stores';
 import {
+  clearUnconfirmedLogout,
+  isLogoutUnconfirmed,
+  markLogoutUnconfirmed,
+} from '../helper/unconfirmedLogout';
+import {
   INTENTIONAL_LOGOUT_FLAG,
   LogoutEventHandler,
   useLogout,
@@ -53,10 +58,12 @@ vi.mock('react-i18next', async (importOriginal) => {
 // ---------------------------------------------------------------------------
 // Helper: set up a fake backendaiclient on globalThis
 // ---------------------------------------------------------------------------
+const ENDPOINT = 'https://api.example.com';
+
 function makeFakeClient(connectionMode: 'SESSION' | 'API' = 'SESSION') {
   const logoutFn = vi.fn().mockResolvedValue(undefined);
   (globalThis as any).backendaiclient = {
-    _config: { connectionMode },
+    _config: { connectionMode, endpoint: ENDPOINT },
     logout: logoutFn,
   };
   return { logoutFn };
@@ -123,6 +130,17 @@ describe('clearLoginStorage (via useLogout)', () => {
     });
 
     expect(sessionStorage.getItem('session-data')).toBeNull();
+  });
+
+  it('expires the sToken cookie on logout', async () => {
+    document.cookie = 'sToken=abc; path=/';
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(document.cookie).not.toContain('sToken=');
   });
 });
 
@@ -248,6 +266,23 @@ describe('performLogoutCleanup (via useLogout)', () => {
     backendaiUtils._deleteRecentProjectGroupInfo = originalFn;
   });
 
+  it('removes the chat tokens before it asks the server to log out', async () => {
+    const key = 'backendaiwebui.cache.chat_tokens.a|b';
+    const { logoutFn } = makeFakeClient();
+    let tokensAtRequest: string | null | undefined;
+    logoutFn.mockImplementation(async () => {
+      tokensAtRequest = sessionStorage.getItem(key);
+    });
+    sessionStorage.setItem(key, '{}');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(tokensAtRequest).toBeNull();
+  });
+
   it('sets INTENTIONAL_LOGOUT_FLAG in sessionStorage after logout', async () => {
     makeFakeClient();
 
@@ -286,6 +321,141 @@ describe('performLogoutCleanup (via useLogout)', () => {
     expect(sessionStorage.getItem('some-existing-key')).toBeNull();
     // The flag must still be present because it was set after the clear
     expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
+  });
+
+  it('leaves no unconfirmed logout when the server logout succeeds', async () => {
+    makeFakeClient();
+    markLogoutUnconfirmed(ENDPOINT);
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('finishes the logout locally when the server logout fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+    localStorage.setItem('backendaiwebui.appproxy-permit-key', 'permit');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await expect(result.current.logout()).resolves.toBeUndefined();
+    });
+
+    expect(localStorage.getItem('backendaiwebui.login.password')).toBeNull();
+    expect(
+      localStorage.getItem('backendaiwebui.appproxy-permit-key'),
+    ).toBeNull();
+    expect((globalThis as any).backendaiclient).toBeNull();
+    expect(sessionStorage.getItem(INTENTIONAL_LOGOUT_FLAG)).toBe('1');
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+  });
+
+  /** Makes writes to localStorage fail while `isFull` returns true. */
+  const mockFullLocalStorage = (isFull: () => boolean) => {
+    const original = Storage.prototype.setItem;
+    return vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (
+      this: Storage,
+      key,
+      value,
+    ) {
+      if (this === localStorage && isFull()) {
+        throw new DOMException('full', 'QuotaExceededError');
+      }
+      original.call(this, key, value);
+    });
+  };
+
+  it('asks the server to log out and keeps the failure when localStorage is full', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    const setItem = mockFullLocalStorage(() => true);
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+    setItem.mockRestore();
+
+    expect(logoutFn).toHaveBeenCalledTimes(1);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+  });
+
+  it('records the failed logout for every tab once the cleanup has made room', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+    const setItem = mockFullLocalStorage(
+      () => localStorage.getItem('backendaiwebui.login.password') !== null,
+    );
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+    setItem.mockRestore();
+    sessionStorage.clear();
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(true);
+  });
+
+  it('leaves no record when another tab signs in before the request fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockImplementation(async () => {
+      clearUnconfirmedLogout(ENDPOINT);
+      throw new Error('manager unreachable');
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('keeps the unconfirmed logout of another server', async () => {
+    makeFakeClient();
+    markLogoutUnconfirmed('https://other.example.com/');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed('https://other.example.com')).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('leaves no record for an API-mode client', async () => {
+    makeFakeClient('API');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
+  });
+
+  it('counts the logout as unconfirmed while the request is still running', async () => {
+    const { logoutFn } = makeFakeClient();
+    let unconfirmedDuringRequest = false;
+    logoutFn.mockImplementation(async () => {
+      unconfirmedDuringRequest = isLogoutUnconfirmed(ENDPOINT);
+    });
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.logout();
+    });
+
+    expect(unconfirmedDuringRequest).toBe(true);
+    expect(isLogoutUnconfirmed(ENDPOINT)).toBe(false);
   });
 });
 
@@ -358,6 +528,52 @@ describe('performAppCloseCleanup (via closeAppWindow)', () => {
     expect(events.length).toBeGreaterThanOrEqual(1);
     expect(events[0].detail.open).toBe(true);
     expect(events[0].detail.message).toBe('webui.CleanUpLoginSession');
+  });
+
+  it('clears storage before the server logout request', async () => {
+    const { logoutFn } = makeFakeClient();
+    let passwordAtLogout: string | null = 'unset';
+    logoutFn.mockImplementation(async () => {
+      passwordAtLogout = localStorage.getItem('backendaiwebui.login.password');
+    });
+    backendaiOptions.set('preserve_login', false);
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await result.current.closeAppWindow();
+    });
+
+    expect(logoutFn).toHaveBeenCalled();
+    expect(passwordAtLogout).toBeNull();
+  });
+
+  it('clears storage and warns when the server logout fails', async () => {
+    const { logoutFn } = makeFakeClient();
+    logoutFn.mockRejectedValue(new Error('manager unreachable'));
+    backendaiOptions.set('preserve_login', false);
+    localStorage.setItem('backendaiwebui.login.password', 'secret');
+
+    const events: CustomEvent[] = [];
+    const onNotification = (e: Event) => events.push(e as CustomEvent);
+    document.addEventListener('add-bai-notification', onNotification);
+
+    const { result } = renderHook(() => useLogout(), { wrapper });
+    await act(async () => {
+      await expect(result.current.closeAppWindow()).resolves.toBeUndefined();
+    });
+
+    document.removeEventListener('add-bai-notification', onNotification);
+
+    expect(localStorage.getItem('backendaiwebui.login.password')).toBeNull();
+    expect((globalThis as any).backendaiclient).toBeNull();
+    expect(
+      events.some(
+        (e) =>
+          e.detail.type === 'warning' &&
+          e.detail.message === 'webui.ServerLogoutFailed',
+      ),
+    ).toBe(true);
   });
 });
 
