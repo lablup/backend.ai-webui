@@ -142,10 +142,11 @@ test(
     await expect(
       screen.getByRole("combobox", "Search options", { visible: true }).last(),
     ).toHaveValue(environment);
-    // The selector's live region repeats the text; the message is in the listbox.
+    // The selector's live region repeats the text; since Astryx 0.7.36 the
+    // message is drawn in the selector's "Environments / Version" group.
     await expect(
       screen
-        .getByRole("listbox", { visible: true })
+        .getByRole("group", "Environments / Version", { visible: true })
         .last()
         .getByText("No results found"),
     ).toBeVisible();
