@@ -97,6 +97,9 @@ const openWithoutLastResult = async (card: React.ReactNode) => {
       </RelayEnvironmentProvider>,
     );
   });
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
   const onLastRange = view.container.textContent;
   await act(async () => setIsLastRange(false));
   return { onLastRange, requests: environment.mock.getAllOperations().length };

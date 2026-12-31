@@ -12,11 +12,11 @@ import { AdminUserManagementUpdateUserMutation } from '../../../__generated__/Ad
 import { App } from '../../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
 import { type ActAsTarget } from '../../../helper/actAs';
-import { buildUserCSVExportFilter } from '../../../helper/userCSVExportFilter';
 import { useSuspendedBackendaiClient } from '../../../hooks';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCSVExport } from '../../../hooks/useCSVExport';
-import { useUnblockUserLogin } from '../../../hooks/useUnblockUserLogin';
+import { buildUserCSVExportFilter } from '../helper/userCSVExportFilter';
+import { useUnblockUserLogin } from '../hooks/useUnblockUserLogin';
 import ActAsConfirmModal from './ActAsConfirmModal';
 import BulkCreateUserFromCSVModal from './BulkCreateUserFromCSVModal';
 import PurgeUsersModal from './PurgeUsersModal';

@@ -14,11 +14,7 @@
   const LABEL = 'Visit backend.ai';
 
   function inject() {
-    const form =
-      document.querySelector('.ant-modal-content form') ||
-      document.querySelector('.ant-modal-body form') ||
-      document.querySelector('form.ant-form') ||
-      document.querySelector('form');
+    const form = document.querySelector('form');
     if (!form) return false;
     if (form.querySelector('.' + LINK_CLASS)) return true;
 
