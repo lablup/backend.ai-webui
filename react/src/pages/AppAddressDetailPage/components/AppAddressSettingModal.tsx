@@ -8,9 +8,12 @@ import type { AppAddressSettingModal_group$key } from '../../../__generated__/Ap
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
-import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
-import { addressUrl, SUBDOMAIN_PATTERN } from '../helper/address';
-import { HTTPS_DEFAULT_PORT } from '../helper/ports';
+import {
+  HTTPS_DEFAULT_PORT,
+  SUBDOMAIN_PATTERN,
+  addressUrl,
+  formatPorts,
+} from '../../../helper/ingressAddress';
 import {
   BAIAlert,
   BAIModal,

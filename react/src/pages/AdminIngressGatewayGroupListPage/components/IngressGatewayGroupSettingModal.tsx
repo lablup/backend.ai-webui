@@ -14,10 +14,10 @@ import type {
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
 import { Form, type FormInstance } from '../../../form-engine';
+import { formatPorts } from '../../../helper/ingressAddress';
 import {
   checkClientIps,
   checkPortPool,
-  formatPorts,
   isValidDomain,
   MAX_NAME_LENGTH,
   normalizeDomain,

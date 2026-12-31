@@ -46,19 +46,6 @@ export const parsePorts = (text: string | undefined): number[] | null => {
   return ports.sort((a, b) => a - b);
 };
 
-export const formatPorts = (ports: ReadonlyArray<number>) => {
-  const sorted = [...ports].sort((a, b) => a - b);
-  const runs: Array<[number, number]> = [];
-  for (const port of sorted) {
-    const last = runs[runs.length - 1];
-    if (last && port === last[1] + 1) last[1] = port;
-    else runs.push([port, port]);
-  }
-  return runs
-    .map(([from, to]) => (from === to ? `${from}` : `${from}-${to}`))
-    .join(', ');
-};
-
 export type PortPoolError =
   'format' | 'range' | 'duplicate' | 'limit' | 'tcp443';
 

@@ -10,10 +10,20 @@ import { DeploymentSettingModal_deployment$key } from '../__generated__/Deployme
 import { App } from '../app-shim';
 import { Form, type FormInstance } from '../form-engine';
 import { DEPLOYMENT_NAME_MAX_LENGTH } from '../helper/deploymentName';
+import {
+  hasChosenAccess,
+  REFUSED_ADDRESS_FIELDS,
+  toIngressFrontends,
+} from '../helper/portAccess';
 import { useWebUINavigate } from '../hooks';
+import { useDefaultIngressGatewayGroups } from '../hooks/useDefaultIngressGatewayGroups';
 import { useProjectPath } from '../hooks/useRouteScope';
 import { ProjectContext } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
+import ModelDeploymentAccessField, {
+  type ModelAccessValue,
+  type ModelDeploymentAccessSource,
+} from './ModelDeploymentAccessField';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
 import {
@@ -25,6 +35,7 @@ import {
   BAIScopedResourceGroupSelect,
   BAISkeleton,
   buildUpdateInput,
+  getInputValidationErrors,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -91,7 +102,7 @@ export interface DeploymentFirstRevisionModalProps {
   /** The deployment settings shown above the revision's inputs. */
   header: React.ReactNode;
   /** The deployment settings shown below the revision's inputs. */
-  footer: React.ReactNode;
+  footer: (source: ModelDeploymentAccessSource) => React.ReactNode;
   confirmLoading: boolean;
   /** Why the server rejected the last create, if it did. */
   refusal?: unknown;
@@ -158,6 +169,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const relayEnvironment = useRelayEnvironment();
   const createProjectId =
     baiModalProps.open && !deploymentFrgmt ? project?.id : undefined;
+  const gatewayGroups = useDefaultIngressGatewayGroups(createProjectId);
   useEffect(() => {
     if (!createProjectId) return;
     const subscription = fetchQuery<DeploymentSettingModalResourceGroupsQuery>(
@@ -255,10 +267,57 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
   const showFieldErrors = (err: unknown) => {
     const fieldErrors = getFormFieldErrors(err, {
       mapPath: (path) =>
-        path[0] === 'resourceGroupId' ? ['resourceGroup'] : path,
+        path[0] === 'ingressFrontends'
+          ? null
+          : path[0] === 'resourceGroupId'
+            ? ['resourceGroup']
+            : path,
     });
     form.setFields(fieldErrors);
     if (!deployment) footerFormRef.current?.setFields(fieldErrors);
+  };
+
+  // A create sends one address at most, so its refusals are of that one.
+  const showAddressRefusal = (err: unknown) => {
+    const footerForm = footerFormRef.current;
+    getInputValidationErrors(err).forEach(({ field, rule }) => {
+      const match = /^ingressFrontends\[0\](?:\.(\w+))?$/.exec(field);
+      if (!match) return;
+      const [, key] = match;
+      const open = () =>
+        footerForm?.setFieldValue(['address', 'isDetailed'], true);
+      // No field: the whole entry is refused, for instance its group.
+      if (!key) {
+        open();
+        footerForm?.setFieldValue(['address', 'refusal'], getErrorMessage(err));
+        return;
+      }
+      if (key === 'targetPort') {
+        footerForm?.setFields([
+          {
+            name: ['address', 'targetPort'],
+            errors: [
+              t(
+                rule === 'in_use'
+                  ? 'appAddress.PortHasApp'
+                  : 'appAddress.TargetPortRefused',
+              ),
+            ],
+          },
+        ]);
+        return;
+      }
+      const at = REFUSED_ADDRESS_FIELDS[key];
+      if (!at) return;
+      const [name, inUse] = at;
+      open();
+      footerForm?.setFields([
+        {
+          name: ['address', name],
+          errors: [rule === 'in_use' ? t(inUse) : getErrorMessage(err)],
+        },
+      ]);
+    });
   };
 
   const handleUpdate = (values: FormValues) => {
@@ -338,6 +397,32 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
     // while rendering, so check it here before reading `id`.
     if (!project) return;
     setRefusal(null);
+    // The last answer about the address is not about what is sent now.
+    const footerForm = footerFormRef.current;
+    footerForm?.setFields(
+      ['group', 'subdomain', 'port', 'targetPort'].map((key) => ({
+        name: ['address', key],
+        errors: [],
+      })),
+    );
+    const address: ModelAccessValue | undefined =
+      footerForm?.getFieldValue('address');
+    if (address?.refusal) {
+      footerForm?.setFieldValue(['address', 'refusal'], undefined);
+    }
+    // Untouched, it is left out: the preset or the server decides.
+    const ingressFrontends = hasChosenAccess(address)
+      ? toIngressFrontends(
+          [
+            {
+              port: address?.targetPort ?? undefined,
+              protocol: 'HTTP',
+              address,
+            },
+          ],
+          gatewayGroups,
+        ).ingressFrontends
+      : undefined;
     commitCreate({
       variables: {
         input: {
@@ -347,11 +432,13 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
           tags: values.tags?.length ? values.tags : null,
           replicaCount: values.replicaCount,
           initialRevision,
+          ...(ingressFrontends ? { ingressFrontends } : {}),
         },
       },
       onCompleted: (response, errors) => {
         if (errors && errors.length > 0) {
           setRefusal(errors[0]);
+          showAddressRefusal(errors[0]);
           return;
         }
         const created = response?.createModelDeployment;
@@ -367,6 +454,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
         // The window stays open with what was entered.
         setRefusal(err);
         showFieldErrors(err);
+        showAddressRefusal(err);
       },
     });
   };
@@ -474,7 +562,7 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             </BAIFormItem>
           </Form>
         }
-        footer={
+        footer={(source) => (
           <Form<FormValues>
             ref={footerFormRef}
             layout="vertical"
@@ -482,8 +570,13 @@ const DeploymentSettingModal: React.FC<DeploymentSettingModalProps> = ({
             style={formStyle}
           >
             {settingsFields}
+            <ModelDeploymentAccessField
+              projectId={project.id}
+              groups={gatewayGroups}
+              {...source}
+            />
           </Form>
-        }
+        )}
         validateSettings={() =>
           Promise.all([
             form.validateFields(),

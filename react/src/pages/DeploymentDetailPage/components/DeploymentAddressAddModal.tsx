@@ -6,15 +6,15 @@ import type { DeploymentAddressAddModalCreateAppMutation } from '../../../__gene
 import type { DeploymentAddressAddModalMutation } from '../../../__generated__/DeploymentAddressAddModalMutation.graphql';
 import { App } from '../../../app-shim';
 import BAIFormItem from '../../../components/BAIFormItem';
+import IngressGatewayGroupField from '../../../components/IngressGatewayGroupField';
 import { Form, type FormInstance } from '../../../form-engine';
-import { formatPorts } from '../../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
 import {
-  addressUrl,
+  HTTPS_DEFAULT_PORT,
   SUBDOMAIN_PATTERN,
-} from '../../AppAddressDetailPage/helper/address';
-import { HTTPS_DEFAULT_PORT } from '../../AppAddressDetailPage/helper/ports';
-import IngressGatewayGroupField from './IngressGatewayGroupField';
-import type { IngressGatewayGroupOption } from './IngressGatewayGroupSelect';
+  addressUrl,
+  formatPorts,
+  type IngressGatewayGroupOption,
+} from '../../../helper/ingressAddress';
 import {
   BAIFlex,
   BAIModal,

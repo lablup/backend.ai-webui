@@ -2,10 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { formatPorts } from '../../../helper/ingressAddress';
 import {
   checkClientIps,
   checkPortPool,
-  formatPorts,
   isValidDomain,
   normalizeDomain,
   parsePorts,

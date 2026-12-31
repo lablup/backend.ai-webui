@@ -1,6 +1,6 @@
 # AppAddressDetailPage
 
-- `DeploymentDetailPage` and `DeploymentListPage` also use `helper/address` and `helper/ports`; `AppAddressListPage` uses the token dialogs of `components/`.
+- `AppAddressListPage` uses the token dialogs of `components/`.
 - Route: `/project/:projectName/app-addresses/:addressId`, any project member; the breadcrumb is the page's own and leads to `AppAddressListPage`, whose menu item stays selected.
 - Shows one address (ingress frontend): an overview, the access tokens of its ingress (`?tab=access-tokens`) and its ingress gateway group (`?tab=ingress-gateway`, ADR 0021).
 - The server reads the frontend with the READ of its ingress, so a user the app alone is shared with opens the page. A missing or refused one shows "not found" (`ingress-frontend_read_bad-request` unless a superadmin asks); other errors propagate.
@@ -14,7 +14,7 @@
 - A move to the previous group, name and port drops the replacement, so the move and edit dialogs say the open address stays. The move dialog names the open group as the current one.
 - The token tab says the address needs no token only when the open and the new address are both public.
 - While the group of a moved address is read, the edit dialog gets no group.
-- The group field and its select are `DeploymentDetailPage/components/IngressGatewayGroupField`.
+- The group field and its select are `react/src/components/IngressGatewayGroupField`.
 - A failed address with a URL and no `previousAddress` says the change was not applied and the URL is the last one applied; it claims no reachability.
 - Share shows only for a deployment's address, to a caller holding `CREATE` of `entity_share` on the ingress; no address state turns it off.
 - A share is of the ingress, so of all its addresses, not of the deployment: `UPDATE` and `READ` (default) or `READ`, never an empty list, which is every permission.

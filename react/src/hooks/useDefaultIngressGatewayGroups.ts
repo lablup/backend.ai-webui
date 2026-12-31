@@ -2,7 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { useDefaultIngressGatewayGroupsQuery } from '../../../__generated__/useDefaultIngressGatewayGroupsQuery.graphql';
+import type { useDefaultIngressGatewayGroupsQuery } from '../__generated__/useDefaultIngressGatewayGroupsQuery.graphql';
 import type { DefaultIngressGatewayGroups } from '../helper/portAccess';
 import { useBAILogger } from 'backend.ai-ui';
 import { useEffect, useState } from 'react';

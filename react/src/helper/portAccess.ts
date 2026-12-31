@@ -2,8 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { DeploymentIngressFrontendInput } from '../../../__generated__/GeneralDeploymentModalCreateMutation.graphql';
-import type { IngressGatewayGroupOption } from '../../DeploymentDetailPage/components/IngressGatewayGroupSelect';
+import type { DeploymentIngressFrontendInput } from '../__generated__/GeneralDeploymentModalCreateMutation.graphql';
+import type { IngressGatewayGroupOption } from './ingressAddress';
 
 export type PortAccess = 'AUTHENTICATED' | 'PUBLIC' | 'NONE';
 
@@ -31,6 +31,18 @@ interface PortRow {
   protocol?: string;
   address?: PortAccessValue;
 }
+
+/** Whether the user set any value of the address, so the default is not used. */
+export const hasChosenAccess = (value: PortAccessValue | undefined) =>
+  !!(value?.access || value?.group || value?.subdomain || value?.port);
+
+/** The field of an address a server refusal names, and its text when in use. */
+export const REFUSED_ADDRESS_FIELDS: Record<string, [string, string]> = {
+  ingressGatewayGroupId: ['group', 'appAddress.GroupInUse'],
+  subdomain: ['subdomain', 'appAddress.NameInUse'],
+  port: ['port', 'appAddress.PortInUse'],
+  portEnforcement: ['port', 'appAddress.PortInUse'],
+};
 
 /** The protocols the server makes an address for. */
 export const hasAddressProtocol = (protocol?: string) =>

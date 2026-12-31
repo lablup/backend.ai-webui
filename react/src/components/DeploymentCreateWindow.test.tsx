@@ -11,7 +11,7 @@ import DeploymentAddRevisionModal, {
 import DeploymentSettingModal from './DeploymentSettingModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import {
@@ -149,10 +149,14 @@ const VALUE_QUERIES: Record<string, object> = {
 // and keeps what each one asked for.
 const answerQueries = (
   environment: RelayMockEnvironment,
-  responses: Record<string, object> = {},
+  responses: Record<
+    string,
+    object | ((variables: Record<string, unknown>) => object)
+  > = {},
+  presets: object[] = [PRESET],
 ) => {
   const asked: Record<string, Record<string, unknown>> = {};
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < 40; i += 1) {
     environment.mock.queueOperationResolver((operation) => {
       const { name, operationKind } = operation.request.node.params;
       // The image lookup is left pending for a test to answer.
@@ -164,14 +168,18 @@ const answerQueries = (
         return null;
       }
       asked[name] = operation.request.variables;
-      const response = responses[name] ?? VALUE_QUERIES[name];
+      const given = responses[name] ?? VALUE_QUERIES[name];
+      const response =
+        typeof given === 'function'
+          ? given(operation.request.variables)
+          : given;
       if (response) return response as never;
       return MockPayloadGenerator.generate(operation, {
         RuntimeVariantPage: () => ({ totalCount: 1, items: [VARIANT] }),
         RuntimeVariant: () => VARIANT,
         DeploymentRevisionPresetPage: () => ({
-          totalCount: 1,
-          items: [PRESET],
+          totalCount: presets.length,
+          items: presets,
         }),
         ResourceGroupPage: () => ({ items: [] }),
         ResourceGroup: () => ({ name: 'group-name' }),
@@ -733,5 +741,287 @@ describe('adding a revision', () => {
       activate: true,
     });
     expect(add.request.variables.modelDeploymentId).toBe('deployment-id');
+  });
+});
+
+const gatewayGroup = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+  id: `${purpose}-node`,
+  entityId: `${purpose}-group`,
+  name: `${purpose.toLowerCase()}-name`,
+  purpose,
+  network: 'EXTERNAL',
+  wildcardDomain: `${purpose.toLowerCase()}.example.com`,
+  httpsPorts: [10443],
+});
+
+const defaultGroups = () => {
+  const page = (purpose: 'AUTHENTICATED' | 'PUBLIC') => ({
+    items: [gatewayGroup(purpose)],
+  });
+  return {
+    data: {
+      project: {
+        id: 'project-node',
+        defaultAuthenticated: page('AUTHENTICATED'),
+        authenticated: page('AUTHENTICATED'),
+        defaultPublic: page('PUBLIC'),
+        public: page('PUBLIC'),
+      },
+    },
+  };
+};
+
+interface PresetAccess {
+  /** `null` is not specified, an empty list is no address. */
+  purposes?: Array<'AUTHENTICATED' | 'PUBLIC'> | null;
+  port?: number;
+}
+
+// What the access field reads of each preset.
+const presetAccess =
+  (presets: Record<string, PresetAccess>) =>
+  (variables: Record<string, unknown>) => {
+    const { purposes = null, port } = presets[String(variables.presetId)] ?? {};
+    return {
+      data: {
+        deploymentRevisionPreset: {
+          id: `${variables.presetId}-node`,
+          deploymentDefaults: {
+            ingressFrontends:
+              purposes &&
+              purposes.map((purpose) => ({
+                targetPort: null,
+                ingressGatewayGroupId: `${purpose}-group`,
+              })),
+          },
+          modelDefinition: port ? { models: [{ service: { port } }] } : null,
+          runtimeVariant: {
+            id: 'variant-global',
+            readsVfolderConfigFiles: false,
+            defaultModelDefinition: null,
+          },
+        },
+        project: {
+          id: 'project-node',
+          usableIngressGatewayGroups: {
+            items: [gatewayGroup('AUTHENTICATED'), gatewayGroup('PUBLIC')],
+          },
+        },
+      },
+    };
+  };
+
+const PRESET_LARGE = {
+  ...PRESET,
+  id: 'preset-large-global',
+  entityId: 'preset-large-id',
+  name: 'vllm-large',
+};
+
+describe('who reaches a new model deployment', () => {
+  const choosePreset = async (
+    user: ReturnType<typeof userEvent.setup>,
+    name: RegExp,
+  ) => {
+    await user.click(
+      screen.getByRole('combobox', { name: 'modelStore.Preset' }),
+    );
+    await user.click(await screen.findByRole('option', { name }));
+  };
+  // The window filled up to the preset named `vllm-small`.
+  const openWindow = async (
+    user: ReturnType<typeof userEvent.setup>,
+    presets: Record<string, PresetAccess>,
+  ) => {
+    const environment = createMockEnvironment();
+    answerQueries(
+      environment,
+      {
+        useDefaultIngressGatewayGroupsQuery: defaultGroups(),
+        usePresetDeploymentAccessQuery: presetAccess(presets),
+      },
+      [PRESET, PRESET_LARGE],
+    );
+    renderWith(
+      environment,
+      <DeploymentSettingModal
+        open
+        project={{ id: 'project-id', name: 'project' }}
+        FirstRevisionModal={DeploymentFirstRevisionModal}
+        onRequestClose={vi.fn()}
+      />,
+    );
+    await user.type(
+      await screen.findByPlaceholderText('deployment.NamePlaceholder'),
+      'llama-chat',
+    );
+    await user.click(screen.getByRole('button', { name: 'pick-group' }));
+    await user.click(screen.getByRole('button', { name: 'pick-folder' }));
+    await user.click(
+      screen.getByRole('combobox', { name: 'deployment.RuntimeVariant' }),
+    );
+    await user.click(await screen.findByRole('option', { name: /vllm/ }));
+    await choosePreset(user, /vllm-small/);
+    return environment;
+  };
+  const access = () =>
+    screen.getByRole('radiogroup', { name: 'appAddress.Access' });
+  const choose = (user: ReturnType<typeof userEvent.setup>, name: string) =>
+    user.click(within(access()).getByRole('radio', { name }));
+  const create = async (
+    user: ReturnType<typeof userEvent.setup>,
+    environment: RelayMockEnvironment,
+  ) => {
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+    const operation = await waitFor(() => {
+      const sent = operationNamed(
+        environment,
+        'DeploymentSettingModalCreateMutation',
+      );
+      expect(sent).toBeDefined();
+      return sent!;
+    });
+    return operation.request.variables.input;
+  };
+
+  it('shows the public group of the preset and sends no list', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(user, {
+      'preset-id': { purposes: ['PUBLIC'], port: 8000 },
+    });
+
+    expect(await screen.findByText(/public-name/)).toHaveTextContent(
+      'ingressGatewayGroup.Public',
+    );
+    expect(screen.getByText('appAddress.PublicNotice')).toBeInTheDocument();
+    expect(
+      within(access()).getByRole('radio', {
+        name: 'ingressGatewayGroup.Authenticated',
+      }),
+    ).not.toBeChecked();
+    expect(await create(user, environment)).not.toHaveProperty(
+      'ingressFrontends',
+    );
+  });
+
+  it('sends the public group and the port shown', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(user, {
+      'preset-id': { port: 8000 },
+    });
+
+    await choose(user, 'ingressGatewayGroup.Public');
+
+    expect(
+      screen.getByRole('spinbutton', { name: 'appAddress.TargetPort' }),
+    ).toHaveValue('8000');
+    expect((await create(user, environment)).ingressFrontends).toEqual([
+      { targetPort: 8000, ingressGatewayGroupId: 'PUBLIC-group' },
+    ]);
+  });
+
+  it('sends an empty list for no address', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(user, {
+      'preset-id': { purposes: ['PUBLIC'] },
+    });
+
+    await choose(user, 'appAddress.NoAddress');
+
+    expect(
+      screen.queryByRole('spinbutton', { name: 'appAddress.TargetPort' }),
+    ).not.toBeInTheDocument();
+    expect((await create(user, environment)).ingressFrontends).toEqual([]);
+  });
+
+  it('asks for a port it does not know', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(user, { 'preset-id': {} });
+
+    await choose(user, 'ingressGatewayGroup.Public');
+    await user.click(screen.getByRole('button', { name: 'button.Create' }));
+
+    expect(
+      await screen.findByText('deployment.PortRequired'),
+    ).toBeInTheDocument();
+    expect(
+      operationNamed(environment, 'DeploymentSettingModalCreateMutation'),
+    ).toBeUndefined();
+
+    await user.type(
+      screen.getByRole('spinbutton', { name: 'appAddress.TargetPort' }),
+      '9000',
+    );
+    await user.tab();
+    expect((await create(user, environment)).ingressFrontends).toEqual([
+      { targetPort: 9000, ingressGatewayGroupId: 'PUBLIC-group' },
+    ]);
+  });
+
+  it('keeps a choice over a preset change and returns to the new preset', async () => {
+    const user = userEvent.setup();
+    await openWindow(user, {
+      'preset-id': { purposes: ['PUBLIC'], port: 8000 },
+      'preset-large-id': { purposes: [], port: 8000 },
+    });
+    await choose(user, 'ingressGatewayGroup.Authenticated');
+
+    await choosePreset(user, /vllm-large/);
+
+    expect(
+      within(access()).getByRole('radio', {
+        name: 'ingressGatewayGroup.Authenticated',
+      }),
+    ).toBeChecked();
+
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.UsePresetValue' }),
+    );
+
+    expect(
+      await screen.findByText('ingressGatewayGroup.NoAddress'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows a name in use on the name field and keeps what was entered', async () => {
+    const user = userEvent.setup();
+    const environment = await openWindow(user, {
+      'preset-id': { port: 8000 },
+    });
+    await user.click(
+      screen.getByRole('button', { name: 'appAddress.DetailedSettings' }),
+    );
+    const name = await screen.findByRole('textbox', {
+      name: 'appAddress.AddressName',
+    });
+    await user.type(name, 'taken');
+    await create(user, environment);
+
+    await act(async () => {
+      environment.mock.reject(
+        operationNamed(environment, 'DeploymentSettingModalCreateMutation')!,
+        {
+          message: 'in use',
+          source: {
+            errors: [
+              {
+                message: 'in use',
+                extensions: {
+                  errors: [
+                    {
+                      field: 'ingressFrontends[0].subdomain',
+                      rule: 'in_use',
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        } as unknown as Error,
+      );
+    });
+
+    expect(await screen.findByText('appAddress.NameInUse')).toBeInTheDocument();
+    expect(name).toHaveValue('taken');
   });
 });

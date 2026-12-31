@@ -6,10 +6,10 @@ import type { AdminIngressGatewayGroupDetailPageDeleteCheckQuery } from '../../_
 import type { AdminIngressGatewayGroupDetailPageQuery } from '../../__generated__/AdminIngressGatewayGroupDetailPageQuery.graphql';
 import { App } from '../../app-shim';
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
+import { formatPorts } from '../../helper/ingressAddress';
 import { buildPath } from '../../helper/pathBuilder';
 import { useTabQuerySnapshot, useWebUINavigate } from '../../hooks';
 import IngressGatewayGroupSettingModal from '../AdminIngressGatewayGroupListPage/components/IngressGatewayGroupSettingModal';
-import { formatPorts } from '../AdminIngressGatewayGroupListPage/helper/ingressGatewayGroupRules';
 import IngressGatewayGroupAddressList from './components/IngressGatewayGroupAddressList';
 import IngressGatewayGroupAllowList from './components/IngressGatewayGroupAllowList';
 import IngressGatewayGroupDeleteModal from './components/IngressGatewayGroupDeleteModal';
