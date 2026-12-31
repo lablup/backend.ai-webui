@@ -32,7 +32,7 @@ A column with several values, such as **Allowed Client IPs**, shows the first on
 3. Click **Create**. **Keypair for new users** opens with the access key and the secret key of the new account.
 4. Give the user the email address and the password. The keys are for the command line and the API; if the user needs them, click **Download** and pass the file on in a safe way.
 
-![](../images/create_user_dialog.webp)
+![=1460px](../images/create_user_dialog.webp)
 
 An email address or a user name that is already taken is refused.
 
@@ -158,7 +158,7 @@ If the server refuses some rows, the other accounts are kept. The new keypairs a
 ## Edit several users at once
 
 :::warning
-**Projects** replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there. Their personal project stays. Always select the Model Store project too: users cannot leave it, and without it the change is refused.
+**Projects** replaces the projects the selected users have now. They leave every project you do not select, and lose the roles they have there. Their personal project stays. Always select the Model Store project too: users cannot leave it, and without it the change is refused. If you select no project at all, their projects stay as they are.
 :::
 
 1. Select the users with the checkboxes in the list.

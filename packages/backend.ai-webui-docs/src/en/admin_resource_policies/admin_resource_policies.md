@@ -104,7 +104,7 @@ The table also has the column **Max Pending Session Resource Slots**, the resour
 
 | Setting | What it does |
 |---|---|
-| **Max Folder Count** | How many folders the user can create by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. 0 means no limit. Folders created in **My Project** on the **Data** page are limited by the [project resource policy](#project-resource-policy) of the user's personal project. That limit counts all folders in **My Project**. |
+| **Max Folder Count** | How many folders the user can create by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. 0 means no limit. Folders that the user created for themselves before server version 26.10 count too. Folders created in **My Project** on the **Data** page are limited by the [project resource policy](#project-resource-policy) of the user's personal project. That limit counts all folders in **My Project**. |
 | **Max Folder Size** | How much storage the folders created without naming a project can take together, in GB (10⁹ bytes). 0 means no limit. It is used when the first such folder is created on a storage host. After that, [set a quota](#set-user-quota). |
 | **Max Concurrent Logins** | How many login sessions the user can have at the same time. With 0, the user cannot log in. |
 | **Max Session Count Per Model Session** | How many sessions (replicas) one model service of the user can have, when it is created in the earlier way, through the model service API. A high value can overload the scheduler. |
