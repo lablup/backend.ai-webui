@@ -16,7 +16,7 @@ export const docs = {
   ],
   usage: {
     description:
-      'The name column of a table row: an optional leading icon, the row title (plain text, a react-router link via `to`, or a click handler via `onTitleClick`), and a set of row actions on the right. The actions render as small icon buttons and collapse into an Astryx DropdownMenu (…) as the column narrows — a ResizeObserver measures the cell and moves the ones that no longer fit into the menu, so a narrow table never clips its actions. The cell never folds a single icon action into the menu by itself, since the More button would take as much width; when a menu-only action already shows the More button, folding proceeds as usual. An action carrying `popConfirm` is gated by an anchored Astryx Popover confirm while it is a visible button, and falls back to `modal.confirm` with the same copy once it overflows into the menu.',
+      'The name column of a table row: an optional leading icon, the row title (plain text, a react-router link via `to`, or a click handler via `onTitleClick`), and a set of row actions on the right. The actions render as small icon buttons and collapse into an Astryx DropdownMenu (…) as the column narrows — a ResizeObserver measures the cell and moves the ones that no longer fit into the menu, so a narrow table never clips its actions. The cell never folds a single icon action into the menu by itself, since the More button would take as much width; when a menu-only action already shows the More button, folding proceeds as usual. An action carrying `popConfirm` asks in an anchored ConfirmPopover while it is a visible button, and in an AlertModal with the same copy from the menu; either stays pending until `onConfirm` settles. The layout, folding, menu and confirmation are ui-common `NameActionCell`; this adapter adds the title and the prop names.',
     bestPractices: [
       {
         guidance: true,
@@ -51,7 +51,7 @@ export const docs = {
       {
         guidance: false,
         description:
-          'Give one action both `onClick`/`action` and `popConfirm`; in the overflow menu the handler wins and the confirmation is skipped.',
+          'Give one action both `onClick`/`action` and `popConfirm`; the confirmation replaces the handlers, which then never run.',
       },
     ],
   },
@@ -106,12 +106,6 @@ export const docs = {
       description:
         'Width (px) the title keeps before an action may claim space; actions that no longer fit fold into the more menu. Applies in both modes — hover mode reserves the width of its actions at rest too, so the column does not change width on hover. Raise it where the title is long and the cell is narrow — the file explorer passes 120 so a file name stays readable.',
       default: '40',
-    },
-    {
-      name: 'moreMenuDisabled',
-      type: 'boolean',
-      description:
-        'Disables the overflow (…) trigger. Actions that live in the menu stay listed but become unreachable.',
     },
     {
       name: 'copyable',

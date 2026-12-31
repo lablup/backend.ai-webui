@@ -1228,9 +1228,6 @@
     "StrategyType": "Stratégie",
     "UpdatedAt": "Mis à jour le"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Plus d'actions"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Le(s) projet(s) suivant(s) sera(ont) mis à jour.",
     "ProjectResourcePolicy": "Politique de ressources du projet",

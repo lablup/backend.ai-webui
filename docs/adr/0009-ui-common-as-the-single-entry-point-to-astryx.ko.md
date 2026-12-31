@@ -3,6 +3,8 @@
 > 1절 "New code" 항목의 form control 부분은 ADR 0014가 대신한다.
 >
 > 2절의 **Exempt files** 항목은 한 경우에 한해 [ADR 0059](0059-lint-enforced-lodash-es-and-bui-wrapper-imports.ko.md)이 대신한다. ui-common이 지원할 수 없는 Astryx 컴포넌트가 필요한 BUI 파일은 `packages/backend.ai-ui/eslint.config.js`의 자기 block에 경로로 적어 예외로 두고, 그 block은 ui-common issue를 적는다. Astryx CLI가 만들거나 읽는 파일은 전과 같이 예외다.
+>
+> 1절 **Table cluster** 항목의 마지막 문장은 [ADR 0076](0076-table-name-cell-shared-through-ui-common.ko.md)이 대신한다. `BAINameActionCell`은 ui-common `NameActionCell` 위의 adapter다. 이 adapter에 한해 **Single components** 항목(theme token을 knob으로 넘긴다)과 4절 **Adapter props** 항목에도 예외를 둔다.
 
 ## Summary
 

@@ -1228,9 +1228,6 @@
     "StrategyType": "Стратеги",
     "UpdatedAt": "Шинэчлэгдсэн огноо"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Бусад үйлдэл"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Дараах төсөл(үүд) шинэчлэгдэх болно.",
     "ProjectResourcePolicy": "Төслийн нөөцийн бодлого",

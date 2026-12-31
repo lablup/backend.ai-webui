@@ -1104,7 +1104,7 @@ export async function moveToTrashAndVerify(
   await expect(moveToTrashButton).toBeEnabled({ timeout: 10000 });
   await moveToTrashButton.click();
   // The row action's confirm is an anchored popover (role="dialog", named
-  // after the action) whose description is the folder name.
+  // by its question) whose description is the folder name.
   const confirmButton = page
     .getByRole('dialog', { name: 'Move to trash bin' })
     .filter({ hasText: folderName })

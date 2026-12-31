@@ -79,13 +79,13 @@ test.describe(
     }
 
     // The row's Deactivate action asks for confirmation in a popover (an
-    // Astryx dialog named after the action).
+    // Astryx dialog named by its question).
     async function deactivate(page: Page, roleName: string) {
       await roleRowOf(page, roleName)
         .getByRole('button', { name: 'Deactivate', exact: true })
         .click();
       await page
-        .getByRole('dialog', { name: 'Deactivate', exact: true })
+        .getByRole('dialog', { name: 'Deactivate Role', exact: true })
         .getByRole('button', { name: 'Deactivate', exact: true })
         .click();
     }
@@ -229,7 +229,7 @@ test.describe(
         await expect(activateButton).toBeVisible();
         await activateButton.click();
         await page
-          .getByRole('dialog', { name: 'Activate', exact: true })
+          .getByRole('dialog', { name: 'Activate Role', exact: true })
           .getByRole('button', { name: 'Activate', exact: true })
           .click();
         await expect(toast(page, /Role activated successfully/i)).toBeVisible({

@@ -3,6 +3,8 @@
 > ADR 0014 supersedes the form-control part of the "New code" item in Decision 1.
 >
 > [ADR 0059](0059-lint-enforced-lodash-es-and-bui-wrapper-imports.md) replaces the **Exempt files** item of Decision 2 for one case: a BUI file that needs an Astryx component ui-common cannot support is exempt by path in its own block of `packages/backend.ai-ui/eslint.config.js`, which names the ui-common issue. The files the Astryx CLI generates or reads stay exempt as before.
+>
+> [ADR 0076](0076-table-name-cell-shared-through-ui-common.md) supersedes the last sentence of the **Table cluster** item in Decision 1: `BAINameActionCell` is an adapter over ui-common `NameActionCell`. For that adapter only, it also makes an exception to the **Single components** item (theme tokens passed through knobs) and to the **Adapter props** item of Decision 4.
 
 ## Summary
 

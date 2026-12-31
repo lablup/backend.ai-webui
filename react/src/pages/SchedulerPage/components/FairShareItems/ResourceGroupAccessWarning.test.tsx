@@ -103,7 +103,7 @@ const hasWarning = (name: string) => {
   return (
     within(tableRow).queryAllByText(
       (_content, element) =>
-        !!element?.classList.contains('bai-nac-title-icon') &&
+        !!element?.classList.contains('uic-name-action-cell__icon') &&
         !!element.querySelector('svg'),
     ).length > 0
   );

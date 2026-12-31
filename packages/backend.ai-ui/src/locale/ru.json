@@ -1228,9 +1228,6 @@
     "StrategyType": "Стратегия",
     "UpdatedAt": "Обновлено"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Больше действий"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Будут обновлены следующие проекты.",
     "ProjectResourcePolicy": "Политика ресурсов проекта",

@@ -1228,9 +1228,6 @@
     "StrategyType": "Chiến lược",
     "UpdatedAt": "Ngày cập nhật"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Thao tác khác"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Dự án sau sẽ được cập nhật.",
     "ProjectResourcePolicy": "Chính sách tài nguyên dự án",

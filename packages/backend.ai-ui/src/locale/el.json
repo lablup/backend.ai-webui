@@ -1228,9 +1228,6 @@
     "StrategyType": "Στρατηγική",
     "UpdatedAt": "Ενημερώθηκε"
   },
-  "comp:BAINameActionCell": {
-    "MoreActions": "Περισσότερες ενέργειες"
-  },
   "comp:BAIProjectBulkEditModal": {
     "FollowingProjectsWillBeUpdated": "Τα ακόλουθα έργα θα ενημερωθούν.",
     "ProjectResourcePolicy": "Πολιτική πόρων έργου",
