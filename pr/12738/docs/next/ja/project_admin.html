@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>プロジェクト管理者機能 - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="プロジェクト管理者は、自分のプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。この権限は、スーパー管理者がプロジェクトごとに設定します。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/project_admin.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="プロジェクト管理者機能" />
+  <meta property="og:description" content="プロジェクト管理者は、自分のプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。この権限は、スーパー管理者がプロジェクトごとに設定します。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/project_admin.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="プロジェクト管理者機能" />
+  <meta name="twitter:description" content="プロジェクト管理者は、自分のプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。この権限は、スーパー管理者がプロジェクトごとに設定します。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"プロジェクト管理者機能","inLanguage":"ja","description":"プロジェクト管理者は、自分のプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。この権限は、スーパー管理者がプロジェクトごとに設定します。","dateModified":"2026-12-31T04:51:28.000Z","url":"https://webui.docs.backend.ai/next/ja/project_admin.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/project_admin.html" />
+  <link rel="alternate" hreflang="en" href="../en/project_admin.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/project_admin.html" />
+  <link rel="alternate" hreflang="th" href="../th/project_admin.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/project_admin.html" />
+  <link rel="alternate" type="text/markdown" href="./project_admin.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="project_admin"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/project_admin.html" lang="ko">한국어</option><option value="../en/project_admin.html" lang="en">English</option><option value="../ja/project_admin.html" lang="ja" selected>日本語</option><option value="../th/project_admin.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="page">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="project_admin"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">管理</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="page">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html" aria-current="page">プロジェクト管理者機能</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">管理者機能</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">運用</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ユーザー管理</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「ユーザー管理」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">資格情報</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">プロジェクト</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">セッション</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">デプロイ</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="「デプロイ」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">モデルストア管理</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">デプロイメントプリセット</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">ランタイムパラメータ</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">Prometheusプリセット</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">実行環境</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">スケジューラ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">リソースポリシー</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">インフラ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">リソース管理</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">ストレージ</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">補修(メンテナンス)</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">診断とシステム情報</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">システム</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC管理</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">ブランディング</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">システム設定</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">管理</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">プロジェクト管理者機能</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-project_admin">
+<p><a id="project-admin-features"></a></p>
+<h1 data-bai-block="0" id="project_admin-プロジェクト管理者機能">プロジェクト管理者機能<a class="hash-link" href="#project_admin-プロジェクト管理者機能" aria-label="Direct link to プロジェクト管理者機能">#</a></h1>
+<p data-bai-block="1">プロジェクト管理者は、自分のプロジェクトのユーザーを確認し、セッションとデプロイを管理できます。この権限は、<a href="./admin_projects.html#set-project-admin">スーパー管理者がプロジェクトごとに設定</a>します。</p>
+<p><a id="identifying-project-admin-projects"></a>
+<a id="the-project-admin-sidebar"></a></p>
+<h2 data-bai-block="2" id="project_admin-プロジェクトの設定を開く">プロジェクトの設定を開く<a class="hash-link" href="#project_admin-プロジェクトの設定を開く" aria-label="Direct link to プロジェクトの設定を開く">#</a></h2>
+<ol>
+<li data-bai-block="3">トップバーで、プロジェクトの一覧を開きます。自分が管理者になっているプロジェクトには、盾のアイコンが付いています。<strong>マイプロジェクト</strong>には、どのユーザーにもこのアイコンが付いています。ほかのどのプロジェクトにも付いていない場合は、スーパー管理者に権限を依頼してください。</li>
+<li data-bai-block="4">そのうちの1つを選択します。</li>
+<li data-bai-block="5">サイドバーで<strong>プロジェクト設定</strong>をクリックします。サイドバーに、このプロジェクトのメニューが表示されます。</li>
+</ol>
+<p><figure data-bai-block="6" class="doc-figure"><img src="./images/header_project_selector_with_admin_badge.webp" alt="" class="doc-image" style="width:262px" loading="lazy" decoding="async" width="524" height="574" /><figcaption>図 32.1</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="7">
+<th>メニュー</th>
+<th>できること</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="8">
+<td><strong>ダッシュボード</strong></td>
+<td>プロジェクトの状態を確認する</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>ユーザー</strong></td>
+<td>プロジェクトに所属する人を確認する</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>セッション</strong></td>
+<td>プロジェクトのセッションを探して終了する</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>デプロイメント</strong></td>
+<td>プロジェクトのデプロイを探し、編集、削除する</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>チャット</strong></td>
+<td>プロジェクトの実行中のデプロイと<a href="./chat.html#chat-page">チャットする</a></td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/project_admin_sidebar.webp" alt="" class="doc-image" style="width:240px" loading="lazy" decoding="async" width="480" height="940" /><figcaption>図 32.2</figcaption></figure>
+</p>
+<p data-bai-block="14">これらのページに表示されるのは、選択したプロジェクトの内容だけです。自分が管理者ではないプロジェクトに切り替えると、サイドバーから<strong>プロジェクト設定</strong>が消えます。</p>
+<p><a id="project-admin-dashboard"></a></p>
+<h2 data-bai-block="15" id="project_admin-ダッシュボード">ダッシュボード<a class="hash-link" href="#project_admin-ダッシュボード" aria-label="Direct link to ダッシュボード">#</a></h2>
+<p data-bai-block="16"><strong>ダッシュボード</strong>には、プロジェクトのセッション、デプロイ、フォルダ、ユーザーの状態が表示されます。カードの配置や更新の方法は、<a href="./dashboard.html#dashboard">ユーザーのダッシュボード</a>と同じです。</p>
+<p><figure data-bai-block="17" class="doc-figure"><img src="./images/project_admin_dashboard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 32.3</figcaption></figure>
+</p>
+<p><a id="users"></a></p>
+<h2 data-bai-block="18" id="project_admin-ユーザー">ユーザー<a class="hash-link" href="#project_admin-ユーザー" aria-label="Direct link to ユーザー">#</a></h2>
+<p data-bai-block="19"><strong>ユーザー</strong>には、プロジェクトの全員が表示されます。<strong>アクティブ</strong>と<strong>非アクティブ</strong>を切り替えたり、メールアドレス、ID、ユーザー名、ロール、作成日で絞り込んだりできます。</p>
+<p data-bai-block="20">この一覧は見るだけです。ユーザーを追加、変更、削除するには、スーパー管理者に依頼します。</p>
+<p><figure data-bai-block="21" class="doc-figure"><img src="./images/project_admin_users_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 32.4</figcaption></figure>
+</p>
+<p><a id="data"></a></p>
+<h2 data-bai-block="22" id="project_admin-ストレージフォルダ">ストレージフォルダ<a class="hash-link" href="#project_admin-ストレージフォルダ" aria-label="Direct link to ストレージフォルダ">#</a></h2>
+<p data-bai-block="23">プロジェクトのフォルダは、このメニューにはありません。プロジェクトを選択した状態で、通常のサイドバーの<strong>データ</strong>を開きます。詳しくは<a href="./vfolder.html#vfolders">ストレージフォルダ</a>をご覧ください。</p>
+<p><a id="sessions"></a></p>
+<h2 data-bai-block="24" id="project_admin-セッション">セッション<a class="hash-link" href="#project_admin-セッション" aria-label="Direct link to セッション">#</a></h2>
+<p data-bai-block="25"><strong>セッション</strong>には、プロジェクトの全員のセッションが表示されます。<strong>実行中</strong>と<strong>終了セッション</strong>を切り替えたり、ID、セッション名、所有者で絞り込んだりできます。</p>
+<p><figure data-bai-block="26" class="doc-figure"><img src="./images/project_admin_sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 32.5</figcaption></figure>
+</p>
+<p data-bai-block="27">このページでは、セッション名をクリックしても詳細は開きません。ログや詳細が必要な場合は、セッションの所有者またはスーパー管理者に依頼してください。</p>
+<p><a id="project-admin-terminate-sessions"></a></p>
+<h3 data-bai-block="28" id="project_admin-セッションを終了する">セッションを終了する<a class="hash-link" href="#project_admin-セッションを終了する" aria-label="Direct link to セッションを終了する">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="29" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="30">セッションの終了は取り消せません。マウントしたフォルダの外にあるファイルは失われるため、先に所有者に知らせてください。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="31">一覧で、終了するセッションの名前と所有者を確認します。複数の場合、ダイアログには件数だけが表示されます。</li>
+<li data-bai-block="32">1つの場合は、セッション名の横の<strong>セッションを終了する</strong>（電源アイコン）をクリックします。複数の場合は、チェックボックスで選択し、一覧の上の同じアイコンをクリックします。</li>
+<li data-bai-block="33"><strong>終了する</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="34">まず通常の<strong>終了する</strong>をクリックして待ちます。コンテナの削除には時間がかかることがあります。それでもセッションの状態が異常に長い間変わらない場合は、スーパー管理者にセッションの名前を伝えて、終了を依頼してください。このページでは、<strong>TERMINATING</strong>のセッションをもう一度選択することはできないため、自分では終了できません。ダイアログの<strong>強制終了</strong>を最初から使わないでください。コンテナがサーバーに残り、スーパー管理者による整理が必要になることがあります。</p>
+<p><a id="deployments"></a></p>
+<h2 data-bai-block="35" id="project_admin-デプロイメント">デプロイメント<a class="hash-link" href="#project_admin-デプロイメント" aria-label="Direct link to デプロイメント">#</a></h2>
+<p data-bai-block="36"><strong>デプロイメント</strong>には、プロジェクトのデプロイが所有者と一緒に表示されます。</p>
+<ul>
+<li data-bai-block="37"><strong>サービス中</strong>、<strong>一時停止中</strong>、<strong>終了</strong>で一覧を切り替えます。レプリカ数を0に設定したデプロイは、一時停止中になります。</li>
+<li data-bai-block="38">フィルターでは、名前、エンドポイントURL、公開されているかどうかで検索できます。</li>
+<li data-bai-block="39">デプロイの詳細を見るには、名前をクリックします。現在使われている設定を見るには、<strong>リビジョン</strong>列の番号をクリックします。</li>
+<li data-bai-block="40">デプロイを変更するには、<strong>デプロイを編集</strong>（鉛筆アイコン）をクリックします。設定については、<a href="./deployment.html#model-serving">デプロイ</a>で説明しています。</li>
+</ul>
+<p><a id="project-admin-delete-a-deployment"></a></p>
+<h3 data-bai-block="41" id="project_admin-デプロイを削除する">デプロイを削除する<a class="hash-link" href="#project_admin-デプロイを削除する" aria-label="Direct link to デプロイを削除する">#</a></h3>
+<div class="admonition admonition-danger">
+<div data-bai-block="42" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>危険</div>
+<div class="admonition-content">
+
+<p data-bai-block="43">削除したデプロイは復元できません。エンドポイントも応答しなくなるため、先に所有者に知らせてください。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="44">名前の横の<strong>デプロイを削除</strong>（ゴミ箱アイコン）をクリックします。</li>
+<li data-bai-block="45">デプロイの名前を入力し、<strong>削除</strong>をクリックします。</li>
+</ol>
+<p><a id="project-admin-labels"></a></p>
+<h2 data-bai-block="46" id="project_admin-ラベル">ラベル<a class="hash-link" href="#project_admin-ラベル" aria-label="Direct link to ラベル">#</a></h2>
+<p data-bai-block="47">サーバーがラベルに対応している場合は、セッションとデプロイに、キーと値の組み合わせであるラベルを付け、一覧をラベルで絞り込めます。</p>
+<ul>
+<li data-bai-block="48">1件に付けるには、その行の<strong>ラベルを編集</strong>をクリックします。</li>
+<li data-bai-block="49">複数のセッションに付けるには、チェックボックスで選択し、<strong>ラベルを追加</strong>をクリックします。</li>
+<li data-bai-block="50">ラベルで絞り込むには、<strong>ラベル</strong>列でそのラベルをクリックします。</li>
+</ul>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./chat.html">
+        <div class="pagination-nav__sublabel">前へ &middot; モデル</div>
+        <div class="pagination-nav__label">&laquo; チャット</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_menu.html">
+        <div class="pagination-nav__sublabel">次へ</div>
+        <div class="pagination-nav__label">管理者機能 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E9%96%8B%E3%81%8F" data-toc-target="project_admin-プロジェクトの設定を開く">プロジェクトの設定を開く</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%83%80%E3%83%83%E3%82%B7%E3%83%A5%E3%83%9C%E3%83%BC%E3%83%89" data-toc-target="project_admin-ダッシュボード">ダッシュボード</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC" data-toc-target="project_admin-ユーザー">ユーザー</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80" data-toc-target="project_admin-ストレージフォルダ">ストレージフォルダ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3" data-toc-target="project_admin-セッション">セッション</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#project_admin-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E7%B5%82%E4%BA%86%E3%81%99%E3%82%8B" data-toc-target="project_admin-セッションを終了する">セッションを終了する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%83%A1%E3%83%B3%E3%83%88" data-toc-target="project_admin-デプロイメント">デプロイメント</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#project_admin-%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B" data-toc-target="project_admin-デプロイを削除する">デプロイを削除する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#project_admin-%E3%83%A9%E3%83%99%E3%83%AB" data-toc-target="project_admin-ラベル">ラベル</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/project_admin/project_admin.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"project_admin-プロジェクト管理者権限のあるプロジェクトの識別":"#identifying-project-admin-projects","set-project-admin":"./admin_projects.html#set-project-admin","project-admin-set-project-admin":"./admin_projects.html#set-project-admin","project_admin-プロジェクト管理者を設定":"./admin_projects.html#set-project-admin","project_admin-プロジェクト管理者用サイドバー":"#the-project-admin-sidebar","project_admin-セッションの終了":"#project-admin-terminate-sessions","project_admin-デプロイメントの操作":"#deployments"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

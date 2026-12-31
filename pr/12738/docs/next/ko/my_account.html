@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>계정과 보안 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/my_account.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="계정과 보안" />
+  <meta property="og:description" content="이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/my_account.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="계정과 보안" />
+  <meta name="twitter:description" content="이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"계정과 보안","inLanguage":"ko","description":"이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/ko/my_account.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/my_account.html" />
+  <link rel="alternate" hreflang="en" href="../en/my_account.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/my_account.html" />
+  <link rel="alternate" hreflang="th" href="../th/my_account.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/my_account.html" />
+  <link rel="alternate" type="text/markdown" href="./my_account.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="my_account"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/my_account.html" lang="ko" selected>한국어</option><option value="../en/my_account.html" lang="en">English</option><option value="../ja/my_account.html" lang="ja">日本語</option><option value="../th/my_account.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html" aria-current="true">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="my_account"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">시작하기</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html" aria-current="true">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./quickstart.html">빠른 시작</a></li>
+      <li><a class="doc-tree__link" href="./overview.html">개요</a></li>
+      <li><a class="doc-tree__link" href="./installation.html">설치</a></li>
+      <li><a class="doc-tree__link" href="./login.html">로그인</a></li>
+      <li><a class="doc-tree__link" href="./header.html">상단 바</a></li>
+      <li><a class="doc-tree__link" href="./dashboard.html">대시보드</a></li>
+      <li><a class="doc-tree__link" href="./my_account.html" aria-current="page">계정과 보안</a></li>
+      <li><a class="doc-tree__link" href="./user_settings.html">설정 및 로그</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./quickstart.html">시작하기</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">계정과 보안</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-my_account">
+<h1 data-bai-block="0" id="my_account-계정과-보안">계정과 보안<a class="hash-link" href="#my_account-계정과-보안" aria-label="Direct link to 계정과 보안">#</a></h1>
+<p data-bai-block="1">이름과 비밀번호를 바꾸고, 이중 인증을 켜고, 키페어와 SSH 키를 관리합니다. 모두 상단 바 오른쪽 끝의 사용자 메뉴에서 시작합니다.</p>
+<p><a id="my-account"></a></p>
+<h2 data-bai-block="2" id="my_account-이름-비밀번호-허용-주소-바꾸기">이름, 비밀번호, 허용 주소 바꾸기<a class="hash-link" href="#my_account-이름-비밀번호-허용-주소-바꾸기" aria-label="Direct link to 이름, 비밀번호, 허용 주소 바꾸기">#</a></h2>
+<p data-bai-block="3"><strong>허용된 클라이언트 IP</strong>를 채울 때는 지금 접속한 주소도 넣어야 합니다. 넣지 않으면 저장되지 않습니다. 지금 주소는 입력란 아래에 나옵니다. 나중에 주소가 바뀌면 로그인할 수 없고, 관리자가 목록을 고쳐 주어야 합니다.</p>
+<ol>
+<li data-bai-block="4"><p>사용자 메뉴에서 <strong>사용자 정보 변경</strong>을 클릭합니다. 같은 이름의 창이 열립니다.</p>
+</li>
+<li data-bai-block="5"><p>바꿀 항목을 입력합니다.</p>
+<table>
+<thead>
+<tr data-bai-block="6">
+<th>항목</th>
+<th>입력할 값</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="7">
+<td><strong>성명</strong></td>
+<td>64자까지</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>기존 비밀번호</strong></td>
+<td>지금 쓰는 비밀번호. 비밀번호를 바꿀 때만 입력합니다.</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>새 비밀번호</strong></td>
+<td>영문자, 숫자, 특수문자가 모두 들어간 8자 이상</td>
+</tr>
+<tr data-bai-block="10">
+<td><strong>새 비밀번호 (재입력)</strong></td>
+<td>새 비밀번호 한 번 더</td>
+</tr>
+<tr data-bai-block="11">
+<td><strong>허용된 클라이언트 IP</strong></td>
+<td>로그인을 허용할 주소. 예: <code>10.20.30.40</code>, <code>10.20.30.0/24</code>. 비워 두면 어디서나 로그인할 수 있습니다.</td>
+</tr>
+<tr data-bai-block="12">
+<td><strong>이중 인증 사용</strong></td>
+<td><a href="#2fa-setup">이중 인증 켜기</a>를 봅니다.</td>
+</tr>
+</tbody></table>
+<p><figure data-bai-block="13" class="doc-figure"><img src="./images/my_account_information.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="520" height="600" /><figcaption>그림 7.1</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="14"><p><strong>변경</strong>을 클릭합니다.</p>
+</li>
+<li data-bai-block="15"><p>새 비밀번호를 입력했다면 <strong>확인</strong>을 클릭합니다. 로그아웃되면 새 비밀번호로 다시 로그인합니다.</p>
+</li>
+</ol>
+<p><a id="2fa-setup"></a></p>
+<h2 data-bai-block="16" id="my_account-이중-인증-켜기">이중 인증 켜기<a class="hash-link" href="#my_account-이중-인증-켜기" aria-label="Direct link to 이중 인증 켜기">#</a></h2>
+<p data-bai-block="17">이중 인증을 켜면 로그인할 때 휴대전화나 컴퓨터의 인증 앱에 나오는 코드도 입력합니다. Google Authenticator, 1Password, Bitwarden 같은 앱을 쓸 수 있습니다. <strong>사용자 정보 변경</strong> 창에 <strong>이중 인증 사용</strong>이 보이지 않으면 서버가 지원하지 않는 것입니다. 관리자에게 문의하세요.</p>
+<ol>
+<li data-bai-block="18"><p><strong>사용자 정보 변경</strong> 창에서 <strong>이중 인증 사용</strong>을 켭니다. <strong>이중 인증 활성화</strong> 창이 열립니다.</p>
+</li>
+<li data-bai-block="19"><p>인증 앱으로 QR 코드를 스캔합니다. 스캔할 수 없으면 QR 코드 아래에 나온 키를 앱에 입력합니다.</p>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/2fa_setup.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="1172" /><figcaption>그림 7.2</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="21"><p>앱에 나온 6자리 코드를 입력하고 <strong>OK</strong>를 클릭합니다. <strong>이중 인증이 활성화 되었습니다.</strong> 메시지가 나옵니다.</p>
+</li>
+</ol>
+<p data-bai-block="22">이제부터는 <a href="./login.html#otp-login">일회용 비밀번호로 로그인</a>합니다. 인증 앱을 쓸 수 없게 되면 관리자에게 이중 인증을 꺼 달라고 요청하세요.</p>
+<p><a id="turn-off-2fa"></a></p>
+<h3 data-bai-block="23" id="my_account-이중-인증-끄기">이중 인증 끄기<a class="hash-link" href="#my_account-이중-인증-끄기" aria-label="Direct link to 이중 인증 끄기">#</a></h3>
+<ol>
+<li data-bai-block="24"><strong>사용자 정보 변경</strong> 창에서 <strong>이중 인증 사용</strong>을 끕니다. 정말 끌지 묻는 창이 나옵니다.</li>
+<li data-bai-block="25"><strong>네</strong>를 클릭합니다. 이제부터는 비밀번호만으로 로그인합니다.</li>
+</ol>
+<p><a id="my-keypair-information"></a></p>
+<h2 data-bai-block="26" id="my_account-키페어-관리하기">키페어 관리하기<a class="hash-link" href="#my_account-키페어-관리하기" aria-label="Direct link to 키페어 관리하기">#</a></h2>
+<p data-bai-block="27">명령줄 클라이언트 같은 프로그램은 액세스 키와 비밀 키로 이루어진 키페어로 로그인합니다. 누구나 키페어가 하나 이상 있고, 그중 하나가 기본 액세스 키이며, WebUI도 이 키를 씁니다.</p>
+<p data-bai-block="28">키페어를 보려면 사용자 메뉴에서 <strong>설정</strong>을 클릭하고, <strong>내 키페어 정보</strong> 옆의 <strong>설정</strong>을 클릭합니다. <strong>내 키페어 관리</strong> 창이 열립니다.</p>
+<p><figure data-bai-block="29" class="doc-figure"><img src="./images/my_keypair_management.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2200" height="608" /><figcaption>그림 7.3</figcaption></figure>
+</p>
+<p><a id="issuing-a-new-keypair"></a></p>
+<h3 data-bai-block="30" id="my_account-키페어-발급하기">키페어 발급하기<a class="hash-link" href="#my_account-키페어-발급하기" aria-label="Direct link to 키페어 발급하기">#</a></h3>
+<div class="admonition admonition-warning">
+<div data-bai-block="31" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>주의</div>
+<div class="admonition-content">
+
+<p data-bai-block="32">비밀 키는 발급한 직후 한 번만 볼 수 있습니다. 잃어버리면 키페어를 새로 발급해야 합니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="33"><p><strong>새 키페어 발급</strong>을 클릭합니다. <strong>키페어 자격증명 정보</strong> 창에 새 키가 나옵니다.</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/keypair_credential_info.webp" alt="" class="doc-image" style="width:640px" loading="lazy" decoding="async" width="1280" height="820" /><figcaption>그림 7.4</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="35"><p><strong>CSV 다운로드</strong>를 클릭하거나 <strong>액세스 키</strong>와 <strong>비밀 키</strong>를 복사해 안전한 곳에 보관합니다.</p>
+</li>
+<li data-bai-block="36"><p>창을 닫습니다.</p>
+</li>
+</ol>
+<p><a id="managing-active-keypairs"></a></p>
+<h3 data-bai-block="37" id="my_account-기본-액세스-키-바꾸기">기본 액세스 키 바꾸기<a class="hash-link" href="#my_account-기본-액세스-키-바꾸기" aria-label="Direct link to 기본 액세스 키 바꾸기">#</a></h3>
+<p data-bai-block="38">예를 들어 지금 기본인 키페어를 비활성화하거나 삭제하기 전에 바꿉니다.</p>
+<ol>
+<li data-bai-block="39">WebUI에서 하던 작업을 저장합니다. 키를 바꾸면 로그아웃됩니다.</li>
+<li data-bai-block="40">기본으로 쓸 키페어에서 <strong>기본으로 설정</strong>을 클릭하고 확인합니다. <strong>재로그인 필요</strong> 창이 나옵니다.</li>
+<li data-bai-block="41"><strong>확인</strong>을 클릭합니다. 로그아웃됩니다.</li>
+<li data-bai-block="42">다시 로그인합니다.</li>
+</ol>
+<p><a id="managing-inactive-keypairs"></a></p>
+<h3 data-bai-block="43" id="my_account-키페어-비활성화하거나-삭제하기">키페어 비활성화하거나 삭제하기<a class="hash-link" href="#my_account-키페어-비활성화하거나-삭제하기" aria-label="Direct link to 키페어 비활성화하거나 삭제하기">#</a></h3>
+<p data-bai-block="44">더는 로그인에 쓰지 않을 키페어는 비활성화합니다.</p>
+<ol>
+<li data-bai-block="45">기본 액세스 키는 비활성화할 수 없습니다. 기본 키라면 먼저 <a href="#managing-active-keypairs">다른 키를 기본으로 설정</a>합니다.</li>
+<li data-bai-block="46">키페어에서 <strong>비활성화</strong>를 클릭하고 확인합니다. 키페어가 <strong>비활성</strong> 목록으로 옮겨집니다.</li>
+</ol>
+<p data-bai-block="47">나중에 다시 쓰려면 <strong>비활성</strong>을 선택하고 <strong>복구</strong>를 클릭합니다. 비활성화한 키페어는 완전히 삭제할 수도 있습니다.</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="48" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="49">삭제한 키페어는 되돌릴 수 없습니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="50"><strong>비활성</strong>을 선택하고 <strong>키페어 삭제</strong>를 클릭합니다.</li>
+<li data-bai-block="51"><code>영구 삭제</code>를 입력하고 확인합니다.</li>
+</ol>
+<p><a id="user-ssh-keypair-management"></a></p>
+<h2 data-bai-block="52" id="my_account-ssh-공개-키-등록하기">SSH 공개 키 등록하기<a class="hash-link" href="#my_account-ssh-공개-키-등록하기" aria-label="Direct link to SSH 공개 키 등록하기">#</a></h2>
+<p data-bai-block="53">내 키를 등록하면 <a href="./sftp_to_container.html#ssh-sftp-container">SSH나 SFTP로 세션에 접속</a>할 수 있습니다. 이미 실행 중인 세션에는 새 키가 적용되지 않습니다. 개인 키는 내 컴퓨터에 두고 공개 키만 Backend.AI에 등록합니다. 키가 없으면 내 컴퓨터의 터미널에서 <code>ssh-keygen -t ed25519</code>를 실행합니다. <code>.ssh</code> 폴더의 <code>id_ed25519.pub</code> 파일이 공개 키입니다.</p>
+<p data-bai-block="54">공개 키는 하나만 등록됩니다. 새 키를 등록하면 예전 키만 있는 컴퓨터에서는 새 세션에 접속할 수 없습니다.</p>
+<ol>
+<li data-bai-block="55"><p>사용자 메뉴에서 <strong>설정</strong>을 클릭합니다.</p>
+</li>
+<li data-bai-block="56"><p><strong>SSH 키페어 관리</strong> 옆의 <strong>설정</strong>을 클릭합니다.</p>
+</li>
+<li data-bai-block="57"><p><strong>공개 키</strong>에는 지금 등록된 키가 나옵니다. 그 자리에 내 공개 키를 붙여넣어 바꿉니다. 공개 키는 OpenSSH 형식의 한 줄이며 <code>ssh-ed25519</code> 같은 말로 시작합니다.</p>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/ssh_keypair_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="684" /><figcaption>그림 7.5</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="59"><p><strong>저장</strong>을 클릭합니다. 키가 받아들여지지 않으면 창이 닫히지 않고 이유가 나옵니다.</p>
+</li>
+</ol>
+<p data-bai-block="60">PuTTY 같은 Windows 프로그램에는 PPK 형식의 개인 키가 필요합니다. 내 컴퓨터에서 <a href="./sftp_to_container.html#for-windows-filezilla">PuTTYgen으로 변환합니다</a>.</p>
+<p><a id="login-sessions-tab"></a></p>
+<h2 data-bai-block="61" id="my_account-로그인한-곳-확인하기">로그인한 곳 확인하기<a class="hash-link" href="#my_account-로그인한-곳-확인하기" aria-label="Direct link to 로그인한 곳 확인하기">#</a></h2>
+<p data-bai-block="62"><strong>설정</strong>의 <strong>로그인 세션</strong>에는 내 계정으로 로그인한 곳과 로그인한 시각이 모두 나옵니다.</p>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/login_sessions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.6</figcaption></figure>
+</p>
+<p><a id="revoking-a-login-session"></a></p>
+<h3 data-bai-block="64" id="my_account-로그인-끊기">로그인 끊기<a class="hash-link" href="#my_account-로그인-끊기" aria-label="Direct link to 로그인 끊기">#</a></h3>
+<ol>
+<li data-bai-block="65">쓰지 않거나 모르는 로그인에서 <strong>세션 해지</strong>를 클릭합니다.</li>
+<li data-bai-block="66"><strong>해지</strong>를 클릭합니다. 그곳에서 바로 로그아웃됩니다.</li>
+</ol>
+<p data-bai-block="67">지금 쓰는 로그인을 끊었다면 다시 로그인해야 합니다. 모르는 로그인이었다면 <a href="#my-account">비밀번호도 바꿉니다</a>.</p>
+<p><a id="login-history-tab"></a></p>
+<h2 data-bai-block="68" id="my_account-로그인-기록-확인하기">로그인 기록 확인하기<a class="hash-link" href="#my_account-로그인-기록-확인하기" aria-label="Direct link to 로그인 기록 확인하기">#</a></h2>
+<p data-bai-block="69"><strong>설정</strong>의 <strong>로그인 기록</strong>에는 내 계정의 로그인과 실패한 시도가 접속한 주소와 함께 나옵니다. 관리자 설정에 따라 주소 일부가 가려질 수 있습니다. 로그인에 실패한 까닭은 <strong>실패 사유</strong>에 더 자세히 나올 때가 있습니다.</p>
+<p><figure data-bai-block="70" class="doc-figure"><img src="./images/login_history_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>그림 7.7</figcaption></figure>
+</p>
+<p><a id="result-values"></a></p>
+<h3 data-bai-block="71" id="my_account-결과의-뜻">결과의 뜻<a class="hash-link" href="#my_account-결과의-뜻" aria-label="Direct link to 결과의 뜻">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="72">
+<th>결과</th>
+<th>있었던 일</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="73">
+<td><strong>SUCCESS</strong></td>
+<td>로그인했습니다.</td>
+</tr>
+<tr data-bai-block="74">
+<td><strong>FAILED_INVALID_CREDENTIALS</strong></td>
+<td>이메일이나 비밀번호가 틀렸습니다.</td>
+</tr>
+<tr data-bai-block="75">
+<td><strong>FAILED_USER_INACTIVE</strong></td>
+<td>활성 상태가 아닌 계정입니다.</td>
+</tr>
+<tr data-bai-block="76">
+<td><strong>FAILED_BLOCKED</strong></td>
+<td>여러 번 실패해 한동안 로그인이 차단되었습니다.</td>
+</tr>
+<tr data-bai-block="77">
+<td><strong>FAILED_PASSWORD_EXPIRED</strong></td>
+<td>비밀번호가 만료되었습니다.</td>
+</tr>
+<tr data-bai-block="78">
+<td><strong>FAILED_REJECTED_BY_HOOK</strong></td>
+<td>서버의 추가 검사에서 거부되었습니다.</td>
+</tr>
+<tr data-bai-block="79">
+<td><strong>FAILED_SESSION_ALREADY_EXISTS</strong></td>
+<td><a href="./login.html#concurrent-session-detection">동시 로그인 수</a>를 이미 다 채운 계정입니다.</td>
+</tr>
+<tr data-bai-block="80">
+<td><strong>LOGOUT</strong></td>
+<td>로그아웃했습니다.</td>
+</tr>
+<tr data-bai-block="81">
+<td><strong>REVOKED_BY_USER</strong></td>
+<td>직접 로그인을 끊었거나, 비밀번호를 바꿔 모든 로그인이 끝났습니다.</td>
+</tr>
+<tr data-bai-block="82">
+<td><strong>REVOKED_BY_ADMIN</strong></td>
+<td>관리자가 로그인을 끊었습니다.</td>
+</tr>
+<tr data-bai-block="83">
+<td><strong>EVICTED</strong></td>
+<td><a href="./login.html#concurrent-session-detection">동시 로그인 수</a>가 다 차서, 내 계정의 새 로그인에 밀려 끝났습니다.</td>
+</tr>
+<tr data-bai-block="84">
+<td><strong>EXPIRED</strong></td>
+<td>로그인 시간이 지났습니다.</td>
+</tr>
+</tbody></table>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/my_account/my_account.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./dashboard.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 대시보드</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./user_settings.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">설정 및 로그 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%EC%9D%B4%EB%A6%84-%EB%B9%84%EB%B0%80%EB%B2%88%ED%98%B8-%ED%97%88%EC%9A%A9-%EC%A3%BC%EC%86%8C-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="my_account-이름-비밀번호-허용-주소-바꾸기">이름, 비밀번호, 허용 주소 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%EC%9D%B4%EC%A4%91-%EC%9D%B8%EC%A6%9D-%EC%BC%9C%EA%B8%B0" data-toc-target="my_account-이중-인증-켜기">이중 인증 켜기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%EC%9D%B4%EC%A4%91-%EC%9D%B8%EC%A6%9D-%EB%81%84%EA%B8%B0" data-toc-target="my_account-이중-인증-끄기">이중 인증 끄기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%ED%82%A4%ED%8E%98%EC%96%B4-%EA%B4%80%EB%A6%AC%ED%95%98%EA%B8%B0" data-toc-target="my_account-키페어-관리하기">키페어 관리하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%ED%82%A4%ED%8E%98%EC%96%B4-%EB%B0%9C%EA%B8%89%ED%95%98%EA%B8%B0" data-toc-target="my_account-키페어-발급하기">키페어 발급하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%EA%B8%B0%EB%B3%B8-%EC%95%A1%EC%84%B8%EC%8A%A4-%ED%82%A4-%EB%B0%94%EA%BE%B8%EA%B8%B0" data-toc-target="my_account-기본-액세스-키-바꾸기">기본 액세스 키 바꾸기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%ED%82%A4%ED%8E%98%EC%96%B4-%EB%B9%84%ED%99%9C%EC%84%B1%ED%99%94%ED%95%98%EA%B1%B0%EB%82%98-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="my_account-키페어-비활성화하거나-삭제하기">키페어 비활성화하거나 삭제하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-ssh-%EA%B3%B5%EA%B0%9C-%ED%82%A4-%EB%93%B1%EB%A1%9D%ED%95%98%EA%B8%B0" data-toc-target="my_account-ssh-공개-키-등록하기">SSH 공개 키 등록하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%EB%A1%9C%EA%B7%B8%EC%9D%B8%ED%95%9C-%EA%B3%B3-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="my_account-로그인한-곳-확인하기">로그인한 곳 확인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EB%81%8A%EA%B8%B0" data-toc-target="my_account-로그인-끊기">로그인 끊기</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#my_account-%EB%A1%9C%EA%B7%B8%EC%9D%B8-%EA%B8%B0%EB%A1%9D-%ED%99%95%EC%9D%B8%ED%95%98%EA%B8%B0" data-toc-target="my_account-로그인-기록-확인하기">로그인 기록 확인하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#my_account-%EA%B2%B0%EA%B3%BC%EC%9D%98-%EB%9C%BB" data-toc-target="my_account-결과의-뜻">결과의 뜻</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/my_account/my_account.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

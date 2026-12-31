@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-31T16:28:05.477Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 3,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "my_environments",
+          "title": "My Environments",
+          "status": "modified",
+          "url": "next/en/my_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/my_environments/my_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "d03e6e09dbfb"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "Share Storage Folders",
+          "status": "modified",
+          "url": "next/en/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "6e27f5128929"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Data",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "38a8abe314a1"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 9,
+        "changes": 11,
+        "added": 0,
+        "modified": 11,
+        "removed": 0,
+        "images": 11,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_environments",
+          "title": "実行環境",
+          "status": "modified",
+          "url": "next/ja/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "dee8fb87c800"
+          ]
+        },
+        {
+          "slug": "admin_maintenance",
+          "title": "補修(メンテナンス)",
+          "status": "modified",
+          "url": "next/ja/admin_maintenance.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_maintenance/admin_maintenance.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "af254fae8d69"
+          ]
+        },
+        {
+          "slug": "admin_resource_policies",
+          "title": "リソースポリシー",
+          "status": "modified",
+          "url": "next/ja/admin_resource_policies.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_resource_policies/admin_resource_policies.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "a502f72e9165",
+            "1f065bee5ebd"
+          ]
+        },
+        {
+          "slug": "admin_system_settings",
+          "title": "システム設定",
+          "status": "modified",
+          "url": "next/ja/admin_system_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/admin_system_settings/admin_system_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "97d7b3dd77c4"
+          ]
+        },
+        {
+          "slug": "my_environments",
+          "title": "利用環境",
+          "status": "modified",
+          "url": "next/ja/my_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/my_environments/my_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "13ee33ad882d"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "新規セッション開始",
+          "status": "modified",
+          "url": "next/ja/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7a75935c6e98"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "ストレージフォルダの共有",
+          "status": "modified",
+          "url": "next/ja/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 2,
+            "removed": 0,
+            "images": 2,
+            "total": 2
+          },
+          "fingerprints": [
+            "4bb2e2223db4",
+            "7468c97177f4"
+          ]
+        },
+        {
+          "slug": "user_settings",
+          "title": "設定とログ",
+          "status": "modified",
+          "url": "next/ja/user_settings.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/user_settings/user_settings.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "9d5826a70518"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "データ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "d07393820a13"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 3,
+        "changes": 3,
+        "added": 0,
+        "modified": 3,
+        "removed": 0,
+        "images": 3,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "my_environments",
+          "title": "나의 실행 환경",
+          "status": "modified",
+          "url": "next/ko/my_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/my_environments/my_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "090a2268fa68"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "스토리지 폴더 공유",
+          "status": "modified",
+          "url": "next/ko/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "ffb06c716f42"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "데이터",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "21deccba20e5"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 8,
+        "changes": 8,
+        "added": 0,
+        "modified": 8,
+        "removed": 0,
+        "images": 8,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "admin_environments",
+          "title": "สภาพแวดล้อม",
+          "status": "modified",
+          "url": "next/th/admin_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/admin_environments/admin_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "a7a9be07ba4b"
+          ]
+        },
+        {
+          "slug": "agent_summary",
+          "title": "สรุปเอเจนต์",
+          "status": "modified",
+          "url": "next/th/agent_summary.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/agent_summary/agent_summary.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "081e4a10c5a4"
+          ]
+        },
+        {
+          "slug": "dashboard",
+          "title": "แดชบอร์ด",
+          "status": "modified",
+          "url": "next/th/dashboard.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/dashboard/dashboard.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "1ee4ff99ef8b"
+          ]
+        },
+        {
+          "slug": "deployment_manage",
+          "title": "จัดการการปรับใช้",
+          "status": "modified",
+          "url": "next/th/deployment_manage.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/deployment_manage/deployment_manage.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "74dec6da9e90"
+          ]
+        },
+        {
+          "slug": "my_environments",
+          "title": "สภาพแวดล้อมของฉัน",
+          "status": "modified",
+          "url": "next/th/my_environments.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/my_environments/my_environments.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "b715b51f2ecd"
+          ]
+        },
+        {
+          "slug": "sessions_all",
+          "title": "เริ่มเซสชันใหม่",
+          "status": "modified",
+          "url": "next/th/sessions_all.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "7508364860e5"
+          ]
+        },
+        {
+          "slug": "share_vfolder",
+          "title": "แชร์โฟลเดอร์จัดเก็บ",
+          "status": "modified",
+          "url": "next/th/share_vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/share_vfolder/share_vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "e2beb6c03a84"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ข้อมูล",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 1,
+            "total": 1
+          },
+          "fingerprints": [
+            "8dfb4500b4b5"
+          ]
+        }
+      ]
+    }
+  }
+}

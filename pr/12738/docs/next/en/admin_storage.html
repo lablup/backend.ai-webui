@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Storages - Backend.AI WebUI User Guide - English</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/admin_storage.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Storages" />
+  <meta property="og:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/en/admin_storage.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="en" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Storages" />
+  <meta name="twitter:description" content="A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Storages","inLanguage":"en","description":"A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how…","dateModified":"2026-12-31T04:51:59.000Z","url":"https://webui.docs.backend.ai/next/en/admin_storage.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_storage.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_storage.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_storage.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_storage.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_storage.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_storage.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_storage"></script>
+</head>
+<body data-copy-label="Copy" data-copied-label="Copied!" data-copy-failed-label="Copy failed" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">Search docs...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="Search docs..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_storage.html" lang="ko">한국어</option><option value="../en/admin_storage.html" lang="en" selected>English</option><option value="../ja/admin_storage.html" lang="ja">日本語</option><option value="../th/admin_storage.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">This is unreleased documentation for WebUI Next version.</span>
+    <span class="docs-banner__desc">For up-to-date documentation, see the <a class="docs-banner__link" href="../../26.10/en/index.html">latest version (26.10)</a>.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">Version</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="en"
+      data-slug="admin_storage"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">Previous versions</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Administration</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">Project Admin Features</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">Admin Features</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">Operations</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">Users</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="Pages under Users"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">Credentials</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">Projects</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">Sessions</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">Deployments</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="Pages under Deployments"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">Model Store Management</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">Deployment Presets</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">Runtime Parameters</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">Prometheus Preset</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">Environments</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">Scheduler</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">Resource Policies</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">Infrastructure</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">Resources</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html" aria-current="page">Storages</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">Maintenance</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">Diagnostics and Information</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">System</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC Management</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">Branding</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">System Settings</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="This page is not available in version {version}. You are viewing the version index instead.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="Dismiss" title="Dismiss">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">Home</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">Administration</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">Infrastructure</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">Storages</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_storage">
+<p><a id="storages"></a></p>
+<h1 data-bai-block="0" id="admin_storage-storages">Storages<a class="hash-link" href="#admin_storage-storages" aria-label="Direct link to Storages">#</a></h1>
+<p data-bai-block="1">A storage host is a place where storage folders are kept. On this page you decide who can use a host, what they can do with the folders there, and how much space they get.</p>
+<p data-bai-block="2">Only superadmins can open it: in the admin console, <strong>Infrastructure</strong> &gt; <strong>Resources</strong>, tab <strong>Storages</strong>.</p>
+<p><a id="storage-host-detail-drawer"></a></p>
+<h2 data-bai-block="3" id="admin_storage-open-a-storage-host">Open a storage host<a class="hash-link" href="#admin_storage-open-a-storage-host" aria-label="Direct link to Open a storage host">#</a></h2>
+<p data-bai-block="4">On the <strong>Storages</strong> tab, click the name of a host. <strong>Storage Host Info</strong> opens with the usage of the host at the top and three tabs below.</p>
+<p><figure data-bai-block="5" class="doc-figure"><img src="./images/storage_host_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1800" height="2430" /><figcaption>Figure 47.1</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="6">
+<th>Tab</th>
+<th>Use it to</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="7">
+<td><strong>Project Folder Permissions</strong></td>
+<td>Choose which domains and projects can use the host for project folders</td>
+</tr>
+<tr data-bai-block="8">
+<td><strong>User Folder Permissions</strong></td>
+<td>Choose what users can do with their own folders on the host</td>
+</tr>
+<tr data-bai-block="9">
+<td><strong>Capacity</strong></td>
+<td>Limit the space of one user or project</td>
+</tr>
+</tbody></table>
+<p><a id="storage-permissions"></a></p>
+<h2 data-bai-block="10" id="admin_storage-what-the-permissions-mean">What the permissions mean<a class="hash-link" href="#admin_storage-what-the-permissions-mean" aria-label="Direct link to What the permissions mean">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="11">
+<th>Permission</th>
+<th>What it allows on this host</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="12">
+<td><strong>Create</strong>, <strong>Modify</strong>, <strong>Delete</strong></td>
+<td>Create, change and delete folders</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>Mount</strong></td>
+<td>Mount folders in sessions</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>Download</strong>, <strong>Upload</strong></td>
+<td>Download and upload files</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>Invite</strong></td>
+<td>Invite others to a user folder</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>Set Permission</strong></td>
+<td>Set the permission of single users on a project folder</td>
+</tr>
+</tbody></table>
+<p data-bai-block="17">If <strong>Mount</strong> is on and <strong>Download</strong> or <strong>Upload</strong> is off, users cannot transfer files in that direction on the <strong>Data</strong> page. They can still read and change the files in a session. The dialog asks you to confirm this combination.</p>
+<p><a id="project-folder-permission"></a></p>
+<h2 data-bai-block="18" id="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-project-folders" aria-label="Direct link to Set the permissions for project folders">#</a></h2>
+<p data-bai-block="19">In a project folder, permissions come from the domain, from projects, and from the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of the user&#39;s <a href="./admin_users.html#create-and-update-users">main access key</a>. To take a permission away, remove it everywhere it is granted: in the domain, in the projects the user belongs to, and in that policy. <strong>Create</strong> is different: only the domain and the project of the new folder count. The permissions of the domain and the projects also apply to users&#39; own folders.</p>
+<p><figure data-bai-block="20" class="doc-figure"><img src="./images/project_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1782" height="1584" /><figcaption>Figure 47.2</figcaption></figure>
+</p>
+<ol>
+<li data-bai-block="21">Open the <strong>Project Folder Permissions</strong> tab. It shows only your current domain and its projects. To change another domain, log in with a superadmin account of that domain.</li>
+<li data-bai-block="22">Click <strong>Edit Permissions</strong> next to the domain or a project.</li>
+<li data-bai-block="23">Select the permissions.</li>
+<li data-bai-block="24">Click <strong>Save</strong>.</li>
+</ol>
+<p data-bai-block="25">In the <strong>Projects</strong> table, the marks show where a permission comes from: <strong>Set on project</strong> or <strong>Inherited from domain</strong>. If both grant it, you see only <strong>Set on project</strong>. The table also lists the personal project of each user, named after the user.</p>
+<p data-bai-block="26">To give several projects the same permissions, select them and click <strong>Edit Permissions</strong>. You can select only projects that are on the same page of the list.</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="27" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>WARNING</div>
+<div class="admonition-content">
+
+<p data-bai-block="28">For several projects, the dialog starts with everything selected. Saving replaces the permissions of all of them.</p>
+</div></div>
+
+
+<p><a id="user-folder-permission"></a></p>
+<h2 data-bai-block="29" id="admin_storage-set-the-permissions-for-user-folders">Set the permissions for user folders<a class="hash-link" href="#admin_storage-set-the-permissions-for-user-folders" aria-label="Direct link to Set the permissions for user folders">#</a></h2>
+<p data-bai-block="30">For their own folders, users have every permission that at least one of these grants:</p>
+<ul>
+<li data-bai-block="31">the <a href="./admin_resource_policies.html#keypair-resource-policy">keypair resource policy</a> of their <a href="./admin_users.html#create-and-update-users">main access key</a></li>
+<li data-bai-block="32">their domain</li>
+<li data-bai-block="33">a project they belong to</li>
+</ul>
+<p data-bai-block="34">This tab changes the keypair resource policies. To take a permission away, remove it everywhere it is granted. You change the permissions of the domain and the projects on the <strong>Project Folder Permissions</strong> tab. They apply to project folders too.</p>
+<p><figure data-bai-block="35" class="doc-figure"><img src="./images/user_folder_permission_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1798" height="739" /><figcaption>Figure 47.3</figcaption></figure>
+</p>
+<ol>
+<li data-bai-block="36">Open the <strong>User Folder Permissions</strong> tab.</li>
+<li data-bai-block="37">To find the policy of one person, add a filter on <strong>User</strong>. The filter offers only users of your current domain. <strong>Assigned Keypairs</strong> then shows which keypairs of this person use each policy, with the main access key first.</li>
+<li data-bai-block="38">Click <strong>Edit Permissions</strong> next to the policy.</li>
+<li data-bai-block="39">Select the permissions.</li>
+<li data-bai-block="40">Click <strong>Save</strong>.</li>
+</ol>
+<p data-bai-block="41">The change applies to everyone with that policy, in project folders too. To change one person only, <a href="./admin_resource_policies.html#create-a-resource-policy">create another policy</a> and assign it to that person&#39;s main access key.</p>
+<p><a id="quota-settings"></a></p>
+<h2 data-bai-block="42" id="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project<a class="hash-link" href="#admin_storage-limit-the-space-of-a-user-or-project" aria-label="Direct link to Limit the space of a user or project">#</a></h2>
+<p data-bai-block="43">A quota works only on storage that supports it, such as XFS, CephFS, NetApp or VAST. On other hosts, the <strong>Capacity</strong> tab says that quotas are not supported. On WEKA, you can change a quota but not set one where there is none. On Hammerspace, <strong>Edit</strong> and <strong>Unset</strong> change nothing, although a success message appears.</p>
+<p data-bai-block="44">When the first folder of a project is created on a host, the <strong>Max Folder Size</strong> of the <a href="./admin_resource_policies.html#project-resource-policy">project policy</a> becomes the limit there. The limit is for all its folders together. This is also true for the personal project of a user and the folders created there on the <strong>Data</strong> page. For folders created by importing a GitHub or GitLab repository, or through the API without naming a project, the <a href="./admin_resource_policies.html#user-resource-policy">user policy</a> sets the limit. They also appear in <strong>My Project</strong>. If the first folder is made by cloning another folder, the policy sets no limit. A later change of the policy does not change the limit either. To set or change a limit, set a quota here. On storage without quota support, there is no limit.</p>
+<p><a id="set-user-quota"></a>
+<a id="set-project-quota"></a></p>
+<h3 data-bai-block="45" id="admin_storage-set-a-quota">Set a quota<a class="hash-link" href="#admin_storage-set-a-quota" aria-label="Direct link to Set a quota">#</a></h3>
+<ol>
+<li data-bai-block="46">Open the <strong>Capacity</strong> tab.</li>
+<li data-bai-block="47">Choose <strong>For Project</strong>, also for folders that a user created in <strong>My Project</strong> on the <strong>Data</strong> page. <strong>For User</strong> is for folders created by importing a GitHub or GitLab repository, or through the API by cloning a folder or creating one without naming a project. It is also for users&#39; own folders from before server version 26.10.</li>
+<li data-bai-block="48">Choose the project or user. The personal project of a user is named after the user. The list of users has only those of your current domain.</li>
+<li data-bai-block="49">Click <strong>Edit</strong> next to the quota scope ID. <strong>Quota Settings</strong> opens.</li>
+<li data-bai-block="50">Enter the <strong>Hard Limit</strong> in GB (10⁹ bytes). At the limit, no more data can be written. Files that are already there stay, even if you set less than is in use.</li>
+<li data-bai-block="51">Click <strong>OK</strong>.</li>
+</ol>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/per_user_quota.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1788" height="546" /><figcaption>Figure 47.4</figcaption></figure>
+</p>
+<p><a id="unset-quota"></a></p>
+<h3 data-bai-block="53" id="admin_storage-remove-a-quota">Remove a quota<a class="hash-link" href="#admin_storage-remove-a-quota" aria-label="Direct link to Remove a quota">#</a></h3>
+<ol>
+<li data-bai-block="54">On the <strong>Capacity</strong> tab, choose the user or project.</li>
+<li data-bai-block="55">Click <strong>Unset</strong> next to the quota scope ID and confirm.</li>
+</ol>
+<p data-bai-block="56">The user or project then has no limit on this host. The <strong>Max Folder Size</strong> of the policy does not come back. If you still need a limit, change it with <strong>Edit</strong> instead of <strong>Unset</strong>. On WEKA, you cannot set a quota again after <strong>Unset</strong>. On some storage, such as XFS and NetApp, a quota cannot be removed and <strong>Unset</strong> shows an error. Set a larger <strong>Hard Limit</strong> there instead.</p>
+<p><a id="admin-storage-folders"></a></p>
+<h2 data-bai-block="57" id="admin_storage-manage-the-folders-of-all-users-and-projects">Manage the folders of all users and projects<a class="hash-link" href="#admin_storage-manage-the-folders-of-all-users-and-projects" aria-label="Direct link to Manage the folders of all users and projects">#</a></h2>
+<p data-bai-block="58"><strong>Data</strong> in the <strong>Operations</strong> group of the admin console lists every storage folder of the cluster. The <strong>Data</strong> page of the user console shows only the folders you can use yourself.</p>
+<ul>
+<li data-bai-block="59">To find a folder, choose the usage mode, such as <strong>General</strong> or <strong>Models</strong>, or add a filter, for example on <strong>Name</strong>, <strong>Location</strong> or <strong>Status</strong>.</li>
+<li data-bai-block="60">To delete a folder, move it to the trash first. <strong>Restore</strong> and <strong>Delete</strong> are then on the <strong>Trash</strong> tab. A folder that you delete there cannot be restored. The <a href="./vfolder.html#vfolders">Data page</a> describes these steps.</li>
+<li data-bai-block="61"><strong>Create Folder</strong> always creates a project folder here, so you choose the project in the dialog.</li>
+<li data-bai-block="62">You cannot deploy a model from this list. To deploy one, use the <strong>Data</strong> page of the project that the folder belongs to.</li>
+</ul>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_storage/admin_storage.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_resources.html">
+        <div class="pagination-nav__sublabel">Previous</div>
+        <div class="pagination-nav__label">&laquo; Resources</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_maintenance.html">
+        <div class="pagination-nav__sublabel">Next</div>
+        <div class="pagination-nav__label">Maintenance &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-open-a-storage-host" data-toc-target="admin_storage-open-a-storage-host">Open a storage host</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-what-the-permissions-mean" data-toc-target="admin_storage-what-the-permissions-mean">What the permissions mean</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-set-the-permissions-for-project-folders" data-toc-target="admin_storage-set-the-permissions-for-project-folders">Set the permissions for project folders</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-set-the-permissions-for-user-folders" data-toc-target="admin_storage-set-the-permissions-for-user-folders">Set the permissions for user folders</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-limit-the-space-of-a-user-or-project" data-toc-target="admin_storage-limit-the-space-of-a-user-or-project">Limit the space of a user or project</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_storage-set-a-quota" data-toc-target="admin_storage-set-a-quota">Set a quota</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_storage-remove-a-quota" data-toc-target="admin_storage-remove-a-quota">Remove a quota</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_storage-manage-the-folders-of-all-users-and-projects" data-toc-target="admin_storage-manage-the-folders-of-all-users-and-projects">Manage the folders of all users and projects</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">Get help</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/admin_storage/admin_storage.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>Edit this page</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">Manual</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">Quickstart</a></li><li><a href="./overview.html">Overview</a></li><li><a href="./trouble_shooting.html">Troubleshooting</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">Documentation</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI documentation<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">Previous manuals<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">Community</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI on GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">Report an issue<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">Blog<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">Company<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (opens in a new tab)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="Search docs..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="Search docs..." data-no-results="No results found" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

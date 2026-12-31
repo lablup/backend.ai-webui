@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>런타임 파라미터 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/admin_runtime_parameters.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="런타임 파라미터" />
+  <meta property="og:description" content="슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/admin_runtime_parameters.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="런타임 파라미터" />
+  <meta name="twitter:description" content="슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"런타임 파라미터","inLanguage":"ko","description":"슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 배포를 열고 런타임 파라미터 탭을 선택합니다.","dateModified":"2026-12-31T04:51:28.000Z","url":"https://webui.docs.backend.ai/next/ko/admin_runtime_parameters.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_runtime_parameters.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_runtime_parameters.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_runtime_parameters.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_runtime_parameters.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_runtime_parameters.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_runtime_parameters.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_runtime_parameters"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_runtime_parameters.html" lang="ko" selected>한국어</option><option value="../en/admin_runtime_parameters.html" lang="en">English</option><option value="../ja/admin_runtime_parameters.html" lang="ja">日本語</option><option value="../th/admin_runtime_parameters.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="admin_runtime_parameters"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">관리자</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">프로젝트 관리자 기능</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">관리자 기능</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">운영</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">사용자</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="사용자의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">자격증명</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">프로젝트</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">세션</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">배포</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="배포의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1">
+          <li><a class="doc-tree__link" href="./admin_model_store.html">모델 스토어 관리</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">배포 프리셋</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html" aria-current="page">런타임 파라미터</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">프로메테우스 프리셋</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">실행 환경</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">스케줄러</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">자원 정책</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">인프라</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">자원</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">스토리지</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">진단과 정보</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">시스템</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">RBAC 관리</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">브랜딩</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">시스템 설정</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">관리자</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">운영</li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">배포</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">런타임 파라미터</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_runtime_parameters">
+<p><a id="runtime-variant-presets"></a></p>
+<h1 data-bai-block="0" id="admin_runtime_parameters-런타임-파라미터">런타임 파라미터<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터" aria-label="Direct link to 런타임 파라미터">#</a></h1>
+<p data-bai-block="1">슈퍼 관리자는 여기서 사용자가 배포할 때 설정할 수 있는 런타임 파라미터를 정합니다. 관리자 콘솔에서 <strong>배포</strong>를 열고 <strong>런타임 파라미터</strong> 탭을 선택합니다.</p>
+<p data-bai-block="2">런타임은 vLLM처럼 모델을 서빙하는 프로그램입니다. 이 목록에는 모든 런타임의 파라미터가 있습니다. 사용자는 리비전을 추가할 때 <a href="./deployment_settings.html#runtime-parameters">런타임 파라미터</a>에서 자기 런타임의 파라미터를 봅니다.</p>
+<p><figure data-bai-block="3" class="doc-figure"><img src="./images/runtime_variant_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3124" height="1080" /><figcaption>그림 41.1</figcaption></figure>
+</p>
+<p><a id="create-a-runtime-parameter"></a></p>
+<h2 data-bai-block="4" id="admin_runtime_parameters-런타임-파라미터-생성하기">런타임 파라미터 생성하기<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-생성하기" aria-label="Direct link to 런타임 파라미터 생성하기">#</a></h2>
+<ol>
+<li data-bai-block="5"><strong>파라미터 생성</strong>을 클릭합니다.</li>
+<li data-bai-block="6"><a href="#runtime-parameter-fields">항목</a>을 채웁니다. <strong>값 유형</strong>을 바꾸면 <strong>UI 유형</strong>이 지워지므로 값 유형을 먼저 고릅니다.</li>
+<li data-bai-block="7"><strong>생성</strong>을 클릭합니다.</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/deployment_create_parameter_modal.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="2620" /><figcaption>그림 41.2</figcaption></figure>
+</p>
+<p data-bai-block="9">만든 파라미터를 바꾸려면 이름 옆의 연필 아이콘을 클릭합니다. 다른 런타임으로 옮길 수는 없습니다.</p>
+<p data-bai-block="10"><strong>키</strong>, <strong>파라미터 대상</strong>, <strong>값 유형</strong>을 바꾸면 이미 이 파라미터를 쓰는 배포도 영향을 받습니다. 그 뒤에 시작하는 복제본은 바꾼 방식으로 값을 받습니다.</p>
+<p><a id="runtime-parameter-fields"></a></p>
+<h3 data-bai-block="11" id="admin_runtime_parameters-런타임-파라미터-항목">런타임 파라미터 항목<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-항목" aria-label="Direct link to 런타임 파라미터 항목">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="12">
+<th>항목</th>
+<th>하는 일</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="13">
+<td><strong>런타임</strong></td>
+<td>필수. 파라미터가 속한 런타임</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>이름</strong></td>
+<td>필수. 관리자가 알아보기 쉬운 이름</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>설명</strong></td>
+<td>배포 양식에서 파라미터 아래에 나오는 글</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>카테고리</strong></td>
+<td>검색 목록에서 파라미터 옆에 나오는 분류. 같은 분류로 묶으려면 다른 파라미터에 쓴 것과 글자까지 똑같이 입력</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>표시 이름</strong></td>
+<td>리비전 상세 정보에서 이름 대신 나옴</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>파라미터 대상</strong></td>
+<td>필수. 값을 전달하는 방식. <strong>환경 변수</strong> 또는 <strong>커맨드라인 인자</strong></td>
+</tr>
+<tr data-bai-block="19">
+<td><strong>값 유형</strong></td>
+<td>필수. <strong>문자열</strong>, <strong>정수</strong>, <strong>실수</strong>, <strong>bool 자료형(Boolean)</strong>, <strong>플래그</strong> 중 하나. bool 자료형은 <code>true</code>나 <code>false</code>를 전달함. 플래그는 켰을 때 키만 전달하며, <strong>커맨드라인 인자</strong>에만 쓸 수 있음</td>
+</tr>
+<tr data-bai-block="20">
+<td><strong>UI 유형</strong></td>
+<td>배포 양식에 나올 <a href="#runtime-parameter-ui-types">입력 방식</a>. 비워 두면 텍스트 입력란이 나옴</td>
+</tr>
+<tr data-bai-block="21">
+<td><strong>키</strong></td>
+<td>필수. 변수나 인자의 이름. 예: 환경 변수 <code>HF_TOKEN</code>, 인자 <code>--max-model-len</code>. 인자는 앞의 <code>--</code>까지 입력. 배포 양식에서 파라미터의 제목으로 나옴</td>
+</tr>
+<tr data-bai-block="22">
+<td><strong>기본값</strong></td>
+<td>사용자가 정하지 않으면 런타임이 쓰는 값을 알려 주는 안내. 양식에 회색 글씨로 나오고, <strong>슬라이더</strong>에서는 처음 값이 됨. 슬라이더를 이 값에 그대로 두어도 런타임에 전달되지 않으므로, 런타임의 실제 기본값을 입력</td>
+</tr>
+<tr data-bai-block="23">
+<td><strong>필수</strong></td>
+<td>이 런타임의 새 배포 양식마다 파라미터가 들어 있고, 사용자가 값을 입력해야 함. 슬라이더가 아니면 <strong>기본값</strong>이 있어도 입력해야 함</td>
+</tr>
+<tr data-bai-block="24">
+<td><strong>순위</strong></td>
+<td>수정할 때만 나옴. 숫자가 작은 파라미터가 먼저 나옴</td>
+</tr>
+</tbody></table>
+<p><a id="runtime-parameter-ui-types"></a></p>
+<h3 data-bai-block="25" id="admin_runtime_parameters-ui-유형">UI 유형<a class="hash-link" href="#admin_runtime_parameters-ui-유형" aria-label="Direct link to UI 유형">#</a></h3>
+<p data-bai-block="26">값 유형에 맞는 것만 고를 수 있습니다.</p>
+<table>
+<thead>
+<tr data-bai-block="27">
+<th>UI 유형</th>
+<th>맞는 값 유형</th>
+<th>설정</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="28">
+<td><strong>텍스트 입력</strong></td>
+<td>문자열, 정수, 실수</td>
+<td><strong>입력 플레이스홀더</strong>: 기본값이 없을 때 나오는 회색 글씨</td>
+</tr>
+<tr data-bai-block="29">
+<td><strong>숫자 입력</strong></td>
+<td>정수, 실수</td>
+<td><strong>최솟값</strong>과 <strong>최댓값</strong>. 범위를 벗어나면 경고가 나오지만 그대로 보낼 수 있음</td>
+</tr>
+<tr data-bai-block="30">
+<td><strong>체크박스</strong></td>
+<td>bool 자료형, 플래그</td>
+<td>없음</td>
+</tr>
+<tr data-bai-block="31">
+<td><strong>셀렉트</strong></td>
+<td>문자열</td>
+<td><strong>선택지</strong>: 하나 이상. 저마다 값과 라벨을 입력</td>
+</tr>
+<tr data-bai-block="32">
+<td><strong>슬라이더</strong></td>
+<td>정수, 실수</td>
+<td><strong>최솟값</strong>과 <strong>최댓값</strong>은 필수. <strong>단위(Step)</strong> 칸은 비워 두면 1. 처음 값은 기본값이고, 기본값이 없으면 <strong>최솟값</strong></td>
+</tr>
+</tbody></table>
+<p data-bai-block="33">예전 파라미터의 UI 유형이 값 유형과 맞지 않으면 열 때 경고가 나옵니다. 둘 중 하나를 바꾼 뒤 저장합니다.</p>
+<p><a id="delete-a-runtime-parameter"></a></p>
+<h2 data-bai-block="34" id="admin_runtime_parameters-런타임-파라미터-삭제하기">런타임 파라미터 삭제하기<a class="hash-link" href="#admin_runtime_parameters-런타임-파라미터-삭제하기" aria-label="Direct link to 런타임 파라미터 삭제하기">#</a></h2>
+<div class="admonition admonition-danger">
+<div data-bai-block="35" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>위험</div>
+<div class="admonition-content">
+
+<p data-bai-block="36">삭제한 파라미터는 복구할 수 없습니다. 사용자의 배포 양식에도 더 이상 나오지 않습니다. 이미 이 파라미터를 쓰는 배포에서도, 그 뒤에 시작하는 복제본에는 값이 전달되지 않습니다.</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="37">파라미터 이름 옆의 휴지통 아이콘을 클릭합니다.</li>
+<li data-bai-block="38">이름을 입력하고 <strong>삭제</strong>를 클릭합니다.</li>
+</ol>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_runtime_parameters/admin_runtime_parameters.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_deployment_presets.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 배포 프리셋</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_prometheus_presets.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">프로메테우스 프리셋 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%EB%9F%B0%ED%83%80%EC%9E%84-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EC%83%9D%EC%84%B1%ED%95%98%EA%B8%B0" data-toc-target="admin_runtime_parameters-런타임-파라미터-생성하기">런타임 파라미터 생성하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_runtime_parameters-%EB%9F%B0%ED%83%80%EC%9E%84-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%ED%95%AD%EB%AA%A9" data-toc-target="admin_runtime_parameters-런타임-파라미터-항목">런타임 파라미터 항목</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_runtime_parameters-ui-%EC%9C%A0%ED%98%95" data-toc-target="admin_runtime_parameters-ui-유형">UI 유형</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_runtime_parameters-%EB%9F%B0%ED%83%80%EC%9E%84-%ED%8C%8C%EB%9D%BC%EB%AF%B8%ED%84%B0-%EC%82%AD%EC%A0%9C%ED%95%98%EA%B8%B0" data-toc-target="admin_runtime_parameters-런타임-파라미터-삭제하기">런타임 파라미터 삭제하기</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/admin_runtime_parameters/admin_runtime_parameters.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

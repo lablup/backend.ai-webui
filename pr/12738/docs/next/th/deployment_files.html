@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ไฟล์การกำหนดค่าการปรับใช้ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/deployment_files.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
+  <meta property="og:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/deployment_files.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ไฟล์การกำหนดค่าการปรับใช้" />
+  <meta name="twitter:description" content="การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ไฟล์การกำหนดค่าการปรับใช้","inLanguage":"th","description":"การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/th/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
+  <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
+  <link rel="alternate" hreflang="th" href="../th/deployment_files.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/deployment_files.html" />
+  <link rel="alternate" type="text/markdown" href="./deployment_files.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="deployment_files"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/deployment_files.html" lang="ko">한국어</option><option value="../en/deployment_files.html" lang="en">English</option><option value="../ja/deployment_files.html" lang="ja">日本語</option><option value="../th/deployment_files.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html" aria-current="true">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="deployment_files"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">โมเดล</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html" aria-current="true">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./model_store.html">คลังโมเดล</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">การปรับใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การปรับใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0">
+          <li><a class="doc-tree__link" href="./deployment_settings.html">การตั้งค่ารีวิชัน</a></li>
+          <li><a class="doc-tree__link" href="./deployment_files.html" aria-current="page">ไฟล์การกำหนดค่าการปรับใช้</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./deployment_manage.html">จัดการการปรับใช้</a></li>
+      <li><a class="doc-tree__link" href="./deployment_access.html">เรียกใช้เอนด์พอยต์ของการปรับใช้</a></li>
+      <li><a class="doc-tree__link" href="./chat.html">แชท</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./model_store.html">โมเดล</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./deployment.html">การปรับใช้</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ไฟล์การกำหนดค่าการปรับใช้</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-deployment_files">
+<p><a id="custom-runtime-config-files"></a></p>
+<h1 data-bai-block="0" id="deployment_files-ไฟลการกำหนดคาการปรบใช">ไฟล์การกำหนดค่าการปรับใช้<a class="hash-link" href="#deployment_files-ไฟลการกำหนดคาการปรบใช" aria-label="Direct link to ไฟล์การกำหนดค่าการปรับใช้">#</a></h1>
+<p data-bai-block="1">การตั้งค่าของการปรับใช้เก็บเป็นไฟล์ในโฟลเดอร์โมเดลคู่กับโมเดลได้ ผู้ที่ปรับใช้โฟลเดอร์นั้นจึงต้องกำหนดเองน้อยลง ไฟล์นี้มีสองไฟล์ และไม่บังคับทั้งสองไฟล์</p>
+<table>
+<thead>
+<tr data-bai-block="2">
+<th>ไฟล์</th>
+<th>กำหนดอะไร</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="3">
+<td><code>model-definition.yaml</code></td>
+<td>วิธีเริ่มและตรวจสอบเซิร์ฟเวอร์: คำสั่ง พอร์ต การตรวจสอบสุขภาพ</td>
+</tr>
+<tr data-bai-block="4">
+<td><code>deployment-config.yaml</code></td>
+<td>สิ่งที่ใช้รัน: อิมเมจ ทรัพยากร ตัวแปรสภาพแวดล้อม</td>
+</tr>
+</tbody></table>
+<p data-bai-block="5">เฉพาะรันไทม์ที่อ่านไฟล์จากโฟลเดอร์โมเดลเท่านั้นที่ใช้ไฟล์เหล่านี้ เช่น <strong>Custom</strong> ส่วน vLLM และ SGLang จะไม่ใช้ทั้งสองไฟล์</p>
+<p><a id="model-definition-guide"></a></p>
+<h2 data-bai-block="6" id="deployment_files-เขยนไฟลนยามโมเดล">เขียนไฟล์นิยามโมเดล<a class="hash-link" href="#deployment_files-เขยนไฟลนยามโมเดล" aria-label="Direct link to เขียนไฟล์นิยามโมเดล">#</a></h2>
+<p data-bai-block="7">ตัวอย่างนี้เริ่มเว็บเซิร์ฟเวอร์ขนาดเล็กและตรวจสอบทุก 10 วินาที</p>
+<div data-bai-block="8" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"simple-http-server"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">python</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
+<span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">        path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/</span></span>
+<span class="line"><span style="color:#85E89D">        interval</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10.0</span></span>
+<span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
+<span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
+<span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
+<ol>
+<li data-bai-block="9">บันทึกไฟล์ของคุณเป็น <code>model-definition.yaml</code> หรือใช้ชื่อ <code>model-definition.yml</code> ก็ได้</li>
+<li data-bai-block="10"><a href="#uploading-model-definition-file-to-model-type-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์โมเดล</li>
+<li data-bai-block="11"><a href="./deployment.html#create-deployment">สร้างการปรับใช้</a>หากยังไม่มี แล้ว<a href="./deployment.html#add-revision">เพิ่มรีวิชัน</a> ซึ่งเป็นการตั้งค่าที่การปรับใช้จะใช้รัน เลือกรันไทม์ <strong>Custom</strong> และเว้น <strong>คำสั่ง</strong> <strong>พอร์ต</strong> และการกระทำก่อนเริ่มให้ว่าง</li>
+<li data-bai-block="12">ในหน้าของการปรับใช้ รอจนแบนเนอร์ <strong>การปรับใช้พร้อมแล้ว</strong> แสดง หากไม่แสดง ดู<a href="./deployment_manage.html#deployment-does-not-start">หากการปรับใช้ไม่เริ่มทำงาน</a></li>
+</ol>
+<p data-bai-block="13">หากไฟล์มีชื่ออื่นหรืออยู่ที่อื่น ให้ป้อนพาธของไฟล์ใน<a href="./deployment_settings.html#advanced-settings">เส้นทางไฟล์นิยามโมเดล</a></p>
+<p><a id="model-definition-fields"></a></p>
+<h3 data-bai-block="14" id="deployment_files-ฟลด">ฟิลด์<a class="hash-link" href="#deployment_files-ฟลด" aria-label="Direct link to ฟิลด์">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>ฟิลด์</th>
+<th>จำเป็น</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><code>name</code></td>
+<td>ใช่</td>
+<td>ชื่อของโมเดล</td>
+</tr>
+<tr data-bai-block="17">
+<td><code>model_path</code></td>
+<td>ใช่</td>
+<td>ตำแหน่งที่เรพลิกาจะพบโฟลเดอร์โมเดล คือ <code>/models</code> เว้นแต่เปลี่ยน <strong>ปลายทางการเมาท์สำหรับโฟลเดอร์โมเดล</strong></td>
+</tr>
+<tr data-bai-block="18">
+<td><code>service</code></td>
+<td>เมื่อต้องการให้บริการโมเดล</td>
+<td>ประกอบด้วยฟิลด์ด้านล่าง</td>
+</tr>
+<tr data-bai-block="19">
+<td><code>service.start_command</code></td>
+<td>ใช่</td>
+<td>คำสั่งที่เริ่มเซิร์ฟเวอร์ เขียนเป็นข้อความหรือรายการก็ได้ และรันผ่านเชลล์ใน <code>service.shell</code> หากเขียนเป็นรายการ ระบบจะส่งต่ออักขระ เช่น <code>$</code> และ <code>&amp;&amp;</code> เป็นข้อความธรรมดา</td>
+</tr>
+<tr data-bai-block="20">
+<td><code>service.shell</code></td>
+<td>ไม่</td>
+<td>เชลล์ที่รันคำสั่ง หากไม่ระบุ จะเป็น <code>/bin/bash</code> เชลล์นี้ต้องมีอยู่ในอิมเมจ หากต้องการรันโดยไม่ผ่านเชลล์ ให้เขียน <code>shell: &quot;&quot;</code></td>
+</tr>
+<tr data-bai-block="21">
+<td><code>service.port</code></td>
+<td>ใช่</td>
+<td>พอร์ตที่เซิร์ฟเวอร์รอรับการเชื่อมต่อ</td>
+</tr>
+<tr data-bai-block="22">
+<td><code>service.pre_start_actions</code></td>
+<td>ไม่</td>
+<td><a href="#prestart-actions">การกระทำ</a>ที่ทำงานตามลำดับก่อนเซิร์ฟเวอร์เริ่ม</td>
+</tr>
+<tr data-bai-block="23">
+<td><code>service.health_check</code></td>
+<td>ไม่</td>
+<td>ประกอบด้วยฟิลด์ด้านล่าง หากไม่มี ระบบจะไม่ตรวจสอบเรพลิกา</td>
+</tr>
+</tbody></table>
+<p data-bai-block="24">ภายใต้ <code>health_check</code></p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>ฟิลด์</th>
+<th>ค่าเริ่มต้น</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><code>path</code></td>
+<td>ต้องระบุ</td>
+<td>พาธที่ระบบเรียก เช่น <code>/health</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>interval</code></td>
+<td>10</td>
+<td>จำนวนวินาทีระหว่างการตรวจสอบสองครั้ง</td>
+</tr>
+<tr data-bai-block="28">
+<td><code>max_retries</code></td>
+<td>10</td>
+<td>หากไม่ผ่านติดต่อกันครบจำนวนนี้ ระบบจะถือว่าเรพลิกาผิดปกติ</td>
+</tr>
+<tr data-bai-block="29">
+<td><code>max_wait_time</code></td>
+<td>15</td>
+<td>จำนวนวินาทีที่รอคำตอบหนึ่งครั้ง</td>
+</tr>
+<tr data-bai-block="30">
+<td><code>expected_status_code</code></td>
+<td>200</td>
+<td>รหัสสถานะ HTTP ของคำตอบที่ปกติ</td>
+</tr>
+<tr data-bai-block="31">
+<td><code>initial_delay</code></td>
+<td>1800</td>
+<td>จำนวนวินาทีที่ให้เวลาเรพลิกาเริ่มทำงานและผ่านการตรวจสอบครั้งแรก การตรวจสอบที่ไม่ผ่านในช่วงนี้จะไม่นับ หากไม่ผ่านทันเวลา ระบบจะหยุดเรพลิกา ให้เพิ่มค่านี้สำหรับโมเดลที่โหลดนานกว่านี้</td>
+</tr>
+</tbody></table>
+<p><a id="understanding-health-check-behavior"></a></p>
+<h3 data-bai-block="32" id="deployment_files-การตรวจสอบสขภาพทำอะไร">การตรวจสอบสุขภาพทำอะไร<a class="hash-link" href="#deployment_files-การตรวจสอบสขภาพทำอะไร" aria-label="Direct link to การตรวจสอบสุขภาพทำอะไร">#</a></h3>
+<p data-bai-block="33">คำขอของผู้ใช้จะไปยังเรพลิกาที่รับการเชื่อมต่อเท่านั้น เรพลิกาที่รับการเชื่อมต่อแต่ไม่ตอบสนองอาจยังได้รับคำขอจนกว่าระบบจะหยุดเรพลิกานั้น หากเรพลิกาไม่ผ่านการตรวจสอบติดต่อกันหลายครั้งเกินไป ระบบจะถือว่าเรพลิกานั้นผิดปกติ จากนั้นจะหยุดเรพลิกานั้นและสร้างตัวใหม่แทน โดยปกติภายในหนึ่งนาที เว้นแต่ผู้ดูแลระบบตั้งค่าไว้เป็นอย่างอื่นสำหรับกลุ่มทรัพยากร</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.1</figcaption></figure>
+</p>
+<p data-bai-block="35">เรพลิกาแต่ละตัวผ่านสถานะเหล่านี้</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>รูปที่ 28.2</figcaption></figure>
+</p>
+<p data-bai-block="37">สถานะบนหน้าจอไม่ได้เป็นตัวตัดสินว่าเรพลิกาจะได้รับคำขอหรือไม่ เรพลิกาที่ผิดปกติอาจยังได้รับคำขอจนกว่าระบบจะหยุดเรพลิกานั้น</p>
+<p><a id="time-to-unhealthy"></a></p>
+<p data-bai-block="38">หากเรพลิกาไม่ตอบ ระบบจะหยุดเรพลิกาหรือถือว่าผิดปกติเมื่อผ่านไปตามเวลาต่อไปนี้</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>กรณี</th>
+<th>หลังจาก</th>
+<th>ค่าเริ่มต้น</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td>ยังไม่เคยผ่านการตรวจสอบ</td>
+<td><code>initial_delay</code> แล้วระบบจะหยุดเรพลิกา</td>
+<td>30 นาที</td>
+</tr>
+<tr data-bai-block="41">
+<td>เคยปกติมาก่อน</td>
+<td>ประมาณ <code>interval × max_retries</code> แล้วระบบจะถือว่าผิดปกติ หากการตรวจสอบแต่ละครั้งล้มเหลวทันที เช่น เมื่อเซิร์ฟเวอร์หยุดทำงานไปแล้ว แต่หากเซิร์ฟเวอร์ค้าง จะใช้เวลานานกว่านั้น เพราะการตรวจสอบแต่ละครั้งต้องรอจนครบ <code>max_wait_time</code></td>
+<td>ประมาณ 100 วินาที หากเซิร์ฟเวอร์ค้างจะใช้เวลาหลายนาที</td>
+</tr>
+</tbody></table>
+<p><a id="prestart-actions"></a></p>
+<h3 data-bai-block="42" id="deployment_files-การกระทำกอนเรม">การกระทำก่อนเริ่ม<a class="hash-link" href="#deployment_files-การกระทำกอนเรม" aria-label="Direct link to การกระทำก่อนเริ่ม">#</a></h3>
+<p data-bai-block="43">เขียนการกระทำไว้ใต้ <code>service</code> แต่ละรายการมีชื่อใน <code>action</code> และอาร์กิวเมนต์ใน <code>args</code></p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>การกระทำ</th>
+<th>ใช้ทำอะไร</th>
+<th>อาร์กิวเมนต์</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><code>write_file</code></td>
+<td>เขียนไฟล์ หากมีไฟล์ชื่อเดียวกันอยู่แล้ว จะเขียนทับเสมอ</td>
+<td><code>filename</code>, <code>body</code> (รายการของบรรทัด), <code>mode</code> (สิทธิ์ หากไม่ระบุจะเป็น <code>644</code>)</td>
+</tr>
+<tr data-bai-block="47">
+<td><code>write_tempfile</code></td>
+<td>เขียนไฟล์ที่มีชื่อชั่วคราวและลงท้ายด้วย <code>.py</code> หากการกระทำอื่นต้องใช้ไฟล์นี้ ให้ใช้ <code>write_file</code> ซึ่งกำหนดชื่อเองได้</td>
+<td><code>body</code> (เนื้อหาเป็นข้อความ), <code>mode</code> (หากไม่ระบุจะเป็น <code>644</code>)</td>
+</tr>
+<tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>รันคำสั่งที่จบการทำงานเอง เช่น เพื่อเตรียมข้อมูล</td>
+<td><code>command</code> เป็นรายการ เช่น <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
+<td><code>mkdir</code></td>
+<td>สร้างโฟลเดอร์</td>
+<td><code>path</code></td>
+</tr>
+<tr data-bai-block="50">
+<td><code>log</code></td>
+<td>เขียนข้อความลงในบันทึก</td>
+<td><code>message</code>, <code>debug</code> (<code>true</code> สำหรับข้อความดีบัก)</td>
+</tr>
+</tbody></table>
+<p><a id="service-definition-file"></a></p>
+<h2 data-bai-block="51" id="deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml">กำหนดค่าเริ่มต้นด้วย deployment-config.yaml<a class="hash-link" href="#deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml" aria-label="Direct link to กำหนดค่าเริ่มต้นด้วย deployment-config.yaml">#</a></h2>
+<ol>
+<li data-bai-block="52"><p>บันทึกไฟล์แบบนี้เป็น <code>deployment-config.yaml</code></p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  cpu</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4</span></span>
+<span class="line"><span style="color:#85E89D">  mem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"16gb"</span></span>
+<span class="line"><span style="color:#9ECBFF">  "cuda.shares"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"0.5"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">environ</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  MODEL_NAME</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example-model-name"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
+</li>
+<li data-bai-block="54"><p><a href="#uploading-model-definition-file-to-model-type-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์โมเดล</p>
+</li>
+<li data-bai-block="55"><p><a href="./deployment.html#quick-deploy">ปรับใช้โฟลเดอร์ด้วยพรีเซ็ต</a>ที่มีรันไทม์ซึ่งอ่านไฟล์เหล่านี้ ใน <strong>โหมดขั้นสูง</strong> ค่าอิมเมจ, CPU, หน่วยความจำ และหน่วยความจำที่ใช้ร่วมกันในไฟล์จะไม่มีผล เพราะแบบฟอร์มจะส่งค่าของตัวเองเสมอ</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>ฟิลด์</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><code>image</code></td>
+<td>ชื่อเต็มของอิมเมจตามที่ลงทะเบียนไว้ในเซิร์ฟเวอร์นี้ ปุ่ม ⓘ ข้างพรีเซ็ตจะแสดงชื่ออิมเมจของพรีเซ็ต หากเป็นอิมเมจอื่น ให้สอบถามผู้ดูแลระบบ มีผลเฉพาะเมื่อระบุ <code>architecture</code> ด้วย</td>
+</tr>
+<tr data-bai-block="58">
+<td><code>architecture</code></td>
+<td>สถาปัตยกรรม CPU ของอิมเมจ เช่น <code>x86_64</code> หรือ <code>aarch64</code></td>
+</tr>
+<tr data-bai-block="59">
+<td><code>resource_slots</code></td>
+<td>ทรัพยากรของเรพลิกาแต่ละตัว ได้แก่ <code>cpu</code>, <code>mem</code> พร้อมหน่วย และตัวเร่ง เช่น <code>&quot;cuda.shares&quot;</code> (ส่วนของ GPU) หรือ <code>&quot;cuda.device&quot;</code> (GPU ทั้งตัว) ใส่เครื่องหมายคำพูดครอบชื่อที่มีจุด</td>
+</tr>
+<tr data-bai-block="60">
+<td><code>environ</code></td>
+<td>ตัวแปรสภาพแวดล้อม ทุกค่าต้องเป็นข้อความ จึงต้องใส่เครื่องหมายคำพูดครอบตัวเลข</td>
+</tr>
+<tr data-bai-block="61">
+<td><code>resource_opts</code></td>
+<td>ตัวเลือกเพิ่มเติม เช่น <code>shmem</code> สำหรับขนาดหน่วยความจำที่ใช้ร่วมกัน</td>
+</tr>
+</tbody></table>
+<p data-bai-block="62">หากไฟล์มีข้อผิดพลาดทางไวยากรณ์หรือมีค่าผิดชนิด จะสร้างรีวิชันจากโฟลเดอร์นั้นไม่ได้ หากปรับใช้โฟลเดอร์ด้วยพรีเซ็ต การปรับใช้ที่ไม่มีรีวิชันจะค้างอยู่ในรายการ ให้ลบการปรับใช้นั้น แก้ไขไฟล์ แล้วปรับใช้อีกครั้ง</p>
+<p><a id="deployment-config-priority"></a></p>
+<h3 data-bai-block="63" id="deployment_files-ระบบใชคาจากทใด">ระบบใช้ค่าจากที่ใด<a class="hash-link" href="#deployment_files-ระบบใชคาจากทใด" aria-label="Direct link to ระบบใช้ค่าจากที่ใด">#</a></h3>
+<p data-bai-block="64">หากกำหนดค่าเดียวกันไว้หลายที่ ระบบจะใช้ค่าที่อยู่หลังสุดในรายการนี้</p>
+<ol>
+<li data-bai-block="65">พรีเซ็ตการปรับใช้</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">ค่าที่ป้อนตอนเพิ่มรีวิชัน หรือส่งผ่าน API</li>
+</ol>
+<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code> และ <code>environ</code> จะรวมกันทีละรายการ รายการที่ไม่ได้กำหนดใหม่จะคงค่าเดิม</p>
+<p data-bai-block="69">ระบบจะใช้คำสั่งและพอร์ตที่ป้อนตอนเพิ่มรีวิชันแทนค่าใน <code>model-definition.yaml</code></p>
+<p data-bai-block="70">หากไม่มี <code>deployment-config.yaml</code> ระบบจะยังอ่านไฟล์ <code>service-definition.toml</code> จากการตั้งค่าแบบเก่า ส่วนโฟลเดอร์ใหม่ ให้ใช้ <code>deployment-config.yaml</code></p>
+<p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
+<h2 data-bai-block="71" id="deployment_files-อปโหลดไฟล">อัปโหลดไฟล์<a class="hash-link" href="#deployment_files-อปโหลดไฟล" aria-label="Direct link to อัปโหลดไฟล์">#</a></h2>
+<ol>
+<li data-bai-block="72">หากยังไม่มีโฟลเดอร์โมเดล ให้<a href="./vfolder.html#create-storage-folder">สร้างโฟลเดอร์</a>โดยตั้ง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong></li>
+<li data-bai-block="73">ในหน้า <strong>ข้อมูล</strong> ตั้งตัวกรอง <strong>โหมดการใช้งาน</strong> เป็น <strong>โมเดล</strong> เพื่อหาโฟลเดอร์ แล้วคลิกชื่อโฟลเดอร์</li>
+<li data-bai-block="74"><a href="./vfolder.html#explore-folder">อัปโหลดไฟล์</a>ไว้ที่ระดับบนสุดของโฟลเดอร์</li>
+</ol>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>รูปที่ 28.3</figcaption></figure>
+</p>
+<p data-bai-block="76">แก้ไขไฟล์ในหน้านั้นได้ด้วย ตัวแก้ไขของ WebUI จะแสดงข้อผิดพลาดในโครงสร้าง และถามก่อนบันทึกไฟล์ที่ยังมีข้อผิดพลาด การแก้ไขไฟล์ไม่มีผลกับการปรับใช้ที่ทำงานอยู่แล้ว หากต้องการใช้ค่าใหม่ ให้<a href="./deployment.html#add-revision">เพิ่มรีวิชัน</a></p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/deployment_files/deployment_files.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment_settings.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; การตั้งค่ารีวิชัน</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./deployment_manage.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">จัดการการปรับใช้ &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B9%80%E0%B8%82%E0%B8%A2%E0%B8%99%E0%B9%84%E0%B8%9F%E0%B8%A5%E0%B8%99%E0%B8%A2%E0%B8%B2%E0%B8%A1%E0%B9%82%E0%B8%A1%E0%B9%80%E0%B8%94%E0%B8%A5" data-toc-target="deployment_files-เขยนไฟลนยามโมเดล">เขียนไฟล์นิยามโมเดล</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%9F%E0%B8%A5%E0%B8%94" data-toc-target="deployment_files-ฟลด">ฟิลด์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%95%E0%B8%A3%E0%B8%A7%E0%B8%88%E0%B8%AA%E0%B8%AD%E0%B8%9A%E0%B8%AA%E0%B8%82%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B8%97%E0%B8%B3%E0%B8%AD%E0%B8%B0%E0%B9%84%E0%B8%A3" data-toc-target="deployment_files-การตรวจสอบสขภาพทำอะไร">การตรวจสอบสุขภาพทำอะไร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%81%E0%B8%A3%E0%B8%B0%E0%B8%97%E0%B8%B3%E0%B8%81%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%A3%E0%B8%A1" data-toc-target="deployment_files-การกระทำกอนเรม">การกระทำก่อนเริ่ม</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%84%E0%B8%B2%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B8%95%E0%B8%99%E0%B8%94%E0%B8%A7%E0%B8%A2-deployment-configyaml" data-toc-target="deployment_files-กำหนดคาเรมตนดวย-deployment-configyaml">กำหนดค่าเริ่มต้นด้วย deployment-config.yaml</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B9%83%E0%B8%8A%E0%B8%84%E0%B8%B2%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%97%E0%B9%83%E0%B8%94" data-toc-target="deployment_files-ระบบใชคาจากทใด">ระบบใช้ค่าจากที่ใด</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%E0%B8%AD%E0%B8%9B%E0%B9%82%E0%B8%AB%E0%B8%A5%E0%B8%94%E0%B9%84%E0%B8%9F%E0%B8%A5" data-toc-target="deployment_files-อปโหลดไฟล">อัปโหลดไฟล์</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/deployment_files/deployment_files.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>新規セッション開始 - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/sessions_all.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="新規セッション開始" />
+  <meta property="og:description" content="コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/sessions_all.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="新規セッション開始" />
+  <meta name="twitter:description" content="コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"新規セッション開始","inLanguage":"ja","description":"コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、フォルダをマウントしてください。","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/ja/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
+  <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
+  <link rel="alternate" hreflang="th" href="../th/sessions_all.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/sessions_all.html" />
+  <link rel="alternate" type="text/markdown" href="./sessions_all.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="sessions_all"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fb75cb4)">v26.11.0-alpha.0 (fb75cb4)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/sessions_all.html" lang="ko">한국어</option><option value="../en/sessions_all.html" lang="en">English</option><option value="../ja/sessions_all.html" lang="ja" selected>日本語</option><option value="../th/sessions_all.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html" aria-current="page">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="sessions_all"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">セッション</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="page">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html" aria-current="page">新規セッション開始</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">セッション</a></li>
+      <li><a class="doc-tree__link" href="./session_apps.html">セッション内のアプリ</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">SSH / SFTP接続</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="「SSH / SFTP接続」の下位ページ"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./ssh_client_package.html">クライアントパッケージでSSH接続</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./cluster_session.html">クラスターセッション</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">アイドルセッション</a></li>
+      <li><a class="doc-tree__link" href="./my_environments.html">利用環境</a></li>
+      <li><a class="doc-tree__link" href="./start_from_url.html">URLから開始</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">GPUの共有とスケジューリング</a></li>
+      <li><a class="doc-tree__link" href="./agent_summary.html">リソース概要</a></li>
+      <li><a class="doc-tree__link" href="./statistics.html">統計</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">セッション</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">新規セッション開始</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-sessions_all">
+<h1 data-bai-block="0" id="sessions_all-新規セッション開始">新規セッション開始<a class="hash-link" href="#sessions_all-新規セッション開始" aria-label="Direct link to 新規セッション開始">#</a></h1>
+<p data-bai-block="1">コンピュートセッションは、選択した量のCPU、メモリ、アクセラレータを使ってコードを実行するコンテナです。マウントしたフォルダの外に保存したファイルは、セッションが終了すると削除されます。残しておきたいファイルがある場合は、<a href="#data-and-storage">フォルダをマウント</a>してください。</p>
+<p><a id="start-a-new-session"></a>
+<a id="create_session"></a></p>
+<h2 data-bai-block="2" id="sessions_all-セッションを開始する">セッションを開始する<a class="hash-link" href="#sessions_all-セッションを開始する" aria-label="Direct link to セッションを開始する">#</a></h2>
+<ol>
+<li data-bai-block="3"><strong>セッション</strong>ページで<strong>セッション開始</strong>をクリックします。<strong>新規セッション開始</strong>が開きます。</li>
+<li data-bai-block="4"><strong>セッションタイプ</strong>で、<strong>インタラクティブ</strong>または<strong>バッチ</strong>を選択します。</li>
+<li data-bai-block="5"><strong>次のページ</strong>をクリックし、残りのステップの項目を入力します。デフォルト値のままでよければ、<strong>レビューへスキップ</strong>をクリックします。</li>
+<li data-bai-block="6"><strong>レビューと開始</strong>で設定を確認します。変更する場合は、変更したい項目のカードで<strong>編集</strong>をクリックします。</li>
+<li data-bai-block="7"><strong>ローンチ</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/launch_session_type.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="978" /><figcaption>図 9.1</figcaption></figure>
+</p>
+<p data-bai-block="9">フォルダを1つも選択していないと、自動マウントフォルダがある場合でも、<strong>ストレージフォルダがマウントされていません</strong>と表示されます。マウントしたフォルダの外にあるファイルは、セッションが終了すると削除されます。フォルダを追加するには、<strong>キャンセル</strong>をクリックし、<strong>データストレージ選択</strong>に戻ります。フォルダなしで進めるには、<strong>開始</strong>をクリックします。</p>
+<p data-bai-block="10">セッションの状態は、画面右下の通知に表示されます。通知は、閉じるかセッションが終了するまで残ります。<strong>RUNNING</strong>と表示されると、セッションの準備は完了です。Jupyterなどのアプリを開く方法は、<a href="./session_apps.html#use_session">アプリを開く</a>をご覧ください。通知のボタンから、アプリランチャー、ターミナル、ログを開いたり、セッションを終了したりできます。通知をもう一度見るには、トップバーの<strong>通知</strong>をクリックします。</p>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:384px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>図 9.2</figcaption></figure>
+</p>
+<p data-bai-block="12">セッションを実行できるリソースグループがプロジェクトにない場合、<strong>セッション開始</strong>は無効になります。プロジェクトに<a href="./admin_resources.html#manage-resource-group">リソースグループを割り当てる</a>よう、管理者に依頼してください。</p>
+<p data-bai-block="13">スーパー管理者は、<a href="./admin_users.html#use-as-this-user">ほかのユーザーとして利用する</a>ことで、そのユーザーのセッションを開始できます。</p>
+<p><a id="session-type"></a></p>
+<h2 data-bai-block="14" id="sessions_all-セッションタイプ">セッションタイプ<a class="hash-link" href="#sessions_all-セッションタイプ" aria-label="Direct link to セッションタイプ">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>タイプ</th>
+<th>使う場面</th>
+<th>終了するとき</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><strong>インタラクティブ</strong></td>
+<td>Jupyterやターミナルなど、セッションの中で自分で作業する</td>
+<td>自分で終了したとき、または<a href="./session_idle_checks.html#idleness-checks">アイドルチェック</a>で回収されたとき</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>バッチ</strong></td>
+<td>用意しておいたコマンドを実行する</td>
+<td>コマンドが終わると同時に</td>
+</tr>
+</tbody></table>
+<p data-bai-block="18">バッチセッションには、次の3つの項目が加わります。</p>
+<ul>
+<li data-bai-block="19"><strong>セッション開始時に実行するコマンド</strong>（必須）: セッションの準備ができたときに実行するコマンドまたはスクリプトです。スクリプトはマウントするフォルダに入れておき、<code>python /home/work/my-folder/train.py</code>のように、セッションの中でのパスを入力します。</li>
+<li data-bai-block="20"><strong>セッション開始時間</strong>: <strong>有効にする</strong>にチェックを入れて、セッションを開始する時刻を設定します。セッションがこの時刻より前に始まることはありません。リソースが足りないときは、これより遅くなることがあります。</li>
+<li data-bai-block="21"><strong>バッチジョブのタイムアウト時間</strong>: <strong>有効にする</strong>にチェックを入れて、実行時間の上限を設定します。この時間を超えると、セッションは終了します。</li>
+</ul>
+<p data-bai-block="22">コマンドが終わったら、<strong>セッション</strong>ページの<strong>終了セッション</strong>でセッションを探します。出力とエラーは<a href="./session_page.html#query-compute-session-log">ログ</a>で確認できます。結果のファイルは、マウントしたフォルダに保存してください。</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_type_batch.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1940" /><figcaption>図 9.3</figcaption></figure>
+</p>
+<p><a id="session-naming-rule"></a></p>
+<p data-bai-block="24"><strong>セッション名</strong>は省略できます。省略すると、ランダムな名前が付きます。名前は4～64文字で、半角の英数字、ハイフン（<code>-</code>）、アンダースコア（<code>_</code>）、ピリオド（<code>.</code>）を使えます。最初と最後の文字は、半角の英数字またはアンダースコアにします。</p>
+<p><a id="environments-and-resource-allocation"></a></p>
+<h2 data-bai-block="25" id="sessions_all-環境">環境<a class="hash-link" href="#sessions_all-環境" aria-label="Direct link to 環境">#</a></h2>
+<p data-bai-block="26"><strong>環境 / バージョン</strong>で、セッションで使うソフトウェアとそのバージョンを選択します。それぞれの環境は、パッケージをインストール済みのコンテナイメージです。</p>
+<p data-bai-block="27">一覧にないイメージを使うには、<strong>イメージ名（手動）</strong> にイメージの完全な名前を入力します。この項目は、管理者が許可している場合にだけ表示されます。</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/launch_session_environments.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>図 9.4</figcaption></figure>
+</p>
+<p><a id="how-to-add-environment-variable-before-creating-a-session"></a></p>
+<h3 data-bai-block="29" id="sessions_all-環境変数を設定する">環境変数を設定する<a class="hash-link" href="#sessions_all-環境変数を設定する" aria-label="Direct link to 環境変数を設定する">#</a></h3>
+<ol>
+<li data-bai-block="30"><strong>変数</strong>で<strong>環境変数の追加</strong>をクリックします。行が1つ追加されます。</li>
+<li data-bai-block="31">変数の名前と値を入力します。名前に使えるのは半角の英数字とアンダースコアだけで、数字で始めることはできません。値は空欄にできず、同じ名前は1回しか使えません。</li>
+</ol>
+<p data-bai-block="32">値を引用符で囲まないでください。引用符も値の一部になります。</p>
+<p data-bai-block="33"><code>HF_TOKEN</code>や<code>DB_PASSWORD</code>のように、秘密の情報と思われる名前の変数も、ほかの変数と同じようにセッションに渡されますが、ランチャーには値が保存されません。<strong>最近の履歴</strong>からセッションを開始するときや、ページを再読み込みしたときは、もう一度入力してください。</p>
+<h2 data-bai-block="34" id="sessions_all-リソース配分">リソース配分<a class="hash-link" href="#sessions_all-リソース配分" aria-label="Direct link to リソース配分">#</a></h2>
+<ol>
+<li data-bai-block="35"><strong>リソースグループ</strong>で、セッションを実行するサーバーのグループを選択します。一覧には、管理者が許可したグループだけが表示されます。</li>
+<li data-bai-block="36"><strong>リソースプリセット</strong>で、リソースの組み合わせを選択します。</li>
+<li data-bai-block="37">量を自分で決めるには、プリセットの下の値を変更します。CPU、メモリ、アクセラレータの項目は、管理者が許可している場合にだけ表示されます。</li>
+</ol>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1936" /><figcaption>図 9.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>項目</th>
+<th>決め方</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td><strong>CPU</strong></td>
+<td>プログラムが複数のコアを使う場合にだけ、増やす効果があります。</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>メモリ</strong></td>
+<td>GPUを使う場合は、GPUメモリの2倍以上を割り当てます。</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>共有メモリ (SHMEM)</strong></td>
+<td>プロセス間でデータをやり取りするための領域で、<strong>メモリ</strong>の中から割り当てられます。<strong>自動</strong>をオンのままにするか、オフにして量を設定します。<strong>自動</strong>では通常、メモリが4GB以上なら1GB、4GB未満なら64MBになります。複数のプロセスで学習する場合は、1GB以上を推奨します。</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>AIアクセラレータ</strong></td>
+<td>GPUまたはNPUの数です。<a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">GPUの一部</a>だけを割り当てることもできます。</td>
+</tr>
+</tbody></table>
+<p data-bai-block="44">専用のメモリを持たず、ホストのメモリを使うアクセラレータもあります。その場合、アクセラレータのメモリは個別に設定できません。</p>
+<p data-bai-block="45">必要な量が現在の空きリソースを超えると、セッションは<strong>PENDING</strong>のまま待機し、必要な量が空くと自動的に開始します。</p>
+<h3 data-bai-block="46" id="sessions_all-エージェントを選択する">エージェントを選択する<a class="hash-link" href="#sessions_all-エージェントを選択する" aria-label="Direct link to エージェントを選択する">#</a></h3>
+<p data-bai-block="47">通常は、セッションを実行するサーバーであるエージェントをスケジューラが選びます。管理者が<strong>エージェントの選択</strong>を表示する設定にしている場合は、使いたいエージェントを自分で指定できます。一覧には、エージェントごとの空きリソースが表示されます。</p>
+<p data-bai-block="48">選択したエージェントに十分な空きリソースがあれば、スケジューラはそのエージェントを使います。足りない場合、セッションは別のエージェントで実行されます。選択したエージェントだけを使うように管理者が設定している場合は、空きが出るまで待機します。</p>
+<h3 data-bai-block="49" id="sessions_all-複数のコンテナを使う">複数のコンテナを使う<a class="hash-link" href="#sessions_all-複数のコンテナを使う" aria-label="Direct link to 複数のコンテナを使う">#</a></h3>
+<p data-bai-block="50">1つのセッションを複数のコンテナで実行するには、<strong>クラスターモード</strong>で<strong>マルチ</strong>または<strong>シングル</strong>を選択し、その下でノードまたはコンテナの数を設定します。どのコンテナにも、上で設定したリソースが割り当てられます。2以上にすると、アクセラレータの量は整数でしか設定できません。どちらを選ぶかは、<a href="./cluster_session.html#backendai-cluster-compute-session">クラスターセッション</a>で説明しています。</p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="384" /><figcaption>図 9.6</figcaption></figure>
+</p>
+<h3 data-bai-block="52" id="sessions_all-スレッド数を制限する">スレッド数を制限する<a class="hash-link" href="#sessions_all-スレッド数を制限する" aria-label="Direct link to スレッド数を制限する">#</a></h3>
+<p data-bai-block="53">セッションの中の各プロセスは、デフォルトで、OpenMPとOpenBLASのスレッドをセッションのCPUコアと同じ数だけ作成します。プロセスを複数起動するプログラムでは、スレッドが競合して遅くなります。その場合は、次のように変更します。</p>
+<ol>
+<li data-bai-block="54"><strong>高性能コンピューティングの最適化</strong>で、<strong>OpenMP自動最適化を使用</strong>をオフにします。</li>
+<li data-bai-block="55"><strong>OpenMPスレッド数</strong>と<strong>OpenBLAS スレッド数</strong>を1または2に設定します。</li>
+</ol>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/session_hpc_optimization.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="476" /><figcaption>図 9.7</figcaption></figure>
+</p>
+<p><a id="data-and-storage"></a></p>
+<h2 data-bai-block="57" id="sessions_all-データストレージ選択">データストレージ選択<a class="hash-link" href="#sessions_all-データストレージ選択" aria-label="Direct link to データストレージ選択">#</a></h2>
+<p data-bai-block="58">セッションが終了しても残るのは、マウントしたフォルダの中のファイルだけです。同じフォルダを、ほかのセッションにもマウントできます。</p>
+<ol>
+<li data-bai-block="59"><strong>フォルダを選択</strong>で、フォルダを1つ以上選択します。新しく作成するには、一覧の横の<strong>新規ストレージフォルダー作成</strong>をクリックします。このフォルダは、現在のプロジェクトのほかのメンバーにも表示されます。自分だけのフォルダを使う場合は、先にデータページで、<strong>マイプロジェクト</strong>に作成しておきます。</li>
+<li data-bai-block="60">フォルダの一部だけをマウントするには、<strong>フォルダ内のパス (source)</strong> でサブフォルダを選択します。</li>
+<li data-bai-block="61">セッションの中でフォルダを置く場所を決めるには、<strong>コンテナのパス (destination)</strong> にパスを入力します。<ul>
+<li data-bai-block="62">空欄の場合: <code>/home/work/&lt;フォルダ名&gt;</code></li>
+<li data-bai-block="63"><code>/data</code>のような絶対パスの場合: そのパス</li>
+<li data-bai-block="64"><code>data</code>のような相対パスの場合: <code>/home/work/data</code></li>
+</ul>
+</li>
+</ol>
+<p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="578" /><figcaption>図 9.8</figcaption></figure>
+</p>
+<p data-bai-block="66"><code>/home/work</code>の外では、<code>/home</code>、<code>/mnt</code>、<code>/opt</code>、<code>/tmp</code>、<code>/usr</code>などのシステムフォルダの中のパスは使えません。入力時にエラーは表示されませんが、最後に<strong>ローンチ</strong>をクリックするとエラーが表示され、セッションは開始されません。2つのフォルダのコンテナのパスが同じ場合は、どちらかを変更するまで、ランチャーにエラーが表示されます。自動マウントフォルダも対象です。</p>
+<p data-bai-block="67">一覧の<strong>招待済み</strong>は、共有されたフォルダのうち、現在のプロジェクトにも<strong>マイプロジェクト</strong>にも属さないものを示します。選択したフォルダの中を見たり、ファイルをアップロードしたりするには、フォルダ名をクリックします。<a href="./vfolder.html#explore-folder">フォルダエクスプローラー</a>が開きます。</p>
+<p data-bai-block="68"><a href="./mount_vfolder.html#automount-folder">自動マウント</a>を設定したフォルダは、選択しなくてもマウントされます。対象のフォルダは<strong>自動マウントフォルダ</strong>に表示されます。</p>
+<p data-bai-block="69">共有が終了したなどの理由でマウントできなくなったフォルダは、選択から外れ、通知が表示されます。</p>
+<p><a id="network"></a>
+<a id="set-preopen-ports"></a></p>
+<h2 data-bai-block="70" id="sessions_all-ネットワーク">ネットワーク<a class="hash-link" href="#sessions_all-ネットワーク" aria-label="Direct link to ネットワーク">#</a></h2>
+<p data-bai-block="71">セッションの中で自分が起動したサーバーに接続するには、そのポートを<strong>プリオープンポート</strong>に入力します。セッションの開始後にポートを追加することはできません。</p>
+<ul>
+<li data-bai-block="72">1024～65535のポート、または<code>8000:8005</code>のような範囲を入力します。1つ入力するごとに、<code>Enter</code>、カンマ、スペースのいずれかを押します。</li>
+<li data-bai-block="73">同じポートは2回入力できません。開けるポートの数は管理者が決めます。範囲で指定した場合は、1つずつ数えます。</li>
+<li data-bai-block="74">ポート2000、2001、2200、7681、7682はシステムが使うため、入力しないでください。入力時にエラーは表示されませんが、<strong>ローンチ</strong>をクリックしたときにエラーになることがあります。</li>
+</ul>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>図 9.9</figcaption></figure>
+</p>
+<p data-bai-block="76">セッションが実行されると、それぞれのポートが<a href="./session_apps.html#use_session">アプリランチャー</a>に表示されます。サーバーがポートで待ち受けを始めるまでは、そのポートを開くとエラーのページが表示されます。サーバーは、<code>127.0.0.1</code>だけでなく<code>0.0.0.0</code>で待ち受ける必要があります。</p>
+<p><a id="confirm-and-launch"></a></p>
+<h2 data-bai-block="77" id="sessions_all-レビューと開始">レビューと開始<a class="hash-link" href="#sessions_all-レビューと開始" aria-label="Direct link to レビューと開始">#</a></h2>
+<p data-bai-block="78">カードにエラーが表示されている場合は、そのカードの<strong>編集</strong>をクリックします。エラーがすべてなくなるまで、<strong>ローンチ</strong>は無効のままです。カードにエラーがないのに無効になっている場合は、各ステップに戻り、入力欄の下のメッセージを探します。</p>
+<p><figure data-bai-block="79" class="doc-figure"><img src="./images/launch_session_confirm.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="1984" /><figcaption>図 9.10</figcaption></figure>
+</p>
+<h3 data-bai-block="80" id="sessions_all-複数のセッションをまとめて開始する">複数のセッションをまとめて開始する<a class="hash-link" href="#sessions_all-複数のセッションをまとめて開始する" aria-label="Direct link to 複数のセッションをまとめて開始する">#</a></h3>
+<ol>
+<li data-bai-block="81"><strong>ローンチ</strong>の横のメニューで、<strong>複数セッションを起動</strong>をクリックします。</li>
+<li data-bai-block="82"><strong>セッション数</strong>を10以下で設定します。表示されているリソースが、セッションごとに割り当てられます。</li>
+<li data-bai-block="83"><strong>開始</strong>をクリックします。</li>
+</ol>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/session_start_multiple_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="301" height="87" /><figcaption>図 9.11</figcaption></figure>
+</p>
+<p data-bai-block="85">合計が、残りのセッションクォータまたは空いているリソースを超えると警告が表示され、一部のセッションが待機したままになることがあります。</p>
+<h2 data-bai-block="86" id="sessions_all-最近の履歴">最近の履歴<a class="hash-link" href="#sessions_all-最近の履歴" aria-label="Direct link to 最近の履歴">#</a></h2>
+<p data-bai-block="87">以前のセッションと同じ設定でセッションを開始するには、次のようにします。</p>
+<ol>
+<li data-bai-block="88">ランチャーの上部で<strong>最近の履歴</strong>をクリックします。</li>
+<li data-bai-block="89">セッションの名前をクリックします。その設定が入った状態で<strong>レビューと開始</strong>が開きます。<a href="#how-to-add-environment-variable-before-creating-a-session">秘密の情報と思われる名前の変数</a>の値は入っていないため、もう一度入力します。元のセッションに名前を付けていた場合は、その名前にランダムな文字を加えたものが新しい名前になります。付けていなかった場合は、ランダムな名前になります。</li>
+</ol>
+<p data-bai-block="90">履歴には、最新の5回の起動が残ります。まとめて開始したセッションは、1件として数えます。それ以降も残したいものは、ピン留めします。履歴の各項目の名前も変更できますが、次に開始するセッションの名前は変わりません。履歴はアカウントに保存されるため、どのブラウザでも同じものが表示されます。</p>
+<p><figure data-bai-block="91" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>図 9.12</figcaption></figure>
+</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">
+        <div class="pagination-nav__sublabel">前へ &middot; はじめに</div>
+        <div class="pagination-nav__label">&laquo; 設定とログ</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./session_page.html">
+        <div class="pagination-nav__sublabel">次へ</div>
+        <div class="pagination-nav__label">セッション &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B" data-toc-target="sessions_all-セッションを開始する">セッションを開始する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%97" data-toc-target="sessions_all-セッションタイプ">セッションタイプ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E7%92%B0%E5%A2%83" data-toc-target="sessions_all-環境">環境</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B" data-toc-target="sessions_all-環境変数を設定する">環境変数を設定する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E9%85%8D%E5%88%86" data-toc-target="sessions_all-リソース配分">リソース配分</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E3%82%A8%E3%83%BC%E3%82%B8%E3%82%A7%E3%83%B3%E3%83%88%E3%82%92%E9%81%B8%E6%8A%9E%E3%81%99%E3%82%8B" data-toc-target="sessions_all-エージェントを選択する">エージェントを選択する</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E8%A4%87%E6%95%B0%E3%81%AE%E3%82%B3%E3%83%B3%E3%83%86%E3%83%8A%E3%82%92%E4%BD%BF%E3%81%86" data-toc-target="sessions_all-複数のコンテナを使う">複数のコンテナを使う</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E6%95%B0%E3%82%92%E5%88%B6%E9%99%90%E3%81%99%E3%82%8B" data-toc-target="sessions_all-スレッド数を制限する">スレッド数を制限する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%83%87%E3%83%BC%E3%82%BF%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8%E9%81%B8%E6%8A%9E" data-toc-target="sessions_all-データストレージ選択">データストレージ選択</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF" data-toc-target="sessions_all-ネットワーク">ネットワーク</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E3%83%AC%E3%83%93%E3%83%A5%E3%83%BC%E3%81%A8%E9%96%8B%E5%A7%8B" data-toc-target="sessions_all-レビューと開始">レビューと開始</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E8%A4%87%E6%95%B0%E3%81%AE%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E3%81%BE%E3%81%A8%E3%82%81%E3%81%A6%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B" data-toc-target="sessions_all-複数のセッションをまとめて開始する">複数のセッションをまとめて開始する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E6%9C%80%E8%BF%91%E3%81%AE%E5%B1%A5%E6%AD%B4" data-toc-target="sessions_all-最近の履歴">最近の履歴</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"sessions_all-新しいセッションを開始する":"#create_session","sessions_all-環境-リソース配分":"#environments-and-resource-allocation","session-list-view-and-refresh":"./session_page.html#session-list-view-and-refresh","sessions_all-セッションリストの表示":"./session_page.html#session-list-view-and-refresh","session-resource-grid":"./session_page.html#session-resource-grid","sessions_all-リソースグリッド表示":"./session_page.html#session-resource-grid","session-detail-panel":"./session_page.html#session-detail-panel","sessions_all-セッション詳細パネル":"./session_page.html#session-detail-panel","preemption-statuses":"./session_page.html#preemption-statuses","sessions_all-プリエンプション関連のステータス":"./session_page.html#preemption-statuses","session-scheduling-history":"./session_page.html#session-scheduling-history","sessions_all-セッションのスケジュール履歴":"./session_page.html#session-scheduling-history","sessions_all-フィルターバー":"./session_page.html#session-scheduling-history","sessions_all-履歴テーブル":"./session_page.html#session-scheduling-history","sessions_all-履歴テーブルのページネーション":"./session_page.html#session-scheduling-history","sessions_all-展開可能なサブステップ":"./session_page.html#session-scheduling-history","sessions_all-結果バッジの色":"./session_page.html#session-scheduling-history","session-audit-log":"./session_page.html#session-audit-log","sessions_all-セッション監査ログ":"./session_page.html#session-audit-log","sessions_all-監査ログのカラム":"./session_page.html#session-audit-log","sessions_all-監査ログのフィルター":"./session_page.html#session-audit-log","use_session":"./session_apps.html#use_session","sessions_all-jupyter-notebookを使う":"./session_apps.html#use_session","open-app-to-public":"./session_apps.html#open-app-to-public","sessions_all-ウェブターミナルを使う":"./session_apps.html#use-web-terminal","sessions_all-コンピュートセッションのログを照会する":"./session_page.html#query-compute-session-log","rename-running-session":"./session_page.html#rename-running-session","sessions_all-実行中のセッションの名前を変更する":"./session_page.html#rename-running-session","delete_session":"./session_page.html#delete_session","sessions_all-コンピュートセッションを削除する":"./session_page.html#delete_session","idleness-checks":"./session_idle_checks.html#idleness-checks","sessions_all-アイドル状態チェック":"./session_idle_checks.html#idleness-checks","reclamation-status":"./session_idle_checks.html#reclamation-status","sessions_all-リクレイム状態":"./session_idle_checks.html#reclamation-status","sessions_all-セッション作成前に環境変数を追加する方法":"#how-to-add-environment-variable-before-creating-a-session","sessions_all-セッション作成前に事前開放ポートを追加する方法":"#set-preopen-ports","save-session-commit":"./my_environments.html#save-session-commit","sessions_all-セッションコミットを保存する":"./my_environments.html#save-session-commit","sessions_all-進行中のセッションの変換済みイメージを活用する":"./my_environments.html#utilizing-converted-images-of-ongoing-sessions","sessions_all-ウェブターミナルの高度な使い方":"./session_apps.html#use-web-terminal","sessions_all-ターミナルの内容をコピーする":"./session_apps.html#copy-terminal-contents","sessions_all-キーボードを使ってターミナルの履歴を確認する":"./session_apps.html#check-the-terminal-history-using-keyboard","tmux_guide":"./session_apps.html#tmux_guide","sessions_all-複数のシェルを起動する":"./session_apps.html#tmux_guide"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>
