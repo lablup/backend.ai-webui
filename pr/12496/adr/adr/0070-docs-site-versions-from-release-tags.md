@@ -7,7 +7,7 @@
 - `https://webui.docs.backend.ai` showed a release only after a person merged a bot PR that edited `versions:` on `main`. Those PRs stayed open, so the site kept naming old patches.
 - The Amplify build now sets the version list, the latest version, and each `pdfTag` itself. It reads the release tags and the `docs-archive/<minor>` branches on `origin`, and it counts a release only once its web bundle can be downloaded.
 - The latest version is the highest published [stable release](#glossary) that has an archive branch, compared as numbers. No person confirms it.
-- `.github/workflows/docs-site-sync.yml` compares the published site with the repository, requests a build when they differ, and fails when the site does not catch up. Amplify does not build on a push by itself, so a merge that leaves the site unchanged deploys nothing.
+- `.github/workflows/docs-site-sync.yml` compares the published site with the repository, requests a build when they differ and after every stable release, and fails when the site does not catch up. Amplify does not build on a push by itself, so a merge that leaves the site unchanged deploys nothing.
 - A [minor](0023-multi-version-docs-site-from-source-archive-branches.md#glossary) and its archive branch `docs-archive/<minor>` are as ADR 0023 defines them. This decision replaces the **Release automation** and **Missing archive** items and the merge step of that ADR. The Amplify app, the archive branches, and the redirects of ADR 0023 stay as they are.
 
 ## Context
@@ -48,7 +48,7 @@ flowchart LR
   main -- "push to a file the site is built from" --> sync
   origin -- "expected versions" --> sync
   site -- "site-versions.json" --> sync
-  sync -- "one webhook POST when they differ" --> amp
+  sync -- "one webhook POST when they differ<br/>or after a stable release" --> amp
 ```
 
 ## Decision
@@ -79,12 +79,13 @@ flowchart LR
 
 ### 4. One workflow compares the site with the repository
 
-- **Build record**: After the build, `site-versions.mjs record` writes `dist/web/site-versions.json`. It holds the label, `latest`, `pdfTag`, and archive commit of every version, and an id for everything on `main` that the site is built from.
+- **Build record**: After the build, `site-versions.mjs record` writes `dist/web/site-versions.json`. It holds the time at which `resolve` read the releases, the label, `latest`, `pdfTag`, and archive commit of every version, and an id for everything on `main` that the site is built from.
 - **Site inputs**: `SITE_INPUTS` in `site-versions.mjs` lists the paths that are compared as a whole: the docs package, the toolkit, the two logos in `manifest/`, `amplify.yml`, `customHttp.yml`, `.github/scripts/lfs`, and `.nvmrc`. Two files are compared in part: the `version` of the root `package.json`, which the `next` pages show, and the packages in `pnpm-lock.yaml` that the docs package and the toolkit install, with which one uses which. A new file that the site is built from is added to `SITE_INPUTS` and to the `paths` of the workflow; a test keeps the two lists equal.
-- **Runs**: `docs-site-sync.yml` runs on a push to `main` that touches a site input, when `package.yml` completes for a release, every six hours, and by hand. Every automatic event uses the file on `main`, so release branches need no copy.
+- **Runs**: `docs-site-sync.yml` runs on a push to `main` that touches a site input, when `package.yml` completes for a stable release, whether it passed or failed, every six hours, and by hand. A prerelease tag, which has a `-`, starts no run. Every automatic event uses the file on `main`, so release branches need no copy.
 - **Amplify's automatic build**: It is turned off for the `main` branch of the docs app in the Amplify console. While it is on, every push still deploys, and a push that changes the site deploys twice.
 - **CDN**: The CDN may keep the record for a year and ignores query strings, but each Amplify deployment clears it. The workflow therefore reads the record of the last deployment.
-- **Action**: When the record differs from what the repository would produce, the workflow sends one POST to the Amplify webhook and waits up to 30 minutes. It fails when the site is still different. A failed reading is read again, and a site that matches any state the repository had during the wait passes. When a push has changed the site inputs and the site has not caught up after 10 minutes, longer than a build takes, the run ends without an error, so that the run of that push can request its own build. A `concurrency` group lets one run work at a time.
+- **Action**: When the record differs from what the repository would produce, the workflow sends one POST to the Amplify webhook. After a stable release it sends the POST even without a difference. It then waits up to 30 minutes for a build that started after the POST, and fails when there is none or the site is still different. A failed reading is read again, and a site that matches any state the repository had during the wait passes. When a push has changed the site inputs and no such build is live after 10 minutes, longer than a build takes, the run ends without an error, so that the run of that push can request its own build. A `concurrency` group lets one run work at a time.
+- **Build after every release**: `package.yml` attaches the PDFs after the web bundle, and the archive workflow requests a build about 50 seconds after the publication. A build that runs between the two shows the new patch and finds no PDFs. The record does not list PDFs, so the comparison cannot see this. In four releases from October to December 2026 the PDFs came 7 to 143 seconds after the web bundle.
 - **Access**: The workflow has `contents: read` and uses the existing secret `AMPLIFY_DOCS_WEBHOOK_URL`.
 
 ### 5. The bot PR workflow is removed

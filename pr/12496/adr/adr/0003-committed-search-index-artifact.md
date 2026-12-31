@@ -44,15 +44,15 @@ flowchart LR
 
 ### 1. The artifact is committed to git
 
-- **Location**: The file is `react/src/generated/searchIndex.json`. It is not in `react/src/__generated__/`, because relay-compiler deletes every file in that directory that it does not own. `.claude/rules/review-ignored-paths.md` records this constraint.
+- **Location**: The file is `react/src/generated/searchIndex.json`. It is not in `react/src/__generated__/`, because relay-compiler deletes every file in that directory that it does not own. `REVIEW.md` ("What not to post") records this constraint.
 - **Version field**: The `version` in the JSON is the extractor's `INDEX_VERSION`, and `generatedFrom` is the extractor's `GENERATED_FROM`, which is the input file `react/src/routes.tsx`. When the shape changes, the same PR raises `INDEX_VERSION` and updates the type in `searchIndex.types.ts`.
 - **Generated marks**: Three files mark this artifact as generated.
 
-| File                                    | What it does                                                                             |
-| --------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `.gitattributes`                        | It marks the file `linguist-generated=true`, so GitHub collapses it in diffs.            |
-| `.prettierignore`                       | It excludes the file from formatting.                                                    |
-| `.claude/rules/review-ignored-paths.md` | It excludes the file from review and points reviewers at `routes.tsx` and the extractor. |
+| File                             | What it does                                                                             |
+| -------------------------------- | ---------------------------------------------------------------------------------------- |
+| `.gitattributes`                 | It marks the file `linguist-generated=true`, so GitHub collapses it in diffs.            |
+| `.prettierignore`                | It excludes the file from formatting.                                                    |
+| `REVIEW.md` ("What not to post") | It excludes the file from review and points reviewers at `routes.tsx` and the extractor. |
 
 ### 2. The build uses the committed file as it is
 
@@ -99,7 +99,7 @@ flowchart LR
 - Decided 2026-09-09.
 - Revised 2026-09-15 in FR-3925 (#9645): the regeneration at dev-server startup was removed.
 - Revised 2026-10-30 in #10716: decision 5 gained the structural merge driver and the check of the provisional result. Regeneration still gives the final result.
-- Related: `.claude/rules/search-index-conflicts.md`, `.claude/rules/review-ignored-paths.md`. No neighbouring ADR exists.
+- Related: `.claude/rules/search-index-conflicts.md`, `REVIEW.md`. No neighbouring ADR exists.
 
 ## Glossary
 

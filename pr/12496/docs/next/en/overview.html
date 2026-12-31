@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Overview - Backend.AI WebUI User Guide - English</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
   <link rel="manifest" href="../../site.webmanifest" />
-  <meta name="description" content="Backend.AI is an open source cloud resource management platform, which makes it easy to utilize virtualized compute resource clusters in a cloud or…" />
+  <meta name="description" content="With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it…" />
   <link rel="canonical" href="https://webui.docs.backend.ai/26.10/en/overview.html" />
   <meta property="og:type" content="article" />
   <meta property="og:title" content="Overview" />
-  <meta property="og:description" content="Backend.AI is an open source cloud resource management platform, which makes it easy to utilize virtualized compute resource clusters in a cloud or…" />
+  <meta property="og:description" content="With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it…" />
   <meta property="og:url" content="https://webui.docs.backend.ai/next/en/overview.html" />
   <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
   <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
   <meta property="og:locale" content="en" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Overview" />
-  <meta name="twitter:description" content="Backend.AI is an open source cloud resource management platform, which makes it easy to utilize virtualized compute resource clusters in a cloud or…" />
+  <meta name="twitter:description" content="With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it…" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Overview","inLanguage":"en","description":"Backend.AI is an open source cloud resource management platform, which makes it easy to utilize virtualized compute resource clusters in a cloud or…","dateModified":"2026-12-28T02:14:05.000Z","url":"https://webui.docs.backend.ai/next/en/overview.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Overview","inLanguage":"en","description":"With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it…","dateModified":"2026-12-31T01:55:26.000Z","url":"https://webui.docs.backend.ai/next/en/overview.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/overview.html" />
   <link rel="alternate" hreflang="en" href="../en/overview.html" />
   <link rel="alternate" hreflang="ja" href="../ja/overview.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">Manual</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (1b00e91)">v26.11.0-alpha.0 (1b00e91)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (fbecc7b1)">v26.11.0-alpha.0 (fbecc7b1)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="Search docs...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -61,7 +61,7 @@
     <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
   </div>
 </header>
-<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html" aria-current="true">Getting Started</a></li><li><a class="bai-sections__link" href="./session_page.html">Workloads</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./user_settings.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
+<nav class="bai-sections" aria-label="Sections"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html" aria-current="true">Getting Started</a></li><li><a class="bai-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="bai-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="bai-sections__link" href="./model_store.html">Models</a></li><li><a class="bai-sections__link" href="./project_admin.html">Administration</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">Reference</a></li></ul></nav>
 <script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
 <div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
   <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
@@ -123,16 +123,17 @@
   <div class="doc-sidebar__scroll">
     <details class="doc-sidebar-sections">
       <summary><span class="doc-sidebar-sections__label">Sections</span><span class="doc-sidebar-sections__current">Getting Started</span></summary>
-      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html" aria-current="true">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./session_page.html">Workloads</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./user_settings.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html" aria-current="true">Getting Started</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">Sessions</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">Storage &amp; Data</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">Models</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">Administration</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">Reference</a></li></ul>
     </details>
     <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
       <ul class="doc-tree"><li><a class="doc-tree__link" href="./quickstart.html">Quickstart</a></li>
-      <li><a class="doc-tree__link" href="./disclaimer.html">Disclaimer</a></li>
       <li><a class="doc-tree__link" href="./overview.html" aria-current="page">Overview</a></li>
       <li><a class="doc-tree__link" href="./installation.html">Installation</a></li>
       <li><a class="doc-tree__link" href="./login.html">Login</a></li>
       <li><a class="doc-tree__link" href="./header.html">Top Bar</a></li>
-      <li><a class="doc-tree__link" href="./dashboard.html">Dashboard</a></li></ul>
+      <li><a class="doc-tree__link" href="./dashboard.html">Dashboard</a></li>
+      <li><a class="doc-tree__link" href="./my_account.html">Account and Security</a></li>
+      <li><a class="doc-tree__link" href="./user_settings.html">Settings &amp; Logs</a></li></ul>
     </nav>
   </div>
 </aside>
@@ -150,314 +151,140 @@
 </nav>
     <section class="chapter" id="chapter-overview">
 <h1 data-bai-block="0" id="overview-overview">Overview<a class="hash-link" href="#overview-overview" aria-label="Direct link to Overview">#</a></h1>
-<p data-bai-block="1">Backend.AI is an open source cloud resource management platform, which makes it
-easy to utilize virtualized compute resource clusters in a cloud or on-premises
-environment. The container-based GPU virtualization technology of Backend.AI
-supports the efficient use of GPUs by flexibly dividing one physical GPU, so
-that multiple users can use it at the same time.</p>
-<p data-bai-block="2">Backend.AI offers a variety of performance-driven optimizations for machine
-learning and high-performance computing clusters, along with management and
-research features to support a diverse users, including researchers,
-administrators, and DevOps. The Enterprise Edition adds support for multi-domain
-management, a dedicated Control-Panel for superadmins, and the GPU
-virtualization plug-in.</p>
-<p data-bai-block="3">A GUI client package is provided to easily take advantage of the features
-supported by the Backend.AI server. Backend.AI WebUI is a GUI client in the form
-of a web service or stand-alone app. It provides a convenient graphical
-interface for accessing the Backend.AI server to utilize computing resources and
-manage its environment. Backend.AI provides pre-made images which enable
-immediate creation of compute sessions without any need of installing separate
-programs.  Most tasks can be done with mouse clicks and brief typing, which
-achieves more intuitive use.</p>
+<p data-bai-block="1">With Backend.AI, many people share the same servers and GPUs. You start an environment with the tools you need, work in it from your browser, and end it to give the resources back when you are done. Backend.AI WebUI is where you do all this. It runs in a browser or as a <a href="./installation.html#install-the-desktop-app">desktop app</a>.</p>
+<p data-bai-block="2">To see it in practice, follow the <a href="./quickstart.html#quickstart-log-in">Quickstart</a>. For the words used in this manual, see <a href="#key-concepts">Key concepts</a>.</p>
+<p><a id="who-can-do-what"></a></p>
+<h2 data-bai-block="3" id="overview-who-can-do-what">Who can do what<a class="hash-link" href="#overview-who-can-do-what" aria-label="Direct link to Who can do what">#</a></h2>
+<p data-bai-block="4">If you are an admin of the project selected in the top bar, <strong>Project Settings</strong> appears in the sidebar. If you are a superadmin, the menu that opens when you <a href="./header.html#user-menu">click your name</a> says so.</p>
+<table>
+<thead>
+<tr data-bai-block="5">
+<th>You are</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="6">
+<td>A user</td>
+<td>Run your own sessions, keep your own folders and deploy models, in the projects you belong to</td>
+</tr>
+<tr data-bai-block="7">
+<td>A project admin</td>
+<td>Also manage the users, sessions, folders and deployments of a project. See <a href="./project_admin.html#project-admin-features">Project Settings</a>.</td>
+</tr>
+<tr data-bai-block="8">
+<td>A superadmin</td>
+<td>Manage everything on the server. See <a href="./admin_menu.html#admin-features">Admin Console</a>.</td>
+</tr>
+</tbody></table>
 <p><a id="key-concepts"></a></p>
-<h2 data-bai-block="4" id="overview-key-concepts">Key concepts<a class="hash-link" href="#overview-key-concepts" aria-label="Direct link to Key concepts">#</a></h2>
-<p><figure data-bai-block="5" class="doc-figure"><img src="./images/key_concepts_2209.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3338" height="2138" /><figcaption>Figure 3.1</figcaption></figure>
-</p>
-<ul>
-<li data-bai-block="6">User: The user is a person who connects to Backend.AI and performs work.
-Users are divided into normal users, domain admins, and superadmins according
-to their privileges. While ordinary users can only perform tasks related to
-their computing sessions, domain admins have the authority to perform
-tasks within a domain, and superadmins perform almost all tasks throughout the
-system. A user can also be granted project admin authority over a specific
-project; see <a href="./project_admin.html#project-admin-features">Project Admin Features</a>. A user
-belongs to one domain and can belong to multiple projects within a domain.</li>
-<li data-bai-block="7">Compute session, container: An isolated virtual environment in which your
-code runs. It looks like a real Linux server with full user rights,
-and you can&#39;t see other user&#39;s session even if it&#39;s running on the same
-server as your session. Backend.AI implements this virtual environment through
-a technology called containers. You can only create compute sessions within
-the domain and projects to which you belong.</li>
-<li data-bai-block="8">Domain: This is the top layer for authority and resource control supported by
-Backend.AI. For companies or organizations, you can view domains as an
-affiliate and set up per-domain (or per-affiliate) permissions and resource
-policies. Users should belong to only one domain, and can create sessions or
-do some other jobs only in their own domain. A domain can have one domain admin or
-more, who can set policies within the domain or manage
-sessions. For example, if you set the total amount of resources available in a
-domain, the resources of all containers created by users in the domain cannot
-be greater than the amount set.</li>
-<li data-bai-block="9">Projects: A hierarchy belonging to a domain. Multiple projects can exist in one
-domain. You can think of a project as a project working unit. A user can belong to
-multiple projects at the same time within a domain. Compute
-sessions must belong to one project, and users can only create sessions within
-their own projects. Domain admins can set policies or manage sessions for
-projects within the domain. For example, if you set the total amount of
-resources available within a project, the resources in all containers created by
-users in the project cannot be greater than the amount set.</li>
-<li data-bai-block="10">Image: Each container has a pre-installed language-specific runtime and
-various computational frameworks. The state of such snapshots before they are
-executed is called an image. You can choose to run an image provided by the
-cluster admin or create your own image with the software you want to
-use and ask the admin to register it.</li>
-<li data-bai-block="11">Virtual Folder (vfolder): A &quot;cloud&quot; folder that is always accessible and
-mountable in a container on a per-user basis, regardless of which node the
-container runs on. After creating your own virtual folder, you can upload your
-own program code, data, etc. in advance and mount the folder when you run the
-compute session to read from and write to it as if it is on your local disk.</li>
-<li data-bai-block="12">Application service, service port: A feature that allows you to access various
-user applications (eg DIGITS, Jupyter Notebook, shell terminal, TensorBoard,
-etc.) running within the compute session. You do not need to know the
-container&#39;s address and port number directly, but you can use the provided CLI
-client or GUI WebUI to directly access the desired daemon of the session.</li>
-<li data-bai-block="13">WebUI: A GUI client that is served as a web or stand-alone app.
-You can use the service after logging in by specifying the address of the
-Backend.AI server and entering the user account information.</li>
-<li data-bai-block="14">Local <code>wsproxy</code>: Proxy server built into the WebUI app. Local <code>wsproxy</code> converts
-general HTTP requests between the server and WebUI app to websocket and
-delivers the messages. If the WebUI app loses its connection to <code>wsproxy</code> or
-the <code>wsproxy</code> server is dead, it will not be possible to access services such as
-Jupyter Notebook and Terminal.</li>
-<li data-bai-block="15">Web App Proxy: In the case of the WebUI provided in a web, the built-in
-server cannot be used due to the nature of the browser. In this case, the App Proxy
-is served as a standalone, separate web server that the WebUI app points to,
-so that you can use services such as Jupyter Notebook, Terminal, etc. in the web
-environment.</li>
-</ul>
-<p><a id="backend-ai-feature-details"></a></p>
-<h2 data-bai-block="16" id="overview-backendai-feature-details">Backend.AI feature details<a class="hash-link" href="#overview-backendai-feature-details" aria-label="Direct link to Backend.AI feature details">#</a></h2>
-<p data-bai-block="17"><strong>Accelerator Support</strong></p>
+<h2 data-bai-block="9" id="overview-key-concepts">Key concepts<a class="hash-link" href="#overview-key-concepts" aria-label="Direct link to Key concepts">#</a></h2>
+<p><a id="where-you-work"></a></p>
+<h3 data-bai-block="10" id="overview-where-you-work">Where you work<a class="hash-link" href="#overview-where-you-work" aria-label="Direct link to Where you work">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="11">
+<th>Term</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="12">
+<td><strong>Compute session</strong></td>
+<td>An isolated environment on a server where your code runs. It is like a Linux computer of your own that you use for a while. When it ends, only the files in a mounted folder are left.</td>
+</tr>
+<tr data-bai-block="13">
+<td><strong>Image</strong></td>
+<td>What a session starts with: the operating system, Python and frameworks such as PyTorch. They are already installed, and different images have different versions of them.</td>
+</tr>
+<tr data-bai-block="14">
+<td><strong>App</strong></td>
+<td>A program you open in a session from the browser, such as Jupyter Notebook or a terminal</td>
+</tr>
+<tr data-bai-block="15">
+<td><strong>Storage folder</strong></td>
+<td>A place for files that must stay when a session ends. You mount it in a session to use it there. It is also called a virtual folder, or vfolder.</td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>Deployment</strong></td>
+<td>A model that runs at an address, so that people and programs can use it</td>
+</tr>
+</tbody></table>
+<p><a id="what-you-belong-to"></a></p>
+<h3 data-bai-block="17" id="overview-what-you-belong-to">What you belong to<a class="hash-link" href="#overview-what-you-belong-to" aria-label="Direct link to What you belong to">#</a></h3>
 <table>
 <thead>
 <tr data-bai-block="18">
-<th>Category</th>
-<th>Minimum</th>
-<th>Dedicated features</th>
+<th>Term</th>
+<th>What it is</th>
 </tr>
 </thead>
 <tbody><tr data-bai-block="19">
-<td>AMD</td>
-<td>MI250X or later</td>
-<td></td>
+<td><strong>Project</strong></td>
+<td>A group of people who work together. Sessions, deployments and folders always belong to one project. You can be in several.</td>
 </tr>
 <tr data-bai-block="20">
-<td>Furiosa</td>
-<td>Warboy / RNGD</td>
-<td></td>
+<td><strong>My Project</strong></td>
+<td>A project of your own, for work that you do not share</td>
 </tr>
 <tr data-bai-block="21">
-<td>Google</td>
-<td>TPU</td>
-<td></td>
-</tr>
-<tr data-bai-block="22">
-<td>Graphcore</td>
-<td>IPU</td>
-<td></td>
-</tr>
-<tr data-bai-block="23">
-<td>Groq</td>
-<td>Groqcard</td>
-<td></td>
-</tr>
-<tr data-bai-block="24">
-<td>HyperAccel</td>
-<td>LPU</td>
-<td></td>
-</tr>
-<tr data-bai-block="25">
-<td>Intel</td>
-<td>Gaudi 2 and 3</td>
-<td>Memory usage based automatic idle resource reclamation</td>
-</tr>
-<tr data-bai-block="26">
-<td>NVIDIA support</td>
-<td>CUDA compute capability 7.5 or later<br>- Model inference: NVIDIA Hopper or later (depending on the target quantization)<br>- Model training: NVIDIA Ampere or later</td>
-<td>(Enterprise) Fractional GPU virtualization and sharing for containers<br>Container-level multi GPU<br>Multiple CUDA library version support<br>GPUDirect storage support<br>NGC (NVIDIA GPU Cloud) image integration<br>GPU-GPU Network auto configuration</td>
-</tr>
-<tr data-bai-block="27">
-<td>Rebellions</td>
-<td>ATOM / ATOM+ / ATOM-Max</td>
-<td></td>
-</tr>
-<tr data-bai-block="28">
-<td>Sapeon</td>
-<td>X220 / X330</td>
-<td></td>
-</tr>
-<tr data-bai-block="29">
-<td>Tenstorrent</td>
-<td>Wormhole</td>
-<td></td>
+<td><strong>Domain</strong></td>
+<td>The organization that the projects belong to, such as a company. You are in one domain. The WebUI has no separate pages for domain admins.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="30"><strong>Other Features</strong></p>
+<p><a id="what-your-work-runs-on"></a></p>
+<h3 data-bai-block="22" id="overview-what-your-work-runs-on">What your work runs on<a class="hash-link" href="#overview-what-your-work-runs-on" aria-label="Direct link to What your work runs on">#</a></h3>
 <table>
 <thead>
-<tr data-bai-block="31">
-<th>Category</th>
-<th>Feature</th>
+<tr data-bai-block="23">
+<th>Term</th>
+<th>What it is</th>
 </tr>
 </thead>
-<tbody><tr data-bai-block="32">
-<td>Scaling</td>
-<td>On-premise installation on both bare-metal / VM</td>
+<tbody><tr data-bai-block="24">
+<td><strong>Agent</strong></td>
+<td>A server that runs sessions</td>
 </tr>
-<tr data-bai-block="33">
-<td></td>
-<td>Hybrid cloud (on-premise + cloud)</td>
+<tr data-bai-block="25">
+<td><strong>Resource group</strong></td>
+<td>Agents that are managed together, for example all servers with the same GPU. You choose one when you start a session.</td>
 </tr>
-<tr data-bai-block="34">
-<td></td>
-<td>Polycloud (multi-cloud federation)</td>
+<tr data-bai-block="26">
+<td><strong>Resource policy</strong></td>
+<td>The limits set by your administrator: how much you, your keypair or your project can use at the same time</td>
 </tr>
-<tr data-bai-block="35">
-<td>Scheduling</td>
-<td>Unified scheduling &amp; monitoring with GUI admin</td>
+<tr data-bai-block="27">
+<td><strong>Resource preset</strong></td>
+<td>A ready-made set of CPU, memory and GPU to choose when you start a session</td>
 </tr>
-<tr data-bai-block="36">
-<td></td>
-<td>Per-user resource policy</td>
-</tr>
-<tr data-bai-block="37">
-<td></td>
-<td>Per-keypair resource policy</td>
-</tr>
-<tr data-bai-block="38">
-<td></td>
-<td>Per-project resource policy</td>
-</tr>
-<tr data-bai-block="39">
-<td></td>
-<td>Availability-slot based scheduling</td>
-</tr>
-<tr data-bai-block="40">
-<td></td>
-<td>(Enterprise) Utilization based resource management</td>
-</tr>
-<tr data-bai-block="41">
-<td>Cluster partitioning</td>
-<td>Resource groups by H/W spec and usage</td>
-</tr>
-<tr data-bai-block="42">
-<td></td>
-<td>(Enterprise) Access control of users to resource group</td>
-</tr>
-<tr data-bai-block="43">
-<td></td>
-<td>(Enterprise) Access control of project to resource group</td>
-</tr>
-<tr data-bai-block="44">
-<td>Security</td>
-<td>Sandboxing via hypervisor/container</td>
-</tr>
-<tr data-bai-block="45">
-<td></td>
-<td>Access logs for each user</td>
-</tr>
-<tr data-bai-block="46">
-<td></td>
-<td>Per session (container) logs</td>
-</tr>
-<tr data-bai-block="47">
-<td>UI / UX</td>
-<td>GUI web interface</td>
-</tr>
-<tr data-bai-block="48">
-<td></td>
-<td>(Enterprise) Admin GUI web interface</td>
-</tr>
-<tr data-bai-block="49">
-<td></td>
-<td>(Enterprise) MLOps pipeline web interface</td>
-</tr>
-<tr data-bai-block="50">
-<td>Data management</td>
-<td>EFS, NFS, SMB and distributed file system (CephFS, GlusterFS, HDFS, etc)</td>
-</tr>
-<tr data-bai-block="51">
-<td></td>
-<td>(Enterprise) Storage solution integration: CephFS, Dell PowerScale, IBM SpectrumScale, NetApp, PureStorage, WEKA</td>
-</tr>
-<tr data-bai-block="52">
-<td></td>
-<td>Fine-grained Access control to data by user/project</td>
-</tr>
-<tr data-bai-block="53">
-<td></td>
-<td>Per user/project based storage quota management*</td>
-</tr>
-<tr data-bai-block="54">
-<td>Developer support</td>
-<td>Universal programming languages (Python, C/C++, etc)</td>
-</tr>
-<tr data-bai-block="55">
-<td></td>
-<td>Interactive web apps (Terminal, Jupyter, VSCode, MLFlow, Microsoft NNI, R Studio, etc)</td>
-</tr>
-<tr data-bai-block="56">
-<td></td>
-<td>Offering various type of computing sessions (Interactive, Batch, Inference)</td>
-</tr>
-<tr data-bai-block="57">
-<td>For data scientists</td>
-<td>User running multiple versions of libraries (e.g., TensorFlow, PyTorch)</td>
-</tr>
-<tr data-bai-block="58">
-<td></td>
-<td>Concurrent user of multiple versions of libraries</td>
-</tr>
-<tr data-bai-block="59">
-<td></td>
-<td>Periodic update of ML libraries</td>
-</tr>
-<tr data-bai-block="60">
-<td>Customer support (Enterprise)</td>
-<td>On-site installation (bare-metal / VM)</td>
-</tr>
-<tr data-bai-block="61">
-<td></td>
-<td>Configuration support (on-premise + cloud)</td>
-</tr>
-<tr data-bai-block="62">
-<td></td>
-<td>Admin / user training</td>
-</tr>
-<tr data-bai-block="63">
-<td></td>
-<td>Support for updating to latest version</td>
-</tr>
-<tr data-bai-block="64">
-<td></td>
-<td>Priority development and escalation</td>
-</tr>
-<tr data-bai-block="65">
-<td></td>
-<td>Customized container image / kernel or kernel repository</td>
+<tr data-bai-block="28">
+<td><strong>Fractional GPU</strong></td>
+<td>A part of a GPU, so that several sessions <a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">share one</a>. It needs the Enterprise edition.</td>
 </tr>
 </tbody></table>
-<p data-bai-block="66">* ONLY Available on storage supports directory quota management</p>
+<p><a id="how-programs-log-in"></a></p>
+<h3 data-bai-block="29" id="overview-how-programs-log-in">How programs log in<a class="hash-link" href="#overview-how-programs-log-in" aria-label="Direct link to How programs log in">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="30">
+<th>Term</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="31">
+<td><strong>Keypair</strong></td>
+<td>An access key and a secret key. Programs use them <a href="./my_account.html#my-keypair-information">instead of your password</a>.</td>
+</tr>
+</tbody></table>
 
 </section>
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/en/overview/overview.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> Edit this page</a>
-  <span class="last-updated">Last updated on Dec 28, 2026</span>
+  <span class="last-updated">Last updated on Dec 31, 2026</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
-  <a class="pagination-nav__link pagination-nav__link--prev" href="./disclaimer.html">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./quickstart.html">
         <div class="pagination-nav__sublabel">Previous</div>
-        <div class="pagination-nav__label">&laquo; Disclaimer</div>
+        <div class="pagination-nav__label">&laquo; Quickstart</div>
       </a>
   <a class="pagination-nav__link pagination-nav__link--next" href="./installation.html">
         <div class="pagination-nav__sublabel">Next</div>
@@ -470,8 +297,12 @@ environment.</li>
   <aside class="doc-toc" aria-labelledby="doc-toc-heading">
   <div class="doc-toc__heading" id="doc-toc-heading">On this page</div>
   <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#overview-who-can-do-what" data-toc-target="overview-who-can-do-what">Who can do what</a></li>
       <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#overview-key-concepts" data-toc-target="overview-key-concepts">Key concepts</a></li>
-      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#overview-backendai-feature-details" data-toc-target="overview-backendai-feature-details">Backend.AI feature details</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#overview-where-you-work" data-toc-target="overview-where-you-work">Where you work</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#overview-what-you-belong-to" data-toc-target="overview-what-you-belong-to">What you belong to</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#overview-what-your-work-runs-on" data-toc-target="overview-what-your-work-runs-on">What your work runs on</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#overview-how-programs-log-in" data-toc-target="overview-how-programs-log-in">How programs log in</a></li>
   </ul>
   <div class="doc-toc__divider"></div>
   <div class="doc-toc__contrib">
@@ -521,5 +352,6 @@ environment.</li>
 <script defer src="../../assets/version-banner.f8680767.js"></script>
 <script defer src="../../assets/interactions.96180245.js"></script>
 <script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"backend-ai-feature-details":"./appendix.html#backend-ai-feature-details","overview-backendai-feature-details":"./appendix.html#backend-ai-feature-details"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
 </body>
 </html>

@@ -78,7 +78,7 @@ sequenceDiagram
 | `BAIButton`                                   | its `action` prop           | The button shows its loading state.      |
 | Astryx `Button` or `IconButton`               | its `clickAction` prop      | The button shows its loading state.      |
 | A `BAINameActionCell` action shown as an icon | the action's `action` field | The icon button shows its loading state. |
-| A `BAINameActionCell` action in the More menu | the action's `action` field | None.                                    |
+| A `BAINameActionCell` action in the More menu | the action's `action` field | The More button shows its loading state. |
 
 - **Control in a child component**: When a child renders the button, the opener passes the handler down as a prop typed `() => Promise<void>`, and the child gives it to `action`, never to `onClick`.
 - **Transition owner**: `BAIButton` passes `action` to Astryx `clickAction`, which runs it in the button's `useTransition`. `BAINameActionCell` renders an icon action as a `BAIButton` and runs a More menu action in its own `useTransition`.
@@ -97,7 +97,7 @@ sequenceDiagram
 ### 4. A reload inside the modal goes through `onReload`
 
 - **`onReload` prop**: A modal that reloads its query (filter, order, page, refresh, after a mutation) takes `onReload: (variables: Query['variables'], options?: UseQueryLoaderLoadQueryOptions) => void`. The opener passes its `loadQuery`.
-- **Reload call**: An event handler in the modal calls `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })` and always passes a fetch policy, because the default `'store-or-network'` sends no request for variables already in the store. A refresh and a reload after a mutation pass `'network-only'`. A filter, order or page change passes `'network-only'` or `'store-and-network'`. The modal starts no reload from render or from an effect.
+- **Reload call**: An event handler in the modal calls `onReload({ ...queryRef.variables, …changes }, { fetchPolicy })` and always passes a fetch policy, because the default `'store-or-network'` sends no request for variables already in the store. A refresh and a reload after a mutation pass `'network-only'`. [ADR 0074](0074-store-updates-after-a-relay-mutation.md) decides which mutations reload. A filter, order or page change passes `'network-only'` or `'store-and-network'`. The modal starts no reload from render or from an effect.
 - **Previous result**: The modal reads `usePreloadedQuery(Query, useDeferredValue(queryRef))`, so the previous result stays on screen while the next one loads. `deferredQueryRef !== queryRef` is the modal's loading state. `RouteSchedulingHistoryModal` reloads this way.
 
 ### 5. Modals that #11905 converts
@@ -137,7 +137,7 @@ sequenceDiagram
 
 - **Request timing**: The request starts in the click, and a closed modal runs no query. Each open sends one request.
 - **Later open**: The modal appears after the response, and after every child of the modal that suspends on mount outside a Suspense boundary of its own is ready, instead of at the click.
-- **More menu action**: An action in the More menu of `BAINameActionCell` runs the same handler with no loading indicator and no guard against a second click while the query loads. Each extra click sends another request.
+- **More menu action**: An action in the More menu of `BAINameActionCell` runs the same handler, and the More button shows its loading state until the modal can render.
 - **Failure scope**: A failed request, on open or on a reload, replaces the card, tab or page around the modal with that boundary's error view.
 - **Earlier preloaded modals**: #11905 does not change four openers that differ from sections 1 and 2. `DeploymentReplicasCard` (`RouteSchedulingHistoryModal`), `DeploymentBasicInfoCard` (`DeploymentSchedulingHistoryModal`) and `VFolderNodesV2` (`VFolderDeployModal`) open with `'store-and-network'`, wrap the modal in `BAIUnmountAfterClose` and never call `disposeQuery()`. `ResourceGroupDetailDrawer` opens its setting modal from its own `useTransition`, passes `isPending` to the edit button, wraps the modal in `BAIUnmountAfterClose` and disposes the query from `afterClose`.
 - **Opener that still catches**: `ProjectPage.openProjectAdminSettingModal` awaits `fetchQuery` before it opens `ProjectAdminSettingModal`, catches a failed load and shows `message.error`. It follows neither section 2 nor section 3.

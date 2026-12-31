@@ -6,63 +6,60 @@ navTitle: My Environments
 
 # My Environments
 
-The My Environments page allows you to manage customized images created through
-[session commits](sessions_all.md#save-session-commit).
+You can save a running session as an image, with every package you installed, and start new sessions from it. Your images are listed on the **My Environments** page. Other users cannot see them, but administrators can.
 
-On the Images tab, you can view and manage images that were converted from
-compute sessions. The table displays the following metadata for each image:
+Saving a session is off by default. If **Request Container Commit** is missing from the session detail panel, ask your administrator to turn on **Enable container commit** in the [system settings](admin_system_settings.md#system-settings). They cannot save your session for you in the WebUI.
 
-- **Full image path**: The complete image path, with a copy icon to quickly
-  copy it to your clipboard
-- **Control**: Contains the delete button for removing the image
-- **Registry**: The container registry where the image is stored
-- **Architecture**: The CPU architecture of the image
-- **Namespace**: The namespace the image belongs to
-- **Base Image Name**: The name of the base image
-- **Version**: The version identifier of the image
-- **Tags**: Labels associated with the image
-- **Digest**: The unique content hash of the image
+<a id="save-session-commit"></a>
+<a id="convert-a-compute-session-to-a-new-private-docker-image"></a>
 
-![](images/my_environments.webp)
+## Save a session as an image
 
-## Searching and refreshing the image list
+:::warning
+Files in `/home/work` and in mounted folders are not saved in the image. Move the files you want to keep from `/home/work` to a mounted folder. Install the packages you want to keep in the system folders, for example with `sudo pip install <package name>`. Packages you installed without `sudo` are in `/home/work/.local`: install them again.
+:::
 
-You can filter the image list by typing a keyword in the search bar at the top
-of the table. The list updates in real time as you type, showing only the
-images that match your search term.
+Your administrator decides whether you can use `sudo` in a session. If you cannot, keep Python packages in an [auto-mount folder](trouble_shooting.md#install_pip_pkg) instead. You then need no image.
 
-To refresh the image list, click the reload button next to the search bar.
+1. [Start an interactive session](sessions_all.md#start-a-new-session) and install your packages in its [terminal](session_apps.md#use-web-terminal).
+2. While the session is **RUNNING**, open its detail panel and click **Request Container Commit**.
+3. In **Committed image name**, enter 4 to 32 characters: letters, digits, hyphens (`-`), underscores (`_`) or periods (`.`). If you already have an image with this name from the same environment, the new image replaces it.
+4. Click **OK**.
+5. Wait until the notification says **Commit session operation finished.** The image is then on the **My Environments** page.
 
-## Copying the image path
+![](images/push_session_to_customized_image.webp)
 
-You can copy the full image path and use it to create a session with a manual
-image name.
+Do not [terminate the session](session_page.md#delete_session) until the image is finished, or the image may not be saved. When the session ends, its files outside a mounted folder are deleted.
 
-1. Click the copy icon next to the image name in the **Full image path** column
-   to copy it to your clipboard
-2. Navigate to the Sessions page and start creating a new session
-3. Paste the copied image path into the manual image input field
+The number of images you can have may be limited. If you reach the limit, [delete an image](#delete-customized-image) you no longer need.
+
+<a id="utilizing-converted-images-of-ongoing-sessions"></a>
+
+## Start a session from your image
+
+[Start a new session](sessions_all.md#start-a-new-session) and select your image in **Environments / Version**. It is marked **Customized**, followed by the name you gave it.
+
+![=674px](images/select_customized_image.webp)
+
+<a id="copying-the-image-path"></a>
+
+### Enter the image name yourself
+
+If **Image Name (Manual)** is shown in the launcher, you can also enter the full name of the image:
+
+1. On the **My Environments** page, click the copy icon in the **Full image path** column.
+2. In the launcher, paste the name into **Image Name (Manual)**.
 
 ![=700px](images/copy_image_name_manual.webp)
 
 <a id="delete-customized-image"></a>
 
-## Deleting a customized image
+## Delete an image
 
-To delete an image:
-
-1. Click the red trash icon in the **Control** column.
-2. In the confirmation modal, type `Permanently Delete` in the input field and confirm the deletion.
-
-:::warning
-Deleting an image is irreversible. After deletion, you will not be able to
-create a new session using that image.
+:::danger
+A deleted image cannot be restored. You can no longer start sessions from it. Sessions already running from it go on.
 :::
 
-## Customizing table columns
-
-If you want to hide or show certain columns, click the gear icon at the
-bottom right of the table. A dialog appears where you can select which
-columns to display.
-
-![=420px](images/table_setting.webp)
+1. On the **My Environments** page, find the image by the name in the **Tags** column. The search field does not find this name; search for a part of the image path instead, such as `python`.
+2. In the **Control** column, click the trash icon.
+3. Type `Permanently Delete` and click **Delete**.
