@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "channel": "next",
+  "label": "PR preview",
+  "generatedAt": "2026-12-31T02:20:53.893Z",
+  "languages": [
+    "en",
+    "ja",
+    "ko",
+    "th"
+  ],
+  "langs": {
+    "en": {
+      "totals": {
+        "pages": 3,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "Chat",
+          "status": "modified",
+          "url": "next/en/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/chat/chat.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "ebbbba7446d6",
+            "aeaafce6e181",
+            "d5b2d503e896",
+            "587836697532"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "Login",
+          "status": "modified",
+          "url": "next/en/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/login/login.md",
+          "counts": {
+            "added": 3,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "081a9d0b1c0b",
+            "fb2852b378af",
+            "40945f867e06"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "Data",
+          "status": "modified",
+          "url": "next/en/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/en/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "ef67d98763f8"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "totals": {
+        "pages": 3,
+        "changes": 11,
+        "added": 5,
+        "modified": 6,
+        "removed": 0,
+        "images": 2,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "チャット",
+          "status": "modified",
+          "url": "next/ja/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/chat/chat.md",
+          "counts": {
+            "added": 2,
+            "modified": 5,
+            "removed": 0,
+            "images": 2,
+            "total": 7
+          },
+          "fingerprints": [
+            "886ee2e84712",
+            "1cdd8086f528",
+            "8e4b0d678532",
+            "2ae8837a57f6",
+            "f63730d2888c",
+            "5db3cd353d34",
+            "3f3325f15a91"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "ログイン",
+          "status": "modified",
+          "url": "next/ja/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/login/login.md",
+          "counts": {
+            "added": 3,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "8fe76636039a",
+            "b497ed002ea2",
+            "4c2ae3d89256"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "データ",
+          "status": "modified",
+          "url": "next/ja/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ja/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "33395d241008"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "totals": {
+        "pages": 3,
+        "changes": 8,
+        "added": 5,
+        "modified": 3,
+        "removed": 0,
+        "images": 0,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "채팅",
+          "status": "modified",
+          "url": "next/ko/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/chat/chat.md",
+          "counts": {
+            "added": 2,
+            "modified": 2,
+            "removed": 0,
+            "images": 0,
+            "total": 4
+          },
+          "fingerprints": [
+            "dd0a13e3330c",
+            "185018d3ddf1",
+            "1fcaccd9ceea",
+            "1bd6f4bb4c32"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "로그인",
+          "status": "modified",
+          "url": "next/ko/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/login/login.md",
+          "counts": {
+            "added": 3,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "89cbb4398707",
+            "65e2183657c9",
+            "1b4ae349444a"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "데이터",
+          "status": "modified",
+          "url": "next/ko/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/ko/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "4479e05c4c0e"
+          ]
+        }
+      ]
+    },
+    "th": {
+      "totals": {
+        "pages": 3,
+        "changes": 9,
+        "added": 5,
+        "modified": 4,
+        "removed": 0,
+        "images": 1,
+        "newPages": 0,
+        "deletedPages": 0
+      },
+      "pages": [
+        {
+          "slug": "chat",
+          "title": "แชท",
+          "status": "modified",
+          "url": "next/th/chat.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/chat/chat.md",
+          "counts": {
+            "added": 2,
+            "modified": 3,
+            "removed": 0,
+            "images": 1,
+            "total": 5
+          },
+          "fingerprints": [
+            "ad44a165c604",
+            "806c4452d9df",
+            "2a646ac2909e",
+            "7e3d37facfff",
+            "52bdea8ee9c6"
+          ]
+        },
+        {
+          "slug": "login",
+          "title": "การเข้าสู่ระบบ",
+          "status": "modified",
+          "url": "next/th/login.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/login/login.md",
+          "counts": {
+            "added": 3,
+            "modified": 0,
+            "removed": 0,
+            "images": 0,
+            "total": 3
+          },
+          "fingerprints": [
+            "28935db7ac40",
+            "ffd63c3b6dbb",
+            "27af6de07eae"
+          ]
+        },
+        {
+          "slug": "vfolder",
+          "title": "ข้อมูล",
+          "status": "modified",
+          "url": "next/th/vfolder.html",
+          "sourcePath": "packages/backend.ai-webui-docs/src/th/vfolder/vfolder.md",
+          "counts": {
+            "added": 0,
+            "modified": 1,
+            "removed": 0,
+            "images": 0,
+            "total": 1
+          },
+          "fingerprints": [
+            "9c83ab0b7fce"
+          ]
+        }
+      ]
+    }
+  }
+}

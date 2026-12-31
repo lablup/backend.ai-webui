@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ค่าตั้งล่วงหน้าการปรับใช้ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="พรีเซ็ตการดีพลอย (Deployment Preset) คือชุดค่าตั้งต้นที่ใช้ซ้ำได้สำหรับการดีพลอยโมเดล โดยรวมถึง image, runtime, resource slots, cluster mode, environment…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/admin_deployment_presets.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ค่าตั้งล่วงหน้าการปรับใช้" />
+  <meta property="og:description" content="พรีเซ็ตการดีพลอย (Deployment Preset) คือชุดค่าตั้งต้นที่ใช้ซ้ำได้สำหรับการดีพลอยโมเดล โดยรวมถึง image, runtime, resource slots, cluster mode, environment…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/admin_deployment_presets.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ค่าตั้งล่วงหน้าการปรับใช้" />
+  <meta name="twitter:description" content="พรีเซ็ตการดีพลอย (Deployment Preset) คือชุดค่าตั้งต้นที่ใช้ซ้ำได้สำหรับการดีพลอยโมเดล โดยรวมถึง image, runtime, resource slots, cluster mode, environment…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ค่าตั้งล่วงหน้าการปรับใช้","inLanguage":"th","description":"พรีเซ็ตการดีพลอย (Deployment Preset) คือชุดค่าตั้งต้นที่ใช้ซ้ำได้สำหรับการดีพลอยโมเดล โดยรวมถึง image, runtime, resource slots, cluster mode, environment…","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/th/admin_deployment_presets.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/admin_deployment_presets.html" />
+  <link rel="alternate" hreflang="en" href="../en/admin_deployment_presets.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/admin_deployment_presets.html" />
+  <link rel="alternate" hreflang="th" href="../th/admin_deployment_presets.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/admin_deployment_presets.html" />
+  <link rel="alternate" type="text/markdown" href="./admin_deployment_presets.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="admin_deployment_presets"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (560750c)">v26.11.0-alpha.0 (560750c)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/admin_deployment_presets.html" lang="ko">한국어</option><option value="../en/admin_deployment_presets.html" lang="en">English</option><option value="../ja/admin_deployment_presets.html" lang="ja">日本語</option><option value="../th/admin_deployment_presets.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="admin_deployment_presets"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">การดูแลระบบ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">ฟีเจอร์ผู้ดูแลโปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">ฟีเจอร์ผู้ดูแลระบบ</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">การดำเนินงาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ผู้ใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ ผู้ใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">ข้อมูลประจำตัว</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">โปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">เซสชันของผู้ใช้ทั้งหมด</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">การปรับใช้ของทุกโปรเจกต์</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-1" aria-label="หน้าย่อยของ การปรับใช้ของทุกโปรเจกต์"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1">
+          <li><a class="doc-tree__link" href="./admin_model_store.html">การจัดการร้านค้าโมเดล</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html" aria-current="page">ค่าตั้งล่วงหน้าการปรับใช้</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">พารามิเตอร์ Runtime</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">พรีเซต Prometheus</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">โครงสร้างพื้นฐาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">เอเจนต์และกลุ่มทรัพยากร</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">โฮสต์จัดเก็บและโควตา</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">การบำรุงรักษา</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">การวินิจฉัยและข้อมูลระบบ</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">ระบบ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html">การจัดการ RBAC</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">การสร้างแบรนด์</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">การตั้งค่าระบบ</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">การดูแลระบบ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">การดำเนินงาน</li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./admin_deployments.html">การปรับใช้ของทุกโปรเจกต์</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ค่าตั้งล่วงหน้าการปรับใช้</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-admin_deployment_presets">
+<p><a id="deployment-presets"></a></p>
+<h1 data-bai-block="0" id="admin_deployment_presets-พรเซตการดพลอย">พรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_deployment_presets-พรเซตการดพลอย" aria-label="Direct link to พรีเซ็ตการดีพลอย">#</a></h1>
+<p data-bai-block="1"><strong>พรีเซ็ตการดีพลอย (Deployment Preset)</strong> คือชุดค่าตั้งต้นที่ใช้ซ้ำได้สำหรับการดีพลอยโมเดล โดยรวมถึง image, runtime, resource slots, cluster mode, environment variables, startup command, จำนวน replica, ระดับการเผยแพร่ และค่าเริ่มต้นอื่น ๆ ผู้ดูแลระบบเป็นผู้กำหนดพรีเซ็ตเหล่านี้ไว้ล่วงหน้า เพื่อให้ผู้ใช้ทั่วไปนำไปใช้ได้ตอนสร้าง deployment ของโมเดลจากโฟลเดอร์จัดเก็บ ผู้ดูแลระบบสามารถเผยแพร่ชุดรูปแบบการดีพลอยที่ผ่านการตรวจสอบแล้ว เช่น <em>vLLM-GPU-Large</em> หรือ <em>SGLang-CPU-Small</em> เพื่อให้ผู้ใช้สามารถดีพลอยโมเดลได้โดยไม่ต้องเลือกฟิลด์ขั้นสูงทุกตัวเอง</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="468" /><figcaption>รูปที่ 40.1</figcaption></figure>
+</p>
+<h2 data-bai-block="3" id="admin_deployment_presets-พรเซตการดพลอยคออะไร">พรีเซ็ตการดีพลอยคืออะไร<a class="hash-link" href="#admin_deployment_presets-พรเซตการดพลอยคออะไร" aria-label="Direct link to พรีเซ็ตการดีพลอยคืออะไร">#</a></h2>
+<p data-bai-block="4">พรีเซ็ตการดีพลอยเก็บค่าเริ่มต้นของการดีพลอยโมเดลไว้เพื่อให้:</p>
+<ul>
+<li data-bai-block="5"><strong>ผู้ดูแลระบบ</strong> สามารถจัดเตรียมแคตาล็อกของรูปแบบการดีพลอยที่ผ่านการตรวจสอบและสอดคล้องกับฮาร์ดแวร์และนโยบายขององค์กรให้กับผู้ใช้</li>
+<li data-bai-block="6"><strong>ผู้ใช้ทั่วไป</strong> เลือกพรีเซ็ตได้ขณะดีพลอยโมเดลจากหน้าข้อมูลผ่านขั้นตอน <em>สร้าง Deployment ใหม่ด้วย Preset</em> โดยไม่ต้องกรอกฟิลด์ขั้นสูงด้วยตนเอง</li>
+<li data-bai-block="7"><strong>ผู้ดูแลการใช้งาน</strong> มั่นใจได้ว่า deployment ที่ใช้ในงานจริงทั่วทั้งองค์กรใช้การจัดสรรทรัพยากร, runtime และค่าเริ่มต้นด้านการเผยแพร่ที่สอดคล้องกัน</li>
+</ul>
+<p data-bai-block="8">deployment ที่สร้างจากพรีเซ็ตจะใช้ค่าของพรีเซ็ตนั้น หากต้องการปรับค่าเหล่านี้สำหรับ deployment ใด deployment หนึ่ง ให้เพิ่ม revision ใน <strong>โหมดขั้นสูง</strong> จากหน้าการปรับใช้ ซึ่งค่าของพรีเซ็ตจะถูกเติมในฟอร์มไว้ล่วงหน้า (ดู <a href="./deployment.html#using-a-preset-when-deploying-a-model">การใช้พรีเซ็ตเมื่อดีพลอยโมเดล</a>)</p>
+<p data-bai-block="9">แต่ละพรีเซ็ตจะเก็บข้อมูลต่อไปนี้:</p>
+<ul>
+<li data-bai-block="10"><strong>ข้อมูลพื้นฐาน (Basic Info)</strong>: ชื่อ คำอธิบาย และ runtime variant</li>
+<li data-bai-block="11"><strong>อิมเมจ (Image)</strong>: คอนเทนเนอร์อิมเมจที่จะดีพลอย แสดงในรูปแบบ <code>&lt;canonicalName&gt;@&lt;architecture&gt;</code></li>
+<li data-bai-block="12"><strong>พารามิเตอร์ Runtime (Runtime Parameters)</strong>: พารามิเตอร์ของ serving framework สำหรับ runtime vLLM หรือ SGLang (ไม่แสดงสำหรับ runtime แบบ Custom) ตัวพารามิเตอร์เองถูกกำหนดไว้ในแท็บ <strong>พารามิเตอร์ Runtime</strong> ดู <a href="./admin_runtime_parameters.html#runtime-variant-presets">จัดการพารามิเตอร์ Runtime</a></li>
+<li data-bai-block="13"><strong>ทรัพยากร (Resources)</strong>: resource slots (CPU, memory, GPU), หน่วยความจำที่แชร์ (SHM) และตัวเลือกทรัพยากร</li>
+<li data-bai-block="14"><strong>คลัสเตอร์ (Cluster)</strong>: cluster mode (Single Node หรือ Multi Node) และขนาดคลัสเตอร์</li>
+<li data-bai-block="15"><strong>การดำเนินการ (Execution)</strong>: คำสั่งเตรียมสภาพแวดล้อม (Startup Command), environment variables และ bootstrap script</li>
+<li data-bai-block="16"><strong>การกำหนดค่าบริการ (Service Configuration)</strong>: การรันคำสั่ง (Shell หรือ Exec), shell, คำสั่ง และพอร์ต โดยจะถูกเก็บไว้สำหรับ runtime ที่อ่านการตั้งค่าจากโฟลเดอร์โมเดล เช่น Custom</li>
+<li data-bai-block="17"><strong>ค่าเริ่มต้นการปรับใช้ (Deployment Defaults)</strong>: จำนวน replica, จำนวน revision ที่เก็บไว้ และค่าเริ่มต้นของ <em>Open to Public</em></li>
+<li data-bai-block="18"><strong>การตรวจสอบสุขภาพ (Health Check)</strong>: การตรวจสอบสุขภาพเป็นระยะ (ตัวเลือกเสริม) ควบคุมด้วยสวิตช์ <em>เปิดใช้การตรวจสอบสุขภาพ (Enable Health Check)</em></li>
+<li data-bai-block="19"><strong>การกระทำก่อนเริ่ม (Pre-Start Actions)</strong>: การกระทำที่จะรันก่อนเริ่มบริการโมเดล</li>
+<li data-bai-block="20"><strong>นิยามโมเดล (Model Definition)</strong> (ตัวเลือกเสริม): ชื่อและ path ของโมเดลที่ให้บริการ พร้อม metadata ตามต้องการ</li>
+</ul>
+<p><a id="managing-deployment-presets"></a></p>
+<h2 data-bai-block="21" id="admin_deployment_presets-การจดการพรเซตการดพลอย">การจัดการพรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_deployment_presets-การจดการพรเซตการดพลอย" aria-label="Direct link to การจัดการพรีเซ็ตการดีพลอย">#</a></h2>
+<p data-bai-block="22">เฉพาะผู้ดูแลระบบเท่านั้นที่สามารถสร้าง แก้ไข หรือลบพรีเซ็ตการดีพลอยได้ ผู้ดูแลระบบจัดการพรีเซ็ตเหล่านี้ได้จากแท็บ <strong>ค่าตั้งล่วงหน้าการปรับใช้ (Deployment Presets)</strong> ในหน้าการปรับใช้ของผู้ดูแลระบบ (<code>/admin/deployments</code>)</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/admin_deployment_preset_list.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3144" height="468" /><figcaption>รูปที่ 40.2</figcaption></figure>
+</p>
+<p data-bai-block="24">มุมมองรายการจะแสดงแต่ละพรีเซ็ตพร้อมฟิลด์สำคัญ ผู้ดูแลระบบสามารถทำสิ่งต่อไปนี้จากรายการนี้ได้:</p>
+<ul>
+<li data-bai-block="25">กรองพรีเซ็ตด้วยชื่อหรือ runtime</li>
+<li data-bai-block="26">คลิกป้ายกำกับในคอลัมน์ <strong>ป้ายกำกับ (Labels)</strong> เพื่อกรองรายการให้แสดงเฉพาะพรีเซ็ตที่มีป้ายกำกับเดียวกัน</li>
+<li data-bai-block="27">สร้าง แก้ไข หรือลบพรีเซ็ต</li>
+</ul>
+<p data-bai-block="28">คอลัมน์เริ่มต้นที่แสดง ได้แก่ <strong>ชื่อ (Name)</strong> (พร้อมปุ่มแก้ไขและลบในแถว), <strong>รันไทม์ (Runtime)</strong>, <strong>อันดับ (Rank)</strong> (ลำดับการแสดงผลในกลุ่มพรีเซ็ตของ runtime เดียวกัน ค่าที่น้อยกว่าจะแสดงก่อน และเรียงลำดับคอลัมน์นี้ได้), <strong>อิมเมจ (Image)</strong> (แสดงในรูปแบบ <code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> และคัดลอกได้), <strong>จำนวนแบบจำลอง (Replica Count)</strong>, <strong>สร้างเมื่อ (Created At)</strong>, <strong>แก้ไขเมื่อ (Modified At)</strong> และ <strong>ป้ายกำกับ (Labels)</strong> (แสดงเฉพาะเมื่อเซิร์ฟเวอร์รองรับป้ายกำกับบนพรีเซ็ตการดีพลอย)</p>
+<p data-bai-block="29">คอลัมน์เพิ่มเติมจะถูกซ่อนไว้โดยค่าเริ่มต้น และสามารถแสดงได้ด้วยปุ่มตั้งค่าคอลัมน์รูปเฟือง (⚙) ที่ด้านขวาของหัวตาราง ได้แก่ <strong>คำอธิบาย (Description)</strong>, <strong>คำสั่งเตรียมสภาพแวดล้อม (Startup Command)</strong>, <strong>คลัสเตอร์ (Cluster)</strong>, <strong>กลยุทธ์การปรับใช้ (Strategy)</strong>, <strong>เปิดให้สาธารณะ (Open to Public)</strong> (แสดงเป็นแท็ก สาธารณะ/ส่วนตัว) และ <strong>ขีดจำกัดประวัติการแก้ไข (Revision History Limit)</strong> การเลือกคอลัมน์ของคุณจะถูกบันทึกไว้ในเบราว์เซอร์และคงอยู่ข้ามเซสชัน</p>
+<h3 data-bai-block="30" id="admin_deployment_presets-สรางพรเซตการดพลอย">สร้างพรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_deployment_presets-สรางพรเซตการดพลอย" aria-label="Direct link to สร้างพรีเซ็ตการดีพลอย">#</a></h3>
+<ol>
+<li data-bai-block="31"><p>คลิกปุ่ม <strong>สร้างค่าตั้งล่วงหน้า (Create Preset)</strong> ที่มุมขวาบนของรายการพรีเซ็ต ระบบจะเปิดฟอร์มพรีเซ็ตที่ <code>/admin/deployments/deployment-presets/new</code></p>
+</li>
+<li data-bai-block="32"><p>กรอกฟิลด์ต่าง ๆ ฟอร์มนี้เป็นตัวช่วยสามขั้นตอน ได้แก่ <strong>ข้อมูลพื้นฐาน (Basic Info)</strong>, <strong>โมเดล &amp; การประมวลผล (Model &amp; Execution)</strong> และ <strong>การทบทวน (Review)</strong> โดยมีรายการขั้นตอนอยู่ทางขวาและปุ่ม <strong>ก่อนหน้า (Previous)</strong> / <strong>ถัดไป (Next)</strong> อยู่ด้านล่าง ใช้ <strong>ข้ามไปยังการทบทวน (Skip to Review)</strong> เพื่อไปยังขั้นตอนสุดท้ายได้ทันที</p>
+<p>ขั้นตอน <strong>ข้อมูลพื้นฐาน</strong> มีการ์ดต่อไปนี้:</p>
+<ul>
+<li data-bai-block="33"><strong>ข้อมูลพื้นฐาน (Basic Info)</strong>:<ul>
+<li data-bai-block="34"><strong>ชื่อ (Name)</strong> (จำเป็น): ชื่อพรีเซ็ตที่ไม่ซ้ำกัน (เช่น <code>vLLM-GPU-Large</code>) ชื่อต้องไม่มีช่องว่าง</li>
+<li data-bai-block="35"><strong>คำอธิบาย (Description)</strong>: สรุปสั้น ๆ เกี่ยวกับการใช้งานพรีเซ็ตนี้</li>
+<li data-bai-block="36"><strong>รันไทม์ (Runtime)</strong> (จำเป็น): runtime variant (เช่น vLLM, SGLang หรือ Custom)</li>
+<li data-bai-block="37"><strong>พารามิเตอร์ Runtime (Runtime Parameters)</strong> (ปรากฏเฉพาะเมื่อเลือก runtime ที่ไม่ใช่ Custom เช่น <strong>vLLM</strong> หรือ <strong>SGLang</strong>): พารามิเตอร์ของ serving framework สำหรับพรีเซ็ตนี้ ค้นหาพารามิเตอร์ด้วยแฟล็ก ชื่อ หรือคำอธิบายเพื่อเพิ่มเข้ามา แล้วกำหนดค่าในแถวที่ปรากฏขึ้น พารามิเตอร์ที่คุณไม่ได้เพิ่มจะใช้ค่าเริ่มต้นของ runtime</li>
+<li data-bai-block="38"><strong>การกำหนดค่าบริการ (Service Configuration)</strong> (ปรากฏเมื่อ runtime ที่เลือกอ่านการตั้งค่าจากโฟลเดอร์โมเดล เช่น Custom): <strong>การรันคำสั่ง (Execution)</strong> (<strong>Shell</strong> หรือ <strong>Exec</strong>), <strong>เชลล์ (Shell)</strong>, <strong>คำสั่ง (Command)</strong> / <strong>คำสั่ง (argv)</strong> และ <strong>พอร์ต (Port)</strong> — เป็นฟิลด์ชุดเดียวกับในโมดอล Add Revision ซึ่งอธิบายไว้ที่ <a href="./deployment_settings.html#service-configuration">การกำหนดค่าบริการ</a> ในหน้าการปรับใช้ หากเว้น <strong>พอร์ต</strong> ว่างไว้ deployment ที่สร้างจากพรีเซ็ตนี้จะสืบทอดพอร์ตเริ่มต้นของ runtime variant</li>
+<li data-bai-block="39"><strong>การตรวจสอบสุขภาพ (Health Check)</strong>: มีสวิตช์ <strong>เปิดใช้การตรวจสอบสุขภาพ (Enable Health Check)</strong> ซึ่งตั้งค่าเริ่มต้นเป็น <strong>ปิด</strong> เมื่อเปิดใช้งาน ฟิลด์การตรวจสอบสุขภาพจะปรากฏขึ้น ได้แก่ เส้นทาง, ช่วงเวลา, จำนวนลองใหม่สูงสุด, เวลารอสูงสุด, รหัสสถานะ และระยะผ่อนผันการเริ่มต้น ทุกฟิลด์เป็นตัวเลือก หากเว้นว่างไว้จะใช้ค่าเริ่มต้น</li>
+<li data-bai-block="40"><strong>การกระทำก่อนเริ่ม (Pre-Start Actions)</strong>: การกระทำที่จะรันก่อนเริ่มบริการโมเดล คลิก <strong>เพิ่มการกระทำก่อนเริ่ม (Add Pre-Start Action)</strong> เพื่อเพิ่มแถว จากนั้นกรอก <strong>การกระทำ (Action)</strong> และ <strong>อาร์กิวเมนต์ (JSON)</strong></li>
+<li data-bai-block="41"><strong>อิมเมจ (Image)</strong> (จำเป็น): คอนเทนเนอร์อิมเมจที่จะใช้ดีพลอย อิมเมจจะแสดงในรูปแบบ <code>&lt;canonicalName&gt;@&lt;architecture&gt;</code> (เช่น <code>cr.backend.ai/stable/pytorch:2.1-cuda12.1@aarch64</code>) ซึ่งช่วยแยกอิมเมจตามสถาปัตยกรรม CPU บนคลัสเตอร์ที่มีหลายสถาปัตยกรรม</li>
+</ul>
+</li>
+<li data-bai-block="42"><strong>ทรัพยากร (Resources)</strong>: resource slots (CPU, memory, GPU), หน่วยความจำที่ใช้ร่วมกัน, ตัวเลือกทรัพยากร (คู่ key/value), cluster mode และขนาดคลัสเตอร์ พรีเซ็ตที่สร้างใหม่จะใช้ <strong>โหนดเดียว (Single Node)</strong> เป็นค่าเริ่มต้น การเลือก <strong>หลายโหนด (Multi Node)</strong> จะแสดงคำเตือน <em>&quot;หากไม่ได้กำหนดค่าหลายโหนดบนคลัสเตอร์ เซสชันที่สร้างจากพรีเซ็ตนี้จะเริ่มทำงานไม่สำเร็จ&quot;</em> คำเตือนนี้ไม่ได้ปิดกั้นการบันทึก ดังนั้นให้เลือก Multi Node เฉพาะเมื่อคลัสเตอร์ของคุณตั้งค่ารองรับไว้แล้วเท่านั้น</li>
+<li data-bai-block="43"><strong>การปรับใช้ (Deployment)</strong>:<ul>
+<li data-bai-block="44"><strong>จำนวนแบบจำลอง (Replica Count)</strong> (จำเป็น): จำนวน replica เริ่มต้นสำหรับ deployment ที่สร้างจากพรีเซ็ตนี้</li>
+<li data-bai-block="45"><strong>ขีดจำกัดประวัติการแก้ไข (Revision History Limit)</strong>: จำนวน revision ก่อนหน้าที่ถูกเก็บไว้สำหรับแต่ละ deployment ที่สร้างจากพรีเซ็ตนี้</li>
+<li data-bai-block="46"><strong>เปิดให้สาธารณะ (Open to Public)</strong>: ช่องทำเครื่องหมายที่กำหนดค่าเริ่มต้นว่า endpoint ของ deployment ที่สร้างจากพรีเซ็ตนี้สามารถเข้าถึงได้โดยไม่ต้องใช้ access token หรือไม่</li>
+</ul>
+</li>
+</ul>
+<p>ขั้นตอน <strong>โมเดล &amp; การประมวลผล</strong> มีการ์ดต่อไปนี้:</p>
+<ul>
+<li data-bai-block="47"><strong>โมเดล &amp; การประมวลผล (Model &amp; Execution)</strong>: <strong>คำสั่งเตรียมสภาพแวดล้อม (Startup Command)</strong>, bootstrap script และ environment variables ฟิลด์คำสั่งเตรียมสภาพแวดล้อมจะแสดงคำใบ้ไวยากรณ์เชลล์ (<code>ไวยากรณ์เชลล์: /bin/bash -c &quot;cmd1; cmd2&quot;</code>) เนื่องจากคำสั่งจะถูกเรียกใช้งานในรูปแบบ <code>/bin/bash -c &lt;command&gt;</code> คุณจึงสามารถใช้ตัวดำเนินการของเชลล์ เช่น <code>;</code>, <code>|</code> และ <code>&amp;&amp;</code> ได้โดยตรง</li>
+<li data-bai-block="48"><strong>นิยามโมเดล (Model Definition)</strong> (ตัวเลือกเสริม): สวิตช์ที่ส่วนหัวของการ์ดใช้เปิดนิยามโมเดล เมื่อเปิดใช้งาน ให้กรอก <strong>ชื่อโมเดล (Model Name)</strong> และ <strong>เส้นทางโมเดล (Model Path)</strong> (จำเป็นทั้งคู่) และหากต้องการ สามารถขยายส่วน <strong>ข้อมูลเมตา (Metadata)</strong> เพื่อกรอกชื่อเรื่อง ผู้แต่ง เวอร์ชัน ใบอนุญาต คำอธิบาย งาน หมวดหมู่ สถาปัตยกรรม เฟรมเวิร์ก และป้ายกำกับของโมเดลที่ให้บริการ</li>
+</ul>
+<p><figure data-bai-block="49" class="doc-figure"><img src="./images/deployment_preset_create_modal.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 40.3</figcaption></figure>
+</p>
+<p><figure data-bai-block="50" class="doc-figure"><img src="./images/deployment_preset_service_configuration.webp" alt="" class="doc-image" style="width:768px" loading="lazy" decoding="async" width="1536" height="770" /><figcaption>รูปที่ 40.4</figcaption></figure>
+</p>
+</li>
+<li data-bai-block="51"><p>ในขั้นตอน <strong>การทบทวน</strong> ให้ตรวจสอบสรุปข้อมูล แล้วคลิก <strong>สร้าง (Create)</strong> เพื่อบันทึก ระบบจะแสดงการแจ้งเตือนเมื่อสร้างพรีเซ็ตสำเร็จ</p>
+</li>
+</ol>
+<div class="admonition admonition-note">
+<div data-bai-block="52" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>คำสั่งเตรียมสภาพแวดล้อมไม่ใช่คำสั่ง</div>
+<div class="admonition-content">
+
+<p data-bai-block="53"><strong>คำสั่งเตรียมสภาพแวดล้อม (Startup Command)</strong> (การ์ดโมเดล &amp; การประมวลผล) ใช้เตรียมสภาพแวดล้อมก่อนที่เฟรมเวิร์กของโมเดลจะเริ่มทำงาน เช่น การติดตั้งแพ็กเกจ การดึงไฟล์ประกอบ หรือการเขียนไฟล์การตั้งค่า (เช่น <code>pip install vllm</code>) ส่วน <strong>คำสั่ง (Command)</strong> (ในโหมด Exec คือ <strong>คำสั่ง (argv)</strong> ในฟิลด์การกำหนดค่าบริการ) ใช้เริ่มกระบวนการให้บริการโมเดล (เช่น <code>vllm serve /models --tp 2</code>) ข้อความตัวอย่างในแต่ละฟิลด์จะแสดงตัวอย่างของคำสั่งประเภทที่ถูกต้อง</p>
+</div></div>
+
+
+<div class="admonition admonition-tip">
+<div data-bai-block="54" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M6.5 0C3.48 0 1 2.19 1 5c0 .92.55 2.25 1 3 1.34 2.25 1.78 2.78 2 4v1h5v-1c.22-1.22.66-1.75 2-4 .45-.75 1-2.08 1-3 0-2.81-2.48-5-5.5-5zm3.64 7.48c-.25.44-.47.8-.67 1.11-.86 1.41-1.25 2.06-1.45 3.23-.02.05-.02.11-.02.17H5c0-.06 0-.13-.02-.17-.2-1.17-.59-1.83-1.45-3.23-.2-.31-.42-.67-.67-1.11C2.44 6.78 2 5.65 2 5c0-2.2 2.02-4 4.5-4 2.48 0 4.5 1.8 4.5 4 0 .65-.44 1.78-.86 2.48zM4 13h5v1H4v-1z"/></svg></span>เคล็ดลับ</div>
+<div class="admonition-content">
+
+<p data-bai-block="55">หากฟิลด์ที่จำเป็นว่างเปล่าหรือมีค่าที่ไม่ถูกต้อง ปุ่ม <strong>สร้าง</strong> ในขั้นตอนการทบทวนจะยังคงถูกปิดใช้งานจนกว่าจะแก้ไขข้อผิดพลาด ฟิลด์ที่จำเป็นจะแสดงข้อความตรวจสอบความถูกต้องในตำแหน่งของฟิลด์ขณะที่คุณพิมพ์</p>
+</div></div>
+
+
+<p><a id="preset-review-step"></a></p>
+<h3 data-bai-block="56" id="admin_deployment_presets-ขนตอนการทบทวน">ขั้นตอนการทบทวน<a class="hash-link" href="#admin_deployment_presets-ขนตอนการทบทวน" aria-label="Direct link to ขั้นตอนการทบทวน">#</a></h3>
+<p data-bai-block="57">ขั้นตอนสุดท้ายแสดงสรุปข้อมูลที่คุณกรอกไว้ โดยจัดกลุ่มเป็นการ์ดชุดเดียวกับขั้นตอนก่อนหน้า เพื่อให้ตรวจสอบได้ก่อนบันทึก หากมีค่าที่ขาดหายหรือไม่ถูกต้อง การ์ดที่มีค่านั้นจะแสดงข้อผิดพลาด คลิก <strong>แก้ไข</strong> บนการ์ดนั้นเพื่อกลับไปกรอกค่าใหม่</p>
+<p><figure data-bai-block="58" class="doc-figure"><img src="./images/deployment_preset_review_step.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="384" /><figcaption>รูปที่ 40.5</figcaption></figure>
+</p>
+<h3 data-bai-block="59" id="admin_deployment_presets-แกไขพรเซตการดพลอย">แก้ไขพรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_deployment_presets-แกไขพรเซตการดพลอย" aria-label="Direct link to แก้ไขพรีเซ็ตการดีพลอย">#</a></h3>
+<ol>
+<li data-bai-block="60">จากรายการพรีเซ็ต ให้คลิกปุ่มแก้ไขในเซลล์ <strong>ชื่อ</strong> ของพรีเซ็ต</li>
+<li data-bai-block="61">ฟอร์มพรีเซ็ตจะเปิดขึ้นที่ <code>/admin/deployments/deployment-presets/{presetId}/edit</code> พร้อมเติมค่าปัจจุบันของพรีเซ็ตไว้ล่วงหน้า ขั้นตอนและการ์ดต่าง ๆ เหมือนกับขั้นตอนการสร้างทุกประการ</li>
+<li data-bai-block="62">ปรับค่าตามต้องการ จากนั้นในขั้นตอน <strong>การทบทวน</strong> ให้ยืนยันสรุปข้อมูล รวมถึงแถว <strong>รันไทม์</strong> แล้วคลิก <strong>บันทึก (Save)</strong> เพื่อบันทึกการเปลี่ยนแปลง</li>
+</ol>
+<p><figure data-bai-block="63" class="doc-figure"><img src="./images/deployment_preset_edit_wizard.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="3400" height="2600" /><figcaption>รูปที่ 40.6</figcaption></figure>
+</p>
+<p data-bai-block="64">การแก้ไขพรีเซ็ตจะเปลี่ยนเฉพาะค่าเริ่มต้นของ deployment ที่จะสร้าง <strong>ในอนาคต</strong> เท่านั้น deployment ที่สร้างจากพรีเซ็ตนี้อยู่แล้วจะไม่ถูกแก้ไข</p>
+<h3 data-bai-block="65" id="admin_deployment_presets-ลบพรเซตการดพลอย">ลบพรีเซ็ตการดีพลอย<a class="hash-link" href="#admin_deployment_presets-ลบพรเซตการดพลอย" aria-label="Direct link to ลบพรีเซ็ตการดีพลอย">#</a></h3>
+<ol>
+<li data-bai-block="66">จากรายการพรีเซ็ต ให้คลิกปุ่มลบในเซลล์ <strong>ชื่อ</strong> ของพรีเซ็ต</li>
+<li data-bai-block="67">ไดอะล็อกยืนยันแบบพิมพ์ชื่อจะปรากฏขึ้นและขอให้คุณพิมพ์ชื่อพรีเซ็ตเพื่อยืนยัน ปุ่ม <strong>ลบ</strong> จะถูกปิดใช้งานจนกว่าค่าที่พิมพ์จะตรงกับชื่อพรีเซ็ตอย่างถูกต้องทุกประการ</li>
+<li data-bai-block="68">พิมพ์ชื่อพรีเซ็ต แล้วคลิก <strong>ลบ</strong> เพื่อยืนยัน</li>
+</ol>
+<div class="admonition admonition-danger">
+<div data-bai-block="69" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div class="admonition-content">
+
+<p data-bai-block="70">การลบพรีเซ็ตการดีพลอย <strong>ไม่สามารถย้อนกลับได้</strong> ตัวพรีเซ็ตจะถูกลบออก แต่ deployment ที่ถูกสร้างจากพรีเซ็ตไปแล้วจะยังคงทำงานต่อโดยไม่ได้รับผลกระทบ การดีพลอยในอนาคตจะไม่สามารถอ้างอิงพรีเซ็ตนี้ได้อีก</p>
+</div></div>
+
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_deployment_presets/admin_deployment_presets.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_model_store.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; การจัดการร้านค้าโมเดล</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_runtime_parameters.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">พารามิเตอร์ Runtime &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%AD%E0%B8%AD%E0%B8%B0%E0%B9%84%E0%B8%A3" data-toc-target="admin_deployment_presets-พรเซตการดพลอยคออะไร">พรีเซ็ตการดีพลอยคืออะไร</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2" data-toc-target="admin_deployment_presets-การจดการพรเซตการดพลอย">การจัดการพรีเซ็ตการดีพลอย</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2" data-toc-target="admin_deployment_presets-สรางพรเซตการดพลอย">สร้างพรีเซ็ตการดีพลอย</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B8%82%E0%B8%99%E0%B8%95%E0%B8%AD%E0%B8%99%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%97%E0%B8%9A%E0%B8%97%E0%B8%A7%E0%B8%99" data-toc-target="admin_deployment_presets-ขนตอนการทบทวน">ขั้นตอนการทบทวน</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B9%81%E0%B8%81%E0%B9%84%E0%B8%82%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2" data-toc-target="admin_deployment_presets-แกไขพรเซตการดพลอย">แก้ไขพรีเซ็ตการดีพลอย</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#admin_deployment_presets-%E0%B8%A5%E0%B8%9A%E0%B8%9E%E0%B8%A3%E0%B9%80%E0%B8%8B%E0%B8%95%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%94%E0%B8%9E%E0%B8%A5%E0%B8%AD%E0%B8%A2" data-toc-target="admin_deployment_presets-ลบพรเซตการดพลอย">ลบพรีเซ็ตการดีพลอย</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/admin_deployment_presets/admin_deployment_presets.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

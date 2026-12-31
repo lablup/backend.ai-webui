@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>배포 설정 파일 - Backend.AI WebUI User Guide - 한국어</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ko/deployment_files.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="배포 설정 파일" />
+  <meta property="og:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ko/deployment_files.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ko" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="배포 설정 파일" />
+  <meta name="twitter:description" content="배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다." />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"배포 설정 파일","inLanguage":"ko","description":"배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.","dateModified":"2026-12-31T01:57:44.000Z","url":"https://webui.docs.backend.ai/next/ko/deployment_files.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/deployment_files.html" />
+  <link rel="alternate" hreflang="en" href="../en/deployment_files.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/deployment_files.html" />
+  <link rel="alternate" hreflang="th" href="../th/deployment_files.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/deployment_files.html" />
+  <link rel="alternate" type="text/markdown" href="./deployment_files.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="deployment_files"></script>
+</head>
+<body data-copy-label="복사" data-copied-label="복사됨!" data-copy-failed-label="복사 실패" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">매뉴얼</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (560750c)">v26.11.0-alpha.0 (560750c)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="문서 검색...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">문서 검색...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="문서 검색..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/deployment_files.html" lang="ko" selected>한국어</option><option value="../en/deployment_files.html" lang="en">English</option><option value="../ja/deployment_files.html" lang="ja">日本語</option><option value="../th/deployment_files.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="섹션"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="bai-sections__link" href="./sessions_all.html">세션</a></li><li><a class="bai-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="bai-sections__link" href="./model_store.html" aria-current="true">모델</a></li><li><a class="bai-sections__link" href="./project_admin.html">관리자</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 다음 버전(Next)의 미발행 문서입니다.</span>
+    <span class="docs-banner__desc">최신 문서는 <a class="docs-banner__link" href="../../26.10/ko/index.html">최신 버전(26.10)</a>에서 확인하세요.</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">버전</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ko"
+      data-slug="deployment_files"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">이전 버전</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">섹션</span><span class="doc-sidebar-sections__current">모델</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">시작하기</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">세션</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">스토리지 및 데이터</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html" aria-current="true">모델</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">관리자</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">참고 자료</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./model_store.html">모델 스토어</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./deployment.html">배포</a><button class="doc-tree__toggle" type="button" aria-expanded="true" aria-controls="doc-tree-branch-0" aria-label="배포의 하위 페이지"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0">
+          <li><a class="doc-tree__link" href="./deployment_settings.html">리비전 설정</a></li>
+          <li><a class="doc-tree__link" href="./deployment_files.html" aria-current="page">배포 설정 파일</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./deployment_manage.html">배포 관리</a></li>
+      <li><a class="doc-tree__link" href="./deployment_access.html">배포한 모델 호출</a></li>
+      <li><a class="doc-tree__link" href="./chat.html">채팅</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="닫기" title="닫기">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">홈</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./model_store.html">모델</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./deployment.html">배포</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">배포 설정 파일</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-deployment_files">
+<p><a id="custom-runtime-config-files"></a></p>
+<h1 data-bai-block="0" id="deployment_files-배포-설정-파일">배포 설정 파일<a class="hash-link" href="#deployment_files-배포-설정-파일" aria-label="Direct link to 배포 설정 파일">#</a></h1>
+<p data-bai-block="1">배포 설정을 파일로 만들어 모델과 함께 모델 폴더에 둘 수 있습니다. 그러면 그 폴더를 배포할 때 입력할 값이 줄어듭니다. 파일은 다음 두 가지이며, 둘 다 없어도 됩니다.</p>
+<table>
+<thead>
+<tr data-bai-block="2">
+<th>파일</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="3">
+<td><code>model-definition.yaml</code></td>
+<td>서버를 시작하고 확인하는 방법: 명령어, 포트, 헬스 체크</td>
+</tr>
+<tr data-bai-block="4">
+<td><code>deployment-config.yaml</code></td>
+<td>서버를 실행할 환경: 이미지, 자원, 환경 변수</td>
+</tr>
+</tbody></table>
+<p data-bai-block="5"><strong>Custom</strong>처럼 모델 폴더의 파일을 읽는 런타임에서만 쓰입니다. vLLM과 SGLang은 두 파일을 모두 무시합니다.</p>
+<p><a id="model-definition-guide"></a></p>
+<h2 data-bai-block="6" id="deployment_files-모델-정의-파일-쓰기">모델 정의 파일 쓰기<a class="hash-link" href="#deployment_files-모델-정의-파일-쓰기" aria-label="Direct link to 모델 정의 파일 쓰기">#</a></h2>
+<p data-bai-block="7">다음은 간단한 웹 서버를 시작하고 10초마다 확인하는 예입니다.</p>
+<div data-bai-block="8" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"simple-http-server"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">python</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">-m</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">http.server</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">--directory</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">/models</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#9ECBFF">"8000"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span>
+<span class="line"><span style="color:#85E89D">      health_check</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">        path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/</span></span>
+<span class="line"><span style="color:#85E89D">        interval</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10.0</span></span>
+<span class="line"><span style="color:#85E89D">        max_retries</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">10</span></span>
+<span class="line"><span style="color:#85E89D">        max_wait_time</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">15.0</span></span>
+<span class="line"><span style="color:#85E89D">        expected_status_code</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">200</span></span>
+<span class="line"><span style="color:#85E89D">        initial_delay</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">1800.0</span></span></code></pre></div>
+<ol>
+<li data-bai-block="9">내용을 고쳐 <code>model-definition.yaml</code>로 저장합니다. <code>model-definition.yml</code>도 됩니다.</li>
+<li data-bai-block="10">모델 폴더의 맨 위에 <a href="#uploading-model-definition-file-to-model-type-folder">업로드</a>합니다.</li>
+<li data-bai-block="11">배포가 없으면 <a href="./deployment.html#create-deployment">배포를 생성</a>하고, 배포가 실행할 설정인 <a href="./deployment.html#add-revision">리비전을 추가</a>합니다. 런타임은 <strong>Custom</strong>을 고르고 <strong>명령어</strong>, <strong>포트</strong>, 시작 전 작업은 비워 둡니다.</li>
+<li data-bai-block="12">배포의 상세 페이지에 <strong>배포가 준비되었습니다.</strong> 배너가 나올 때까지 기다립니다. 나오지 않으면 <a href="./deployment_manage.html#deployment-does-not-start">배포가 시작되지 않을 때</a>를 봅니다.</li>
+</ol>
+<p data-bai-block="13">파일 이름이나 위치가 다르면 <a href="./deployment_settings.html#advanced-settings">모델 정의 파일 경로</a>에 입력합니다.</p>
+<p><a id="model-definition-fields"></a></p>
+<h3 data-bai-block="14" id="deployment_files-항목">항목<a class="hash-link" href="#deployment_files-항목" aria-label="Direct link to 항목">#</a></h3>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>항목</th>
+<th>필수</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><code>name</code></td>
+<td>예</td>
+<td>모델 이름</td>
+</tr>
+<tr data-bai-block="17">
+<td><code>model_path</code></td>
+<td>예</td>
+<td>복제본 안에서 모델 폴더가 보이는 경로. <strong>모델 폴더 마운트할 경로</strong>를 바꾸지 않았으면 <code>/models</code>입니다.</td>
+</tr>
+<tr data-bai-block="18">
+<td><code>service</code></td>
+<td>모델을 서빙할 때</td>
+<td>아래 <code>service.</code> 항목들</td>
+</tr>
+<tr data-bai-block="19">
+<td><code>service.start_command</code></td>
+<td>예</td>
+<td>서버를 시작하는 명령어. 문자열이나 목록으로 쓰며, <code>service.shell</code>에 정한 셸로 실행됩니다. 목록으로 쓰면 <code>$</code>나 <code>&amp;&amp;</code> 같은 문자가 글자 그대로 전달됩니다.</td>
+</tr>
+<tr data-bai-block="20">
+<td><code>service.shell</code></td>
+<td>아니요</td>
+<td>명령어를 실행할 셸. 생략하면 <code>/bin/bash</code>입니다. 이미지에 있는 셸이어야 합니다. 셸 없이 실행하려면 <code>shell: &quot;&quot;</code>로 씁니다.</td>
+</tr>
+<tr data-bai-block="21">
+<td><code>service.port</code></td>
+<td>예</td>
+<td>서버가 요청을 받는 포트</td>
+</tr>
+<tr data-bai-block="22">
+<td><code>service.pre_start_actions</code></td>
+<td>아니요</td>
+<td>서버가 시작되기 전에 차례로 실행할 <a href="#prestart-actions">동작</a></td>
+</tr>
+<tr data-bai-block="23">
+<td><code>service.health_check</code></td>
+<td>아니요</td>
+<td>헬스 체크 설정. 항목은 다음 표에 있습니다. 생략하면 복제본을 확인하지 않습니다.</td>
+</tr>
+</tbody></table>
+<p data-bai-block="24"><code>health_check</code>의 항목은 다음과 같습니다.</p>
+<table>
+<thead>
+<tr data-bai-block="25">
+<th>항목</th>
+<th>기본값</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="26">
+<td><code>path</code></td>
+<td>필수</td>
+<td>확인할 때 호출하는 경로. 예: <code>/health</code></td>
+</tr>
+<tr data-bai-block="27">
+<td><code>interval</code></td>
+<td>10</td>
+<td>확인하는 간격(초)</td>
+</tr>
+<tr data-bai-block="28">
+<td><code>max_retries</code></td>
+<td>10</td>
+<td>연속으로 이 횟수만큼 실패하면 비정상으로 바뀝니다</td>
+</tr>
+<tr data-bai-block="29">
+<td><code>max_wait_time</code></td>
+<td>15</td>
+<td>응답 하나를 기다리는 시간(초)</td>
+</tr>
+<tr data-bai-block="30">
+<td><code>expected_status_code</code></td>
+<td>200</td>
+<td>정상 응답의 HTTP 상태 코드</td>
+</tr>
+<tr data-bai-block="31">
+<td><code>initial_delay</code></td>
+<td>1800</td>
+<td>시작한 복제본이 첫 확인에 성공해야 하는 시간(초). 그때까지는 실패를 세지 않습니다. 시간 안에 성공하지 못하면 중지됩니다. 불러오는 데 더 오래 걸리는 모델이면 늘립니다.</td>
+</tr>
+</tbody></table>
+<p><a id="understanding-health-check-behavior"></a></p>
+<h3 data-bai-block="32" id="deployment_files-헬스-체크가-하는-일">헬스 체크가 하는 일<a class="hash-link" href="#deployment_files-헬스-체크가-하는-일" aria-label="Direct link to 헬스 체크가 하는 일">#</a></h3>
+<p data-bai-block="33">사용자의 요청은 연결을 받는 복제본에만 전달됩니다. 연결은 받지만 응답하지 않는 복제본은 중지될 때까지 요청을 계속 받을 수 있습니다. 연속으로 너무 많이 실패한 복제본은 비정상으로 바뀝니다. 그러면 보통 1분 안에 중지되고 새 복제본으로 교체됩니다. 관리자가 자원 그룹에서 다르게 정했으면 그 설정을 따릅니다.</p>
+<p><figure data-bai-block="34" class="doc-figure"><img src="./images/health_check_app_proxy.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.1</figcaption></figure>
+</p>
+<p data-bai-block="35">복제본의 상태는 다음과 같이 바뀝니다.</p>
+<p><figure data-bai-block="36" class="doc-figure"><img src="./images/health_check_state_machine.svg" alt="" class="doc-image" loading="lazy" decoding="async" /><figcaption>그림 28.2</figcaption></figure>
+</p>
+<p data-bai-block="37">복제본이 요청을 받을지는 화면에 보이는 상태로 정해지지 않습니다. 비정상인 복제본도 중지될 때까지는 요청을 받을 수 있습니다.</p>
+<p><a id="time-to-unhealthy"></a></p>
+<p data-bai-block="38">응답하지 않는 복제본은 다음 시간이 지나면 중지되거나 비정상으로 바뀝니다.</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>상황</th>
+<th>걸리는 시간</th>
+<th>기본값일 때</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td>한 번도 성공하지 못함</td>
+<td><code>initial_delay</code>. 복제본이 중지됩니다.</td>
+<td>30분</td>
+</tr>
+<tr data-bai-block="41">
+<td>정상이었다가 응답하지 않음</td>
+<td>서버가 종료된 때처럼 확인이 바로 실패하면 약 <code>interval × max_retries</code>. 서버가 멈춰 응답이 없으면 확인할 때마다 <code>max_wait_time</code>만큼 기다리므로 더 오래 걸립니다. 그 뒤 비정상으로 바뀝니다.</td>
+<td>약 100초, 서버가 멈췄으면 몇 분</td>
+</tr>
+</tbody></table>
+<p><a id="prestart-actions"></a></p>
+<h3 data-bai-block="42" id="deployment_files-시작-전-작업">시작 전 작업<a class="hash-link" href="#deployment_files-시작-전-작업" aria-label="Direct link to 시작 전 작업">#</a></h3>
+<p data-bai-block="43">동작은 <code>service</code> 아래에 씁니다. 동작마다 <code>action</code>에 이름을, <code>args</code>에 인수를 씁니다.</p>
+<div data-bai-block="44" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">models</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">  - </span><span style="color:#85E89D">name</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"my-model"</span></span>
+<span class="line"><span style="color:#85E89D">    model_path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"/models"</span></span>
+<span class="line"><span style="color:#85E89D">    service</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">      pre_start_actions</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#E1E4E8">        - </span><span style="color:#85E89D">action</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">mkdir</span></span>
+<span class="line"><span style="color:#85E89D">          args</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">            path</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">/models/tmp</span></span>
+<span class="line"><span style="color:#85E89D">      start_command</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"python /models/server.py"</span></span>
+<span class="line"><span style="color:#85E89D">      port</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">8000</span></span></code></pre></div>
+<table>
+<thead>
+<tr data-bai-block="45">
+<th>동작</th>
+<th>하는 일</th>
+<th>인수</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="46">
+<td><code>write_file</code></td>
+<td>파일을 씁니다. 같은 이름의 파일이 있으면 항상 새로 씁니다.</td>
+<td><code>filename</code>, <code>body</code>(줄 목록), <code>mode</code>(권한, 생략하면 <code>644</code>)</td>
+</tr>
+<tr data-bai-block="47">
+<td><code>write_tempfile</code></td>
+<td>이름이 <code>.py</code>로 끝나는 임시 파일을 씁니다. 다른 동작에서 쓸 파일이면 이름을 정할 수 있는 <code>write_file</code>을 사용합니다.</td>
+<td><code>body</code>(내용, 문자열), <code>mode</code>(생략하면 <code>644</code>)</td>
+</tr>
+<tr data-bai-block="48">
+<td><code>run_command</code></td>
+<td>데이터 준비처럼 스스로 끝나는 명령어를 실행합니다</td>
+<td>목록으로 쓴 <code>command</code>. 예: <code>[&quot;python3&quot;, &quot;/models/prepare.py&quot;]</code></td>
+</tr>
+<tr data-bai-block="49">
+<td><code>mkdir</code></td>
+<td>폴더를 만듭니다</td>
+<td><code>path</code></td>
+</tr>
+<tr data-bai-block="50">
+<td><code>log</code></td>
+<td>로그에 메시지를 남깁니다</td>
+<td><code>message</code>, <code>debug</code>(<code>true</code>면 디버그 메시지)</td>
+</tr>
+</tbody></table>
+<p><a id="service-definition-file"></a></p>
+<h2 data-bai-block="51" id="deployment_files-deployment-configyaml로-기본값-정하기">deployment-config.yaml로 기본값 정하기<a class="hash-link" href="#deployment_files-deployment-configyaml로-기본값-정하기" aria-label="Direct link to deployment-config.yaml로 기본값 정하기">#</a></h2>
+<ol>
+<li data-bai-block="52"><p>다음과 같은 파일을 <code>deployment-config.yaml</code>로 저장합니다.</p>
+<div data-bai-block="53" class="code-block-wrapper"><div class="code-block-title"><span class="code-block-lang">yaml</span><span class="code-block-title-text" aria-hidden="true"></span></div><pre class="language-yaml shiki-host"><code><span class="line"><span style="color:#85E89D">image</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example.com/model-server:latest"</span></span>
+<span class="line"><span style="color:#85E89D">architecture</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"x86_64"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">resource_slots</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  cpu</span><span style="color:#E1E4E8">: </span><span style="color:#79B8FF">4</span></span>
+<span class="line"><span style="color:#85E89D">  mem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"16gb"</span></span>
+<span class="line"><span style="color:#9ECBFF">  "cuda.shares"</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"0.5"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">environ</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  MODEL_NAME</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"example-model-name"</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#85E89D">resource_opts</span><span style="color:#E1E4E8">:</span></span>
+<span class="line"><span style="color:#85E89D">  shmem</span><span style="color:#E1E4E8">: </span><span style="color:#9ECBFF">"8g"</span></span></code></pre></div>
+</li>
+<li data-bai-block="54"><p>모델 폴더의 맨 위에 <a href="#uploading-model-definition-file-to-model-type-folder">업로드</a>합니다.</p>
+</li>
+<li data-bai-block="55"><p>이 파일들을 읽는 런타임의 프리셋으로 <a href="./deployment.html#quick-deploy">폴더를 배포</a>합니다. <strong>고급 모드</strong>에서는 이미지, CPU, 메모리, 공유 메모리에 항상 창의 값이 쓰이고, 파일에 있는 값은 쓰이지 않습니다.</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr data-bai-block="56">
+<th>항목</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="57">
+<td><code>image</code></td>
+<td>이 서버에 등록된 이미지의 전체 이름. 프리셋이 쓰는 이미지의 이름은 프리셋 옆의 ⓘ 버튼으로 볼 수 있고, 다른 이미지는 관리자에게 물어봅니다. <code>architecture</code>도 함께 써야 적용됩니다.</td>
+</tr>
+<tr data-bai-block="58">
+<td><code>architecture</code></td>
+<td>이미지의 CPU 아키텍처. 예: <code>x86_64</code>, <code>aarch64</code></td>
+</tr>
+<tr data-bai-block="59">
+<td><code>resource_slots</code></td>
+<td>복제본 하나의 자원. <code>cpu</code>, 단위를 붙인 <code>mem</code>, 그리고 <code>&quot;cuda.shares&quot;</code>(GPU 일부)나 <code>&quot;cuda.device&quot;</code>(GPU 전체) 같은 가속기입니다. 이름에 마침표가 있으면 따옴표로 묶습니다.</td>
+</tr>
+<tr data-bai-block="60">
+<td><code>environ</code></td>
+<td>환경 변수. 값은 모두 문자열이어야 하므로 숫자는 따옴표로 묶습니다.</td>
+</tr>
+<tr data-bai-block="61">
+<td><code>resource_opts</code></td>
+<td>공유 메모리 크기를 정하는 <code>shmem</code> 같은 추가 옵션</td>
+</tr>
+</tbody></table>
+<p data-bai-block="62">파일에 문법 오류가 있거나 값의 형식이 틀리면 그 폴더로 리비전을 만들 수 없습니다. 프리셋으로 배포했다면 리비전이 없는 배포가 목록에 남습니다. 그 배포를 삭제하고, 파일을 고친 뒤 다시 배포합니다.</p>
+<p><a id="deployment-config-priority"></a></p>
+<h3 data-bai-block="63" id="deployment_files-적용되는-값">적용되는 값<a class="hash-link" href="#deployment_files-적용되는-값" aria-label="Direct link to 적용되는 값">#</a></h3>
+<p data-bai-block="64">같은 값을 여러 곳에서 정했으면 아래 목록에서 뒤에 있는 것이 쓰입니다.</p>
+<ol>
+<li data-bai-block="65">배포 프리셋</li>
+<li data-bai-block="66"><code>deployment-config.yaml</code></li>
+<li data-bai-block="67">리비전을 추가할 때 입력하거나 API로 보낸 값</li>
+</ol>
+<p data-bai-block="68"><code>resource_slots</code>, <code>resource_opts</code>, <code>environ</code>은 항목별로 합쳐집니다. 다시 정하지 않은 항목은 앞의 값을 유지합니다.</p>
+<p data-bai-block="69">명령어와 포트는 리비전을 추가할 때 입력한 값이 <code>model-definition.yaml</code>의 값보다 우선합니다.</p>
+<p data-bai-block="70"><code>deployment-config.yaml</code>이 없으면 예전에 쓰던 <code>service-definition.toml</code>을 읽습니다. 새 폴더에는 <code>deployment-config.yaml</code>을 쓰세요.</p>
+<p><a id="uploading-model-definition-file-to-model-type-folder"></a></p>
+<h2 data-bai-block="71" id="deployment_files-파일-업로드하기">파일 업로드하기<a class="hash-link" href="#deployment_files-파일-업로드하기" aria-label="Direct link to 파일 업로드하기">#</a></h2>
+<ol>
+<li data-bai-block="72">모델 폴더가 없으면 <strong>사용 방식</strong>을 <strong>모델</strong>로 정해 <a href="./vfolder.html#create-storage-folder">폴더를 만듭니다</a>.</li>
+<li data-bai-block="73"><strong>데이터</strong> 페이지에서 <strong>사용 방식</strong> 필터를 <strong>모델</strong>로 바꿔 폴더를 찾고, 폴더 이름을 클릭합니다.</li>
+<li data-bai-block="74">폴더의 맨 위에 <a href="./vfolder.html#explore-folder">파일을 업로드</a>합니다.</li>
+</ol>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/model_definition_file_upload.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1624" height="630" /><figcaption>그림 28.3</figcaption></figure>
+</p>
+<p data-bai-block="76">파일은 거기에서 바로 고칠 수도 있습니다. WebUI의 편집기는 구조가 잘못된 곳을 알려 주고, 그런 파일을 저장하기 전에 저장할지 묻습니다. 고친 내용은 이미 실행 중인 배포에는 적용되지 않습니다. 새 값을 쓰려면 <a href="./deployment.html#add-revision">리비전을 추가</a>합니다.</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/deployment_files/deployment_files.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> 이 페이지 편집</a>
+  <span class="last-updated">마지막 업데이트 2026년 12월 31일</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./deployment_settings.html">
+        <div class="pagination-nav__sublabel">이전</div>
+        <div class="pagination-nav__label">&laquo; 리비전 설정</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./deployment_manage.html">
+        <div class="pagination-nav__sublabel">다음</div>
+        <div class="pagination-nav__label">배포 관리 &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">이 페이지의 목차</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%EB%AA%A8%EB%8D%B8-%EC%A0%95%EC%9D%98-%ED%8C%8C%EC%9D%BC-%EC%93%B0%EA%B8%B0" data-toc-target="deployment_files-모델-정의-파일-쓰기">모델 정의 파일 쓰기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%ED%95%AD%EB%AA%A9" data-toc-target="deployment_files-항목">항목</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%ED%97%AC%EC%8A%A4-%EC%B2%B4%ED%81%AC%EA%B0%80-%ED%95%98%EB%8A%94-%EC%9D%BC" data-toc-target="deployment_files-헬스-체크가-하는-일">헬스 체크가 하는 일</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%EC%8B%9C%EC%9E%91-%EC%A0%84-%EC%9E%91%EC%97%85" data-toc-target="deployment_files-시작-전-작업">시작 전 작업</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-deployment-configyaml%EB%A1%9C-%EA%B8%B0%EB%B3%B8%EA%B0%92-%EC%A0%95%ED%95%98%EA%B8%B0" data-toc-target="deployment_files-deployment-configyaml로-기본값-정하기">deployment-config.yaml로 기본값 정하기</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#deployment_files-%EC%A0%81%EC%9A%A9%EB%90%98%EB%8A%94-%EA%B0%92" data-toc-target="deployment_files-적용되는-값">적용되는 값</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#deployment_files-%ED%8C%8C%EC%9D%BC-%EC%97%85%EB%A1%9C%EB%93%9C%ED%95%98%EA%B8%B0" data-toc-target="deployment_files-파일-업로드하기">파일 업로드하기</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">도움 받기</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ko/deployment_files/deployment_files.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>이 페이지 편집</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">매뉴얼</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">빠른 시작</a></li><li><a href="./overview.html">개요</a></li><li><a href="./trouble_shooting.html">FAQ 및 문제 해결</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">다른 문서</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI 문서<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python 클라이언트 SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">이전 매뉴얼<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">커뮤니티</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">릴리스<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">문제 신고<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">블로그<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">회사 소개<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (새 탭에서 열림)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="문서 검색..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="문서 검색..." data-no-results="검색 결과가 없습니다" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>เริ่มเซสชันใหม่ - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="เซสชันการคำนวณคือคอนเทนเนอร์ที่รันโค้ดด้วย CPU หน่วยความจำ และตัวเร่งตามที่เลือก ไฟล์ที่บันทึกนอกโฟลเดอร์ที่เมานต์ไว้จะหายไปเมื่อเซสชันจบลง…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/sessions_all.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="เริ่มเซสชันใหม่" />
+  <meta property="og:description" content="เซสชันการคำนวณคือคอนเทนเนอร์ที่รันโค้ดด้วย CPU หน่วยความจำ และตัวเร่งตามที่เลือก ไฟล์ที่บันทึกนอกโฟลเดอร์ที่เมานต์ไว้จะหายไปเมื่อเซสชันจบลง…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/sessions_all.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="เริ่มเซสชันใหม่" />
+  <meta name="twitter:description" content="เซสชันการคำนวณคือคอนเทนเนอร์ที่รันโค้ดด้วย CPU หน่วยความจำ และตัวเร่งตามที่เลือก ไฟล์ที่บันทึกนอกโฟลเดอร์ที่เมานต์ไว้จะหายไปเมื่อเซสชันจบลง…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"เริ่มเซสชันใหม่","inLanguage":"th","description":"เซสชันการคำนวณคือคอนเทนเนอร์ที่รันโค้ดด้วย CPU หน่วยความจำ และตัวเร่งตามที่เลือก ไฟล์ที่บันทึกนอกโฟลเดอร์ที่เมานต์ไว้จะหายไปเมื่อเซสชันจบลง…","dateModified":"2026-12-31T01:56:13.000Z","url":"https://webui.docs.backend.ai/next/th/sessions_all.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/sessions_all.html" />
+  <link rel="alternate" hreflang="en" href="../en/sessions_all.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/sessions_all.html" />
+  <link rel="alternate" hreflang="th" href="../th/sessions_all.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/sessions_all.html" />
+  <link rel="alternate" type="text/markdown" href="./sessions_all.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="sessions_all"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (560750c)">v26.11.0-alpha.0 (560750c)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/sessions_all.html" lang="ko">한국어</option><option value="../en/sessions_all.html" lang="en">English</option><option value="../ja/sessions_all.html" lang="ja">日本語</option><option value="../th/sessions_all.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html" aria-current="page">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="sessions_all"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">เซสชัน</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html" aria-current="page">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./sessions_all.html" aria-current="page">เริ่มเซสชันใหม่</a></li>
+      <li><a class="doc-tree__link" href="./session_page.html">เซสชัน</a></li>
+      <li><a class="doc-tree__link" href="./session_apps.html">แอปในเซสชัน</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./sftp_to_container.html">การเชื่อมต่อ SSH / SFTP</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ การเชื่อมต่อ SSH / SFTP"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./ssh_client_package.html">เชื่อมต่อ SSH ด้วยแพ็กเกจไคลเอนต์</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./cluster_session.html">เซสชันคลัสเตอร์</a></li>
+      <li><a class="doc-tree__link" href="./session_idle_checks.html">เซสชันที่ไม่ได้ใช้งาน</a></li>
+      <li><a class="doc-tree__link" href="./my_environments.html">สภาพแวดล้อมของฉัน</a></li>
+      <li><a class="doc-tree__link" href="./start_from_url.html">เริ่มจาก URL</a></li>
+      <li><a class="doc-tree__link" href="./resource_sharing.html">การแบ่ง GPU และการจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./agent_summary.html">สรุปเอเจนต์</a></li>
+      <li><a class="doc-tree__link" href="./statistics.html">สถิติ</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">เซสชัน</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">เริ่มเซสชันใหม่</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-sessions_all">
+<h1 data-bai-block="0" id="sessions_all-เรมเซสชนใหม">เริ่มเซสชันใหม่<a class="hash-link" href="#sessions_all-เรมเซสชนใหม" aria-label="Direct link to เริ่มเซสชันใหม่">#</a></h1>
+<p data-bai-block="1">เซสชันการคำนวณคือคอนเทนเนอร์ที่รันโค้ดด้วย CPU หน่วยความจำ และตัวเร่งตามที่เลือก ไฟล์ที่บันทึกนอกโฟลเดอร์ที่เมานต์ไว้จะหายไปเมื่อเซสชันจบลง หากต้องการเก็บไฟล์ใด ให้<a href="#data-and-storage">เมานต์โฟลเดอร์</a>ไว้ก่อน</p>
+<p><a id="start-a-new-session"></a>
+<a id="create_session"></a></p>
+<h2 data-bai-block="2" id="sessions_all-เรมเซสชน">เริ่มเซสชัน<a class="hash-link" href="#sessions_all-เรมเซสชน" aria-label="Direct link to เริ่มเซสชัน">#</a></h2>
+<ol>
+<li data-bai-block="3">ในหน้า <strong>เซสชัน</strong> คลิก <strong>เริ่มเซสชัน</strong> หน้า <strong>เริ่มเซสชันใหม่</strong> จะเปิดขึ้น</li>
+<li data-bai-block="4">ใน <strong>ประเภทเซสชัน</strong> เลือก <strong>แบบโต้ตอบ</strong> หรือ <strong>แบบแบตช์</strong></li>
+<li data-bai-block="5">คลิก <strong>ถัดไป</strong> แล้วกรอกข้อมูลในขั้นตอนที่เหลือ หากจะใช้ค่าเริ่มต้นทั้งหมด ให้คลิก <strong>ข้ามไปยังการทบทวน</strong></li>
+<li data-bai-block="6">ใน <strong>ยืนยันและเริ่ม</strong> ตรวจดูการตั้งค่า หากต้องการเปลี่ยนการ์ดใด ให้คลิก <strong>แก้ไข</strong> บนการ์ดนั้น</li>
+<li data-bai-block="7">คลิก <strong>เริ่ม</strong></li>
+</ol>
+<p><figure data-bai-block="8" class="doc-figure"><img src="./images/launch_session_type.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="938" /><figcaption>รูปที่ 9.1</figcaption></figure>
+</p>
+<p data-bai-block="9">หากไม่ได้เลือกโฟลเดอร์ใดเลย กล่องโต้ตอบ <strong>ไม่มีโฟลเดอร์จัดเก็บที่ถูกเมาท์</strong> จะเปิดขึ้น แม้จะมีโฟลเดอร์ที่เมานต์อัตโนมัติอยู่ ไฟล์ที่อยู่นอกโฟลเดอร์ที่เมานต์จะถูกลบเมื่อเซสชันจบลง หากต้องการเพิ่มโฟลเดอร์ ให้คลิก <strong>ยกเลิก</strong> แล้วกลับไปที่ <strong>ข้อมูลและการจัดเก็บ</strong> หากจะเริ่มโดยไม่มีโฟลเดอร์ ให้คลิก <strong>เริ่ม</strong></p>
+<p data-bai-block="10">การแจ้งเตือนที่มุมขวาล่างจะแสดงสถานะของเซสชันจนกว่าจะปิดการแจ้งเตือนหรือเซสชันจบลง เซสชันจะพร้อมใช้เมื่อสถานะเป็น <strong>RUNNING</strong> หากต้องการเปิด Jupyter หรือแอปอื่น ดู<a href="./session_apps.html#use_session">เปิดแอป</a> ปุ่มในการแจ้งเตือนใช้เปิดเทอร์มินัล ตัวเปิดแอป และบันทึกของเซสชัน หรือยุติเซสชันได้ หากต้องการดูการแจ้งเตือนอีกครั้ง ให้คลิก <strong>การแจ้งเตือน</strong> ในแถบด้านบน</p>
+<p><figure data-bai-block="11" class="doc-figure"><img src="./images/session_notification.webp" alt="" class="doc-image" style="width:384px" loading="lazy" decoding="async" width="768" height="148" /><figcaption>รูปที่ 9.2</figcaption></figure>
+</p>
+<p data-bai-block="12">ปุ่ม <strong>เริ่มเซสชัน</strong> จะใช้ไม่ได้เมื่อโปรเจกต์ไม่มีกลุ่มทรัพยากรที่รันเซสชันได้ ให้ขอผู้ดูแลระบบ<a href="./admin_resources.html#manage-resource-group">กำหนดกลุ่มทรัพยากร</a>ให้โปรเจกต์</p>
+<p data-bai-block="13">ผู้ดูแลระบบสูงสุดเริ่มเซสชันแทนผู้ใช้อื่นได้โดย<a href="./admin_users.html#use-as-this-user">ทำงานในฐานะผู้ใช้นั้น</a></p>
+<p><a id="session-type"></a></p>
+<h2 data-bai-block="14" id="sessions_all-ประเภทเซสชน">ประเภทเซสชัน<a class="hash-link" href="#sessions_all-ประเภทเซสชน" aria-label="Direct link to ประเภทเซสชัน">#</a></h2>
+<table>
+<thead>
+<tr data-bai-block="15">
+<th>ประเภท</th>
+<th>ใช้เมื่อ</th>
+<th>จบเมื่อ</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="16">
+<td><strong>แบบโต้ตอบ</strong></td>
+<td>ต้องการทำงานในเซสชันด้วยตัวเอง เช่น ใน Jupyter หรือเทอร์มินัล</td>
+<td>คุณยุติเซสชัน หรือ<a href="./session_idle_checks.html#idleness-checks">การตรวจสอบการไม่ใช้งาน</a>ยุติให้</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>แบบแบตช์</strong></td>
+<td>ต้องการรันคำสั่งที่เตรียมไว้</td>
+<td>คำสั่งทำงานเสร็จ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="18">เซสชันแบบแบตช์มีช่องเพิ่มอีกสามช่อง</p>
+<ul>
+<li data-bai-block="19"><strong>คำสั่งเริ่มต้น</strong> (ต้องระบุ): คำสั่งหรือสคริปต์ที่จะรันเมื่อเซสชันพร้อม ให้เก็บสคริปต์ไว้ในโฟลเดอร์ที่จะเมานต์ แล้วป้อนพาธของสคริปต์ในเซสชัน เช่น <code>python /home/work/my-folder/train.py</code></li>
+<li data-bai-block="20"><strong>เซสชันเริ่มต้น</strong>: เลือก <strong>เปิดใช้งาน</strong> เพื่อกำหนดเวลาที่เซสชันจะเริ่มได้ เซสชันจะไม่เริ่มก่อนเวลานี้ แต่อาจเริ่มช้ากว่านี้หากทรัพยากรไม่พอ</li>
+<li data-bai-block="21"><strong>ระยะเวลาหมดเวลางานแบทช์</strong>: เลือก <strong>เปิดใช้งาน</strong> เพื่อกำหนดเวลาทำงานสูงสุด หากเกินเวลานี้ ระบบจะยุติเซสชัน</li>
+</ul>
+<p data-bai-block="22">หลังจากคำสั่งจบลง ดูเซสชันได้ใน <strong>เสร็จสิ้น</strong> ในหน้า <strong>เซสชัน</strong> เอาต์พุตและข้อผิดพลาดอยู่ใน<a href="./session_page.html#query-compute-session-log">บันทึก</a>ของเซสชัน ให้เก็บไฟล์ผลลัพธ์ไว้ในโฟลเดอร์ที่เมานต์</p>
+<p><figure data-bai-block="23" class="doc-figure"><img src="./images/session_type_batch.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2424" height="1900" /><figcaption>รูปที่ 9.3</figcaption></figure>
+</p>
+<p><a id="session-naming-rule"></a></p>
+<p data-bai-block="24"><strong>ชื่อเซสชัน</strong> ไม่บังคับ หากเว้นว่าง ระบบจะตั้งชื่อแบบสุ่มให้ ชื่อต้องยาว 4 ถึง 64 อักขระ ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข ขีดกลาง (<code>-</code>) ขีดล่าง (<code>_</code>) และจุด (<code>.</code>) อักขระตัวแรกและตัวสุดท้ายต้องเป็นตัวอักษรภาษาอังกฤษ ตัวเลข หรือขีดล่าง</p>
+<p><a id="environments-and-resource-allocation"></a></p>
+<h2 data-bai-block="25" id="sessions_all-สภาพแวดลอม">สภาพแวดล้อม<a class="hash-link" href="#sessions_all-สภาพแวดลอม" aria-label="Direct link to สภาพแวดล้อม">#</a></h2>
+<p data-bai-block="26">ใน <strong>สภาพแวดล้อม / เวอร์ชัน</strong> เลือกซอฟต์แวร์ที่จะใช้ในเซสชันและเวอร์ชันของซอฟต์แวร์นั้น แต่ละสภาพแวดล้อมคืออิมเมจของคอนเทนเนอร์ที่ติดตั้งแพ็กเกจไว้แล้ว</p>
+<p data-bai-block="27">หากต้องการใช้อิมเมจที่ไม่อยู่ในรายการ ให้ป้อนชื่อเต็มของอิมเมจใน <strong>ชื่ออิมเมจ (กำหนดเอง)</strong> ช่องนี้จะแสดงเมื่อผู้ดูแลระบบอนุญาตเท่านั้น</p>
+<p><figure data-bai-block="28" class="doc-figure"><img src="./images/launch_session_environments.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="650" /><figcaption>รูปที่ 9.4</figcaption></figure>
+</p>
+<p><a id="how-to-add-environment-variable-before-creating-a-session"></a></p>
+<h3 data-bai-block="29" id="sessions_all-ตงคาตวแปรสภาพแวดลอม">ตั้งค่าตัวแปรสภาพแวดล้อม<a class="hash-link" href="#sessions_all-ตงคาตวแปรสภาพแวดลอม" aria-label="Direct link to ตั้งค่าตัวแปรสภาพแวดล้อม">#</a></h3>
+<ol>
+<li data-bai-block="30">ใน <strong>ตัวแปร</strong> คลิก <strong>เพิ่มตัวแปรสภาพแวดล้อม</strong> แถวใหม่จะปรากฏขึ้น</li>
+<li data-bai-block="31">ป้อนชื่อและค่า ชื่อใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และขีดล่าง และขึ้นต้นด้วยตัวเลขไม่ได้ ค่าต้องไม่ว่าง และใช้ชื่อเดียวกันซ้ำไม่ได้</li>
+</ol>
+<p data-bai-block="32">อย่าใส่เครื่องหมายคำพูดคร่อมค่า เพราะเครื่องหมายจะกลายเป็นส่วนหนึ่งของค่า</p>
+<p data-bai-block="33">ตัวแปรที่ชื่อบ่งบอกว่าเป็นข้อมูลลับ เช่น <code>HF_TOKEN</code> หรือ <code>DB_PASSWORD</code> จะส่งไปยังเซสชันเหมือนตัวแปรอื่น แต่ตัวเปิดเซสชันจะไม่จดจำค่า ให้ป้อนใหม่เมื่อเริ่มเซสชันจาก <strong>ประวัติล่าสุด</strong> หรือโหลดหน้าเว็บอีกครั้ง</p>
+<h2 data-bai-block="34" id="sessions_all-การจดสรรทรพยากร">การจัดสรรทรัพยากร<a class="hash-link" href="#sessions_all-การจดสรรทรพยากร" aria-label="Direct link to การจัดสรรทรัพยากร">#</a></h2>
+<ol>
+<li data-bai-block="35">ใน <strong>กลุ่มทรัพยากร</strong> เลือกกลุ่มเซิร์ฟเวอร์ที่จะรันเซสชัน รายการจะแสดงเฉพาะกลุ่มที่ผู้ดูแลระบบเปิดให้ใช้</li>
+<li data-bai-block="36">ใน <strong>ค่าที่กำหนดไว้ล่วงหน้าของทรัพยากร</strong> เลือกชุดทรัพยากร</li>
+<li data-bai-block="37">หากต้องการใช้ปริมาณอื่น ให้เปลี่ยนค่าในช่องใต้พรีเซ็ต ช่อง CPU หน่วยความจำ และตัวเร่งจะแสดงเมื่อผู้ดูแลระบบอนุญาตให้กำหนดเองเท่านั้น</li>
+</ol>
+<p><figure data-bai-block="38" class="doc-figure"><img src="./images/launch_session_resource.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="1892" /><figcaption>รูปที่ 9.5</figcaption></figure>
+</p>
+<table>
+<thead>
+<tr data-bai-block="39">
+<th>ช่อง</th>
+<th>วิธีเลือก</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="40">
+<td><strong>CPU</strong></td>
+<td>การเพิ่มคอร์ช่วยได้ต่อเมื่อโปรแกรมใช้หลายคอร์</td>
+</tr>
+<tr data-bai-block="41">
+<td><strong>หน่วยความจำ</strong></td>
+<td>หากใช้ GPU ให้จัดสรรอย่างน้อยสองเท่าของหน่วยความจำ GPU</td>
+</tr>
+<tr data-bai-block="42">
+<td><strong>หน่วยความจำที่ใช้ร่วมกัน (SHMEM)</strong></td>
+<td>ส่วนหนึ่งของ <strong>หน่วยความจำ</strong> ที่โปรเซสใช้แลกเปลี่ยนข้อมูลกัน เปิด <strong>อัตโนมัติ</strong> ไว้ หรือปิดเพื่อกำหนดขนาดเอง โดยปกติ <strong>อัตโนมัติ</strong> จะให้ 1 GB เมื่อมีหน่วยความจำตั้งแต่ 4 GB ขึ้นไป และ 64 MB เมื่อมีน้อยกว่านั้น หากฝึกโมเดลด้วยหลายโปรเซส แนะนำให้ใช้ 1 GB ขึ้นไป</td>
+</tr>
+<tr data-bai-block="43">
+<td><strong>ตัวเร่ง AI</strong></td>
+<td>จำนวน GPU หรือ NPU หรือ<a href="./resource_sharing.html#gpu-virtualization-and-fractional-gpu-allocation">สัดส่วนของ GPU</a></td>
+</tr>
+</tbody></table>
+<p data-bai-block="44">ตัวเร่งบางชนิดไม่มีหน่วยความจำของตัวเองและใช้หน่วยความจำของโฮสต์ จึงกำหนดหน่วยความจำของตัวเร่งแยกต่างหากไม่ได้</p>
+<p data-bai-block="45">หากขอทรัพยากรมากกว่าที่ว่างอยู่ เซสชันจะรอในสถานะ <strong>PENDING</strong> จนกว่าจะมีทรัพยากรว่างพอ แล้วเริ่มเองโดยอัตโนมัติ</p>
+<h3 data-bai-block="46" id="sessions_all-เลอกเอเจนต">เลือกเอเจนต์<a class="hash-link" href="#sessions_all-เลอกเอเจนต" aria-label="Direct link to เลือกเอเจนต์">#</a></h3>
+<p data-bai-block="47">โดยปกติตัวจัดกำหนดการจะเลือกเอเจนต์ให้ ซึ่งเป็นเซิร์ฟเวอร์ที่รันเซสชัน หากผู้ดูแลระบบเปิดให้แสดง <strong>เลือกเอเจนต์</strong> จะระบุเอเจนต์ที่ต้องการเองได้ รายการจะแสดงทรัพยากรที่ว่างของแต่ละเอเจนต์</p>
+<p data-bai-block="48">ตัวจัดกำหนดการจะใช้เอเจนต์ที่คุณเลือกหากมีทรัพยากรว่างเพียงพอ หากไม่พอ เซสชันจะทำงานบนเอเจนต์อื่น หรือจะรอหากผู้ดูแลระบบกำหนดให้ใช้เฉพาะเอเจนต์ที่เลือก</p>
+<h3 data-bai-block="49" id="sessions_all-ใชหลายคอนเทนเนอร">ใช้หลายคอนเทนเนอร์<a class="hash-link" href="#sessions_all-ใชหลายคอนเทนเนอร" aria-label="Direct link to ใช้หลายคอนเทนเนอร์">#</a></h3>
+<p data-bai-block="50">หากต้องการรันหนึ่งเซสชันบนหลายคอนเทนเนอร์ ให้เลือก <strong>หลายโหนด</strong> หรือ <strong>โหนดเดี่ยว</strong> ใน <strong>โหมดคลัสเตอร์</strong> แล้วกำหนดจำนวนโหนดหรือคอนเทนเนอร์ในช่องด้านล่าง แต่ละคอนเทนเนอร์จะได้ทรัพยากรตามที่กำหนดไว้ด้านบน หากกำหนดตั้งแต่สองขึ้นไป จะกำหนดตัวเร่งได้เฉพาะจำนวนเต็ม ดูว่าควรเลือกโหมดใดได้ที่<a href="./cluster_session.html#backendai-cluster-compute-session">เซสชันคลัสเตอร์</a></p>
+<p><figure data-bai-block="51" class="doc-figure"><img src="./images/cluster_mode.webp" alt="" class="doc-image" style="width:652px" loading="lazy" decoding="async" width="1304" height="340" /><figcaption>รูปที่ 9.6</figcaption></figure>
+</p>
+<h3 data-bai-block="52" id="sessions_all-จำกดจำนวนเธรด">จำกัดจำนวนเธรด<a class="hash-link" href="#sessions_all-จำกดจำนวนเธรด" aria-label="Direct link to จำกัดจำนวนเธรด">#</a></h3>
+<p data-bai-block="53">ตามค่าเริ่มต้น ทุกโปรเซสในเซสชันจะสร้างเธรด OpenMP และ OpenBLAS เท่ากับจำนวนคอร์ CPU ของเซสชัน หากโปรแกรมเปิดหลายโปรเซส เธรดจะแย่งคอร์กันและโปรแกรมจะช้าลง ในกรณีนี้ให้ทำดังนี้</p>
+<ol>
+<li data-bai-block="54">ใน <strong>การปรับแต่งการคำนวณประสิทธิภาพสูง</strong> ปิด <strong>ใช้การปรับแต่ง OpenMP อัตโนมัติ</strong></li>
+<li data-bai-block="55">กำหนด <strong>จำนวนเธรด OpenMP</strong> และ <strong>จำนวนเธรด OpenBLAS</strong> เป็น 1 หรือ 2</li>
+</ol>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/session_hpc_optimization.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="476" /><figcaption>รูปที่ 9.7</figcaption></figure>
+</p>
+<p><a id="data-and-storage"></a></p>
+<h2 data-bai-block="57" id="sessions_all-ขอมลและการจดเกบ">ข้อมูลและการจัดเก็บ<a class="hash-link" href="#sessions_all-ขอมลและการจดเกบ" aria-label="Direct link to ข้อมูลและการจัดเก็บ">#</a></h2>
+<p data-bai-block="58">เมื่อเซสชันจบลง จะเหลือเฉพาะไฟล์ในโฟลเดอร์ที่เมานต์ไว้ โฟลเดอร์เดียวกันเมานต์ในเซสชันอื่นได้ด้วย</p>
+<ol>
+<li data-bai-block="59">ใน <strong>เลือกโฟลเดอร์</strong> เลือกโฟลเดอร์อย่างน้อยหนึ่งโฟลเดอร์ หากต้องการสร้างใหม่ ให้คลิก <strong>สร้างโฟลเดอร์จัดเก็บใหม่</strong> ข้างรายการ สมาชิกคนอื่นในโปรเจกต์ปัจจุบันจะเห็นโฟลเดอร์นี้ด้วย หากต้องการโฟลเดอร์ส่วนตัว ให้สร้างใน <strong>โปรเจกต์ของฉัน</strong> ที่หน้าข้อมูลก่อน</li>
+<li data-bai-block="60">หากต้องการเมานต์เพียงบางส่วนของโฟลเดอร์ ให้เลือกโฟลเดอร์ย่อยใน <strong>พาธในโฟลเดอร์ (source)</strong></li>
+<li data-bai-block="61">หากต้องการกำหนดตำแหน่งของโฟลเดอร์ในเซสชัน ให้ป้อนพาธใน <strong>พาธในคอนเทนเนอร์ (destination)</strong><ul>
+<li data-bai-block="62">เว้นว่าง: <code>/home/work/&lt;ชื่อโฟลเดอร์&gt;</code></li>
+<li data-bai-block="63">พาธสัมบูรณ์ เช่น <code>/data</code>: พาธนั้น</li>
+<li data-bai-block="64">พาธสัมพัทธ์ เช่น <code>data</code>: <code>/home/work/data</code></li>
+</ul>
+</li>
+</ol>
+<p><figure data-bai-block="65" class="doc-figure"><img src="./images/launch_session_data.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="622" /><figcaption>รูปที่ 9.8</figcaption></figure>
+</p>
+<p data-bai-block="66">หากใช้พาธนอก <code>/home/work</code> ห้ามใช้พาธในโฟลเดอร์ระบบ เช่น <code>/home</code>, <code>/mnt</code>, <code>/opt</code>, <code>/tmp</code> หรือ <code>/usr</code> ช่องนี้จะไม่เตือน แต่เมื่อคลิก <strong>เริ่ม</strong> จะมีข้อผิดพลาดและเซสชันจะไม่เริ่ม หากสองโฟลเดอร์มีพาธในคอนเทนเนอร์เดียวกัน ตัวเปิดเซสชันจะแสดงข้อผิดพลาดจนกว่าจะเปลี่ยนพาธใดพาธหนึ่ง โดยนับรวมโฟลเดอร์ที่เมานต์อัตโนมัติด้วย</p>
+<p data-bai-block="67">ป้าย <strong>ได้รับเชิญ</strong> ในรายการหมายถึงโฟลเดอร์ที่มีผู้แชร์ให้คุณ และไม่ได้อยู่ในโปรเจกต์ปัจจุบันหรือ <strong>โปรเจกต์ของฉัน</strong> หากต้องการดูข้างในโฟลเดอร์ที่เลือกหรืออัปโหลดไฟล์ไปไว้ในนั้น ให้คลิกชื่อโฟลเดอร์ <a href="./vfolder.html#explore-folder">ตัวสำรวจโฟลเดอร์</a>จะเปิดขึ้น</p>
+<p data-bai-block="68">โฟลเดอร์ที่<a href="./mount_vfolder.html#automount-folder">ตั้งค่าเมานต์อัตโนมัติ</a>ไว้จะเมานต์โดยไม่ต้องเลือก และแสดงใน <strong>โฟลเดอร์ที่ mount อัตโนมัติ</strong></p>
+<p data-bai-block="69">หากโฟลเดอร์ใดเมานต์ไม่ได้อีก เช่น เพราะเลิกแชร์แล้ว ระบบจะนำโฟลเดอร์นั้นออกจากรายการที่เลือกและแจ้งให้ทราบ</p>
+<p><a id="network"></a>
+<a id="set-preopen-ports"></a></p>
+<h2 data-bai-block="70" id="sessions_all-เครอขาย">เครือข่าย<a class="hash-link" href="#sessions_all-เครอขาย" aria-label="Direct link to เครือข่าย">#</a></h2>
+<p data-bai-block="71">หากต้องการเข้าถึงเซิร์ฟเวอร์ที่รันเองในเซสชัน ให้ป้อนพอร์ตของเซิร์ฟเวอร์ใน <strong>พอร์ตที่เปิดล่วงหน้า</strong> หลังจากเซสชันเริ่มแล้วจะเพิ่มพอร์ตไม่ได้</p>
+<ul>
+<li data-bai-block="72">ป้อนพอร์ตตั้งแต่ 1024 ถึง 65535 หรือช่วงพอร์ต เช่น <code>8000:8005</code> กด <code>Enter</code> หรือพิมพ์จุลภาคหรือเว้นวรรคหลังแต่ละรายการ</li>
+<li data-bai-block="73">ป้อนพอร์ตเดิมซ้ำไม่ได้ และผู้ดูแลระบบเป็นผู้กำหนดว่าเปิดได้กี่พอร์ต ทุกพอร์ตในช่วงจะนับรวมด้วย</li>
+<li data-bai-block="74">อย่าป้อนพอร์ต 2000, 2001, 2200, 7681 หรือ 7682 เพราะเป็นพอร์ตที่ระบบใช้ ช่องนี้จะไม่เตือน แต่เมื่อคลิก <strong>เริ่ม</strong> อาจเกิดข้อผิดพลาด</li>
+</ul>
+<p><figure data-bai-block="75" class="doc-figure"><img src="./images/launch_session_network.webp" alt="" class="doc-image" style="width:700px" loading="lazy" decoding="async" width="1400" height="402" /><figcaption>รูปที่ 9.9</figcaption></figure>
+</p>
+<p data-bai-block="76">เมื่อเซสชันทำงาน แต่ละพอร์ตจะแสดงใน<a href="./session_apps.html#use_session">ตัวเปิดแอป</a> พอร์ตจะเปิดเป็นหน้าข้อผิดพลาดจนกว่าเซิร์ฟเวอร์ของคุณจะรอรับการเชื่อมต่อที่พอร์ตนั้น เซิร์ฟเวอร์ต้องรอรับการเชื่อมต่อที่ <code>0.0.0.0</code> ไม่ใช่ที่ <code>127.0.0.1</code> เท่านั้น</p>
+<p><a id="confirm-and-launch"></a></p>
+<h2 data-bai-block="77" id="sessions_all-ยนยนและเรม">ยืนยันและเริ่ม<a class="hash-link" href="#sessions_all-ยนยนและเรม" aria-label="Direct link to ยืนยันและเริ่ม">#</a></h2>
+<p data-bai-block="78">หากการ์ดใดแสดงข้อผิดพลาด ให้คลิก <strong>แก้ไข</strong> บนการ์ดนั้น ปุ่ม <strong>เริ่ม</strong> จะใช้ไม่ได้จนกว่าจะแก้ข้อผิดพลาดครบทุกรายการ หากปุ่มใช้ไม่ได้โดยไม่มีการ์ดใดแสดงข้อผิดพลาด ให้ย้อนดูแต่ละขั้นตอนและหาข้อความใต้ช่อง</p>
+<p><figure data-bai-block="79" class="doc-figure"><img src="./images/launch_session_confirm.webp" alt="" class="doc-image" style="width:708px" loading="lazy" decoding="async" width="1416" height="1984" /><figcaption>รูปที่ 9.10</figcaption></figure>
+</p>
+<h3 data-bai-block="80" id="sessions_all-เรมหลายเซสชนพรอมกน">เริ่มหลายเซสชันพร้อมกัน<a class="hash-link" href="#sessions_all-เรมหลายเซสชนพรอมกน" aria-label="Direct link to เริ่มหลายเซสชันพร้อมกัน">#</a></h3>
+<ol>
+<li data-bai-block="81">คลิก <strong>เริ่มหลายเซสชัน</strong> ในเมนูข้างปุ่ม <strong>เริ่ม</strong></li>
+<li data-bai-block="82">กำหนด <strong>จำนวนเซสชัน</strong> ได้ไม่เกิน 10 แต่ละเซสชันจะได้ทรัพยากรตามที่แสดง</li>
+<li data-bai-block="83">คลิก <strong>เริ่ม</strong></li>
+</ol>
+<p><figure data-bai-block="84" class="doc-figure"><img src="./images/session_start_multiple_dropdown.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="227" height="87" /><figcaption>รูปที่ 9.11</figcaption></figure>
+</p>
+<p data-bai-block="85">หากจำนวนรวมเกินโควตาเซสชันที่เหลืออยู่หรือเกินทรัพยากรที่ว่าง ระบบจะเตือน และบางเซสชันอาจค้างรออยู่</p>
+<h2 data-bai-block="86" id="sessions_all-ประวตลาสด">ประวัติล่าสุด<a class="hash-link" href="#sessions_all-ประวตลาสด" aria-label="Direct link to ประวัติล่าสุด">#</a></h2>
+<p data-bai-block="87">หากต้องการเริ่มเซสชันด้วยการตั้งค่าของเซสชันก่อนหน้า ให้ทำดังนี้</p>
+<ol>
+<li data-bai-block="88">ที่ด้านบนของหน้า คลิก <strong>ประวัติล่าสุด</strong></li>
+<li data-bai-block="89">คลิกชื่อเซสชัน ขั้นตอน <strong>ยืนยันและเริ่ม</strong> จะเปิดขึ้นพร้อมการตั้งค่าของเซสชันนั้น แต่จะไม่มีค่าของ<a href="#how-to-add-environment-variable-before-creating-a-session">ตัวแปรที่ชื่อบ่งบอกว่าเป็นข้อมูลลับ</a> ให้ป้อนใหม่ หากเคยตั้งชื่อเซสชันไว้ เซสชันใหม่จะได้ชื่อเดิมที่ต่อท้ายด้วยอักขระแบบสุ่ม มิฉะนั้นจะได้ชื่อแบบสุ่ม</li>
+</ol>
+<p data-bai-block="90">รายการจะเก็บการเริ่มเซสชันล่าสุดห้าครั้ง เซสชันที่เริ่มพร้อมกันจะนับเป็นรายการเดียว หากต้องการเก็บรายการใดไว้นานกว่านั้น ให้ปักหมุด เปลี่ยนชื่อรายการได้ด้วย แต่ชื่อของเซสชันถัดไปจะไม่เปลี่ยนตาม ประวัติจะบันทึกไว้กับบัญชี จึงเห็นได้ในทุกเบราว์เซอร์</p>
+<p><figure data-bai-block="91" class="doc-figure"><img src="./images/recent_history_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="1680" height="594" /><figcaption>รูปที่ 9.12</figcaption></figure>
+</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./user_settings.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า &middot; เริ่มต้นใช้งาน</div>
+        <div class="pagination-nav__label">&laquo; การตั้งค่าและบันทึก</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./session_page.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">เซสชัน &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99" data-toc-target="sessions_all-เรมเซสชน">เริ่มเซสชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%A0%E0%B8%97%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99" data-toc-target="sessions_all-ประเภทเซสชน">ประเภทเซสชัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%AA%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B9%81%E0%B8%A7%E0%B8%94%E0%B8%A5%E0%B8%AD%E0%B8%A1" data-toc-target="sessions_all-สภาพแวดลอม">สภาพแวดล้อม</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E0%B8%95%E0%B8%87%E0%B8%84%E0%B8%B2%E0%B8%95%E0%B8%A7%E0%B9%81%E0%B8%9B%E0%B8%A3%E0%B8%AA%E0%B8%A0%E0%B8%B2%E0%B8%9E%E0%B9%81%E0%B8%A7%E0%B8%94%E0%B8%A5%E0%B8%AD%E0%B8%A1" data-toc-target="sessions_all-ตงคาตวแปรสภาพแวดลอม">ตั้งค่าตัวแปรสภาพแวดล้อม</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B8%AA%E0%B8%A3%E0%B8%A3%E0%B8%97%E0%B8%A3%E0%B8%9E%E0%B8%A2%E0%B8%B2%E0%B8%81%E0%B8%A3" data-toc-target="sessions_all-การจดสรรทรพยากร">การจัดสรรทรัพยากร</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E0%B9%80%E0%B8%A5%E0%B8%AD%E0%B8%81%E0%B9%80%E0%B8%AD%E0%B9%80%E0%B8%88%E0%B8%99%E0%B8%95" data-toc-target="sessions_all-เลอกเอเจนต">เลือกเอเจนต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E0%B9%83%E0%B8%8A%E0%B8%AB%E0%B8%A5%E0%B8%B2%E0%B8%A2%E0%B8%84%E0%B8%AD%E0%B8%99%E0%B9%80%E0%B8%97%E0%B8%99%E0%B9%80%E0%B8%99%E0%B8%AD%E0%B8%A3" data-toc-target="sessions_all-ใชหลายคอนเทนเนอร">ใช้หลายคอนเทนเนอร์</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E0%B8%88%E0%B8%B3%E0%B8%81%E0%B8%94%E0%B8%88%E0%B8%B3%E0%B8%99%E0%B8%A7%E0%B8%99%E0%B9%80%E0%B8%98%E0%B8%A3%E0%B8%94" data-toc-target="sessions_all-จำกดจำนวนเธรด">จำกัดจำนวนเธรด</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%82%E0%B8%AD%E0%B8%A1%E0%B8%A5%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%88%E0%B8%94%E0%B9%80%E0%B8%81%E0%B8%9A" data-toc-target="sessions_all-ขอมลและการจดเกบ">ข้อมูลและการจัดเก็บ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B9%80%E0%B8%84%E0%B8%A3%E0%B8%AD%E0%B8%82%E0%B8%B2%E0%B8%A2" data-toc-target="sessions_all-เครอขาย">เครือข่าย</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%A2%E0%B8%99%E0%B8%A2%E0%B8%99%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B9%80%E0%B8%A3%E0%B8%A1" data-toc-target="sessions_all-ยนยนและเรม">ยืนยันและเริ่ม</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#sessions_all-%E0%B9%80%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%A5%E0%B8%B2%E0%B8%A2%E0%B9%80%E0%B8%8B%E0%B8%AA%E0%B8%8A%E0%B8%99%E0%B8%9E%E0%B8%A3%E0%B8%AD%E0%B8%A1%E0%B8%81%E0%B8%99" data-toc-target="sessions_all-เรมหลายเซสชนพรอมกน">เริ่มหลายเซสชันพร้อมกัน</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#sessions_all-%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%A7%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%AA%E0%B8%94" data-toc-target="sessions_all-ประวตลาสด">ประวัติล่าสุด</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/sessions_all/sessions_all.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"sessions_all-สภาพแวดลอมและการจดสรรทรพยากร":"#environments-and-resource-allocation","session-list-view-and-refresh":"./session_page.html#session-list-view-and-refresh","sessions_all-การแสดงผลรายการเซสชน":"./session_page.html#session-list-view-and-refresh","session-resource-grid":"./session_page.html#session-resource-grid","sessions_all-มมมองกรดทรพยากร":"./session_page.html#session-resource-grid","session-detail-panel":"./session_page.html#session-detail-panel","sessions_all-แผงรายละเอยดเซสชน":"./session_page.html#session-detail-panel","preemption-statuses":"./session_page.html#preemption-statuses","sessions_all-สถานะทเกยวของกบการเบยดออก":"./session_page.html#preemption-statuses","session-scheduling-history":"./session_page.html#session-scheduling-history","sessions_all-ประวตการจดตารางเซสชน":"./session_page.html#session-scheduling-history","sessions_all-แถบตวกรอง":"./session_page.html#session-scheduling-history","sessions_all-ตารางประวต":"./session_page.html#session-scheduling-history","sessions_all-การแบงหนาตารางประวต":"./session_page.html#session-scheduling-history","sessions_all-ขนตอนยอยทขยายได":"./session_page.html#session-scheduling-history","sessions_all-สของปายผลลพธ":"./session_page.html#session-scheduling-history","session-audit-log":"./session_page.html#session-audit-log","sessions_all-บนทกการตรวจสอบเซสชน":"./session_page.html#session-audit-log","sessions_all-คอลมน-บนทกการตรวจสอบ":"./session_page.html#session-audit-log","sessions_all-ตวกรอง-บนทกการตรวจสอบ":"./session_page.html#session-audit-log","use_session":"./session_apps.html#use_session","sessions_all-ใช-jupyter-notebook":"./session_apps.html#use_session","open-app-to-public":"./session_apps.html#open-app-to-public","sessions_all-ใชเทอรมนลเวบ":"./session_apps.html#use-web-terminal","sessions_all-คนหาบนทกของเซสชนการคำนวณ":"./session_page.html#query-compute-session-log","rename-running-session":"./session_page.html#rename-running-session","sessions_all-เปลยนชอเซสชนทกำลงรน":"./session_page.html#rename-running-session","delete_session":"./session_page.html#delete_session","sessions_all-ลบเซสชนการคำนวณ":"./session_page.html#delete_session","idleness-checks":"./session_idle_checks.html#idleness-checks","sessions_all-การตรวจสอบสถานะไมใชงาน":"./session_idle_checks.html#idleness-checks","reclamation-status":"./session_idle_checks.html#reclamation-status","sessions_all-สถานะการเรยกคน":"./session_idle_checks.html#reclamation-status","sessions_all-วธการเพมตวแปรสภาพแวดลอมกอนทจะสรางเซสชน":"#how-to-add-environment-variable-before-creating-a-session","sessions_all-วธการเพมพอรตทเปดกอนทจะสรางเซสชน":"#set-preopen-ports","save-session-commit":"./my_environments.html#save-session-commit","sessions_all-บนทกการคอมมตเซสชน":"./my_environments.html#save-session-commit","sessions_all-การใชงานอมเมจทถกแปลงจากเซสชนทกำลงดำเนนอย":"./my_environments.html#utilizing-converted-images-of-ongoing-sessions","sessions_all-การใชงานเทอรมนลเวบขนสง":"./session_apps.html#use-web-terminal","sessions_all-คดลอกเนอหาของเทอรมนล":"./session_apps.html#copy-terminal-contents","sessions_all-ตรวจสอบประวตเทอรมนลโดยใชแปนพมพ":"./session_apps.html#check-the-terminal-history-using-keyboard","tmux_guide":"./session_apps.html#tmux_guide","sessions_all-สรางเชลลหลายตว":"./session_apps.html#tmux_guide"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>

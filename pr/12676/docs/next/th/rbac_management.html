@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>การจัดการ RBAC - Backend.AI WebUI User Guide - ภาษาไทย</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/th/rbac_management.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="การจัดการ RBAC" />
+  <meta property="og:description" content="ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/th/rbac_management.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="th" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="การจัดการ RBAC" />
+  <meta name="twitter:description" content="ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"การจัดการ RBAC","inLanguage":"th","description":"ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด…","dateModified":"2026-12-31T01:58:32.000Z","url":"https://webui.docs.backend.ai/next/th/rbac_management.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/rbac_management.html" />
+  <link rel="alternate" hreflang="en" href="../en/rbac_management.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/rbac_management.html" />
+  <link rel="alternate" hreflang="th" href="../th/rbac_management.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/rbac_management.html" />
+  <link rel="alternate" type="text/markdown" href="./rbac_management.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="rbac_management"></script>
+</head>
+<body data-copy-label="คัดลอก" data-copied-label="คัดลอกแล้ว!" data-copy-failed-label="คัดลอกไม่สำเร็จ" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">คู่มือ</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (560750c)">v26.11.0-alpha.0 (560750c)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ค้นหาเอกสาร...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ค้นหาเอกสาร...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ค้นหาเอกสาร..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/rbac_management.html" lang="ko">한국어</option><option value="../en/rbac_management.html" lang="en">English</option><option value="../ja/rbac_management.html" lang="ja">日本語</option><option value="../th/rbac_management.html" lang="th" selected>ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="ส่วน"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="bai-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="bai-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="bai-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="bai-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">นี่คือเอกสารที่ยังไม่เผยแพร่สำหรับ WebUI เวอร์ชัน Next</span>
+    <span class="docs-banner__desc">ดูเอกสารฉบับล่าสุดได้ที่ <a class="docs-banner__link" href="../../26.10/th/index.html">เวอร์ชันล่าสุด (26.10)</a></span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">เวอร์ชัน</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="th"
+      data-slug="rbac_management"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">เวอร์ชันก่อนหน้า</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">ส่วน</span><span class="doc-sidebar-sections__current">การดูแลระบบ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">เริ่มต้นใช้งาน</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">เซสชัน</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html">พื้นที่จัดเก็บและข้อมูล</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">โมเดล</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html" aria-current="true">การดูแลระบบ</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">เอกสารอ้างอิง</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./project_admin.html">ฟีเจอร์ผู้ดูแลโปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_menu.html">ฟีเจอร์ผู้ดูแลระบบ</a></li></ul>
+    <p class="doc-tree__heading" id="doc-tree-group-1">การดำเนินงาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-1">
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_users.html">ผู้ใช้</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-0" aria-label="หน้าย่อยของ ผู้ใช้"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-0" hidden>
+          <li><a class="doc-tree__link" href="./admin_credentials.html">ข้อมูลประจำตัว</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_projects.html">โปรเจกต์</a></li>
+      <li><a class="doc-tree__link" href="./admin_sessions.html">เซสชันของผู้ใช้ทั้งหมด</a></li>
+      <li>
+        <div class="doc-tree__row"><a class="doc-tree__link" href="./admin_deployments.html">การปรับใช้ของทุกโปรเจกต์</a><button class="doc-tree__toggle" type="button" aria-expanded="false" aria-controls="doc-tree-branch-1" aria-label="หน้าย่อยของ การปรับใช้ของทุกโปรเจกต์"></button></div>
+        <ul class="doc-tree__sub" id="doc-tree-branch-1" hidden>
+          <li><a class="doc-tree__link" href="./admin_model_store.html">การจัดการร้านค้าโมเดล</a></li>
+          <li><a class="doc-tree__link" href="./admin_deployment_presets.html">ค่าตั้งล่วงหน้าการปรับใช้</a></li>
+          <li><a class="doc-tree__link" href="./admin_runtime_parameters.html">พารามิเตอร์ Runtime</a></li>
+          <li><a class="doc-tree__link" href="./admin_prometheus_presets.html">พรีเซต Prometheus</a></li>
+        </ul>
+      </li>
+      <li><a class="doc-tree__link" href="./admin_environments.html">สภาพแวดล้อม</a></li>
+      <li><a class="doc-tree__link" href="./admin_scheduler.html">ตัวจัดกำหนดการ</a></li>
+      <li><a class="doc-tree__link" href="./admin_resource_policies.html">นโยบายทรัพยากร</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-2">โครงสร้างพื้นฐาน</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-2">
+      <li><a class="doc-tree__link" href="./admin_resources.html">เอเจนต์และกลุ่มทรัพยากร</a></li>
+      <li><a class="doc-tree__link" href="./admin_storage.html">โฮสต์จัดเก็บและโควตา</a></li>
+      <li><a class="doc-tree__link" href="./admin_maintenance.html">การบำรุงรักษา</a></li>
+      <li><a class="doc-tree__link" href="./admin_diagnostics.html">การวินิจฉัยและข้อมูลระบบ</a></li>
+    </ul>
+    <p class="doc-tree__heading" id="doc-tree-group-3">ระบบ</p>
+    <ul class="doc-tree" aria-labelledby="doc-tree-group-3">
+      <li><a class="doc-tree__link" href="./rbac_management.html" aria-current="page">การจัดการ RBAC</a></li>
+      <li><a class="doc-tree__link" href="./admin_branding.html">การสร้างแบรนด์</a></li>
+      <li><a class="doc-tree__link" href="./admin_system_settings.html">การตั้งค่าระบบ</a></li>
+    </ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="ปิด" title="ปิด">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">หน้าแรก</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./project_admin.html">การดูแลระบบ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--category">ระบบ</li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">การจัดการ RBAC</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-rbac_management">
+<p><a id="rbac-management"></a></p>
+<h1 data-bai-block="0" id="rbac_management-การจดการ-rbac">การจัดการ RBAC<a class="hash-link" href="#rbac_management-การจดการ-rbac" aria-label="Direct link to การจัดการ RBAC">#</a></h1>
+<p data-bai-block="1">ใช้บทบาท (การควบคุมการเข้าถึงตามบทบาท หรือ RBAC) เพื่อให้ผู้ใช้บางคนทำสิ่งที่ผู้ใช้ทั่วไปทำไม่ได้ โดยไม่ต้องตั้งเป็นผู้ดูแลระบบสูงสุด เฉพาะผู้ดูแลระบบสูงสุดเท่านั้นที่เปิดหน้านี้ได้ ในคอนโซลผู้ดูแลระบบ คลิก <strong>การจัดการ RBAC</strong> ในแถบด้านข้าง</p>
+<p><figure data-bai-block="2" class="doc-figure"><img src="./images/rbac_role_list_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.1</figcaption></figure>
+</p>
+<p data-bai-block="3">บทบาทประกอบด้วยสามส่วน</p>
+<ul>
+<li data-bai-block="4">ขอบเขต: โดเมน โปรเจกต์ หรือผู้ใช้ที่บทบาทมีผล เลือกได้เพียงหนึ่งรายการ โดเมนเป็นหน่วยที่ใหญ่ที่สุด ซึ่งมีโปรเจกต์และผู้ใช้อยู่ภายใน</li>
+<li data-bai-block="5">สิทธิ์: สิ่งที่ทำได้ในขอบเขตนั้น เช่น สร้างโฟลเดอร์</li>
+<li data-bai-block="6">ผู้ใช้ที่มีบทบาทนี้</li>
+</ul>
+<p data-bai-block="7">หากต้องการให้ผู้ใช้จัดการโปรเจกต์ ไม่ต้องสร้างบทบาทเอง ให้ใช้<a href="./project_admin.html#set-project-admin">ตั้งค่าผู้ดูแลโปรเจกต์</a></p>
+<p><a id="system-vs-custom-roles"></a></p>
+<h2 data-bai-block="8" id="rbac_management-บทบาทของระบบและบทบาททกำหนดเอง">บทบาทของระบบและบทบาทที่กำหนดเอง<a class="hash-link" href="#rbac_management-บทบาทของระบบและบทบาททกำหนดเอง" aria-label="Direct link to บทบาทของระบบและบทบาทที่กำหนดเอง">#</a></h2>
+<p data-bai-block="9">คอลัมน์ <strong>แหล่งที่มา</strong> ในแท็บ <strong>บทบาท</strong> บอกว่าบทบาทมาจากที่ใด ผู้ใช้ทุกคนได้รับบทบาทของระบบที่ชื่อขึ้นต้นด้วย <code>public_member</code> ขอบเขตของบทบาทนี้ไม่ใช่โดเมน โปรเจกต์ หรือผู้ใช้ แต่คือสิ่งที่เซิร์ฟเวอร์เปิดให้ผู้ใช้ทุกคน</p>
+<table>
+<thead>
+<tr data-bai-block="10">
+<th></th>
+<th><strong>ระบบ</strong></th>
+<th><strong>กำหนดเอง</strong></th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="11">
+<td>การสร้าง</td>
+<td>ระบบสร้างให้อัตโนมัติจาก<a href="#role-presets">พรีเซ็ตบทบาท</a></td>
+<td>ผู้ดูแลระบบสูงสุดเป็นผู้สร้าง</td>
+</tr>
+<tr data-bai-block="12">
+<td>ชื่อ คำอธิบาย และการกำหนดอัตโนมัติ</td>
+<td>เปลี่ยนไม่ได้</td>
+<td>แก้ไขได้</td>
+</tr>
+<tr data-bai-block="13">
+<td>สิทธิ์</td>
+<td>เปลี่ยนในพรีเซ็ต</td>
+<td>แก้ไขได้</td>
+</tr>
+<tr data-bai-block="14">
+<td>ผู้ใช้</td>
+<td>เพิ่มและนำออกได้ ยกเว้น<a href="#system-roles-and-assignment-restrictions">บทบาทผู้ดูแลของโปรเจกต์</a></td>
+<td>เพิ่มและนำออกได้</td>
+</tr>
+<tr data-bai-block="15">
+<td>ปิดใช้งานและลบ</td>
+<td>ทำไม่ได้</td>
+<td>ทำได้</td>
+</tr>
+</tbody></table>
+<p><a id="create-a-role"></a></p>
+<h2 data-bai-block="16" id="rbac_management-สรางบทบาท">สร้างบทบาท<a class="hash-link" href="#rbac_management-สรางบทบาท" aria-label="Direct link to สร้างบทบาท">#</a></h2>
+<p data-bai-block="17">บทบาทใหม่ยังไม่มีสิทธิ์และผู้ใช้ ให้เพิ่มทั้งสองอย่างหลังจากสร้างแล้ว</p>
+<ol>
+<li data-bai-block="18">ในแท็บ <strong>บทบาท</strong> คลิก <strong>สร้างบทบาท</strong></li>
+<li data-bai-block="19">ป้อน <strong>ชื่อบทบาท</strong> ที่ไม่ซ้ำกับบทบาทอื่น จะป้อน <strong>คำอธิบาย</strong> ด้วยก็ได้</li>
+<li data-bai-block="20">หากต้องการให้บทบาทนี้แก่ทุกคนที่เข้ามาในขอบเขตนับจากนี้ ให้เลือก <strong>เปิดใช้งาน</strong> ใต้ <strong>กำหนดอัตโนมัติ</strong></li>
+<li data-bai-block="21">ใน <strong>ประเภทขอบเขต</strong> เลือกโดเมน โปรเจกต์ หรือผู้ใช้ หากเลือกผู้ใช้ บทบาทจะมีผลกับสิ่งที่เป็นของผู้ใช้คนนั้น ผู้ใช้คนนี้ไม่ใช่คนที่จะได้รับบทบาท ขอบเขตเปลี่ยนภายหลังไม่ได้ หากต้องการขอบเขตอื่น ให้สร้างบทบาทใหม่</li>
+<li data-bai-block="22">ใน <strong>เป้าหมาย</strong> เลือกโปรเจกต์หรือผู้ใช้ หากเลือกโดเมน จะไม่มีช่องนี้ และบทบาทจะเป็นของโดเมนปัจจุบัน ซึ่งคือโดเมนของบัญชีคุณ</li>
+<li data-bai-block="23">คลิก <strong>OK</strong></li>
+</ol>
+<p><figure data-bai-block="24" class="doc-figure"><img src="./images/rbac_create_role_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.2</figcaption></figure>
+</p>
+<p data-bai-block="25">จากนั้น<a href="#manage-permissions">กำหนดสิทธิ์</a>และ<a href="#add-users-to-a-role">เพิ่มผู้ใช้</a></p>
+<p><a id="manage-permissions"></a>
+<a id="view-role-scopes"></a></p>
+<h2 data-bai-block="26" id="rbac_management-กำหนดสทธของบทบาท">กำหนดสิทธิ์ของบทบาท<a class="hash-link" href="#rbac_management-กำหนดสทธของบทบาท" aria-label="Direct link to กำหนดสิทธิ์ของบทบาท">#</a></h2>
+<ol>
+<li data-bai-block="27">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
+<li data-bai-block="28">ในแท็บ <strong>สิทธิ์</strong> เลือกสิ่งที่บทบาทนี้อนุญาต แต่ละแถวคือสิ่งที่จัดการได้หนึ่งประเภท ช่องใต้ <strong>อ่าน</strong> ให้ผู้ใช้ดูได้ ส่วนช่องใต้ <strong>เขียน</strong> ให้ผู้ใช้สร้าง เปลี่ยน หรือลบได้ แต่ละช่องไม่รวมสิทธิ์ของช่องอื่น หากผู้ใช้ต้องเห็นสิ่งที่ตนเปลี่ยน ให้เลือก <strong>อ่าน</strong> ด้วย</li>
+<li data-bai-block="29">คลิก <strong>บันทึก</strong></li>
+</ol>
+<p><figure data-bai-block="30" class="doc-figure"><img src="./images/rbac_permissions_tab.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.3</figcaption></figure>
+</p>
+<p data-bai-block="31">สิทธิ์มีผลเฉพาะในขอบเขตของบทบาท ช่องที่เลือกไม่ได้คือสิทธิ์ที่ไม่มีสำหรับประเภทนั้น</p>
+<p data-bai-block="32">สำหรับบทบาทของระบบ แท็บนี้อ่านได้อย่างเดียว คลิก <strong>ดูพรีเซ็ต</strong> เพื่อไปยังพรีเซ็ตที่ใช้สร้างบทบาท</p>
+<p><a id="permission-examples"></a></p>
+<h3 data-bai-block="33" id="rbac_management-ตวอยาง">ตัวอย่าง<a class="hash-link" href="#rbac_management-ตวอยาง" aria-label="Direct link to ตัวอย่าง">#</a></h3>
+<p data-bai-block="34">ตามค่าเริ่มต้น สมาชิกของโปรเจกต์สร้างโฟลเดอร์ เซสชัน และการปรับใช้ในโปรเจกต์นั้นได้อยู่แล้ว โดยไม่ต้องมีบทบาทเพิ่ม</p>
+<table>
+<thead>
+<tr data-bai-block="35">
+<th>เป้าหมาย</th>
+<th>ขอบเขตของบทบาท</th>
+<th>แถว</th>
+<th>ช่อง</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="36">
+<td>ตอบคำเชิญโฟลเดอร์ที่ส่งถึงโปรเจกต์</td>
+<td>โปรเจกต์</td>
+<td><strong>การแชร์เอนทิตี</strong></td>
+<td><strong>อ่าน</strong>, <strong>แก้ไข</strong></td>
+</tr>
+<tr data-bai-block="37">
+<td>ดูเซสชันทั้งหมดของโดเมน</td>
+<td>โดเมน</td>
+<td><strong>เซสชัน</strong></td>
+<td><strong>อ่าน</strong></td>
+</tr>
+<tr data-bai-block="38">
+<td>จัดการการปรับใช้ของโดเมน</td>
+<td>โดเมน</td>
+<td><strong>การปรับใช้</strong></td>
+<td><strong>อ่าน</strong>, <strong>สร้าง</strong>, <strong>แก้ไข</strong></td>
+</tr>
+</tbody></table>
+<p data-bai-block="39">ใน WebUI หน้า <strong>เซสชัน</strong> และ <strong>การปรับใช้</strong> ยังคงแสดงเฉพาะเซสชันและการปรับใช้ของผู้ใช้เองเท่านั้น บทบาททั้งสองแบบที่มีขอบเขตเป็นโดเมนจะมีผลเมื่อใช้ผ่าน API และไคลเอนต์บรรทัดคำสั่ง</p>
+<p><a id="manage-user-assignments"></a></p>
+<h2 data-bai-block="40" id="rbac_management-ใหบทบาทแกผใช">ให้บทบาทแก่ผู้ใช้<a class="hash-link" href="#rbac_management-ใหบทบาทแกผใช" aria-label="Direct link to ให้บทบาทแก่ผู้ใช้">#</a></h2>
+<p><a id="add-users-to-a-role"></a></p>
+<h3 data-bai-block="41" id="rbac_management-เพมผใช">เพิ่มผู้ใช้<a class="hash-link" href="#rbac_management-เพมผใช" aria-label="Direct link to เพิ่มผู้ใช้">#</a></h3>
+<ol>
+<li data-bai-block="42">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
+<li data-bai-block="43">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิก <strong>เพิ่มผู้ใช้</strong></li>
+<li data-bai-block="44">ค้นหาและเลือกผู้ใช้</li>
+<li data-bai-block="45">คลิก <strong>มอบหมาย</strong></li>
+</ol>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/rbac_add_user_modal.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.4</figcaption></figure>
+</p>
+<p data-bai-block="47">ระบบจะข้ามผู้ใช้ที่มีบทบาทนี้อยู่แล้ว หากเพิ่มผู้ใช้บางคนไม่ได้ ระบบจะแสดงรายชื่อพร้อมเหตุผล ผู้ใช้เหล่านั้นยังเลือกอยู่ จึงคลิก <strong>มอบหมาย</strong> อีกครั้งได้</p>
+<p data-bai-block="48">บทบาทมีผลทันที หากผู้ใช้ยังไม่เห็นเมนูหรือปุ่ม ให้ผู้ใช้โหลดหน้าเว็บใหม่ หากเป็นบทบาทของโปรเจกต์ ผู้ใช้จะเป็นสมาชิกของโปรเจกต์ด้วย จึงเพิ่มได้เฉพาะผู้ใช้ในโดเมนของโปรเจกต์</p>
+<p><a id="revoke-users-from-a-role"></a></p>
+<h3 data-bai-block="49" id="rbac_management-นำบทบาทออกจากผใช">นำบทบาทออกจากผู้ใช้<a class="hash-link" href="#rbac_management-นำบทบาทออกจากผใช" aria-label="Direct link to นำบทบาทออกจากผู้ใช้">#</a></h3>
+<ol>
+<li data-bai-block="50">ในแท็บ <strong>การมอบหมายบทบาท</strong> คลิกไอคอนถังขยะข้างผู้ใช้ หากมีหลายคน ให้เลือกผู้ใช้แล้วคลิกไอคอนถังขยะเหนือตาราง</li>
+<li data-bai-block="51">ตรวจดูรายชื่อ แล้วคลิก <strong>นำผู้ใช้ออกจากบทบาท</strong></li>
+</ol>
+<p><figure data-bai-block="52" class="doc-figure"><img src="./images/rbac_revoke_confirm_modal.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="436" /><figcaption>รูปที่ 50.5</figcaption></figure>
+</p>
+<p data-bai-block="53">ผู้ใช้จะเสียสิทธิ์ของบทบาทนี้ทันที ตัวบทบาทและผู้ใช้คนอื่นของบทบาทจะไม่เปลี่ยนแปลง หากต้องการนำผู้ใช้ออกจากโปรเจกต์ด้วย ให้เปลี่ยน <strong>โปรเจกต์</strong> ของ<a href="./admin_users.html#create-and-update-users">ผู้ใช้</a></p>
+<p><a id="system-roles-and-assignment-restrictions"></a>
+<a id="grant-project-admin"></a></p>
+<h3 data-bai-block="54" id="rbac_management-บทบาทผดแลของโปรเจกต">บทบาทผู้ดูแลของโปรเจกต์<a class="hash-link" href="#rbac_management-บทบาทผดแลของโปรเจกต" aria-label="Direct link to บทบาทผู้ดูแลของโปรเจกต์">#</a></h3>
+<p data-bai-block="55">บทบาทผู้ดูแลของโปรเจกต์เป็นบทบาทของระบบ ในหน้านี้ดูได้ว่าใครมีบทบาทนี้ แต่เพิ่มหรือนำผู้ใช้ออกไม่ได้ หากต้องการเปลี่ยน ให้ใช้<a href="./project_admin.html#set-project-admin">ตั้งค่าผู้ดูแลโปรเจกต์</a>ในหน้า <strong>โครงการ</strong></p>
+<p><figure data-bai-block="56" class="doc-figure"><img src="./images/rbac_system_role_assignments_readonly.webp" alt="" class="doc-image" style="width:800px" loading="lazy" decoding="async" width="1600" height="1800" /><figcaption>รูปที่ 50.6</figcaption></figure>
+</p>
+<p><a id="edit-a-role"></a></p>
+<h2 data-bai-block="57" id="rbac_management-แกไขบทบาท">แก้ไขบทบาท<a class="hash-link" href="#rbac_management-แกไขบทบาท" aria-label="Direct link to แก้ไขบทบาท">#</a></h2>
+<p data-bai-block="58">บทบาทที่กำหนดเองเปลี่ยนชื่อ คำอธิบาย และ <strong>กำหนดอัตโนมัติ</strong> ได้</p>
+<ol>
+<li data-bai-block="59">ในแท็บ <strong>บทบาท</strong> คลิกชื่อบทบาท</li>
+<li data-bai-block="60">คลิก <strong>แก้ไขบทบาท</strong> ซึ่งเป็นไอคอนดินสอด้านบน</li>
+<li data-bai-block="61">เปลี่ยนค่าในช่องที่ต้องการ แล้วคลิก <strong>OK</strong></li>
+</ol>
+<p><a id="deactivate-activate-purge-role"></a></p>
+<h2 data-bai-block="62" id="rbac_management-ปดใชงานหรอลบบทบาท">ปิดใช้งานหรือลบบทบาท<a class="hash-link" href="#rbac_management-ปดใชงานหรอลบบทบาท" aria-label="Direct link to ปิดใช้งานหรือลบบทบาท">#</a></h2>
+<p data-bai-block="63">หากต้องการหยุดใช้บทบาท ให้คลิก <strong>ปิดใช้งาน</strong> ในแถวของบทบาทแล้วยืนยัน ผู้ใช้ของบทบาทจะเสียสิทธิ์ของบทบาทนี้ทันที และบทบาทจะย้ายไปยังรายการ <strong>ไม่ได้ใช้งาน</strong> หากต้องการนำกลับมาใช้พร้อมผู้ใช้และสิทธิ์เดิม ให้คลิก <strong>เปิดใช้งาน</strong> ในรายการนั้น แต่บทบาทที่<a href="./admin_maintenance.html#data-retention">นโยบายการเก็บรักษาข้อมูล</a>ลบไปแล้วจะนำกลับมาไม่ได้ บทบาทของระบบปิดใช้งานหรือลบไม่ได้ หากคลิก <strong>ปิดใช้งาน</strong> ในแถวของบทบาทนั้น จะมีข้อผิดพลาดแสดงขึ้น</p>
+<p data-bai-block="64">ลบได้เฉพาะบทบาทที่ปิดใช้งานแล้ว</p>
+<div class="admonition admonition-danger">
+<div data-bai-block="65" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 12 16"><path d="M5.05.31c.81 2.17.41 3.38-.52 4.31C3.55 5.67 1.98 6.45.9 7.98c-1.45 2.05-1.7 6.53 3.53 7.7-2.2-1.16-2.67-4.52-.3-6.61-.61 2.03.53 3.33 1.94 2.86 1.39-.47 2.3.53 2.27 1.67-.02.78-.31 1.44-1.13 1.81 3.42-.59 4.78-3.42 4.78-5.56 0-2.84-2.53-3.22-1.25-5.61-1.52.13-2.03 1.13-1.89 2.75.09 1.08-1.02 1.8-1.86 1.33-.67-.41-.66-1.19-.06-1.78C8.18 5.31 8.68 2.45 5.05.32L5.03.3l.02.01z"/></svg></span>อันตราย</div>
+<div class="admonition-content">
+
+<p data-bai-block="66">บทบาทที่ลบถาวรแล้วกู้คืนไม่ได้</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="67">ในแท็บ <strong>บทบาท</strong> เลือก <strong>ไม่ได้ใช้งาน</strong></li>
+<li data-bai-block="68">ในแถวของบทบาท คลิก <strong>ลบบทบาทอย่างถาวร</strong></li>
+<li data-bai-block="69">พิมพ์ชื่อบทบาทแล้วยืนยัน</li>
+</ol>
+<p><a id="role-presets"></a></p>
+<h2 data-bai-block="70" id="rbac_management-เปลยนสทธของบทบาทของระบบ">เปลี่ยนสิทธิ์ของบทบาทของระบบ<a class="hash-link" href="#rbac_management-เปลยนสทธของบทบาทของระบบ" aria-label="Direct link to เปลี่ยนสิทธิ์ของบทบาทของระบบ">#</a></h2>
+<p data-bai-block="71">แท็บ <strong>พรีเซ็ต</strong> แสดงแม่แบบที่ Backend.AI ใช้สร้างบทบาทของระบบ เปลี่ยนสิทธิ์ในพรีเซ็ตได้ แต่สร้างหรือลบพรีเซ็ตที่นี่ไม่ได้</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="72" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>คำเตือน</div>
+<div class="admonition-content">
+
+<p data-bai-block="73">การเปลี่ยนแปลงมีผลกับบทบาทของระบบทุกรายการที่สร้างจากพรีเซ็ตนี้</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="74">ในแท็บ <strong>พรีเซ็ต</strong> คลิกชื่อพรีเซ็ต</li>
+<li data-bai-block="75">เลือกหรือยกเลิกการเลือกช่อง</li>
+<li data-bai-block="76">คลิก <strong>บันทึก</strong></li>
+</ol>
+<p><figure data-bai-block="77" class="doc-figure"><img src="./images/rbac_preset_detail_drawer.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>รูปที่ 50.7</figcaption></figure>
+</p>
+<p><a id="role-list"></a>
+<a id="view-role-details"></a></p>
+<h2 data-bai-block="78" id="rbac_management-คนหาบทบาท">ค้นหาบทบาท<a class="hash-link" href="#rbac_management-คนหาบทบาท" aria-label="Direct link to ค้นหาบทบาท">#</a></h2>
+<p data-bai-block="79">แท็บ <strong>บทบาท</strong> แสดงบทบาทที่ใช้งานอยู่ หากต้องการดูบทบาทอื่น ให้เลือก <strong>ไม่ได้ใช้งาน</strong> หากต้องการกรองรายการ ให้ใช้ <strong>ชื่อบทบาท</strong> (ป้อนเพียงบางส่วนของชื่อก็ได้) <strong>แหล่งที่มา</strong> หรือ <strong>ประเภทขอบเขต</strong> ส่วน <strong>ผู้ใช้ที่ถูกมอบหมาย</strong> ใช้ค้นหาบทบาทของผู้ใช้คนใดคนหนึ่ง และ <strong>รหัสขอบเขต</strong> ใช้ค้นหาบทบาทสำหรับโดเมน โปรเจกต์ หรือผู้ใช้ที่มี ID ตรงกันเท่านั้น</p>
+<p data-bai-block="80">สำหรับบทบาทของระบบ คอลัมน์ <strong>พรีเซ็ตบทบาท</strong> จะแสดงพรีเซ็ตที่ใช้สร้างบทบาท คลิกชื่อบทบาทเพื่อดูรายละเอียด สิทธิ์ และผู้ใช้</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/rbac_management/rbac_management.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> แก้ไขหน้านี้</a>
+  <span class="last-updated">อัปเดตล่าสุด 31 ธ.ค. 2569</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./admin_diagnostics.html">
+        <div class="pagination-nav__sublabel">ก่อนหน้า</div>
+        <div class="pagination-nav__label">&laquo; การวินิจฉัยและข้อมูลระบบ</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./admin_branding.html">
+        <div class="pagination-nav__sublabel">ถัดไป</div>
+        <div class="pagination-nav__label">การสร้างแบรนด์ &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">หัวข้อในหน้านี้</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%97%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B9%80%E0%B8%AD%E0%B8%87" data-toc-target="rbac_management-บทบาทของระบบและบทบาททกำหนดเอง">บทบาทของระบบและบทบาทที่กำหนดเอง</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B8%AA%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97" data-toc-target="rbac_management-สรางบทบาท">สร้างบทบาท</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B8%81%E0%B8%B3%E0%B8%AB%E0%B8%99%E0%B8%94%E0%B8%AA%E0%B8%97%E0%B8%98%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97" data-toc-target="rbac_management-กำหนดสทธของบทบาท">กำหนดสิทธิ์ของบทบาท</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#rbac_management-%E0%B8%95%E0%B8%A7%E0%B8%AD%E0%B8%A2%E0%B8%B2%E0%B8%87" data-toc-target="rbac_management-ตวอยาง">ตัวอย่าง</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B9%83%E0%B8%AB%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B9%81%E0%B8%81%E0%B8%9C%E0%B9%83%E0%B8%8A" data-toc-target="rbac_management-ใหบทบาทแกผใช">ให้บทบาทแก่ผู้ใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#rbac_management-%E0%B9%80%E0%B8%9E%E0%B8%A1%E0%B8%9C%E0%B9%83%E0%B8%8A" data-toc-target="rbac_management-เพมผใช">เพิ่มผู้ใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#rbac_management-%E0%B8%99%E0%B8%B3%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%AD%E0%B8%AD%E0%B8%81%E0%B8%88%E0%B8%B2%E0%B8%81%E0%B8%9C%E0%B9%83%E0%B8%8A" data-toc-target="rbac_management-นำบทบาทออกจากผใช">นำบทบาทออกจากผู้ใช้</a></li>
+      <li class="doc-toc__item doc-toc__item--h3"><a class="doc-toc__link" href="#rbac_management-%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%9C%E0%B8%94%E0%B9%81%E0%B8%A5%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B9%82%E0%B8%9B%E0%B8%A3%E0%B9%80%E0%B8%88%E0%B8%81%E0%B8%95" data-toc-target="rbac_management-บทบาทผดแลของโปรเจกต">บทบาทผู้ดูแลของโปรเจกต์</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B9%81%E0%B8%81%E0%B9%84%E0%B8%82%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97" data-toc-target="rbac_management-แกไขบทบาท">แก้ไขบทบาท</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B8%9B%E0%B8%94%E0%B9%83%E0%B8%8A%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A3%E0%B8%AD%E0%B8%A5%E0%B8%9A%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97" data-toc-target="rbac_management-ปดใชงานหรอลบบทบาท">ปิดใช้งานหรือลบบทบาท</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B9%80%E0%B8%9B%E0%B8%A5%E0%B8%A2%E0%B8%99%E0%B8%AA%E0%B8%97%E0%B8%98%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97%E0%B8%82%E0%B8%AD%E0%B8%87%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A" data-toc-target="rbac_management-เปลยนสทธของบทบาทของระบบ">เปลี่ยนสิทธิ์ของบทบาทของระบบ</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#rbac_management-%E0%B8%84%E0%B8%99%E0%B8%AB%E0%B8%B2%E0%B8%9A%E0%B8%97%E0%B8%9A%E0%B8%B2%E0%B8%97" data-toc-target="rbac_management-คนหาบทบาท">ค้นหาบทบาท</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ขอความช่วยเหลือ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/th/rbac_management/rbac_management.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>แก้ไขหน้านี้</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">คู่มือ</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">เริ่มต้นอย่างรวดเร็ว</a></li><li><a href="./overview.html">ภาพรวม</a></li><li><a href="./trouble_shooting.html">FAQ และการแก้ไขปัญหา</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">เอกสารอื่น</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">เอกสาร Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python client SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">คู่มือรุ่นก่อน<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">ชุมชน</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI บน GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">Releases<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">แจ้งปัญหา<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">บล็อก<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">เกี่ยวกับบริษัท<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (เปิดในแท็บใหม่)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ค้นหาเอกสาร..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ค้นหาเอกสาร..." data-no-results="ไม่พบผลลัพธ์" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"rbac_management-รายการบทบาท":"#role-list","rbac_management-บทบาทระบบและบทบาทกำหนดเอง":"#system-vs-custom-roles","rbac_management-การสรางบทบาท":"#create-a-role","rbac_management-ดรายละเอยดบทบาท":"#view-role-details","rbac_management-การแกไขบทบาท":"#edit-a-role","rbac_management-การปดใชงาน-เปดใชงาน-และลบบทบาทอยางถาวร":"#deactivate-activate-purge-role","rbac_management-การจดการสทธ":"#manage-permissions","rbac_management-ตวอยางการตงคาสทธ":"#permission-examples","rbac_management-พรเซตบทบาท":"#role-presets","rbac_management-การจดการการมอบหมายผใช":"#manage-user-assignments","rbac_management-การเพมผใชในบทบาท":"#add-users-to-a-role","rbac_management-บทบาทระบบและขอจำกดในการมอบหมาย":"#system-roles-and-assignment-restrictions","rbac_management-การเพกถอนผใชจากบทบาท":"#revoke-users-from-a-role","rbac_management-การมอบสทธผดแลโปรเจกต":"#grant-project-admin"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>
