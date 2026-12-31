@@ -65,6 +65,7 @@ import {
   isDeploymentInStoppedCategory,
   useFetchKey,
   useInterval,
+  useStatusPolling,
   useToggle,
 } from 'backend.ai-ui';
 import type { GraphQLFormattedError } from 'graphql';
@@ -79,12 +80,50 @@ import React, {
   useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 import { useParams } from 'react-router-dom';
 
-// Poll interval (ms) for refreshing the page query while a revision rollout or
-// an address is pending, so the banner about it leaves once it settles.
+// Poll interval (ms) for refreshing the page query while a revision rollout is
+// in progress, so the deployment state moves off the "applying" banner once it
+// settles.
 const DEPLOYMENT_STATE_POLL_INTERVAL = 5000;
+
+// What the preparing banner reads, with the page query's arguments so that it
+// lands on the same record. A failed read keeps what is on screen.
+const addressStateQuery = graphql`
+  query DeploymentDetailPageAddressStateQuery($ids: [ID!]!) {
+    nodes(ids: $ids) {
+      ... on Deployment {
+        id
+        state
+        desiredState
+        currentRevisionId
+        targetRevisionId
+        url
+        replicaCount
+        desiredReplicaCount
+        runningReplicas: replicas(filter: { state: { equals: RUNNING } }) {
+          totalCount
+        }
+        addresses: ingressFrontends(
+          limit: 100
+          orderBy: [{ createdAt: DESC }]
+        ) {
+          items {
+            url
+            state
+            ingressGatewayGroupPurpose
+          }
+        }
+      }
+    }
+  }
+`;
 
 const tabParser = parseAsStringLiteral([
   'overview',
@@ -213,6 +252,7 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
     routeScope === 'project' ? 'chat' : 'admin-chat',
   );
 
+  const environment = useRelayEnvironment();
   const [isPendingRefetch, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const [revisionFetchKey, updateRevisionFetchKey] = useFetchKey();
@@ -411,17 +451,23 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
     handleRefetch,
   );
   // The basic info card's refresh button polls the rollout on the overview tab;
-  // the other tabs do not mount it, and nothing else reads the addresses.
-  const isPolledByCard =
-    shownTab === 'overview' && isDeployingDifferentRevision;
+  // the other tabs do not mount it.
   useInterval(
     handleRefetch,
-    (isDeployingDifferentRevision || isPreparingAddress) &&
-      !isPolledByCard &&
-      !isPendingRefetch
+    shownTab !== 'overview' && isDeployingDifferentRevision && !isPendingRefetch
       ? DEPLOYMENT_STATE_POLL_INTERVAL
       : null,
   );
+  // A rollout reads the page query, addresses included.
+  useStatusPolling({
+    nodesQuery: addressStateQuery,
+    transitionIds:
+      loadedDeployment && isPreparingAddress && !isDeployingDifferentRevision
+        ? [loadedDeployment.id]
+        : [],
+    onStableTick: () => {},
+    transitionIntervalMs: DEPLOYMENT_STATE_POLL_INTERVAL,
+  });
 
   // The kind comes from `managedBy`, not from the address (ADR 0065).
   const kind = deploymentResult.ok
@@ -577,7 +623,13 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           }
         />
       )}
+      {/* A first rollout has no replica yet; the preparing banner covers it. */}
       {hasNoActiveReplicas &&
+        !(
+          isPreparingAddress &&
+          deploymentStatus === 'DEPLOYING' &&
+          !hasNoDesiredReplicas
+        ) &&
         !hasNoRevision &&
         !isDeploymentDestroying &&
         cannotUseModelServiceAlert()}
@@ -601,8 +653,9 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
               ? t('deployment.PreparingAddress')
               : t('deployment.PreparingDeploymentAndAddress')
           }
-          // A public address takes no token.
+          // A public address takes no token, and no replica takes no request.
           description={
+            !hasNoDesiredReplicas &&
             pendingAddresses.some(
               (address) =>
                 address.ingressGatewayGroupPurpose === 'AUTHENTICATED',
@@ -754,6 +807,15 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
             <DeploymentAddressesTab
               deploymentId={deploymentId}
               deploymentFrgmt={deployment}
+              // The page has not read the address yet.
+              onAdded={() => {
+                fetchQuery(
+                  environment,
+                  addressStateQuery,
+                  { ids: [deployment.id] },
+                  { fetchPolicy: 'network-only' },
+                ).subscribe({ error: () => {} });
+              }}
             />
           )}
         </Suspense>

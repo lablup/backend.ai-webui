@@ -1055,7 +1055,7 @@ describe('DeploymentDetailPage adding an address', () => {
 });
 
 describe('DeploymentDetailPage address being prepared', () => {
-  const PAGE_QUERY = 'DeploymentDetailPageQuery';
+  const STATE_QUERY = 'DeploymentDetailPageAddressStateQuery';
   const waiting = (
     ingressGatewayGroupPurpose: 'PUBLIC' | 'AUTHENTICATED' = 'AUTHENTICATED',
   ) => ({ url: null, state: 'PENDING', ingressGatewayGroupPurpose });
@@ -1075,17 +1075,66 @@ describe('DeploymentDetailPage address being prepared', () => {
   const GUIDE = 'deployment.PreparingAddressTokenGuide';
   const READY = 'deployment.DeploymentReady';
   const STARTING = { state: 'DEPLOYING', runningReplicas: { totalCount: 0 } };
+  const NO_DESIRED = { desiredReplicaCount: 0 };
+  const NO_RUNNING_WARNING = 'deployment.NoRunningReplicas';
+  const NO_DESIRED_WARNING = 'deployment.NoDesiredReplicas';
+  const stateData = (items: object[]) => ({
+    data: {
+      nodes: [
+        {
+          __typename: 'Deployment',
+          id: 'deployment-node-id',
+          state: 'READY',
+          desiredState: null,
+          currentRevisionId: 'revision-1',
+          targetRevisionId: 'revision-1',
+          url: null,
+          replicaCount: 1,
+          desiredReplicaCount: 1,
+          runningReplicas: { totalCount: 1 },
+          addresses: { items },
+        },
+      ],
+    },
+  });
 
   it.each([
     ['a starting deployment', STARTING, WHOLE],
     ['a running deployment', {}, ADDRESS_ONLY],
-    ['no desired replica', { desiredReplicaCount: 0 }, ADDRESS_ONLY],
   ])('says so for %s, and not that it is ready', async (_, extra, title) => {
     renderWith([waiting()], extra);
 
     expect(await screen.findByText(title)).toBeInTheDocument();
     expect(screen.getByText(GUIDE)).toBeInTheDocument();
     expect(screen.queryByText(READY)).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['READY', {}],
+    ['DEPLOYING', STARTING],
+  ])(
+    'leaves the token guide out with no desired replica, %s',
+    async (_, extra) => {
+      renderWith([waiting()], { ...extra, ...NO_DESIRED });
+
+      expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+      expect(screen.queryByText(GUIDE)).not.toBeInTheDocument();
+      expect(screen.getByText(NO_DESIRED_WARNING)).toBeInTheDocument();
+    },
+  );
+
+  it('does not warn of no replica while a deployment starts', async () => {
+    renderWith([waiting()], STARTING);
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.queryByText(NO_RUNNING_WARNING)).not.toBeInTheDocument();
+  });
+
+  it('warns of no running replica of a ready deployment', async () => {
+    renderWith([waiting()], { runningReplicas: { totalCount: 0 } });
+
+    expect(await screen.findByText(WHOLE)).toBeInTheDocument();
+    expect(screen.getByText(NO_RUNNING_WARNING)).toBeInTheDocument();
   });
 
   it('leaves the token guide out for a public address', async () => {
@@ -1114,30 +1163,64 @@ describe('DeploymentDetailPage address being prepared', () => {
     expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
   });
 
-  it('leaves once the address is applied, without the addresses tab', async () => {
+  it('keeps the screen over a failed read and leaves once applied', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const { environment, pending } = renderWith([waiting()]);
+    const { environment } = renderPage(`${PATH}?tab=overview`, {
+      addresses: { items: [waiting()] },
+    });
     const advance = (ms: number) =>
       act(() => vi.advanceTimersByTimeAsync(ms) as unknown as Promise<void>);
     expect(await screen.findByText(ADDRESS_ONLY)).toBeInTheDocument();
+    const before = new Set(environment.mock.getAllOperations());
+    const sent = () =>
+      environment.mock
+        .getAllOperations()
+        .filter((operation) => !before.has(operation));
 
     await advance(5_000);
-    expect(pending(PAGE_QUERY)).toHaveLength(1);
+    const names = sent().map((operation) => operation.request.node.params.name);
     await act(async () => {
-      environment.mock.resolve(
-        pending(PAGE_QUERY)[0],
-        MockPayloadGenerator.generate(
-          pending(PAGE_QUERY)[0],
-          deploymentResolvers({ addresses: { items: [applied] } }),
-        ),
-      );
+      environment.mock.reject(sent()[0], new Error('network'));
+    });
+    expect(screen.getByText(ADDRESS_ONLY)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'my-deployment' }),
+    ).toBeInTheDocument();
+    // Neither the page query nor a query of a card was sent again.
+    expect(names).toEqual([STATE_QUERY]);
+
+    await advance(5_000);
+    await act(async () => {
+      environment.mock.resolve(sent()[0], stateData([applied]) as never);
     });
     expect(screen.queryByText(ADDRESS_ONLY)).not.toBeInTheDocument();
     expect(screen.getByText(READY)).toBeInTheDocument();
 
     await advance(10_000);
-    expect(pending(PAGE_QUERY)).toHaveLength(0);
-    expect(pending('DeploymentAddressTableQuery')).toHaveLength(0);
+    expect(sent()).toHaveLength(0);
     vi.useRealTimers();
+  });
+
+  it.each([
+    ['says it is being prepared', stateData([waiting()]), ADDRESS_ONLY],
+    ['keeps the screen when that read fails', new Error('network'), READY],
+  ])('after an address is added, %s', async (_, answered, shown) => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const { environment, pickPort, submit, pending, answer } = await openForm();
+    await pickPort(8000);
+    const mutation = await submit();
+    expect(pending(STATE_QUERY)).toHaveLength(0);
+    await act(async () => {
+      environment.mock.resolve(
+        mutation,
+        MockPayloadGenerator.generate(mutation),
+      );
+    });
+    await answer(STATE_QUERY, answered);
+
+    expect(await screen.findByText(shown)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'my-deployment' }),
+    ).toBeInTheDocument();
   });
 });
