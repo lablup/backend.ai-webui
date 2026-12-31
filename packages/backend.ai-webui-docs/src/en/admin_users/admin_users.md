@@ -224,7 +224,7 @@ This cannot be undone. The account is deleted with its keypairs and the folders 
 
 Which folders are deleted depends on how they were created:
 
-- **Folders that the user owns** are deleted, except the shared folders that you keep. These are folders created before version 26.10, folders created by importing a GitHub or GitLab repository, and folders created through the CLI or API without choosing a project.
+- **Folders that the user owns** are deleted, except the shared folders that you keep. These are folders that the user created for themselves before version 26.10, folders created by importing a GitHub or GitLab repository, and folders created through the CLI or API without choosing a project.
 - Folders created with **Create Folder** in version 26.10 or later belong to a project. They stay in that project, whichever option you choose in step 4.
 
 If you need files from the user's folders, copy them to another place **before you deactivate the account**. You can open the folders with [Use as this user](#use-as-this-user), which works only while the account is active. If it is already inactive, activate it again first.
@@ -245,4 +245,4 @@ Only accounts in the **Inactive** list can be deleted. The list also holds accou
 
 If some users fail, a list shows their addresses and the reasons, and the others are deleted.
 
-After the deletion, check the folders that remain in the user's personal project. They are on the [**Data** page of the admin console](#admin-storage-folders), not on the **Data** page of the user console. Delete the ones you no longer need. To keep files, open the folder there, download them, and upload them to a folder that you create yourself. If the **PROJECTS** [retention policy](#data-retention) is turned on, the personal project is deleted later, together with these folders and their files.
+After the deletion, check the folders that remain in the user's personal project. They are on the [**Data** page of the admin console](#admin-storage-folders), not on the **Data** page of the user console. Delete the ones you no longer need. To keep files, open the folder there, download them, and upload them to a folder that you create yourself. If the **PROJECTS** [retention policy](#data-retention) is turned on, the personal project is deleted later, together with these folders and their files. This includes the shared folders that you became the owner of.
