@@ -1141,7 +1141,7 @@
       "Invited": "Invité avec succès",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ quittera le projet ‘{{projectName}}’ pour tous ses membres. Voulez-vous le quitter ?",
       "LeaveSharedFolder": "Laissez le dossier partagé",
-      "LeaveSharedFolderDesc": "Voulez-vous quitter le dossier partagé «{{FolderName}}»?",
+      "LeaveSharedFolderDesc": "Voulez-vous quitter le dossier partagé «{{folderName}}»?",
       "NoMoreInvitation": "Il n’y a aucune invitation à réviser.",
       "NoPermissionToLeaveSharedFolder": "Vous n'avez pas l'autorisation de quitter ce dossier partagé.",
       "Pending": "En attente",
@@ -1497,7 +1497,7 @@
     "PleaseTypeToConfirm": "Veuillez taper {{confirmText}} pour confirmer.",
     "ask": {
       "DoYouWantToDelete": "Voulez-vous vraiment supprimer ?",
-      "DoYouWantToDeleteSomething": "Êtes-vous sûr de vouloir supprimer \"{{ nom }}\" ?",
+      "DoYouWantToDeleteSomething": "Êtes-vous sûr de vouloir supprimer \"{{ name }}\" ?",
       "DoYouWantToProceed": "Voulez-vous poursuivre?",
       "DoYouWantToResetChanges": "Voulez-vous réinitialiser vos modifications ?"
     },
@@ -1797,7 +1797,7 @@
     "LineNumberMessage": "Ligne {{line}} : {{message}}",
     "Loading": "Chargement...",
     "Manual": "Manuel",
-    "MaxValueNotification": "{{nom}} doit être maximum {{max}}",
+    "MaxValueNotification": "{{name}} doit être maximum {{max}}",
     "ModifiedAt": "Date de modification",
     "NewPassword": "nouveau mot de passe",
     "None": "Aucun",
@@ -1820,7 +1820,7 @@
     "Username": "Nom d'utilisateur",
     "ValidationIssues": "Il y a des problèmes de validation",
     "Value": "Valeur",
-    "ValueRequired": "Veuillez saisir {{ nom }}",
+    "ValueRequired": "Veuillez saisir {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Permet des lettres, des chiffres et -_.",
       "NumbersOnly": "Permet les nombres uniquement"
@@ -1926,7 +1926,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Cette adresse de retour n'est pas autorisée. Seules les adresses du même site que ce serveur peuvent être utilisées.",
-    "ConfirmLoginMessage": "Souhaitez-vous vous connecter avec le compte {{nom d'utilisateur}} ({{email}}) ?",
+    "ConfirmLoginMessage": "Souhaitez-vous vous connecter avec le compte {{username}} ({{email}}) ?",
     "InteractiveLoginWithBackendAI": "Connectez-vous avec votre compte Backend.AI",
     "RedirectDestination": "Destination de redirection",
     "ServiceName": "Nom de service",
@@ -3003,7 +3003,7 @@
       "LaunchMultipleSessionsTotal": "Ressources totales",
       "ManualImageName": "Nom de l'image (manuel)",
       "Memory": "Mémoire",
-      "MinMemory": "La capacité de mémoire minimale pour l'environnement d'exécution actuellement sélectionné est de {{taille}}iB.",
+      "MinMemory": "La capacité de mémoire minimale pour l'environnement d'exécution actuellement sélectionné est de {{size}}iB.",
       "MiniumAllocation": "Exigences minimales",
       "MiniumAllocationTooltip": "Choisir comme exigence minimale pour l'environnement d'exécution sélectionné",
       "MissingRequiredEnvironmentVariables": "Veuillez saisir les variables d'environnement requises : {{vars}}",

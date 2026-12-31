@@ -1141,7 +1141,7 @@
       "Invited": "Pomyślnie zaproszono",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ zostanie usunięty z projektu ‘{{projectName}}’ dla wszystkich jego członków. Czy chcesz go opuścić?",
       "LeaveSharedFolder": "Zostaw wspólny folder",
-      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{foldername}}”?",
+      "LeaveSharedFolderDesc": "Czy chcesz zostawić udostępniony folder „{{folderName}}”?",
       "NoMoreInvitation": "Brak zaproszeń do recenzji.",
       "NoPermissionToLeaveSharedFolder": "Nie masz uprawnień do opuszczenia tego folderu współdzielonego.",
       "Pending": "Oczekujące",
@@ -1820,7 +1820,7 @@
     "Username": "Nazwa Użytkownika",
     "ValidationIssues": "Występują problemy z walidacją",
     "Value": "Wartość",
-    "ValueRequired": "Wprowadź {{ imię }}",
+    "ValueRequired": "Wprowadź {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Umożliwia litery, cyfry i -_.",
       "NumbersOnly": "Pozwala tylko na liczby"

@@ -1141,7 +1141,7 @@
       "Invited": "Kutsuttu onnistuneesti",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ poistuu projektin ‘{{projectName}}’ kaikilta jäseniltä. Haluatko poistua?",
       "LeaveSharedFolder": "Jätä jaettu kansio",
-      "LeaveSharedFolderDesc": "Haluatko jättää jaetun kansion '{{Folderinimi}}'?",
+      "LeaveSharedFolderDesc": "Haluatko jättää jaetun kansion '{{folderName}}'?",
       "NoMoreInvitation": "Arvostelukutsuja ei ole.",
       "NoPermissionToLeaveSharedFolder": "Sinulla ei ole oikeutta poistua tästä jaetusta kansiosta.",
       "Pending": "Odottaa",
@@ -1820,7 +1820,7 @@
     "Username": "Käyttäjätunnus",
     "ValidationIssues": "Vahvistusongelmia havaittu",
     "Value": "Arvo",
-    "ValueRequired": "Kirjoita {{ nimi }}",
+    "ValueRequired": "Kirjoita {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Sallii kirjaimet, numerot ja -_.",
       "NumbersOnly": "Sallii vain numerot"
@@ -1926,7 +1926,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Tämä paluuosoite ei ole sallittu. Vain tämän palvelimen kanssa samalla sivustolla olevia osoitteita voi käyttää.",
-    "ConfirmLoginMessage": "Haluatko kirjautua sisään {{käyttäjätunnus}} ({{email}}) tilille?",
+    "ConfirmLoginMessage": "Haluatko kirjautua sisään {{username}} ({{email}}) tilille?",
     "InteractiveLoginWithBackendAI": "Kirjaudu sisään Backend.AI-tililläsi",
     "RedirectDestination": "Uudelleenohjauksen kohde",
     "ServiceName": "Palvelunimi",

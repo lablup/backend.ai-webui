@@ -1141,7 +1141,7 @@
       "Invited": "Convidado com sucesso",
       "LeaveProjectSharedFolderDesc": "‘{{folderName}}’ sairá do projeto ‘{{projectName}}’ para todos os membros. Deseja sair?",
       "LeaveSharedFolder": "Deixe a pasta compartilhada",
-      "LeaveSharedFolderDesc": "Deseja deixar a pasta compartilhada '{{FolderName}}'?",
+      "LeaveSharedFolderDesc": "Deseja deixar a pasta compartilhada '{{folderName}}'?",
       "NoMoreInvitation": "Não há convites para revisão.",
       "NoPermissionToLeaveSharedFolder": "Você não tem permissão para sair desta pasta compartilhada.",
       "Pending": "Pendente",
