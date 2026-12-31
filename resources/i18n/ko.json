@@ -379,6 +379,7 @@
     "DaysLeft": "{{num}}일 남음",
     "DeleteToken": "접근 토큰 삭제",
     "DeleteTokenWarning": "이 토큰을 쓰는 프로그램은 이 앱의 모든 주소에 더 이상 접근할 수 없습니다.",
+    "Details": "상세",
     "EditAddress": "주소 수정",
     "Expired": "만료됨",
     "FirstPortOfRevision": "리비전의 첫 포트",

@@ -379,6 +379,7 @@
     "DaysLeft": "Baki hari: {{num}}",
     "DeleteToken": "Padam token akses",
     "DeleteTokenWarning": "Program yang menggunakan token ini tidak lagi boleh mengakses aplikasi ini melalui mana-mana alamatnya.",
+    "Details": "Butiran",
     "EditAddress": "Sunting alamat",
     "Expired": "Tamat tempoh",
     "FirstPortOfRevision": "Port pertama semakan",

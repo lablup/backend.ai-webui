@@ -379,6 +379,7 @@
     "DaysLeft": "剩餘 {{num}} 天",
     "DeleteToken": "刪除存取權杖",
     "DeleteTokenWarning": "使用此權杖的程式將無法再透過任何位址存取此應用程式。",
+    "Details": "詳細資訊",
     "EditAddress": "編輯位址",
     "Expired": "已過期",
     "FirstPortOfRevision": "修訂版本的第一個連接埠",

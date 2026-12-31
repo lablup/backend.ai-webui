@@ -366,6 +366,7 @@
     "DaysLeft": "Days left: {{num}}",
     "DeleteToken": "Delete access token",
     "DeleteTokenWarning": "Programs that use this token can no longer access this app at any of its addresses.",
+    "Details": "Details",
     "EditAddress": "Edit address",
     "Expired": "Expired",
     "FirstPortOfRevision": "First port of the revision",

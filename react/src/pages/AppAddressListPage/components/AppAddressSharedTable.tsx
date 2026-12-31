@@ -7,10 +7,12 @@ import type { AppAddressSharedTable_shares$key } from '../../../__generated__/Ap
 import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
+import { useProjectPath } from '../../../hooks/useRouteScope';
 import { Link } from '@lablup/ui-common/Link';
 import {
   BAIBadge,
   BAIFlex,
+  BAILink,
   BAITable,
   BAIText,
   ENTITY_SHARE_PERMISSION_BITS,
@@ -84,6 +86,7 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
   'use memo';
   const { t } = useTranslation();
   const { bitLabel } = useEntitySharePermissionLabels();
+  const buildProjectPath = useProjectPath();
 
   const data = useLazyLoadQuery<AppAddressSharedTableQuery>(
     appAddressSharedTableQuery,
@@ -182,6 +185,9 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
                       color={FRONTEND_STATE_COLORS[state]}
                       text={t(`ingressGatewayGroup.State_${state}`)}
                     />
+                    <BAILink to={buildProjectPath(`app-addresses/${fieldId}`)}>
+                      {t('appAddress.Details')}
+                    </BAILink>
                   </BAIFlex>
                 ))}
               </BAIFlex>

@@ -379,6 +379,7 @@
     "DaysLeft": "Päiviä jäljellä: {{num}}",
     "DeleteToken": "Poista käyttötunnus",
     "DeleteTokenWarning": "Tätä tunnusta käyttävät ohjelmat eivät enää pääse tähän sovellukseen mistään sen osoitteesta.",
+    "Details": "Tiedot",
     "EditAddress": "Muokkaa osoitetta",
     "Expired": "Vanhentunut",
     "FirstPortOfRevision": "Revision ensimmäinen portti",

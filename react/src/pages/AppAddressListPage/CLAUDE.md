@@ -13,7 +13,7 @@
 
 ## Addresses tab
 
-- Lists the addresses (`Project.ingressFrontends`) of the sessions and deployments of the project that the viewer may read.
+- Lists the addresses (`Project.ingressFrontends`) of the sessions and deployments of the project whose ingress the viewer may read.
 - The kind (`entityType`) and the name search (`subdomain`, not the URL) are the URL `filter`; only those two conditions are read from it. The project is the URL's (`useUrlProjectValidity`); a switch draws no row of the project left.
 - The list sorts by the address or the state, newest first by default.
 - An address carries only the ID of its target. The names of a page's targets are read without suspending the table; a target that cannot be read shows its ID.
@@ -36,7 +36,7 @@
 
 - Lists the accepted app shares: the viewer's own (`myEntityShares`) on the personal project, else those of the URL project (`scopedEntityShares`). A shared app is in no `Project.ingresses` or `Project.ingressFrontends`, so only this tab finds it.
 - Another project needs `READ` of `entity_share` there (`myHeldPermissions`); without it a notice stands in and nothing is listed.
-- Every address of an app (`targetEntity.frontends`) is listed with its state; its URL opens in a new window. No address page is linked: the server still reads one with the READ of its deployment or session.
+- Every address of an app (`targetEntity.frontends`) is listed with its state; its URL opens in a new window. Each also links to its page (`AppAddressDetailPage`) in the URL project: the server reads an address with the READ of its ingress.
 - An app that cannot be read (`targetEntity` null), one with no address and one with no `targetName` (deleted) each say so. The permissions read as in the invitation modal.
 - Newest share first; there is no date column, as a share carries no accept time (`updatedAt` also moves on a new invitation).
 - An invitation accepted (`acceptedAppShareCountAtom`) reads the list again, and its notification links here.

@@ -36,6 +36,9 @@ vi.mock('react-i18next', async (importOriginal) => ({
 vi.mock('./components/AppAddressInvitationAlert', () => ({
   default: () => null,
 }));
+vi.mock('../../hooks/useRouteScope', () => ({
+  useProjectPath: () => (key: string) => `/project/current/${key}`,
+}));
 vi.mock('../../hooks/useAccessibleProjects', () => ({
   useIsPersonalProject: (id?: string) => id === 'personal',
 }));
@@ -222,6 +225,16 @@ describe('AppAddressListPage, apps shared to you', () => {
       expect(link).toHaveAttribute('href', url);
       expect(link).toHaveAttribute('target', '_blank');
     }
+    // Each address, one with no URL too, has its page.
+    expect(
+      screen
+        .getAllByRole('link', { name: 'appAddress.Details' })
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(
+      ['many-1', 'many-2', 'many-3'].map(
+        (id) => `/project/current/app-addresses/${id}`,
+      ),
+    );
     expect(
       screen.getByText('ingressGatewayGroup.NoAddress'),
     ).toBeInTheDocument();
