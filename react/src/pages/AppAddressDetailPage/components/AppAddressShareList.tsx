@@ -6,7 +6,6 @@ import type { AppAddressShareListCancelMutation } from '../../../__generated__/A
 import type { AppAddressShareListQuery } from '../../../__generated__/AppAddressShareListQuery.graphql';
 import type { AppAddressShareListRevokeMutation } from '../../../__generated__/AppAddressShareListRevokeMutation.graphql';
 import { App } from '../../../app-shim';
-import { getErrorCode } from '../../../helper/forbiddenError';
 import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
 import { Text } from '@lablup/ui-common/Text';
 import { Token } from '@lablup/ui-common/Token';
@@ -19,24 +18,26 @@ import {
   BAITable,
   ENTITY_SHARE_PERMISSION_BITS,
   INITIAL_FETCH_KEY,
-  isPermissionDeniedCode,
   normalizeEntitySharePermissionBits,
   useEntitySharePermissionLabels,
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
+import { compact } from 'lodash-es';
 import { useDeferredValue } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface AppAddressShareListProps {
   ingressId: string;
+  canWithdraw: boolean;
   fetchKey: string;
   onChanged: () => void;
 }
 
 const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
   ingressId,
+  canWithdraw,
   fetchKey,
   onChanged,
 }) => {
@@ -48,49 +49,46 @@ const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
   const { accessibleProjects } = useAccessibleProjects();
   const deferredFetchKey = useDeferredValue(fetchKey);
 
-  const { scopedEntityShares: result } =
-    useLazyLoadQuery<AppAddressShareListQuery>(
-      graphql`
-        query AppAddressShareListQuery($ingressId: UUID!) {
-          scopedEntityShares(
-            scope: {
-              targets: [{ entityType: "ingress", entityId: $ingressId }]
-            }
-            filter: { status: { in: [PENDING, ACCEPTED] } }
-            orderBy: [{ createdAt: DESC }]
-            limit: 100
-          ) @catch {
-            totalCount
-            items {
-              id
-              entityId
-              recipientEntityType
-              recipientEntityId
-              recipientEmail
-              status
-              permissions
-              recipientEntity @catch(to: NULL) {
-                __typename
-                ... on User {
-                  email
-                }
-                ... on Project {
-                  name
-                }
+  const { scopedEntityShares } = useLazyLoadQuery<AppAddressShareListQuery>(
+    graphql`
+      query AppAddressShareListQuery($ingressId: UUID!) {
+        scopedEntityShares(
+          scope: { targets: [{ entityType: "ingress", entityId: $ingressId }] }
+          filter: { status: { in: [PENDING, ACCEPTED] } }
+          orderBy: [{ createdAt: DESC }]
+          limit: 100
+        ) {
+          totalCount
+          items {
+            id
+            entityId
+            recipientEntityType
+            recipientEntityId
+            recipientEmail
+            status
+            permissions
+            recipientEntity @catch(to: NULL) {
+              __typename
+              ... on User {
+                email
+              }
+              ... on Project {
+                name
               }
             }
           }
         }
-      `,
-      { ingressId },
-      {
-        fetchKey: deferredFetchKey,
-        fetchPolicy:
-          deferredFetchKey === INITIAL_FETCH_KEY
-            ? 'store-and-network'
-            : 'network-only',
-      },
-    );
+      }
+    `,
+    { ingressId },
+    {
+      fetchKey: deferredFetchKey,
+      fetchPolicy:
+        deferredFetchKey === INITIAL_FETCH_KEY
+          ? 'store-and-network'
+          : 'network-only',
+    },
+  );
 
   const cancelShare = useMutationWithPromise<AppAddressShareListCancelMutation>(
     graphql`
@@ -113,27 +111,7 @@ const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
     `,
   );
 
-  if (!result.ok) {
-    if (
-      !result.errors.every((error) =>
-        isPermissionDeniedCode(getErrorCode(error) ?? ''),
-      )
-    ) {
-      throw new Error(
-        result.errors.map((error) => getErrorCode(error)).join(', ') ||
-          'AppAddressShareListQuery failed.',
-      );
-    }
-    return (
-      <BAIAlert
-        type="warning"
-        showIcon
-        title={t('appAddress.ShareListDenied')}
-      />
-    );
-  }
-  const items = result.value?.items ?? [];
-  const totalCount = result.value?.totalCount ?? 0;
+  const { items, totalCount } = scopedEntityShares;
 
   const rows = items.map((share) => {
     const isProject = share.recipientEntityType === 'project';
@@ -176,7 +154,7 @@ const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
         pagination={false}
         loading={deferredFetchKey !== fetchKey}
         dataSource={rows}
-        columns={[
+        columns={compact([
           {
             key: 'recipient',
             title: t('data.folders.Recipient'),
@@ -210,7 +188,7 @@ const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
                 <BAIBadge color="warning" text={t('data.invitation.Pending')} />
               ),
           },
-          {
+          canWithdraw && {
             key: 'action',
             title: '',
             render: (__, row) => (
@@ -251,7 +229,7 @@ const AppAddressShareList: React.FC<AppAddressShareListProps> = ({
               </BAIPopconfirm>
             ),
           },
-        ]}
+        ])}
       />
     </BAIFlex>
   );

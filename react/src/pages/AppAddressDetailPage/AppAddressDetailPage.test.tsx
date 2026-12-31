@@ -56,6 +56,9 @@ vi.mock('../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/backendai')>()),
   useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'myself@example.com' }],
 }));
+vi.mock('../../hooks/useAccessibleProjects', () => ({
+  useAccessibleProjects: () => ({ accessibleProjects: [] }),
+}));
 const loginConfig = { maskUserInfo: false };
 vi.mock('../../hooks/useWebUIConfig', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useWebUIConfig')>()),
@@ -631,6 +634,21 @@ describe('AppAddressDetailPage', () => {
     expect(
       await screen.findByRole('button', { name: /button.Share/ }),
     ).not.toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('reads no share list without the read of the shares', async () => {
+    const user = userEvent.setup();
+    const { environment } = await renderPage({ sharePermissions: ['CREATE'] });
+    const dialog = await openDialog(user, /button.Share/);
+
+    expect(
+      await dialog.findByText('appAddress.ShareListDenied'),
+    ).toBeInTheDocument();
+    expect(
+      environment.mock
+        .getAllOperations()
+        .map((op) => op.request.node.params.name),
+    ).not.toContain('AppAddressShareListQuery');
   });
 
   it.each<PageState>([

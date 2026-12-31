@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<11df02509fecd491efc9bf7a19d64530>>
+ * @generated SignedSource<<3a68156e0fa9ff45c6d81109b8ed6dca>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,14 +9,13 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-import { Result } from "relay-runtime";
 export type EntityShareStatus = "ACCEPTED" | "CANCELED" | "PENDING" | "REJECTED" | "REVOKED" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 export type AppAddressShareListQuery$variables = {
   ingressId: string;
 };
 export type AppAddressShareListQuery$data = {
-  readonly scopedEntityShares: Result<{
+  readonly scopedEntityShares: {
     readonly items: ReadonlyArray<{
       readonly entityId: string;
       readonly id: string;
@@ -38,7 +37,7 @@ export type AppAddressShareListQuery$data = {
       readonly status: EntityShareStatus;
     }>;
     readonly totalCount: number;
-  }, unknown>;
+  };
 };
 export type AppAddressShareListQuery = {
   response: AppAddressShareListQuery$data;
@@ -208,56 +207,52 @@ return {
     "name": "AppAddressShareListQuery",
     "selections": [
       {
-        "kind": "CatchField",
-        "field": {
-          "alias": null,
-          "args": (v1/*: any*/),
-          "concreteType": "EntitySharePage",
-          "kind": "LinkedField",
-          "name": "scopedEntityShares",
-          "plural": false,
-          "selections": [
-            (v2/*: any*/),
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "EntityShare",
-              "kind": "LinkedField",
-              "name": "items",
-              "plural": true,
-              "selections": [
-                (v3/*: any*/),
-                (v4/*: any*/),
-                (v5/*: any*/),
-                (v6/*: any*/),
-                (v7/*: any*/),
-                (v8/*: any*/),
-                (v9/*: any*/),
-                {
-                  "kind": "CatchField",
-                  "field": {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": null,
-                    "kind": "LinkedField",
-                    "name": "recipientEntity",
-                    "plural": false,
-                    "selections": [
-                      (v10/*: any*/),
-                      (v11/*: any*/),
-                      (v12/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  "to": "NULL"
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        },
-        "to": "RESULT"
+        "alias": null,
+        "args": (v1/*: any*/),
+        "concreteType": "EntitySharePage",
+        "kind": "LinkedField",
+        "name": "scopedEntityShares",
+        "plural": false,
+        "selections": [
+          (v2/*: any*/),
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "EntityShare",
+            "kind": "LinkedField",
+            "name": "items",
+            "plural": true,
+            "selections": [
+              (v3/*: any*/),
+              (v4/*: any*/),
+              (v5/*: any*/),
+              (v6/*: any*/),
+              (v7/*: any*/),
+              (v8/*: any*/),
+              (v9/*: any*/),
+              {
+                "kind": "CatchField",
+                "field": {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": null,
+                  "kind": "LinkedField",
+                  "name": "recipientEntity",
+                  "plural": false,
+                  "selections": [
+                    (v10/*: any*/),
+                    (v11/*: any*/),
+                    (v12/*: any*/)
+                  ],
+                  "storageKey": null
+                },
+                "to": "NULL"
+              }
+            ],
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
       }
     ],
     "type": "Query",
@@ -327,6 +322,6 @@ return {
 };
 })();
 
-(node as any).hash = "8bff2e2c5a92021770bbd3b49b818a29";
+(node as any).hash = "96daf69ffa9790bc348596767c169293";
 
 export default node;

@@ -20,12 +20,14 @@ import {
   BAISegmentedControl,
   BAISegmentedControlItem,
   BAISelect,
+  BAITextInput,
   useEntitySharePermissionLabels,
   useErrorMessageResolver,
   useMutationWithPromise,
 } from 'backend.ai-ui';
-import { compact } from 'lodash-es';
+import { compact, uniq } from 'lodash-es';
 import { useRef, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql } from 'react-relay';
 
@@ -34,6 +36,10 @@ const ACCESS_PERMISSIONS = {
   update: ['READ', 'UPDATE'],
   read: ['READ'],
 } satisfies Record<string, Array<PermissionBit>>;
+
+/** The server takes 1 to 100 projects in `UserScope.projectIds`. */
+const MAX_SCOPE_PROJECTS = 100;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface FormValues {
   kind: 'user' | 'project';
@@ -113,6 +119,41 @@ const AppAddressShareForm: React.FC<AppAddressShareFormProps> = ({
     }
   };
 
+  const scopeProjectIds = uniq(
+    compact([projectId, ...accessibleProjects.map(({ id }) => id)]),
+  ).slice(0, MAX_SCOPE_PROJECTS);
+  // The field holds the picked or typed option, which carries the user's ID.
+  const userRules = [
+    { required: true, message: t('data.InvalidEmail') },
+    {
+      validator: (_rule: unknown, option?: BAIScopedUserSelectOption) => {
+        if (!option) return Promise.resolve();
+        if (!EMAIL_PATTERN.test(option.value))
+          return Promise.reject(new Error(t('data.InvalidEmail')));
+        return option.value.toLowerCase() === currentUser.email?.toLowerCase()
+          ? Promise.reject(new Error(t('appAddress.CannotShareWithSelf')))
+          : Promise.resolve();
+      },
+    },
+  ];
+  // Without a search of the users, the address is typed.
+  const emailField = (extra?: string) => (
+    <BAIFormItem
+      name="user"
+      label={t('general.E-Mail')}
+      extra={extra}
+      getValueFromEvent={(typed: string) =>
+        typed ? { value: typed.trim(), label: typed.trim() } : undefined
+      }
+      getValueProps={(option?: BAIScopedUserSelectOption) => ({
+        value: option?.value ?? '',
+      })}
+      rules={userRules}
+    >
+      <BAITextInput aria-label={t('general.E-Mail')} />
+    </BAIFormItem>
+  );
+
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
       {failure ? <BAIAlert type="error" showIcon title={failure} /> : null}
@@ -161,44 +202,39 @@ const AppAddressShareForm: React.FC<AppAddressShareFormProps> = ({
                   )}
                 />
               </BAIFormItem>
+            ) : scopeProjectIds.length === 0 ? (
+              emailField()
             ) : (
-              <BAIFormItem
-                name="user"
-                label={t('general.E-Mail')}
-                // The field holds the option, which carries the user's ID.
-                getValueFromEvent={(_value, option) => option}
-                getValueProps={(option?: BAIScopedUserSelectOption) => ({
-                  value: option?.value ?? null,
-                })}
-                rules={[
-                  { required: true, message: t('data.InvalidEmail') },
-                  {
-                    validator: (_rule, option?: BAIScopedUserSelectOption) =>
-                      option?.value.toLowerCase() ===
-                      currentUser.email?.toLowerCase()
-                        ? Promise.reject(
-                            new Error(t('appAddress.CannotShareWithSelf')),
-                          )
-                        : Promise.resolve(),
-                  },
-                ]}
+              // A failed search leaves the rest of the dialog, and typing.
+              <ErrorBoundary
+                fallbackRender={() =>
+                  emailField(t('appAddress.UserSearchFailed'))
+                }
               >
-                <BAIScopedUserSelect
-                  scope={{
-                    projectIds: accessibleProjects.map(({ id }) => id),
-                  }}
-                  allowCustomSelect
-                  allowClear
-                  filter={
-                    currentUser.email
-                      ? { email: { notEquals: currentUser.email } }
-                      : undefined
-                  }
+                <BAIFormItem
+                  name="user"
                   label={t('general.E-Mail')}
-                  isLabelHidden
-                  placeholder={t('data.folders.SearchUser')}
-                />
-              </BAIFormItem>
+                  getValueFromEvent={(_value, option) => option}
+                  getValueProps={(option?: BAIScopedUserSelectOption) => ({
+                    value: option?.value ?? null,
+                  })}
+                  rules={userRules}
+                >
+                  <BAIScopedUserSelect
+                    scope={{ projectIds: scopeProjectIds }}
+                    allowCustomSelect
+                    allowClear
+                    filter={
+                      currentUser.email
+                        ? { email: { notEquals: currentUser.email } }
+                        : undefined
+                    }
+                    label={t('general.E-Mail')}
+                    isLabelHidden
+                    placeholder={t('data.folders.SearchUser')}
+                  />
+                </BAIFormItem>
+              </ErrorBoundary>
             )
           }
         </Form.Item>

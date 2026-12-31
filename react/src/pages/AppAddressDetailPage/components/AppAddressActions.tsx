@@ -106,8 +106,8 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
 
   const canManage =
     !!myHeldPermissions?.items[0]?.permissions.includes('UPDATE');
-  const canShare =
-    !!myHeldPermissions?.items[1]?.permissions.includes('CREATE');
+  const sharePermissions = myHeldPermissions?.items[1]?.permissions ?? [];
+  const canShare = sharePermissions.includes('CREATE');
   const isLocked =
     frontend.state === 'RELEASING' ||
     isDeploymentInStoppedCategory(deployment?.state) ||
@@ -157,6 +157,8 @@ const AppAddressActions: React.FC<AppAddressActionsProps> = ({
               : t('appAddress.FirstPortOfRevision'),
           ].join(', ')}
           projectId={deployment?.projectId}
+          canReadShares={sharePermissions.includes('READ')}
+          canWithdrawShares={sharePermissions.includes('SOFT_DELETE')}
           onRequestClose={toggleShare}
         />
       </BAIUnmountAfterClose>

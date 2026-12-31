@@ -435,7 +435,8 @@
     "TokenUseSharedHelp": "Funziona fino alla scadenza anche se cambiano i permessi di chi lo ha creato. Sceglilo per le chiamate da un servizio.",
     "TokenUser": "Utente",
     "TokensKept": "I token di accesso restano validi.",
-    "Updated": "Indirizzo dell’app aggiornato."
+    "Updated": "Indirizzo dell’app aggiornato.",
+    "UserSearchFailed": "Impossibile cercare gli utenti. Inserisci l’indirizzo email."
   },
   "auditLog": {
     "Action": "Azione",

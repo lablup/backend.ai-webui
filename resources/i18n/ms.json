@@ -435,7 +435,8 @@
     "TokenUseSharedHelp": "Ia terus berfungsi sehingga tamat tempoh walaupun kebenaran penciptanya berubah. Pilihnya untuk panggilan daripada perkhidmatan.",
     "TokenUser": "Pengguna",
     "TokensKept": "Token akses masih berfungsi.",
-    "Updated": "Alamat aplikasi dikemas kini."
+    "Updated": "Alamat aplikasi dikemas kini.",
+    "UserSearchFailed": "Tidak dapat mencari pengguna. Masukkan alamat e-mel."
   },
   "auditLog": {
     "Action": "Tindakan",

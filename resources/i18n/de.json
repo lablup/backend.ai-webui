@@ -435,7 +435,8 @@
     "TokenUseSharedHelp": "Es funktioniert bis zum Ablauf, auch wenn sich die Berechtigungen des Erstellers ändern. Wählen Sie es für Aufrufe aus einem Dienst.",
     "TokenUser": "Benutzer",
     "TokensKept": "Zugriffstoken bleiben gültig.",
-    "Updated": "App-Adresse aktualisiert."
+    "Updated": "App-Adresse aktualisiert.",
+    "UserSearchFailed": "Benutzer konnten nicht gesucht werden. Geben Sie die E-Mail-Adresse ein."
   },
   "auditLog": {
     "Action": "Aktion",

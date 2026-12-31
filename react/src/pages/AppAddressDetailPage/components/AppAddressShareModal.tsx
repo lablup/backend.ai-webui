@@ -6,6 +6,7 @@ import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import AppAddressShareForm from './AppAddressShareForm';
 import AppAddressShareList from './AppAddressShareList';
 import {
+  BAIAlert,
   BAIButton,
   BAIFlex,
   BAIModal,
@@ -26,6 +27,8 @@ interface AppAddressShareModalProps extends Omit<
   appLabel: string;
   /** The project the app is in; `undefined` when it cannot be read. */
   projectId?: string;
+  canReadShares: boolean;
+  canWithdrawShares: boolean;
   onRequestClose: () => void;
 }
 
@@ -33,6 +36,8 @@ const AppAddressShareModal: React.FC<AppAddressShareModalProps> = ({
   ingressId,
   appLabel,
   projectId,
+  canReadShares,
+  canWithdrawShares,
   onRequestClose,
   ...modalProps
 }) => {
@@ -65,16 +70,26 @@ const AppAddressShareModal: React.FC<AppAddressShareModalProps> = ({
             onShared={updateFetchKey}
           />
         </Suspense>
-        {/* A failed read stays here: the invite fields stay usable. */}
-        <BAIErrorBoundary resetKeys={[fetchKey]}>
-          <Suspense fallback={<BAISkeleton />}>
-            <AppAddressShareList
-              ingressId={ingressId}
-              fetchKey={fetchKey}
-              onChanged={updateFetchKey}
-            />
-          </Suspense>
-        </BAIErrorBoundary>
+        {/* A refused read answers `data: null`, so it is not asked for. */}
+        {canReadShares ? (
+          // A failed read stays here: the invite fields stay usable.
+          <BAIErrorBoundary resetKeys={[fetchKey]}>
+            <Suspense fallback={<BAISkeleton />}>
+              <AppAddressShareList
+                ingressId={ingressId}
+                canWithdraw={canWithdrawShares}
+                fetchKey={fetchKey}
+                onChanged={updateFetchKey}
+              />
+            </Suspense>
+          </BAIErrorBoundary>
+        ) : (
+          <BAIAlert
+            type="warning"
+            showIcon
+            title={t('appAddress.ShareListDenied')}
+          />
+        )}
       </BAIFlex>
     </BAIModal>
   );

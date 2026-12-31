@@ -34,14 +34,9 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks/backendai')>()),
   useCurrentUserInfo: () => [{ email: 'me@example.com', uuid: 'me' }],
 }));
+let projects: Array<{ id: string; name: string; type: string }> = [];
 vi.mock('../../../hooks/useAccessibleProjects', () => ({
-  useAccessibleProjects: () => ({
-    accessibleProjects: [
-      { id: 'own-project', name: 'own-team', type: 'GENERAL' },
-      { id: 'other-project', name: 'other-team', type: 'GENERAL' },
-      { id: 'model-store', name: 'model-store', type: 'MODEL_STORE' },
-    ],
-  }),
+  useAccessibleProjects: () => ({ accessibleProjects: projects }),
 }));
 
 const SHARES = [
@@ -117,6 +112,24 @@ const findOperation = async (
   return operation!;
 };
 
+const operationNames = (environment: RelayMockEnvironment) =>
+  environment.mock
+    .getAllOperations()
+    .map((operation) => operation.request.node.params.name);
+
+/** The server's answer to a refused or failed read of a non-null root field. */
+const fail = async (
+  environment: RelayMockEnvironment,
+  operation: OperationDescriptor,
+) => {
+  await act(async () => {
+    environment.mock.resolve(operation, {
+      data: null,
+      errors: [{ message: 'no' }],
+    } as unknown as Parameters<typeof environment.mock.resolve>[1]);
+  });
+};
+
 const answerShare = async (
   environment: RelayMockEnvironment,
   updatedAt = '2026-01-01T00:00:00Z',
@@ -141,9 +154,9 @@ const answerShare = async (
 
 const h = { hidden: true } as const;
 
-const renderModal = async () => {
-  const environment = createMockEnvironment();
-  const user = userEvent.setup();
+type ModalProps = Partial<React.ComponentProps<typeof AppAddressShareModal>>;
+
+const show = (environment: RelayMockEnvironment, props: ModalProps = {}) =>
   render(
     <RelayEnvironmentProvider environment={environment}>
       <BAIApp>
@@ -153,12 +166,20 @@ const renderModal = async () => {
             ingressId={INGRESS_ID}
             appLabel="qwen3, 8000"
             projectId="own-project"
+            canReadShares
+            canWithdrawShares
             onRequestClose={() => {}}
+            {...props}
           />
         </Suspense>
       </BAIApp>
     </RelayEnvironmentProvider>,
   );
+
+const renderModal = async (props: ModalProps = {}) => {
+  const environment = createMockEnvironment();
+  const user = userEvent.setup();
+  show(environment, props);
   const list = await findOperation(environment, 'AppAddressShareListQuery');
   return { environment, user, list };
 };
@@ -211,6 +232,11 @@ describe('AppAddressShareModal', () => {
 
   beforeEach(() => {
     totalCount = SHARES.length;
+    projects = [
+      { id: 'own-project', name: 'own-team', type: 'GENERAL' },
+      { id: 'other-project', name: 'other-team', type: 'GENERAL' },
+      { id: 'model-store', name: 'model-store', type: 'MODEL_STORE' },
+    ];
   });
 
   it('lists the open shares of the ingress', async () => {
@@ -380,28 +406,112 @@ describe('AppAddressShareModal', () => {
     },
   );
 
-  it.each([
-    ['entity-share_search_forbidden', 'appAddress.ShareListDenied'],
-    ['entity-share_search_internal-error', 'errorBoundary.Title'],
-  ])('keeps a failed list (%s) inside the dialog', async (code, shown) => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const { environment, list } = await renderModal();
-    await act(async () => {
-      environment.mock.resolve(list, {
-        data: { scopedEntityShares: null },
-        errors: [
-          {
-            message: 'no',
-            path: ['scopedEntityShares'],
-            extensions: { code },
-          },
-        ],
-      } as unknown as Parameters<typeof environment.mock.resolve>[1]);
-    });
+  it('reads no list without the read of the shares, and still invites', async () => {
+    const environment = createMockEnvironment();
+    show(environment, { canReadShares: false });
 
-    expect(await screen.findByText(shown)).toBeInTheDocument();
+    expect(
+      await screen.findByText('appAddress.ShareListDenied'),
+    ).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: 'data.folders.Invite' }),
     ).toBeInTheDocument();
+    expect(operationNames(environment)).not.toContain(
+      'AppAddressShareListQuery',
+    );
+  });
+
+  it('keeps a failed list inside the dialog', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { environment, list } = await renderModal();
+    await fail(environment, list);
+
+    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'data.folders.Invite' }),
+    ).toBeInTheDocument();
+  });
+
+  it('has no withdraw button without the delete of the shares', async () => {
+    const { environment } = await renderModal({ canWithdrawShares: false });
+    await resolveQueries(environment);
+
+    await screen.findByText('user01@example.com');
+    expect(
+      screen.queryByRole('button', { name: 'appAddress.Revoke' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'data.folders.CancelInvitation' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("searches the users of at most 100 projects, the app's first", async () => {
+    projects = Array.from({ length: 101 }, (_, index) => ({
+      id: `project-${index}`,
+      name: `team-${index}`,
+      type: 'GENERAL',
+    }));
+    const { environment, user } = await renderModal();
+    await resolveQueries(environment);
+    await user.click(screen.getByText('data.folders.SearchUser'));
+
+    const search = await findOperation(
+      environment,
+      'BAIScopedUserSelectPaginatedQuery',
+    );
+    const { projectIds } = search.request.variables.scope;
+    expect(projectIds).toHaveLength(100);
+    expect(projectIds[0]).toBe('own-project');
+  });
+
+  it('takes a typed address alone when there is no project to search', async () => {
+    projects = [];
+    const { environment, user } = await renderModal({ projectId: undefined });
+    await resolveQueries(environment);
+    const input = screen.getByRole('textbox', { name: 'general.E-Mail' });
+    await user.type(input, 'not-an-address');
+    await invite(user);
+    expect(await screen.findByText('data.InvalidEmail')).toBeInTheDocument();
+
+    await user.clear(input);
+    await user.type(input, 'noaccount@example.com');
+    await invite(user);
+
+    expect((await answerShare(environment)).recipient).toEqual({
+      email: 'noaccount@example.com',
+    });
+    expect(
+      operationNames(environment).filter((name) =>
+        name.startsWith('BAIScopedUserSelect'),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps the dialog when the user search fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { environment, user } = await renderModal();
+    await resolveQueries(environment);
+    await user.click(screen.getByText('data.folders.SearchUser'));
+    await fail(
+      environment,
+      await findOperation(environment, 'BAIScopedUserSelectPaginatedQuery'),
+    );
+
+    expect(
+      await screen.findByText('appAddress.UserSearchFailed'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('qwen3, 8000')).toBeInTheDocument();
+    expect(screen.getByText('user01@example.com')).toBeInTheDocument();
+    expect(
+      screen.getByRole('combobox', { name: 'data.folders.SharePermission' }),
+    ).toBeInTheDocument();
+    await user.type(
+      screen.getByRole('textbox', { name: 'general.E-Mail' }),
+      'noaccount@example.com',
+    );
+    await invite(user);
+    expect((await answerShare(environment)).recipient).toEqual({
+      email: 'noaccount@example.com',
+    });
   });
 });
