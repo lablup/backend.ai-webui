@@ -164,6 +164,7 @@ const DeploymentPortAccessField: React.FC<DeploymentPortAccessFieldProps> = ({
                   <BAITextInput
                     aria-label={t('appAddress.AddressName')}
                     placeholder={t('appAddress.NameAssigned')}
+                    onChange={() => clearRefusal('subdomain')}
                   />
                 </BAIFormItem>
                 <BAIFormItem

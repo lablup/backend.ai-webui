@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e99ee7e4d37cb3b763cbb598a2b4997e>>
+ * @generated SignedSource<<445719e45dc1be8448dc1e27102cc320>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,12 +18,10 @@ export type CreateDeploymentInput = {
   ingressFrontends?: ReadonlyArray<DeploymentIngressFrontendInput> | null | undefined;
   initialRevision: InitialDeploymentRevisionInput;
   name: string;
-  openToPublic?: boolean | null | undefined;
   projectId: string;
   replicaCount?: number | null | undefined;
   resourceGroupId: string;
   revisionHistoryLimit?: number | null | undefined;
-  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;

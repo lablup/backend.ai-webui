@@ -6139,14 +6139,6 @@ input CreateDeploymentInput {
   """
   ingressFrontends: [DeploymentIngressFrontendInput!] = null
 
-  """Whether the deployment is open to the public."""
-  openToPublic: Boolean = null
-
-  """
-  The port the route opens, one of the ports of the active revision. `null` chooses none, and each replica takes the first port of its revision. A revision activated before its ports were filled may lack the port, and the route takes its first port.
-  """
-  routePort: Int = null
-
   """Number of replicas, 0 or more."""
   replicaCount: Int = null
 
@@ -6640,14 +6632,6 @@ input CreateModelDeploymentInput {
 
   """Tags."""
   tags: [String!] = null
-
-  """Whether the deployment is open to the public."""
-  openToPublic: Boolean = null
-
-  """
-  The port the route opens, one of the ports of the model definition. `null` chooses none.
-  """
-  routePort: Int = null
 
   """Number of replicas, 0 or more."""
   replicaCount: Int = null

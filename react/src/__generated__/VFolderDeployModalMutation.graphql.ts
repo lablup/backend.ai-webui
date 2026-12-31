@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<36fe1d4efe6d3958eede450deac573f2>>
+ * @generated SignedSource<<14b47567501e06664183bc6cfb930aa9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,12 +15,10 @@ export type CreateModelDeploymentInput = {
   agentIds?: ReadonlyArray<string> | null | undefined;
   initialRevision: InitialModelRevisionInput;
   name: string;
-  openToPublic?: boolean | null | undefined;
   projectId: string;
   replicaCount?: number | null | undefined;
   resourceGroupId: string;
   revisionHistoryLimit?: number | null | undefined;
-  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
