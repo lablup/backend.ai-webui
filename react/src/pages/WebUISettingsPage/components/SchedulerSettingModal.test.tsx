@@ -5,6 +5,7 @@
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import ConfigurationsSettingList from './ConfigurationsSettingList';
+import SchedulerSettingModal from './SchedulerSettingModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
@@ -13,7 +14,11 @@ import { Suspense } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const message = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const { message, setting } = vi.hoisted(() => ({
+  message: { success: vi.fn(), error: vi.fn() },
+  setting: { get: vi.fn(), set: vi.fn(), delete: vi.fn() },
+}));
+
 vi.mock('../../../app-shim', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../app-shim')>()),
   App: { useApp: () => ({ message }) },
@@ -24,12 +29,11 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const setSetting = vi.fn();
 vi.mock('../../../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../hooks')>()),
   useSuspendedBackendaiClient: () => ({
     get_resource_slots: async () => ({}),
-    setting: { get: async () => ({ result: '7' }), set: setSetting },
+    setting,
   }),
 }));
 
@@ -57,7 +61,7 @@ type SaveRequest = {
 const openAndSave = async () => {
   const user = userEvent.setup();
   const request = {} as SaveRequest;
-  setSetting.mockReturnValue(
+  setting.set.mockReturnValue(
     new Promise((resolve, reject) =>
       Object.assign(request, { resolve, reject }),
     ),
@@ -85,7 +89,7 @@ const openAndSave = async () => {
   await user.clear(retries);
   await user.type(retries, '12');
   await user.click(dialog.getByRole('button', { name: 'button.Save' }));
-  await waitFor(() => expect(setSetting).toHaveBeenCalled());
+  await waitFor(() => expect(setting.set).toHaveBeenCalled());
   return { user, request };
 };
 
@@ -102,9 +106,8 @@ const failures = {
 
 describe('SchedulerSettingModal on the Configurations tab (#11799)', () => {
   beforeEach(() => {
-    setSetting.mockReset();
-    message.success.mockReset();
-    message.error.mockReset();
+    vi.clearAllMocks();
+    setting.get.mockResolvedValue({ result: '7' });
   });
 
   it('closes after a successful save', async () => {
@@ -127,10 +130,75 @@ describe('SchedulerSettingModal on the Configurations tab (#11799)', () => {
   );
 
   it('cannot be cancelled while saving', async () => {
-    const { user } = await openAndSave();
+    const { user, request } = await openAndSave();
     await user.click(screen.getByRole('button', { name: 'button.Cancel' }));
     await user.keyboard('{Escape}');
 
     expect(screen.getByRole('spinbutton')).toHaveDisplayValue('12');
+    // A save left pending would hold every later test's transition.
+    await act(async () => request.resolve({ result: 'ok' }));
+  });
+});
+
+const setup = async () => {
+  const user = userEvent.setup();
+  const onRequestClose = vi.fn();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SchedulerSettingModal open onRequestClose={onRequestClose} />
+    </QueryClientProvider>,
+  );
+  await user.click(
+    screen.getByRole('combobox', { name: 'settings.Scheduler' }),
+  );
+  await user.click(await screen.findByRole('option', { name: 'FIFO' }));
+  await waitFor(() => expect(screen.getByRole('checkbox')).toBeChecked());
+  return {
+    user,
+    onRequestClose,
+    save: screen.getByRole('button', { name: 'button.Save' }),
+    cancel: screen.getByRole('button', { name: 'button.Cancel' }),
+  };
+};
+
+describe('SchedulerSettingModal', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    setting.get.mockResolvedValue({ result: null });
+  });
+
+  it('keeps Save pending until the request settles, then closes', async () => {
+    let settle = (_: { result: string }) => {};
+    setting.delete.mockReturnValue(
+      new Promise((resolve) => {
+        settle = resolve;
+      }),
+    );
+    const { user, onRequestClose, save, cancel } = await setup();
+
+    await user.dblClick(save);
+    await waitFor(() => expect(setting.delete).toHaveBeenCalledTimes(1));
+    expect(save).toHaveAttribute('aria-busy', 'true');
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
+    expect(onRequestClose).not.toHaveBeenCalled();
+
+    await act(async () => settle({ result: 'ok' }));
+    await waitFor(() => expect(onRequestClose).toHaveBeenCalledTimes(1));
+    expect(message.success).toHaveBeenCalledWith(
+      'notification.SuccessfullyUpdated',
+    );
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-busy', 'true'));
+  });
+
+  it('reports a failed request and stays open', async () => {
+    setting.delete.mockRejectedValue(new Error('etcd is down'));
+    const { user, onRequestClose, save } = await setup();
+
+    await user.click(save);
+    await waitFor(() =>
+      expect(message.error).toHaveBeenCalledWith('etcd is down'),
+    );
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-busy', 'true'));
+    expect(onRequestClose).not.toHaveBeenCalled();
   });
 });

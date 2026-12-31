@@ -157,6 +157,37 @@ interface DeploymentRevisionCompareDrawerProps extends Omit<
 
 const MASKED_VALUE = '••••••';
 
+/** One side of a compared field; `value` is null when that revision lacks it. */
+const RevisionDiffValue: React.FC<{
+  row: RevisionDiffRow;
+  value: string | null;
+  revealsSecrets: boolean;
+}> = ({ row, value, revealsSecrets }) => {
+  if (value === null) return <Text color="secondary">-</Text>;
+  if (row.isSecret && !revealsSecrets) {
+    return <Text color="secondary">{MASKED_VALUE}</Text>;
+  }
+  // An empty string is set, unlike a missing value.
+  if (value === '') return <Text color="secondary">{'""'}</Text>;
+  if (row.field === 'resourceSlot' && row.name) {
+    return (
+      <BAIResourceNumberWithIcon
+        type={row.name}
+        // Quantities arrive as "1.000000"; the chip converts memory itself.
+        value={String(parseFloat(value))}
+      />
+    );
+  }
+  if (row.field === 'resourceOpt' && row.name === 'shmem') {
+    return (
+      <BAIText>
+        {convertToBinaryUnit(value, 'auto')?.displayValue ?? value}
+      </BAIText>
+    );
+  }
+  return <Text xstyle={styles.value}>{value}</Text>;
+};
+
 const DeploymentRevisionCompareDrawer: React.FC<
   DeploymentRevisionCompareDrawerProps
 > = ({
@@ -291,32 +322,6 @@ const DeploymentRevisionCompareDrawer: React.FC<
     );
   };
 
-  const renderValue = (row: RevisionDiffRow, value: string | null) => {
-    if (value === null) return <Text color="secondary">-</Text>;
-    if (row.isSecret && !revealsSecrets) {
-      return <Text color="secondary">{MASKED_VALUE}</Text>;
-    }
-    // An empty string is set, unlike a missing value.
-    if (value === '') return <Text color="secondary">{'""'}</Text>;
-    if (row.field === 'resourceSlot' && row.name) {
-      return (
-        <BAIResourceNumberWithIcon
-          type={row.name}
-          // Quantities arrive as "1.000000"; the chip converts memory itself.
-          value={String(parseFloat(value))}
-        />
-      );
-    }
-    if (row.field === 'resourceOpt' && row.name === 'shmem') {
-      return (
-        <BAIText>
-          {convertToBinaryUnit(value, 'auto')?.displayValue ?? value}
-        </BAIText>
-      );
-    }
-    return <Text xstyle={styles.value}>{value}</Text>;
-  };
-
   const revisionTitle = (revision: RevisionData | null | undefined) => {
     if (!revision) return '-';
     const isCurrent = revision.fieldId === currentRevisionId;
@@ -354,12 +359,24 @@ const DeploymentRevisionCompareDrawer: React.FC<
     {
       key: 'left',
       title: revisionTitle(left),
-      render: (_value, row) => renderValue(row, row.left),
+      render: (_value, row) => (
+        <RevisionDiffValue
+          row={row}
+          value={row.left}
+          revealsSecrets={revealsSecrets}
+        />
+      ),
     },
     {
       key: 'right',
       title: revisionTitle(right),
-      render: (_value, row) => renderValue(row, row.right),
+      render: (_value, row) => (
+        <RevisionDiffValue
+          row={row}
+          value={row.right}
+          revealsSecrets={revealsSecrets}
+        />
+      ),
     },
   ];
 

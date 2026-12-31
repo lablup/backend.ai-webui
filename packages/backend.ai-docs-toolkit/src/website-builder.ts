@@ -3037,6 +3037,34 @@ export interface LangRedirectStubPageOptions {
    * stub's own mount (`"ko/"`, `"latest/ko/"`).
    */
   seo?: RedirectPageSeoOptions;
+  /**
+   * Targets by the anchor of the opened address, for a page that moved.
+   * `target` takes every other anchor. Without scripts all go to `target`.
+   */
+  anchors?: Readonly<Record<string, string>>;
+}
+
+/** Statement that opens the target of the address's anchor, or `fallback`. */
+function forwardScript(
+  anchors: Readonly<Record<string, string>>,
+  fallback?: string,
+): string {
+  const other = fallback === undefined ? "" : safeJsonForScript(fallback);
+  return (
+    `var m=new Map(Object.entries(${safeJsonForScript(anchors)})),h=location.hash.slice(1);` +
+    `try{h=decodeURIComponent(h)}catch(e){}` +
+    `var t=m.get(h)${other && `||${other}`};if(t)location.replace(t);`
+  );
+}
+
+/** For a page that still exists and lost some of its sections. */
+export function buildAnchorForwardScript(
+  anchors: Readonly<Record<string, string>>,
+): string {
+  return (
+    `<script>(function(){function f(){${forwardScript(anchors)}}` +
+    `f();addEventListener("hashchange",f);})();</script>\n`
+  );
 }
 
 export function buildLangRedirectStubPage(
@@ -3053,7 +3081,13 @@ export function buildLangRedirectStubPage(
   }
   const safeTitle = escapeHtml(title);
   const safeTarget = escapeHtml(target);
-  const targetJson = safeJsonForScript(target);
+  const refresh = `<meta http-equiv="refresh" content="0; url=${safeTarget}" />`;
+  // With anchors the refresh must not overtake the script's own target.
+  const redirect = opts.anchors
+    ? `  <noscript>${refresh}</noscript>
+  <script>(function(){${forwardScript(opts.anchors, target)}})();</script>`
+    : `  ${refresh}
+  <script>window.location.replace(${safeJsonForScript(target)});</script>`;
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}">
 <head>
@@ -3061,8 +3095,7 @@ export function buildLangRedirectStubPage(
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>${safeTitle}</title>
 ${redirectPageSeoBlock(title, opts.seo)}  <meta name="robots" content="noindex" />
-  <meta http-equiv="refresh" content="0; url=${safeTarget}" />
-  <script>window.location.replace(${targetJson});</script>
+${redirect}
 </head>
 <body>
   <p style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;max-width:30rem;margin:4rem auto;padding:2rem;">

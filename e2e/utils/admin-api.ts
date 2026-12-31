@@ -14,7 +14,7 @@ import {
   normalizeVFolderId,
   readCreatedVFolders,
   runRegistryAvailable,
-  trackVFoldersCreatedBy,
+  trackCreatedBy,
 } from './run-registry';
 import { userInfo, webServerEndpoint } from './test-util';
 import { request, type APIRequestContext } from '@playwright/test';
@@ -72,7 +72,7 @@ export async function createAccountApiContext(
     });
     const check = await api.post('/server/login-check').catch(() => undefined);
     const checked = check?.ok() ? await check.json().catch(() => ({})) : {};
-    if (checked?.authenticated === true) return trackVFoldersCreatedBy(api);
+    if (checked?.authenticated === true) return trackCreatedBy(api);
     await api.dispose();
     // Only a definite "not signed in" drops the state; a failed check retries.
     if (checked?.authenticated === false) dropLoginState(stateFile);
@@ -117,7 +117,7 @@ export async function createAccountApiContext(
   if (stateFile) {
     writeLoginState(stateFile, await api.storageState(), account.password);
   }
-  return trackVFoldersCreatedBy(api);
+  return trackCreatedBy(api);
 }
 
 /**
@@ -152,11 +152,10 @@ export async function gqlAdmin<T = any>(
 export async function listUsersByPattern(
   api: APIRequestContext,
   pattern: RegExp,
-): Promise<Array<{ email: string }>> {
-  const data = await gqlAdmin<{ users: Array<{ email: string }> }>(
-    api,
-    `query { users(is_active: null) { email } }`,
-  );
+): Promise<Array<{ email: string; created_at: string | null }>> {
+  const data = await gqlAdmin<{
+    users: Array<{ email: string; created_at: string | null }>;
+  }>(api, `query { users(is_active: null) { email created_at } }`);
   return (data.users ?? []).filter((u) => pattern.test(u.email));
 }
 
@@ -216,24 +215,37 @@ export async function purgeUserViaApi(
 }
 
 /**
- * Sweep-purges every disposable profile-test user whose email matches
- * `pattern`. Used both as a `beforeAll` catch-all (so a previous hard-killed
- * run cannot leak its `e2e-profile-<id>@lablup.com` account) and as an
- * `afterAll` belt-and-suspenders. Returns the number of accounts purged.
- *
- * Because the admin `users` query is not paginated, this finds *every* match
- * on the deployment regardless of how many users exist — the UI-pagination
- * blind spot that motivated FR-3138 cannot occur here.
+ * Purges the users whose email matches `pattern` and that are in `created` (this
+ * run's own) or older than `minAgeMs`. A purge cannot be undone, so another
+ * run's user is left alone for a day, and one without a creation time for good.
+ */
+export async function sweepStaleUsersViaApi(
+  api: APIRequestContext,
+  pattern: RegExp,
+  created: ReadonlySet<string> = new Set(),
+  minAgeMs = 24 * 60 * 60 * 1000,
+): Promise<number> {
+  let purged = 0;
+  for (const { email, created_at } of await listUsersByPattern(api, pattern)) {
+    // `?? NaN`: a null time would otherwise read as 1970.
+    const createdAt = new Date(created_at ?? NaN).getTime();
+    const stale =
+      Number.isFinite(createdAt) && Date.now() - createdAt > minAgeMs;
+    if (!created.has(email.toLowerCase()) && !stale) continue;
+    if (await purgeUserViaApi(api, email)) purged++;
+  }
+  return purged;
+}
+
+/**
+ * Purges the profile-test users a hard-killed run left behind. Only those past
+ * the age limit: a newer one may belong to another run that is still going.
  */
 export async function sweepProfileTestUsersViaApi(
   api: APIRequestContext,
   pattern: RegExp = /^e2e-profile-[a-z0-9]+@lablup\.com$/i,
 ): Promise<number> {
-  const matches = await listUsersByPattern(api, pattern);
-  let purged = 0;
-  for (const { email } of matches) {
-    if (await purgeUserViaApi(api, email)) purged++;
-  }
+  const purged = await sweepStaleUsersViaApi(api, pattern);
   if (purged > 0) {
     console.log(
       `Swept ${purged} stale profile-test user(s) matching ${pattern}`,

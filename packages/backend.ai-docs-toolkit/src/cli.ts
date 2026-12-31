@@ -26,6 +26,7 @@ const COMMANDS = [
   "build:web",
   "serve:web",
   "diff:web",
+  "check:addresses",
   "init",
   "agents",
   "accept:images",
@@ -48,6 +49,7 @@ Commands:
   build:web      Generate static multi-page website
   serve:web      Website dev server (live-reload)
   diff:web       Mark a head website build against a base build (PR preview)
+  check:addresses  Check that every kept page and heading address leads somewhere
   init           Initialize a new documentation project
   agents         Generate Claude AI agent files from templates
   accept:images  Store re-captured screenshots only where they visibly changed
@@ -106,6 +108,10 @@ Options:
     --src <dir>               Markdown source of the head build for file:line
                               references (default: the configured srcDir)
     --json                    Print the manifest to stdout
+
+  check:addresses:
+    --write                   Add the addresses of today's manual to
+                              addresses.json in the source folder
 
   agents:
     --force                    Overwrite existing agent files
@@ -660,6 +666,15 @@ async function main(): Promise<void> {
         quiet: json,
       });
       if (json) console.log(JSON.stringify(manifest, null, 2));
+      break;
+    }
+
+    case "check:addresses": {
+      const { checkAddresses } = await import("./check-addresses.js");
+      const problems = await checkAddresses(config, {
+        write: hasFlag(argv, "--write"),
+      });
+      if (problems.length > 0) process.exit(1);
       break;
     }
 

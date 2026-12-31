@@ -79,6 +79,16 @@ type LineStatus = {
   isPulsing?: boolean;
 };
 
+const LineStatusMarker: React.FC<{ status: LineStatus }> = ({ status }) => (
+  <Center isInline xstyle={styles.marker}>
+    <StatusDot
+      variant={status.variant}
+      label={status.label}
+      isPulsing={status.isPulsing}
+    />
+  </Center>
+);
+
 const registriesQuery = graphql`
   query ImportImageModalRegistriesQuery(
     $first: Int
@@ -632,16 +642,6 @@ const ImportImageModalContent: React.FC<{
     ({ resolved }) => !resolved.submittable,
   ).length;
 
-  const renderMarker = (status: LineStatus) => (
-    <Center isInline xstyle={styles.marker}>
-      <StatusDot
-        variant={status.variant}
-        label={status.label}
-        isPulsing={status.isPulsing}
-      />
-    </Center>
-  );
-
   const importedStatus = describeStatus({ status: 'success' }, true);
 
   return (
@@ -713,7 +713,7 @@ const ImportImageModalContent: React.FC<{
                 key={`added-${canonical}`}
                 data-testid="import-image-added-row"
                 xstyle={styles.row}
-                startContent={renderMarker(importedStatus)}
+                startContent={<LineStatusMarker status={importedStatus} />}
                 label={
                   <Text type="code" hasStrikethrough xstyle={styles.canonical}>
                     {canonical}
@@ -778,7 +778,7 @@ const ImportImageModalContent: React.FC<{
                   key={key}
                   data-import-blocked={!resolved.submittable || undefined}
                   xstyle={styles.row}
-                  startContent={renderMarker(status)}
+                  startContent={<LineStatusMarker status={status} />}
                   label={
                     <Text
                       type="code"

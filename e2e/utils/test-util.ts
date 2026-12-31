@@ -20,7 +20,7 @@ import {
   readLoginState,
   saveLoginState,
 } from './login-state';
-import { trackVFoldersCreatedIn } from './run-registry';
+import { trackCreatedIn } from './run-registry';
 import TOML from '@iarna/toml';
 import {
   APIRequestContext,
@@ -269,7 +269,7 @@ export async function login(
   endpoint: string,
   options: LoginOptions = {},
 ) {
-  trackVFoldersCreatedIn(page.context());
+  trackCreatedIn(page.context());
   if (options.defer) {
     pendingLogins.set(page, { request, username, password, endpoint, options });
     return;
@@ -1515,9 +1515,9 @@ export async function createSession(page: Page, sessionName: string) {
   await page.getByRole('button', { name: 'Skip to review' }).click();
 
   await page.locator('button').filter({ hasText: 'Launch' }).click();
-  await expect(page.locator('.ant-modal-confirm-title')).toHaveText(
-    'No storage folder is mounted',
-  );
+  await expect(
+    page.getByRole('dialog', { name: 'No storage folder is mounted' }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Start' }).click();
 
   // Wait for App dialog and close it

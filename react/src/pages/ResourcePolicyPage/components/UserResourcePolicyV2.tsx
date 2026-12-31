@@ -10,9 +10,9 @@ import type {
 import { App } from '../../../app-shim';
 import { convertToOrderBy } from '../../../helper';
 import { exportCSVWithFormattingRules } from '../../../helper/csv-util';
-import { CSV_EXPORT_MAX_ROWS } from '../../../helper/pagedExport';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { usePagedCSVExport } from '../../../hooks/usePagedCSVExport';
+import { CSV_EXPORT_MAX_ROWS } from '../helper/pagedExport';
+import { usePagedCSVExport } from '../hooks/usePagedCSVExport';
 import UserResourcePolicyV2SettingModal from './UserResourcePolicyV2SettingModal';
 import {
   availableUserResourcePolicyExportFields,
@@ -28,6 +28,7 @@ import {
   filterOutNullAndUndefined,
   useFetchKey,
   convertToDecimalUnit,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -118,6 +119,7 @@ const UserResourcePolicyV2 = ({
 }: UserResourcePolicyV2Props) => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [fetchKey, updateFetchKey] = useFetchKey();
   const relayEnvironment = useRelayEnvironment();
   const exportPagedCSV = usePagedCSVExport();
@@ -431,7 +433,7 @@ const UserResourcePolicyV2 = ({
                     resolve();
                   },
                   onError(err) {
-                    message.error(err?.message);
+                    message.error(getErrorMessage(err));
                     setDeletingPolicy(null);
                     resolve();
                   },

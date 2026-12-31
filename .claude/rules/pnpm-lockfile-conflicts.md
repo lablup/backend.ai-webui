@@ -1,5 +1,9 @@
 ---
 description: When resolving pnpm-lock.yaml merge/rebase conflicts, always take main's version and re-run pnpm install instead of hand-merging
+paths:
+  - "pnpm-lock.yaml"
+  - "pnpm-workspace.yaml"
+  - "**/package.json"
 ---
 
 # pnpm-lock.yaml Conflict Resolution Rule

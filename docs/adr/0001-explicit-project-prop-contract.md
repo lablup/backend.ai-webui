@@ -161,9 +161,9 @@ narrowing helper for the loosely-typed ambient value).
     Add-revision CTA is no longer suppressed), narrowed ambient elsewhere.
   - `EditableVFolderNameV2` and `VFolderNodeDescriptionV2` — ownership/role
     gating. The two gates are NOT the same condition:
-    - **Rename** (`EditableVFolderNameV2`) needs the folder owner or the
-      `superadmin` role. No project is involved, so the component reads
-      `isSuperAdmin` from `useCurrentUserProjectRoles()` directly.
+    - **Rename** (`EditableVFolderNameV2`) needs `UPDATE` in the folder's own
+      `permissions`, or a super admin (`baiClient.is_superadmin`). No project
+      is involved.
     - **Mount-permission editing** (`VFolderNodeDescriptionV2`) additionally
       admits an admin OF THE PROJECT THAT OWNS THE FOLDER — checked against
       the folder's own `ownership.projectId`, never a page-supplied one.

@@ -7,8 +7,10 @@
 #   - check:nav-titles     — sidebar nav labels relate to their page H1s
 #     (guards against "Sessions All"-style label/title drift; see
 #     packages/backend.ai-webui-docs/scripts/check-nav-titles.mjs)
+#   - check:addresses      — every page and heading address the manual keeps
+#     (src/addresses.json) still leads somewhere (ADR 0073)
 #
-# FR-3373 added a third: the manual's prose is scanned against the same
+# FR-3373 added another: the manual's prose is scanned against the same
 # terminology.json `avoid[]` rows that already hard-gate the i18n stores. Until
 # then the termbase governed its consumers but not its own home — the ko manual
 # had drifted to `슈퍼관리자` while i18n stayed clean, because TERMINOLOGY.md's
@@ -24,6 +26,7 @@ on:
       # include/exclude match is per-file. terminology.json stays in scope:
       # this workflow is the only CI gate for the TERMINOLOGY.md sync check.
       - "packages/backend.ai-webui-docs/**"
+      - "packages/backend.ai-docs-toolkit/src/**"
       - "!packages/backend.ai-webui-docs/**/*.png"
       - "!packages/backend.ai-webui-docs/**/*.webp"
       - "!packages/backend.ai-webui-docs/**/*.svg"
@@ -46,10 +49,15 @@ jobs:
       # The install is load-bearing: check-nav-titles.mjs imports `yaml`.
       - uses: ./.github/actions/setup-node-pnpm
         with:
-          install-args: "--filter backend.ai-webui-docs"
+          install-args: "--filter backend.ai-webui-docs..."
 
       - name: Terminology table in sync
         run: pnpm --filter backend.ai-webui-docs run check:terminology-md
+
+      # The site is deployed with --no-strict, so an address that leads nowhere
+      # has to stop here.
+      - name: Kept page and heading addresses lead somewhere
+        run: pnpm --filter backend.ai-webui-docs run check:addresses
 
       - name: Nav labels relate to page H1s
         run: pnpm --filter backend.ai-webui-docs run check:nav-titles

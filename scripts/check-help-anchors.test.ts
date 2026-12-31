@@ -22,7 +22,9 @@ import {
   readNavigationPaths,
   buildManualIndex,
   checkEntries,
+  forwardedEntries,
   checkWelcomeLinks,
+  readKeptAddresses,
   stripHtmlTags,
   decodeHtmlEntities,
   // @ts-expect-error -- plain-JS ESM checker, no type declarations
@@ -98,6 +100,12 @@ function readManualCorpus() {
   );
   const headings = navPaths.flatMap((navPath) =>
     rawHeadings(readFileSync(`${DOCS_SRC}en/${navPath}`, "utf8")),
+  );
+  // Kept here so that rewriting a manual heading cannot take these cases away.
+  headings.push(
+    "## Manage user's keypairs",
+    "## List & filter",
+    "## Pre-configuring a deployment (`deployment-config.yaml`)",
   );
   return { navPaths, headings };
 }
@@ -273,17 +281,24 @@ describe("headingPlainText", () => {
 
 describe("parity against real manual headings", () => {
   const index = buildManualIndex();
+  const pages: string[] = readNavigationPaths(
+    readFileSync(`${DOCS_SRC}book.config.yaml`, "utf8"),
+    "en",
+  );
 
-  it.each([
-    ["admin_menu.html", "admin_menu-manage-users-keypairs"],
-    ["admin_menu.html", "admin_menu-list-filter"],
-    [
-      "deployment.html",
-      "deployment-pre-configuring-a-deployment-deployment-configyaml",
-    ],
-    ["project_admin.html", "project_admin-users"],
-  ])("indexes %s#%s", (page, anchor) => {
-    expect(index.get(page as string)?.anchors.has(anchor as string)).toBe(true);
+  it.each(pages)("indexes every heading of %s", (navPath) => {
+    const slug = toolkitSlugFromNavPath(navPath);
+    const headings = rawHeadings(
+      readFileSync(`${DOCS_SRC}en/${navPath}`, "utf8"),
+    );
+    const anchors = index.get(`${slug}.html`)?.anchors;
+    expect(headings.length).toBeGreaterThan(0);
+    expect(
+      headings.filter(
+        (raw) =>
+          !anchors?.has(`${slug}-${toolkitSlugify(headingPlainText(raw))}`),
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -366,6 +381,49 @@ describe("readNavigationPaths", () => {
   });
 });
 
+const ADDRESSES = readFileSync(`${DOCS_SRC}addresses.json`, "utf8");
+
+describe("readKeptAddresses", () => {
+  const kept = JSON.stringify({
+    old: [
+      { id: "roles", headings: { en: "roles", ko: "역할" } },
+      { id: "extra", idLanguages: ["ko"] },
+    ],
+  });
+
+  it("lists the ids of one language as they were on the old page", () => {
+    expect([...readKeptAddresses(kept, "ko").get("old.html")]).toEqual([
+      "roles",
+      "old-역할",
+      "extra",
+    ]);
+    expect([...readKeptAddresses(kept, "en").get("old.html")]).toEqual([
+      "roles",
+      "old-roles",
+    ]);
+  });
+
+  it("lets an entry point at an address that moved, and at no other", () => {
+    const check = (docPage: string, anchor?: string) =>
+      checkEntries(
+        [{ path: "x", docPage, anchor }],
+        new Map(),
+        readKeptAddresses(kept, "en"),
+      ).length;
+    expect(check("old.html")).toBe(0);
+    expect(check("old.html", "roles")).toBe(0);
+    expect(check("old.html", "extra")).toBe(1);
+    expect(check("other.html")).toBe(1);
+  });
+
+  it("finds the entries that rely on a forward", () => {
+    const now = { path: "x", docPage: "new.html", anchor: "roles" };
+    const old = { path: "x", docPage: "old.html", anchor: "roles" };
+    const index = new Map([["new.html", { anchors: new Set(["roles"]) }]]);
+    expect(forwardedEntries([now, old], index)).toEqual([old]);
+  });
+});
+
 describe("checkEntries", () => {
   const indexes = new Map(
     PUBLISHED_DOCS_LANGUAGES.map((lang) => [lang, buildManualIndex({ lang })]),
@@ -384,7 +442,9 @@ describe("checkEntries", () => {
           "utf8",
         ),
       );
-      expect(checkEntries(entries, index!)).toEqual([]);
+      expect(
+        checkEntries(entries, index!, readKeptAddresses(ADDRESSES, lang)),
+      ).toEqual([]);
     },
   );
 
