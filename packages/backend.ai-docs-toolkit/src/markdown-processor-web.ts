@@ -37,7 +37,7 @@ import {
 } from "./site-syntax.js";
 import { joinWideLines } from "./cjk-line-breaks.js";
 import { mapOutsideCode } from "./code-fences.js";
-import { mapProse } from "./markdown-publish.js";
+import { dropDoubledV, mapProse } from "./markdown-publish.js";
 import {
   createHeadingIds,
   FRAME_IDS,
@@ -735,6 +735,8 @@ export interface WebProcessingOptions {
   diagnosticsSink?: LinkDiagnostic[];
   /** Receives the anchor registry the cross-page link rewrite used. */
   onAnchorRegistry?: (registry: AnchorRegistry) => void;
+  /** Clock for `|year|` / `|date|` / `|version_date|`. Default: the build's. */
+  now?: Date;
 }
 
 /**
@@ -937,7 +939,11 @@ export async function processMarkdownFilesForWeb(
           diagnostics.push({ type: "broken-link", anchorId: "", href: problem, sourceFile: nav.path, message: problem }),
       });
     }
-    markdown = substituteTemplateVars(markdown, version);
+    markdown = substituteTemplateVars(
+      dropDoubledV(markdown, version),
+      version,
+      options?.now,
+    );
     markdown = rewriteImagePathsForWeb(
       markdown,
       mdPath,

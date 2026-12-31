@@ -251,3 +251,14 @@ test("anchorPageResolver — an <a id> wins, here first, then a heading here", (
   assert.equal(resolve("other"), "b");
   assert.equal(resolve("unknown"), undefined);
 });
+
+test("rewriteMarkdownForPublish — a written v is kept once", () => {
+  const publish = (version: string) =>
+    rewriteMarkdownForPublish("Version: v|version|, dev|version|\n", {
+      sourcePath: "index.md",
+      version,
+      resolveAnchorPage: () => undefined,
+    }).markdown;
+  assert.equal(publish("v26.4.10"), "Version: v26.4.10, dev|version|\n");
+  assert.equal(publish("26.4"), "Version: v|version|, dev|version|\n");
+});
