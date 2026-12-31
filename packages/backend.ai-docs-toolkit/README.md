@@ -217,6 +217,15 @@ leaves the blocks as they are.
 <!-- /diagram -->
 ```
 
+### Wrapped lines in Japanese and Chinese
+
+On Japanese and Chinese pages, two source lines are joined without a space when both sides
+of the break are Japanese or Chinese text, on the website, in the search index and in the
+PDF. Code and `<br>` stay. These languages break lines between characters, Korean only at
+its spaces. Table cells on the website break at punctuation, so a wide table scrolls.
+The published `.md` files keep the source's lines. In other languages a break is shown as
+a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
+
 ### Welcome page, third level, footer and question panel
 
 Four parts of a page, website only. Each is off until you set it, and a site without

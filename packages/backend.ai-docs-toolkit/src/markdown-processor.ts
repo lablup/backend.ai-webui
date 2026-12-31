@@ -15,6 +15,7 @@ import {
   getFigureLabel,
   parseImageSizeHint,
 } from './markdown-extensions.js';
+import { joinWideLines } from './cjk-line-breaks.js';
 import { fencedCodeLines, mapOutsideCode } from './code-fences.js';
 import type { ResolvedDocConfig } from './config.js';
 import { parseWebpDimensions } from './image-meta.js';
@@ -568,7 +569,7 @@ export async function processMarkdownFiles(
 
     marked.use({ renderer });
 
-    let htmlContent = await marked.parse(markdown);
+    let htmlContent = joinWideLines(await marked.parse(markdown), lang);
     htmlContent = processCrossReferences(htmlContent, chapterSlug);
 
     chapters.push({

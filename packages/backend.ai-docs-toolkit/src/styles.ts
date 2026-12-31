@@ -1,8 +1,7 @@
 import { pathToFileURL } from 'url';
+import { lineBreakCss } from './cjk-line-breaks.js';
 import type { ResolvedPdfFontFace } from './config.js';
 import type { PdfTheme } from './theme.js';
-
-const CJK_LANGS = new Set(['ko', 'ja', 'zh', 'zh-CN', 'zh-TW']);
 
 /**
  * Built-in body font stack: Latin system fonts followed by the full Noto CJK
@@ -41,7 +40,6 @@ export function generatePdfStyles(
   lang?: string,
   fontFaces: ResolvedPdfFontFace[] = [],
 ): string {
-  const isCjk = lang ? CJK_LANGS.has(lang) : false;
   const custom = theme.fontFamily ? `"${theme.fontFamily}", ` : '';
   return `
 ${buildFontFaceCss(fontFaces)}
@@ -66,7 +64,7 @@ body {
   padding: 0;
   text-align: justify;
   text-wrap: pretty;
-  ${isCjk ? 'word-break: keep-all;' : '-webkit-hyphens: auto; hyphens: auto;'}
+  ${lineBreakCss(lang) ?? '-webkit-hyphens: auto; hyphens: auto;'}
   overflow-wrap: break-word;
 }
 
