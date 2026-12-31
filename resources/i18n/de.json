@@ -634,7 +634,7 @@
     "DeleteDeploymentsAsWellHint": "Wenn ein Benutzer Bereitstellungen hat, löschen Sie diese zuerst oder wählen Sie diese Option.",
     "DeleteKeypair": "Schlüsselpaar löschen",
     "DeleteSharedVirtualFolders": "Auch geteilte virtuelle Ordner löschen?",
-    "DeleteSharedVirtualFoldersHint": "Wenn nicht ausgewählt, werden mit anderen Benutzern geteilte Ordner nicht gelöscht und Sie werden ihr Eigentümer. Sie finden sie auf der Seite „Daten“ der Admin-Konsole.",
+    "DeleteSharedVirtualFoldersHint": "Wenn nicht ausgewählt, werden mit anderen Benutzern geteilte Ordner nicht gelöscht. Einige Ordner können auch dann bestehen bleiben, wenn Sie diese Option wählen. Sie finden die verbleibenden Ordner auf der Seite „Daten“ der Admin-Konsole.",
     "DescActiveUser": "Aktiver Nutzer?",
     "DescRequirePasswordChange": "Passwortänderung erforderlich",
     "Description": "Beschreibung",

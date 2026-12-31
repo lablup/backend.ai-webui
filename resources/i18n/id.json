@@ -634,7 +634,7 @@
     "DeleteDeploymentsAsWellHint": "Jika pengguna memiliki penerapan, hapus penerapan tersebut terlebih dahulu atau pilih opsi ini.",
     "DeleteKeypair": "Hapus Pasangan Kunci",
     "DeleteSharedVirtualFolders": "Hapus juga folder virtual yang dibagikan?",
-    "DeleteSharedVirtualFoldersHint": "Jika tidak dicentang, folder yang dibagikan dengan pengguna lain tidak dihapus dan Anda menjadi pemiliknya. Folder tersebut dapat ditemukan di halaman Data pada Konsol Admin.",
+    "DeleteSharedVirtualFoldersHint": "Jika tidak dicentang, folder yang dibagikan dengan pengguna lain tidak dihapus. Beberapa folder mungkin tetap ada meskipun Anda memilih opsi ini. Folder yang tersisa dapat ditemukan di halaman Data pada Konsol Admin.",
     "DescActiveUser": "Pengguna aktif?",
     "DescRequirePasswordChange": "Perubahan kata sandi diperlukan",
     "Description": "Deskripsi",
