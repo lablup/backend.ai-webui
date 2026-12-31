@@ -86,7 +86,7 @@ Refer to the description below for the necessary inputs to configure custom mode
    * Each option is labeled with the last six characters of the token and its expiry date. A token created with **No Expiration** shows the date `Dec 31, 2099`; only a token that has no expiry date at all is labeled **No Expiration**.
    * Point at an option to see its full issue and expiry timestamps.
    * Expired tokens are not listed. When the field is empty, the most recently created valid token is selected for you.
-   * The gear icon beside the field (**Access Token Settings**) opens the Access Tokens section of the deployment's detail page, where you can issue a new token. The list is read again when you return, so a token you just created is immediately selectable. For instructions, refer to the [Generating Tokens](deployment.md#generating-tokens) section.
+   * The gear icon beside the field (**Access Token Settings**) opens the Access Tokens section of the deployment's detail page, where you can issue a new token. The list is read again when you return, so a token you just created is immediately selectable. For instructions, refer to the [Generating Tokens](deployment_access.md#generating-tokens) section.
 
 ![=379px](images/chat_token_select.webp)
 

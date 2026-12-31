@@ -107,7 +107,7 @@ your Backend.AI email account.
 
 :::note
 Backend.AI also provides sharing project folder to project members.
-For details, go to [sharing a project storage folder with project members](admin_menu.md#share-project-storage-folders-with-project-members).
+For details, go to [sharing a project storage folder with project members](#share-project-storage-folders-with-project-members).
 :::
 
 <a id="adjust-permission-for-shared-folders"></a>
@@ -150,3 +150,48 @@ Permission modal. In the permission table, click the leave icon in the
 appear before the action is completed.
 
 ![=650px](images/leave_shared_folder.webp)
+
+## Pending invitations
+
+When another user invites you to share one of their storage folders, a
+**Pending invitations** link appears at the top right of the folder list on
+the Data page. The link displays the number of pending invitations
+that still need a response. The invitations shown follow the project
+selected with the project selector in the top bar: your personal project shows
+the invitations addressed to you, and any other project shows the ones
+addressed to that project.
+
+![](images/vfolder_invitation_badge.webp)
+
+Click the link to open the **Invited Folders** modal, where you can accept or
+decline each pending invitation. Accepted folders immediately appear in your
+folder list.
+
+<a id="share-project-storage-folders-with-project-members"></a>
+
+## Share storage folders with project members
+
+Every folder belongs to a project, and the members of that project can access it
+without an invitation. A folder created in **My Project** is visible only to you,
+while a folder created in a project you share with others is shared with all of
+its members.
+
+:::note
+Creating a folder in a shared project may be restricted based on user permissions.
+:::
+
+On the Data page of the user console, click `Create Folder` to open the folder creation dialog, choose the project that
+will own the folder in the **Target Project** field, then enter the folder name.
+A new folder is created read-only; its default mount permission is changed
+afterwards from the folder's **Share Folder** modal, under **Folder Info** →
+**Edit**. The dialog can also set an [auto-mount](mount_vfolder.md#automount-folder) for the new
+folder, mounting it into every session created in that project.
+
+![=650px](images/group_folder_creation.webp)
+
+After confirming that the folder has been created, log in with another project
+member's account and check that the folder just created is displayed on their
+Data page without any invitation procedure.
+
+![](images/group_folder_listed_in_B.webp)
+<!-- TODO: Re-capture group_folder_listed_in_B.webp — shows the old UI. -->

@@ -200,67 +200,6 @@ Below the user information, the following action items are available.
   is only visible when the administrator has enabled at least one of the two.
 - `Log Out`: Log out of the WebUI.
 
-<a id="my-account"></a>
-
-### My account
-
-If you click `My Account`, the My Account Information dialog appears.
-
-![](images/my_account_information.webp)
-
-Each item has the following meaning. Enter the desired value and click the
-`Update` button to update your information.
-
-- **Full Name**: User's name (up to 64 characters).
-- **Original password**: Your current password. Required when you enter a new
-  password.
-- **New Password**: New password (8 characters or more containing at least 1
-  alphabet, number, and symbol). Click the eye icon to reveal the input.
-- **New password (again)**: Re-enter the new password for confirmation.
-- **Allowed client IPs**: Restrict login access to specific IP addresses or CIDR
-  ranges. Enter one or more IP addresses or CIDR notations (e.g.,
-  `10.20.30.40`, `10.20.30.0/24`). Below the field, your current client IP
-  address is displayed with a copy button for convenience. If the configured
-  list does not include your current IP, a warning is shown.
-- **2FA Enabled**: Enable or disable two-factor authentication. When enabled,
-  you must enter an OTP code at login.
-
-If you entered a new password, a confirmation dialog appears when you click the
-`Update` button. After you confirm, your password is changed and you are logged
-out. Log in again with the new password.
-
-:::note
-Depending on the plugin settings, the `2FA Enabled` field might not be visible.
-In that case, please contact the administrator of your system.
-:::
-
-<a id="2fa-setup"></a>
-
-### 2FA setup
-
-If you activate the `2FA Enabled` switch, the following dialog appears.
-
-![=520px](images/2fa_setup.webp)
-
-Turn on the 2FA application you use and scan the QR code or manually enter the verification
-code. There are many 2FA-enabled applications, such as Google Authenticator, 2STP, 1Password,
-and Bitwarden.
-
-Then enter the 6-digit code from the item added to your 2FA application into the dialog above.
-2FA is activated when you press the `OK` button.
-
-When you log in later, if you enter an email and password, an additional field appears asking
-for the OTP code.
-
-![](images/ask_otp_when_login.webp)
-
-To log in, you must open the 2FA application and enter a 6-digit code in the One-time password field.
-
-![=408px](images/remove_2fa.webp)
-
-If you want to disable 2FA, turn off the `2FA Enabled` switch and click the confirm button in the
-following dialog.
-
 <a id="downloads"></a>
 
 ### Downloads
@@ -314,4 +253,55 @@ new or changed announcement.
 
 For superadmins, the banner also carries an **Edit** button that opens the Edit
 Announcement dialog, so an announcement can be edited from any page. For
-details, refer to the [System announcement](admin_menu.md#system-announcement) section.
+details, refer to the [System announcement](admin_maintenance.md#system-announcement) section.
+
+<a id="sidebar-menus"></a>
+
+## Sidebar menus
+
+<a id="menus-available-to-your-role"></a>
+
+### Menus available to your role
+
+Project-admin entries are evaluated against **the currently selected project**,
+not against your account as a whole. The project you are working in is
+part of the page address, so switching projects with the project selector in the
+header re-evaluates your role: the same account can be a project admin in one
+project and a regular user in another, and the sidebar gains or loses the
+project-admin entries accordingly. The same is true when you open a bookmark or a
+shared link that names a specific project — the sidebar reflects your role in
+that project as soon as the page loads.
+
+For the entries a project admin receives and what each of them shows, see
+[The Project Admin sidebar](project_admin.md#the-project-admin-sidebar) in the Project Admin
+Features chapter.
+
+### Resizing the sidebar
+
+Change the size of the sidebar via the buttons on the right side of the sidebar.
+Click it to significantly reduce the width of the sidebar, giving you a wider view of its contents.
+Clicking it again will return the sidebar to its original width.
+You can also use the shortcut key ( `[` ) to toggle between the narrow and original sidebar widths.
+
+![=268px](images/menu_collapse.webp)
+
+<a id="pages-you-cannot-open"></a>
+
+### Pages you cannot open
+
+If you open an address you are not allowed to see — for example a bookmark saved
+while you held a different role, or a link shared by an administrator — the WebUI
+replaces the page content with an **Unauthorized Access** page. The page shows
+the address you tried to open, explains that you do not have permission to access
+it, and offers a button that takes you to the first page that is available to
+you. The sidebar falls back to the general menu at the same time, so you can keep
+navigating without logging out.
+
+![](images/unauthorized_access_page.webp)
+
+:::note
+Seeing this page does not mean something is wrong with your account. It means the
+page requires a role you do not hold in the project named in the address. If you
+expect to have access, ask your administrator to check your role for that
+project.
+:::
