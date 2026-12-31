@@ -104,7 +104,7 @@ The form contains the following sections:
 - **Cluster & Resources**: Allocate CPU, memory, and accelerator resources.
 - **Advanced Settings** *(collapsible)*: Set the model definition file path and mount additional storage folders alongside the model folder.
 
-At the bottom of the modal, check **Apply immediately after adding** to activate the new revision immediately upon creation. If unchecked, the revision is saved in an inactive state and you can apply it later from the Revisions tab.
+At the bottom of the modal, **Apply immediately after adding** is selected by default, so the new revision replaces the running one as soon as it is created. If you clear it, the revision is saved in an inactive state and you can apply it later from the Revisions tab.
 
 ### Add revision: field reference
 
@@ -370,12 +370,12 @@ synchronized with the status displayed in the user interface.
 **Description for Service Action Supported in Backend.AI Model Serving**
 
 - `write_file`: This is an action to create a file with the given
-  file name and append control to it. the default access permission is `644`.
+  file name. If the file already exists, its content is replaced. The default access permission is `644`.
 
    - `arg/filename`: Specify the file name
    - `body`: Specify the content to be added to the file.
    - `mode`: Specify the file's access permissions.
-   - `append`: Set whether to overwrite or append content to the file as `True` or `False` .
+   - `append`: The file is always written new, whatever this value is, and its earlier content is lost. To keep that content, use another file name.
 
 - `write_tempfile`: This is an action to create a file with
   a temporary file name (`.py`) and append content to it. If no value is specified for the mode, the default access permission is `644`.
@@ -427,19 +427,21 @@ You can place a `deployment-config.yaml` file in a model folder to pre-configure
 A `service-definition.toml` file (TOML format) in the same folder is still read as a fallback, but it is **deprecated** — use `deployment-config.yaml` for your model folders.
 :::
 
-`deployment-config.yaml` is **optional** and does not gate deployment. You can deploy a model whether or not the file is present — a missing or malformed file is simply skipped. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
+The file is read only for runtime variants that read their configuration from the model folder, such as **Custom**. Other variants, such as `vLLM` and `SGLang`, ignore it.
 
-Values are resolved through a **three-level override hierarchy**, from lowest to highest priority:
+`deployment-config.yaml` is **optional**: you can deploy a model without it. If the file is present but has a syntax error or a value of the wrong type, the revision cannot be created. Together with the optional `model-definition.yaml` (which describes the model and inference server), it lets administrators ship sensible defaults alongside a model.
 
-1. **Root-level defaults** — apply to every runtime variant.
-2. **Runtime-variant section** (for example `vllm`, `sglang`, `tgi`) — overrides individual fields for that variant only.
+Values are resolved in the following order, from lowest to highest priority:
+
+1. **Deployment preset** — the values of the preset, if you use one.
+2. **`deployment-config.yaml`** — overrides the preset.
 3. **Deployment-time input** (Add Revision form / API request) — overrides everything.
 
+`resource_slots`, `resource_opts`, and `environ` are merged key by key, so a key that you do not override keeps its value.
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -451,31 +453,18 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
 **Field reference**
 
-- `environment`: Container image and architecture for the inference service.
-   - `image`: Full path of the container image (e.g., `example.com/model-server:latest`).
-   - `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
+- `image`: Full path of the container image (e.g., `example.com/model-server:latest`). Takes effect only when `architecture` is also set.
+- `architecture`: CPU architecture of the image (e.g., `x86_64`, `aarch64`).
 - `resource_slots`: Compute resources allocated to each replica.
    - `cpu`: Number of CPU cores (e.g., `4`, `8`).
    - `mem`: Memory amount with a unit suffix (e.g., `"16gb"`).
    - `"cuda.shares"` / `"cuda.device"`: Fractional or whole GPU allocation. Quote keys that contain a dot.
-- `environ`: Environment variables passed to the inference service container. Root and variant values are merged.
+- `environ`: Environment variables passed to the inference service container.
 - `resource_opts`: Additional resource options such as `shmem` (shared memory size).
-
-:::note
-For a vLLM deployment, the root defaults are merged with the `vllm` section (variant fields win), and your deployment-time input then overrides both. Only the fields listed in a variant section are overridden; everything else falls back to the root level.
-:::
 
 <a id="quick-deploy"></a>
 

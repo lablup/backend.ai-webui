@@ -104,7 +104,7 @@ Backend.AI는 **배포(Deployments)** 기능을 통해 AI 모델을 추론 서�
 - **클러스터 및 리소스**: CPU, 메모리, 가속기, 클러스터 모드 및 크기 등 자원을 할당합니다.
 - **고급 설정** *(접을 수 있음)*: 모델 정의 파일 경로를 지정하고, 모델 폴더 외에 추가로 마운트할 스토리지 폴더를 설정합니다.
 
-모달 하단의 **추가 후 바로 적용** 체크박스를 선택하면 리비전이 생성된 직후 바로 활성화됩니다. 선택하지 않으면 비활성 상태로 저장되며, 이후 리비전 탭에서 직접 적용할 수 있습니다.
+모달 하단의 **추가 후 바로 적용** 체크박스는 기본으로 선택되어 있어, 리비전이 생성되면 곧바로 실행 중인 리비전을 대체합니다. 선택을 해제하면 비활성 상태로 저장되며, 이후 리비전 탭에서 직접 적용할 수 있습니다.
 
 ### 리비전 추가: 필드 참고
 
@@ -354,13 +354,13 @@ models:
 
 **Backend.AI 배포에서 지원되는 서비스 작업 설명**
 
-- `write_file`: 지정된 파일 이름으로 파일을 생성하고 내용을 추가하는 작업입니다.
+- `write_file`: 지정된 파일 이름으로 파일을 생성하는 작업입니다. 파일이 이미 있으면 내용이 대체됩니다.
   기본 액세스 권한은 `644`입니다.
 
    - `arg/filename`: 파일 이름 지정
    - `body`: 파일에 추가할 내용 지정
    - `mode`: 파일의 액세스 권한 지정
-   - `append`: 파일 내용의 덮어쓰기 또는 추가를 `True` 또는 `False`로 설정
+   - `append`: 이 값과 관계없이 파일은 항상 새로 쓰이며, 이전 내용은 사라집니다. 이전 내용을 유지하려면 다른 파일 이름을 사용하세요.
 
 - `write_tempfile`: 임시 파일 이름(`.py`)으로 파일을 생성하고 내용을 추가하는 작업입니다.
   모드 값이 지정되지 않은 경우 기본 액세스 권한은 `644`입니다.
@@ -410,19 +410,21 @@ models:
 같은 폴더에 있는 `service-definition.toml`(TOML 형식) 파일도 폴백으로 읽히지만 **더 이상 권장되지 않습니다** — 모델 폴더에는 `deployment-config.yaml`을 사용하세요.
 :::
 
-`deployment-config.yaml`은 **선택 사항**이며 배포를 막지 않습니다. 파일의 존재 여부와 관계없이 모델을 배포할 수 있으며, 누락되거나 형식이 잘못된 파일은 단순히 건너뜁니다. 모델 및 추론 서버를 설명하는 선택 사항인 `model-definition.yaml`과 함께 사용하면 관리자는 모델과 함께 합리적인 기본값을 제공할 수 있습니다.
+이 파일은 **Custom**처럼 모델 폴더에서 설정을 읽는 런타임 변형에서만 읽습니다. `vLLM`, `SGLang` 등 다른 변형에서는 무시됩니다.
 
-값은 우선순위가 가장 낮은 것부터 가장 높은 것 순으로 **3단계 재정의 계층**을 통해 결정됩니다.
+`deployment-config.yaml`은 **선택 사항**이며, 파일이 없어도 모델을 배포할 수 있습니다. 파일이 있지만 구문 오류나 잘못된 타입의 값이 있으면 리비전을 생성할 수 없습니다. 모델 및 추론 서버를 설명하는 선택 사항인 `model-definition.yaml`과 함께 사용하면 관리자는 모델과 함께 합리적인 기본값을 제공할 수 있습니다.
 
-1. **루트 수준 기본값** — 모든 런타임 변형에 적용됩니다.
-2. **런타임 변형 섹션**(예: `vllm`, `sglang`, `tgi`) — 해당 변형에 한해 개별 필드만 재정의합니다.
+값은 우선순위가 가장 낮은 것부터 가장 높은 것까지 다음 순서로 결정됩니다.
+
+1. **배포 프리셋** — 프리셋을 사용하는 경우 프리셋의 값입니다.
+2. **`deployment-config.yaml`** — 프리셋의 값을 재정의합니다.
 3. **배포 시점 입력**(리비전 추가 양식 / API 요청) — 모든 항목을 재정의합니다.
 
+`resource_slots`, `resource_opts`, `environ`은 키 단위로 병합되므로, 재정의하지 않은 키는 기존 값을 유지합니다.
+
 ```yaml title="deployment-config.yaml"
-# Root level — defaults for all runtime variants
-environment:
-  image: "example.com/model-server:latest"
-  architecture: "x86_64"
+image: "example.com/model-server:latest"
+architecture: "x86_64"
 
 resource_slots:
   cpu: 4
@@ -434,31 +436,18 @@ environ:
 
 resource_opts:
   shmem: "8g"
-
-# vLLM variant — overrides only the listed fields
-vllm:
-  environment:
-    image: "vllm-optimized:0.4.0"
-  resource_slots:
-    cpu: 8
-    "cuda.device": 2
 ```
 
 **필드 참조**
 
-- `environment`: 추론 서버의 컨테이너 이미지 및 아키텍처입니다.
-   - `image`: 컨테이너 이미지의 전체 경로입니다(예: `example.com/model-server:latest`).
-   - `architecture`: 이미지의 CPU 아키텍처입니다(예: `x86_64`, `aarch64`).
+- `image`: 컨테이너 이미지의 전체 경로입니다(예: `example.com/model-server:latest`). `architecture`도 함께 설정해야 적용됩니다.
+- `architecture`: 이미지의 CPU 아키텍처입니다(예: `x86_64`, `aarch64`).
 - `resource_slots`: 각 복제본에 할당되는 연산 리소스입니다.
    - `cpu`: CPU 코어 수입니다(예: `4`, `8`).
    - `mem`: 단위 접미사가 붙은 메모리 양입니다(예: `"16gb"`).
    - `"cuda.shares"` / `"cuda.device"`: 분할 또는 전체 GPU 할당입니다. 점을 포함하는 키는 따옴표로 감쌉니다.
-- `environ`: 추론 서버 컨테이너로 전달되는 환경 변수입니다. 루트 값과 변형 값이 병합됩니다.
+- `environ`: 추론 서버 컨테이너로 전달되는 환경 변수입니다.
 - `resource_opts`: `shmem`(공유 메모리 크기)과 같은 추가 리소스 옵션입니다.
-
-:::note
-vLLM 배포의 경우 루트 기본값이 `vllm` 섹션과 병합되며(변형 필드가 우선), 배포 시점 입력이 둘 다를 재정의합니다. 변형 섹션에 나열된 필드만 재정의되고, 나머지는 모두 루트 수준으로 폴백됩니다.
-:::
 
 <a id="quick-deploy"></a>
 

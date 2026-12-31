@@ -178,7 +178,7 @@ Instead of bulk-creating users directly, you can also create users by uploading 
 
 #### Preparing the CSV file
 
-The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. You can download a ready-to-use template by clicking **Download CSV Template** inside the dialog.
+The CSV file must use UTF-8 encoding. The first row must be a header row. Header names are matched case-insensitively. To start from a template, click **Download CSV Template** inside the dialog. The template contains one sample user. Delete that row before you upload the file; otherwise that user is created too.
 
 **Required columns:**
 
@@ -258,8 +258,11 @@ restrict the use of folder mounts that were created earlier.
 The dialog exposes the following fields. A field you leave untouched is not changed on any of the
 selected users:
 
-- **Projects**: Assign the selected users to one or more projects.
-- **User Status**: Set the accounts to Active, Inactive, Inactive (include keypair), or Before Verification.
+- **Projects**: Replaces the project list of every selected user. A user is removed from each project you do not select here,
+  except the personal project. If the domain has a Model Store project, select it too. Users cannot leave it, and
+  the change is refused without it.
+- **User Status**: Set the accounts to Active, Inactive, or Inactive (include keypair). Before Verification is
+  also in the list, but an existing account cannot be changed to it.
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
 
@@ -300,9 +303,11 @@ described below.
 
 ### Purge inactive users
 
-Superadmins can permanently delete (purge) user accounts that have already been
-deactivated. Purging is available **only** for users in the **Inactive** tab —
-active users must be deactivated first. Unlike deactivation, purging is
+Superadmins can permanently delete (purge) user accounts that are not active.
+Purging is available **only** for users in the **Inactive** tab —
+active users must be deactivated first. The tab lists every user who is not
+active, including users in **Before Verification**, so check the status of each
+user before you purge. Unlike deactivation, purging is
 irreversible and also removes the user's associated data.
 
 In the Users page, switch to the **Inactive** tab. You can purge users in two ways:
@@ -319,12 +324,12 @@ this operation cannot be undone, you must type the confirmation phrase shown in
 the modal before the delete button becomes enabled. The modal also offers two
 options:
 
-- **Delete shared virtual folders as well?**: When checked, virtual folders
-  shared by the purged users are also deleted. When unchecked, those folders are
-  left in place.
+- **Delete shared virtual folders as well?**: Applies to the virtual
+  folders that the purged users shared with other users.
 - **Delete created deployments as well?**: When checked, deployments created by
-  the purged users are deleted as well. When unchecked, ownership of those
-  deployments is delegated instead of deleting them.
+  the purged users are deleted as well. When unchecked, a user who still has a
+  deployment is not purged. Before you purge a user, delete the user's deployments
+  and wait until their sessions have ended.
 
 ![=520px](../images/purge_users_modal.webp)
 
@@ -863,9 +868,12 @@ About details of each option in resource policy dialog, see the description belo
     with all keypairs of the user together.
 
 - Folders
-  - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
-    the accessibility to them. Even if a NFS named "data-1" is mounted on
-    Backend.AI, users cannot access it unless it is allowed by resource policy.
+  - Allowed hosts: The storage hosts that this policy opens to its users.
+    Users can also access the hosts that their domain or project allows, so
+    removing a host here does not block it while one of those still allows it.
+    To block a host, remove it everywhere it is allowed.
+    A host you add starts with every permission. To narrow them, see
+    [User folder permissions](#user-folder-permission).
 
 In the keypair resource policy list, check that the **Resource Policy** value of the default
 policy has been updated.
@@ -926,9 +934,10 @@ To create a new user resource policy, click the **Create** button.
 - Max Folder Count: The maximum number of folders that the user can create.
   If the user's folder count exceeds this value, user cannot create a new folder.
   If set to Unlimited, it is displayed as "∞".
-- Max Folder Size: The maximum size of the user's storage space. If
-  user's storage space exceeds this value, user cannot create a new data
-  folder. If set to Unlimited, it is displayed as "∞".
+- Max Folder Size: The maximum size of all folders of the user together on a storage host. At the
+  limit, no more data can be written. It applies only on storage that supports quotas, and a change does
+  not reach hosts where the user already has a folder. There, [set the quota](#set-user-quota) instead.
+  If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
 - Max Session Count Per Model Session: The maximum number of sessions per model
@@ -973,12 +982,13 @@ To create a new project resource policy, click the **Create** button at the top 
 ![=520px](../images/create_project_resource_policy.webp)
 
 - **Name**: The name of the project resource policy.
-- **Max Folder Count**: The maximum number of project folders that an administrator can create.
+- **Max Folder Count**: The maximum number of folders that one project can have.
   If the project folder count exceeds this value, the administrator will not be able to create
   a new project folder. If set to Unlimited, it will be displayed as "∞".
-- **Max Folder Size**: The maximum size of the project's storage space. If the project's storage
-  space exceeds this value, the administrator cannot create a new project folder. If set to
-  Unlimited, it is displayed as "∞".
+- **Max Folder Size**: The maximum size of all folders of the project together on a storage host. At the
+  limit, no more data can be written. It applies only on storage that supports quotas, and a change does
+  not reach hosts where the project already has a folder. There, [set the quota](#set-project-quota) instead.
+  If set to Unlimited, it is displayed as "∞".
 - **Max Network Count**: The maximum number of networks that can be created for the project. If set to Unlimited, it is displayed as "∞".
 
 The meaning of each field is similar to the user resource policy. The difference is that the
@@ -1360,7 +1370,9 @@ button. The registry creation dialog contains the following fields:
 - **Project Name**: The project or namespace in the registry (required). Use the full path including namespace and project name for GitLab registries.
 - **Extra Information**: A JSON string for additional configuration needed for each registry type.
 - **SSL Verification**: Toggles whether Backend.AI verifies the registry's SSL certificate when connecting. **Enabled by default**, which is the recommended setting for any registry reachable over the public internet. Disable this only for a registry served with a self-signed certificate inside a trusted internal environment where you have already verified the network path; turning it off makes the connection vulnerable to man-in-the-middle attacks.
-- **Allowed Projects**: Select the projects allowed to use the registry.
+- **Allowed Projects**: Select the projects allowed to use the registry. Registries that came with the
+  installation, such as `cr.backend.ai`, are open to every project, and choosing projects here does not
+  limit them. The same is true of global registries, which were added before 26.10 or through the API.
 
 ![=520px](../images/container_registry_editor_modal.webp)
 
@@ -1670,8 +1682,8 @@ The drawer contains the following tabs:
 - **Project Folder Permissions**: View and manage which domains and projects can
   access the host's project folders. See the [Project Folder Permissions](#project-folder-permission) section below.
 - **User Folder Permissions**: View and manage the permissions that apply to user
-  folders on the host. User folder permissions are determined by the keypair
-  resource policy linked to a user's main access key.
+  folders on the host. They come from the keypair resource policy linked
+  to a user's main access key, and from what the domain and the project allow.
 - **Capacity**: Configure per-user and per-project storage quotas. For a storage host that does not
   support quotas, this tab only shows a message that says so.
 
@@ -1686,7 +1698,7 @@ The **Project Folder Permissions** tab of the [Storage Host Detail Drawer](#stor
 
 Project folder permissions consist of permissions for the current domain and permissions for the projects under that domain.
 
-In the Backend.AI structure, a project belongs under a specific domain. Therefore, the storage permissions set on a project inherit the domain's permissions by default.
+In the Backend.AI structure, a project belongs under a specific domain. Project folders get the permissions of the domain and those of the project together, so a permission that the domain grants cannot be taken away in the project. To take a permission away, remove it everywhere it is granted.
 
 To change the permissions of one domain, project, or keypair resource policy, click the **Edit Permissions** action in its row. The modal opens with the current permissions selected.
 
@@ -1696,7 +1708,9 @@ In the Projects table, you can also edit several projects at once: select them w
 
 #### User folder permissions
 
-User folder permissions are the permissions configured in the keypair resource policy. To narrow the list
+User folder permissions are the permissions configured in the keypair resource policy. A permission that the domain or the project allows on the host still applies after you remove it from the policy. To take a permission away, remove it everywhere it is granted: in the keypair resource policy of the user's main access key, in the domain, and in the user's projects.
+
+To narrow the list
 to one person, add a **User** condition in the filter bar above the table: the value is a searchable
 dropdown of user accounts rather than a free-text box, so you pick the account instead of typing an
 address. Only the keypair resource policies assigned to that user's keypairs are then shown, and the
@@ -1748,16 +1762,25 @@ the picture below. The rest are the same.
 #### Unset quota
 
 You can also unset the quota. Click the `Unset` button in the Quota Scope ID column and confirm. The quota
-setting is deleted, and the user or project uses the default quota again. The default quota is the
-**Max Folder Size** of the [user resource policy](#user-resource-policy) or the
-[project resource policy](#project-resource-policy).
+setting is deleted, and nothing limits the space of the user or project on this storage host any more.
+**Max Folder Size** does not come back by itself, and some storage, such as WEKA, does not accept a new quota
+afterwards. If a limit is still needed, change the quota with `Edit` instead.
+
+On XFS and NetApp storage, a quota cannot be unset and an error appears. The same happens on Dell EMC OneFS
+when the user or project already has a folder. Set a larger quota instead. On Hammerspace storage, `Edit` and
+`Unset` change nothing, although no error appears.
 
 ![](../images/unset_quota.webp)
 <!-- TODO: Re-capture unset_quota.webp — needs update. -->
 
 :::note
-If a user or project has no quota setting of its own, the **Max Folder Size** value in its resource policy
-is used as the default value.
+The **Max Folder Size** of the [user resource policy](#user-resource-policy) or the
+[project resource policy](#project-resource-policy) becomes the quota when the first folder of the user or
+project is created on a storage host. A later change of the policy does not change that quota. Set the quota
+here instead.
+
+If the first folder is made by cloning another folder, no quota is set, although the table can show
+**Max Folder Size** as the limit. Set the quota here. If an error appears, set the limit on the storage itself.
 :::
 
 <a id="system-settings"></a>
@@ -1958,11 +1981,25 @@ Sessions, Usage Records, and Usage Buckets.
 
 ![](../images/admin_data_retention_policy_list.webp)
 
-- **Create Policy**: Click **Create Policy**, choose a **Policy Target**, enter a retention period of at least
-  1 day, and choose whether the policy is enabled. Only one policy can exist per target.
-- **Edit**: Use the edit action in the row to change the **Policy Target**, the retention period, or the
-  enabled setting.
+- **Edit**: The list already has a policy for each target, and it is turned off at first. To start cleaning
+  up a target, click **Edit** in its row, set a retention period of at least 1 day, and turn on **Enabled**.
+- **Create Policy**: Needed only for a target whose policy was deleted, because each target can have only one
+  policy. Click **Create Policy**, choose a **Policy Target**, and enter a retention period. **Enabled** is
+  already on for a new policy, so turn it off if nothing may be deleted yet.
 - **Delete**: Use the delete action in the row.
+
+:::danger
+The list also has a **PROJECTS** policy, which is off at first. If you turn it on, the personal projects of
+purged users are deleted when the retention period is over. Every folder of such a project is deleted with
+it, including the files. This also covers the shared folders that an administrator took over when the user
+was purged. The sessions and deployments created in that project are deleted too. This cannot be undone.
+
+The retention period is counted from the day the user was purged, or from the upgrade to 26.10 if the user was
+purged before it. If the period is already over, the project is deleted soon after you turn on the policy.
+
+While sessions of such a project are running, it is not deleted. It is deleted after they have ended. Copy the
+files you still need to a folder in another project before you turn on the policy.
+:::
 
 <a id="client-ip-masking"></a>
 
@@ -1982,7 +2019,7 @@ addresses are stored as observed.
      **IPv6 Prefix Length** to choose how many leading bits are kept.
    * Drop: No client IP is recorded.
 - **Edit**: Use the edit action in the row to change the masking mode or the prefix lengths.
-- **Delete**: Use the delete action in the row. The target then falls back to the Default policy.
+- **Delete**: Use the delete action in the row. The target then falls back to the Default policy. If you delete the Default policy itself, targets without their own policy store client IP addresses as observed.
 
 <a id="detailed-information"></a>
 
