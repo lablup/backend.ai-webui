@@ -99,7 +99,6 @@ export function generateWebStyles(
   lang?: string,
   branding?: StyleBrandingTokens,
 ): string {
-
   // Validate every interpolated color so a misconfigured value cannot
   // break out of the surrounding declaration and inject CSS rules.
   const safe = (
@@ -848,6 +847,35 @@ body.bai-palette-open .bai-palette {
 .bai-select__list--lang {
   right: 0;
   min-width: max-content;
+}
+
+/* The header's PDF menu (release-pdfs.ts) has the look of the language list,
+   with links and without the slot for a checkmark. */
+.pdf-menu {
+  position: relative;
+  display: inline-flex;
+}
+.pdf-menu__list {
+  right: 0;
+  min-width: max-content;
+}
+.pdf-menu__list .bai-select__option {
+  display: block;
+  padding-left: 10px;
+  text-decoration: none;
+}
+.pdf-menu__note {
+  display: block;
+  font-size: 12px;
+  color: var(--bai-text-2);
+}
+.pdf-menu__list .bai-select__option:focus {
+  background: var(--bai-bg-muted);
+  outline: none;
+}
+.pdf-menu__list .bai-select__option:focus-visible {
+  outline: 2px solid var(--bai-primary);
+  outline-offset: -2px;
 }
 
 /* The version popup anchors to the whole .doc-sidebar-version row (the
@@ -3270,6 +3298,29 @@ details > :last-child {
     gap: 0.5rem;
   }
 }
+
+/* All header buttons fit a 320px screen; the logo gives way last. */
+@media (max-width: 480px) {
+  .bai-topbar {
+    gap: 2px;
+    padding-inline: 16px;
+  }
+  .bai-topbar__actions {
+    gap: 2px;
+  }
+  .bai-topbar .bai-iconbtn {
+    padding: 0;
+  }
+  .bai-topbar__brandgroup,
+  .bai-topbar__brand {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .bai-topbar .bai-brand-logo {
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
 `;
 }
 
@@ -3491,46 +3542,6 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
 .docs-notice__dismiss:hover {
   background: rgba(0, 0, 0, 0.08);
   color: var(--ifm-color-emphasis-1000);
-}
-
-/* ==========================================================================
-   Per-version PDF download card (FR-2732)
-   --------------------------------------------------------------------------
-   The card is rendered ONLY on the per-language landing page
-   (\`<version>/<lang>/index.html\`) when \`versions[].pdfTag\` is set.
-   The landing page is intentionally stylesheet-free in the no-tag
-   baseline (byte-equivalence with the legacy meta-refresh stub), so
-   the card ships its own inline copy of these rules. The class
-   definitions are mirrored here so consumers who want to extend the
-   card (e.g., add it to the topbar in a future phase) can rely on the
-   shared stylesheet.
-   ========================================================================== */
-.pdf-download-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--bai-border);
-  border-radius: var(--bai-radius);
-  background: var(--bai-primary-soft);
-  color: var(--bai-text);
-  text-decoration: none;
-  font-weight: 500;
-}
-.pdf-download-card:hover {
-  border-color: var(--bai-primary);
-  color: var(--bai-primary);
-}
-.pdf-download-card:focus-visible {
-  outline: 2px solid var(--bai-primary);
-  outline-offset: 2px;
-}
-.pdf-download-card__icon {
-  display: inline-flex;
-  color: var(--bai-primary);
-}
-.pdf-download-card__label {
-  flex: 1 1 auto;
 }
 
 /* ==========================================================================

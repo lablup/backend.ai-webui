@@ -5,7 +5,7 @@
  * Run: pnpm --filter backend.ai-docs-toolkit test
  */
 
-import { describe, it } from "node:test";
+import { describe, it, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -29,6 +29,16 @@ function write(root: string, rel: string, content: string | Buffer): void {
   const file = path.join(root, rel);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, content);
+}
+
+/** Answers the build's requests for PDFs; `size` is undefined for a 404. */
+function serve(t: TestContext, size: (url: string) => number | undefined) {
+  return t.mock.method(globalThis, "fetch", async (url: string) => {
+    const bytes = size(url);
+    return bytes === undefined
+      ? new Response(null, { status: 404 })
+      : new Response(null, { headers: { "content-length": String(bytes) } });
+  });
 }
 
 /** A two-language project configured like the hosted multi-version site. */
@@ -57,6 +67,7 @@ legacyDocsUrl: https://legacy.example.test/
 website:
   editBaseUrl: https://github.example.test/edit/main/src
   repoUrl: https://github.example.test/repo
+  pdfBaseUrl: https://github.example.test/download/{tag}
 og:
   baseUrl: https://docs.example.test
 `,
@@ -147,6 +158,7 @@ describe("toStandaloneConfig", () => {
     assert.equal(config.og?.baseUrl, undefined);
     assert.equal(config.website?.editBaseUrl, undefined);
     assert.equal(config.website?.repoUrl, undefined);
+    assert.equal(config.website?.pdfBaseUrl, undefined);
     assert.equal(config.website?.outDir, "web-standalone");
   });
 });
@@ -163,8 +175,9 @@ describe("stripRemoteCssImports", () => {
 });
 
 describe("generateWebsite — standalone", () => {
-  it("writes one self-contained version with no outside links", async () => {
+  it("writes one self-contained version with no outside links", async (t) => {
     const config = makeProject();
+    const requests = serve(t, () => 1024 ** 2);
     const stale = path.join(config.distDir, "web-standalone", "stale.html");
     write(path.dirname(stale), "stale.html", "old");
 
@@ -177,6 +190,7 @@ describe("generateWebsite — standalone", () => {
       result.versionsBuilt.map((v) => v.label),
       ["26.9"],
     );
+    assert.equal(requests.mock.callCount(), 0);
 
     const out = path.join(config.distDir, "web-standalone");
     const files = listFiles(out);
@@ -233,10 +247,43 @@ describe("generateWebsite — standalone", () => {
     assert.match(rootLlms, /\]\(26\.9\/en\/llms\.txt\)/);
   });
 
-  it("leaves the default build's output where it was", async () => {
+  it("leaves the default build's output where it was", async (t) => {
     const config = makeProject();
+    serve(t, () => undefined);
     await generateWebsite(config, { lang: "en", strict: false });
     assert.ok(fs.existsSync(path.join(config.distDir, "web", "robots.txt")));
     assert.ok(!fs.existsSync(path.join(config.distDir, "web-standalone")));
+  });
+});
+
+describe("generateWebsite — PDF menu", () => {
+  it("is on every page of a released version, with the files of its language", async (t) => {
+    const config = makeProject();
+    const root = config.projectRoot;
+    fs.cpSync(
+      path.join(root, "src"),
+      path.join(root, ".docs-archive/docs-archive__26.4/src"),
+      { recursive: true },
+    );
+    serve(t, (url) =>
+      url.endsWith("_ko.min.pdf") ? undefined : 3 * 1024 ** 2,
+    );
+    await generateWebsite(config, { lang: "all", strict: false });
+
+    const web = path.join(config.distDir, "web");
+    const links = (page: string) =>
+      [
+        ...fs
+          .readFileSync(path.join(web, page), "utf-8")
+          .matchAll(/role="menuitem"[^>]*href="[^"]*_v26\.4\.10_([^"]+)"/g),
+      ].map((match) => match[1]);
+    for (const page of ["index.html", "quickstart.html", "sessions.html"]) {
+      assert.deepEqual(links(`26.4/en/${page}`), ["en.pdf", "en.min.pdf"]);
+      assert.deepEqual(links(`26.4/ko/${page}`), ["ko.pdf"]);
+      assert.doesNotMatch(
+        fs.readFileSync(path.join(web, `next/en/${page}`), "utf-8"),
+        /data-pdf-menu/,
+      );
+    }
   });
 });

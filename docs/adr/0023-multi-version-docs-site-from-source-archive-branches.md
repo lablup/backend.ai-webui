@@ -50,7 +50,7 @@ flowchart LR
   arch -- "git fetch + worktree under .docs-archive/" --> build
   build -- "rendered versions" --> site
   rules -- "/ and /lang paths to /latest/" --> site
-  site -- "PDF card href built from pdfTag" --> ghrel
+  site -- "PDF menu links built from pdfTag" --> ghrel
 ```
 
 ## Decision
@@ -76,12 +76,12 @@ The `versions:` list in `packages/backend.ai-webui-docs/docs-toolkit.config.yaml
 
 - **Checked rules**: `loadVersions` in `versions.ts` rejects a config that breaks a rule in this table.
 
-| field    | checked rule                                                                                                                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`  | Matches `^[0-9]+\.[0-9]+$`, or is the literal `next`. A patch label such as `26.4.7` is an error. No two entries share a label.                                      |
-| `source` | `{ kind: workspace }`, or `{ kind: archive-branch, ref }` with a non-empty `ref`. `next` must use `workspace`.                                                       |
-| `latest` | Exactly one entry carries `latest: true`.                                                                                                                            |
-| `pdfTag` | Optional. Matches `^v[0-9]+\.[0-9]+\.[0-9]+$`, the patch tag whose GitHub Release PDFs the version's landing page links to. An entry without it renders no PDF card. |
+| field    | checked rule                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`  | Matches `^[0-9]+\.[0-9]+$`, or is the literal `next`. A patch label such as `26.4.7` is an error. No two entries share a label.                          |
+| `source` | `{ kind: workspace }`, or `{ kind: archive-branch, ref }` with a non-empty `ref`. `next` must use `workspace`.                                           |
+| `latest` | Exactly one entry carries `latest: true`.                                                                                                                |
+| `pdfTag` | Optional. Matches `^v[0-9]+\.[0-9]+\.[0-9]+$`, the patch tag whose GitHub Release PDFs the version's pages link to. An entry without it has no PDF menu. |
 
 - **Unchecked conventions**: Nothing in the toolkit enforces the rules below, so the reviewer of a `versions:` change checks them.
 
@@ -93,7 +93,7 @@ The `versions:` list in `packages/backend.ai-webui-docs/docs-toolkit.config.yaml
 
 - **Release automation**: On a published stable release, `.github/workflows/docs-version-pdftag-pr.yml` opens a PR against `main`. For a new minor, the PR adds an `archive-branch` entry directly below `next` and moves `latest: true` to it only when it is newer than the current latest. An older-minor backfill therefore also lands directly below `next`, above newer minors, and the PR reviewer moves it into place. For an already listed minor, the PR bumps that entry's `pdfTag`. The edit lives in `packages/backend.ai-webui-docs/scripts/set-version-pdftag.mjs`, and merging the PR triggers the Amplify rebuild.
 - **PDF filename**: `pdfFilenameTemplate` stays `Backend.AI_WebUI_User_Guide_{version}_{lang}.pdf` with no literal `v`, because `getDocVersion()` already substitutes `{version}` with a `v`-prefixed value.
-- **PDF card URL**: `buildPdfReleaseUrl` in `website-builder.ts` builds the card's href from the hardcoded `PDF_RELEASE_BASE_URL` and the hardcoded name `Backend.AI_WebUI_User_Guide_<pdfTag>_<lang>.pdf`. It does not read `pdfFilenameTemplate`, so a change to the template breaks every PDF card, and no check reports it.
+- **PDF menu**: The header of every page has a menu with the PDFs of its version and language: the full file, and the small `.min.pdf` that `pdf --min` writes. `release-pdfs.ts` builds each link from `website.pdfBaseUrl`, `pdfTag`, and `pdfFilenameTemplate`, and asks for the file's size with a `HEAD` request during the build. A file that is missing or cannot be read is left out, and a version with neither file has no menu. The site build never fails because of a PDF. After the template changes, the menus of versions released with the old name are empty.
 
 ### 4. Redirects target the `/latest/` alias
 

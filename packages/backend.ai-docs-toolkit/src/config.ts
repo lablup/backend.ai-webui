@@ -163,6 +163,13 @@ export interface WebsiteConfig {
    * every version that has it. Off when unset. See `welcome-page.ts`.
    */
   welcomePage?: string;
+  /**
+   * Folder of the PDFs attached to a release, an `https://` address with
+   * `{tag}` for the version's `pdfTag`. The header of a version with a `pdfTag`
+   * then has a menu of the files that are there, named by
+   * `pdfFilenameTemplate`. Off when unset. See `release-pdfs.ts`.
+   */
+  pdfBaseUrl?: string;
   /** Groups of links at the end of every page. Off when unset. See `site-footer.ts`. */
   footer?: FooterConfig;
   /**
@@ -270,16 +277,8 @@ export interface VersionEntry {
   /** Exactly one entry across `versions[]` must carry `latest: true`. */
   latest?: boolean;
   /**
-   * Optional release tag used to build the per-version PDF download URL
-   * (FR-2731). Must match `^v\d+\.\d+\.\d+$` (e.g., `"v26.4.7"`) — the
-   * format the GitHub Releases CDN expects under
-   * `https://github.com/<org>/<repo>/releases/download/<pdfTag>/<asset>`.
-   *
-   * The toolkit owns this schema; consumers only pass a value through.
-   * When omitted, downstream renderers must treat the version as "no PDF
-   * card" (no defaults, no synthesized URL). Rendering is implemented in
-   * a follow-up sub-task — this field is wired through the pipeline but
-   * does not yet drive any UI.
+   * Release tag of the patch this version shows, `^v\d+\.\d+\.\d+$` (e.g.,
+   * `"v26.4.7"`). Its PDFs are linked when `website.pdfBaseUrl` is set.
    */
   pdfTag?: string;
 }
@@ -541,10 +540,6 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "This page is not available in version {version}. You are viewing the version index instead.",
     previousVersions: "Previous versions",
     versionLabel: "Version",
-    // FR-2732: per-version PDF download card on the per-language landing
-    // page. Rendered ONLY when `versions[].pdfTag` is set; absent versions
-    // (e.g., `next`) emit no card markup at all.
-    downloadPdfThisVersion: "Download PDF (this version)",
     homeWelcome: "Welcome to the Backend.AI WebUI User Guide",
     homeIntro:
       "Backend.AI WebUI is the official browser-based control plane for Backend.AI — Lablup's distributed compute platform for AI and ML workloads. This guide walks you through every screen and every workflow, from your first compute session to administering a multi-tenant deployment.",
@@ -588,7 +583,6 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "이 페이지는 버전 {version}에 존재하지 않습니다. 해당 버전의 인덱스 페이지로 이동했습니다.",
     previousVersions: "이전 버전",
     versionLabel: "버전",
-    downloadPdfThisVersion: "PDF 다운로드 (이 버전)",
     homeWelcome: "Backend.AI WebUI 사용자 매뉴얼에 오신 것을 환영합니다",
     homeIntro:
       "Backend.AI WebUI는 래블업의 분산 AI/ML 컴퓨팅 플랫폼인 Backend.AI를 위한 공식 브라우저 기반 관리 콘솔입니다. 이 매뉴얼은 첫 연산 세션 생성부터 멀티 테넌트 운영까지, 모든 화면과 워크플로우를 단계별로 안내합니다.",
@@ -633,7 +627,6 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。",
     previousVersions: "以前のバージョン",
     versionLabel: "バージョン",
-    downloadPdfThisVersion: "PDFダウンロード（このバージョン）",
     homeWelcome: "Backend.AI WebUI ユーザーガイドへようこそ",
     homeIntro:
       "Backend.AI WebUI は、Lablup の分散 AI／ML コンピューティング基盤 Backend.AI 向けの公式ブラウザインターフェイスです。本マニュアルは、初回のコンピュートセッション作成からマルチテナント運用に至るまで、すべての画面とワークフローを順を追って解説します。",
@@ -678,7 +671,6 @@ export const WEBSITE_LABELS: Record<string, Record<string, string>> = {
       "หน้านี้ไม่มีในเวอร์ชัน {version} กำลังแสดงหน้าดัชนีของเวอร์ชันแทน",
     previousVersions: "เวอร์ชันก่อนหน้า",
     versionLabel: "เวอร์ชัน",
-    downloadPdfThisVersion: "ดาวน์โหลด PDF (เวอร์ชันนี้)",
     homeWelcome: "ยินดีต้อนรับสู่คู่มือผู้ใช้ Backend.AI WebUI",
     homeIntro:
       "Backend.AI WebUI คืออินเทอร์เฟซเว็บอย่างเป็นทางการสำหรับ Backend.AI — แพลตฟอร์มการประมวลผลแบบกระจายของ Lablup สำหรับงาน AI และ ML คู่มือนี้จะพาคุณรู้จักทุกหน้าจอและทุกขั้นตอนการทำงาน ตั้งแต่การสร้างเซสชันการคำนวณครั้งแรก จนถึงการดูแลระบบแบบหลายผู้เช่า",
