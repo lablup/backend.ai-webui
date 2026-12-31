@@ -8,6 +8,11 @@
 - The title, state and tabs draw from the frontend alone. Each tab and `AppAddressActions` reads the rest itself, so only the tab body shows a skeleton and no button shows before the permission is known.
 - The page reads the frontend again while its state is `PENDING` or `RELEASING`, with `fetchQuery` so a failed read keeps the screen. It is not a `Node`, so `useStatusPolling` (ADR 0055) does not apply.
 - Edit (name and port, only changed values) and release show only for a deployment's address, to a caller holding `UPDATE` on its ingress (`myHeldPermissions`), not on the deployment; both are off while releasing or while a readable deployment stops.
+- Share shows only for a deployment's address, to a caller holding `CREATE` of `entity_share` on the ingress; no address state turns it off.
+- A share is of the ingress, so of all its addresses, not of the deployment: `UPDATE` and `READ` (default) or `READ`, never an empty list, which is every permission.
+- The recipient is a user (an address without an account too) or an accessible project, not the caller or the app's project. The user search covers 100 projects, the app's first; with none, the address is typed. A failed search shows its error in place of the invite area; the list stays. Inviting a listed recipient again changes its permissions.
+- The dialog lists pending (cancel) and accepted (revoke) shares, newest first, up to 100 with a notice past that; a failed list stays inside the dialog.
+- The list is read only with `READ` of `entity_share` (a refused read answers `data: null`), else a notice stands in; cancel and revoke show only with `SOFT_DELETE`.
 - The token tab reads `ingress(id: ingressId)`, so a deployment's and a session's address behave alike; issue and delete show only with `UPDATE` on the ingress, and a token with no expiry cannot be deleted.
 - A token is shared (`createIngressAccessToken`) or personal (`createMyIngressAccessToken`, records the caller). The tab lists one kind (`?tokenUse=`, default `shared`, filter `hasUser`); the issue dialog starts at it and the list moves to the kind issued.
 - Only the personal list has a user column: the email for the viewer, else the ID, with no per-row user query.

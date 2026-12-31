@@ -8071,11 +8071,6 @@ type Deployment implements Node {
   replicas(filter: ReplicaFilter = null, orderBy: [ReplicaOrderBy!] = null, limit: Int = null, offset: Int = null): ReplicaPage!
 
   """
-  The access tokens of the deployment, without the token text. With no `limit` the page has 10 tokens. The order is the creation time, newest first.
-  """
-  accessTokens(limit: Int = null, offset: Int = null): DeploymentAccessTokenPage!
-
-  """
   The auto scaling rules of the deployment. With no `limit` the page has 10 rules. The order is the creation time, newest first.
   """
   autoScalingRules(limit: Int = null, offset: Int = null): DeploymentAutoScalingRulePage!
@@ -8092,37 +8087,11 @@ type Deployment implements Node {
   Added in 27.01.0. The ingress frontends of the deployment. `filter` selects ingress frontends; with no `limit` the page has 10 ingress frontends. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
   ingressFrontends(filter: IngressFrontendFilter = null, orderBy: [IngressFrontendOrderBy!] = null, limit: Int = null, offset: Int = null): IngressFrontendPage!
-}
-
-"""
-Added in 27.01.0. An access token of a deployment. The token text is shown once, when the token is created.
-"""
-type DeploymentAccessToken implements Node {
-  """The Globally Unique ID of this object"""
-  id: ID!
-
-  """UUID of the access token."""
-  fieldId: UUID!
-
-  """UUID of the deployment."""
-  deploymentId: UUID!
-
-  """Time the token expires. `null` is no expiry."""
-  expiresAt: DateTime
-
-  """Time the token was created."""
-  createdAt: DateTime!
-}
-
-"""Added in 27.01.0. One page of access tokens."""
-type DeploymentAccessTokenPage {
-  """The access tokens of the page."""
-  items: [DeploymentAccessToken!]!
 
   """
-  Number of access tokens that match the filter, not only those of the page.
+  Added in 27.01.0. The ingresses of the deployment that the caller may read; the others are left out of the page and the total. The caller needs the read permission of the deployment. `filter` selects ingresses; with no `limit` the page has 10 ingresses. `orderBy` lists the order keys; leaving it out is `createdAt` descending.
   """
-  totalCount: Int!
+  ingresses(filter: IngressFilter = null, orderBy: [IngressOrderBy!] = null, limit: Int = null, offset: Int = null): IngressPage!
 }
 
 """
