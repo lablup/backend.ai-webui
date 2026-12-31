@@ -9,6 +9,7 @@ import {
   UserV2OrderBy,
 } from '../../../__generated__/AdminUserManagementQuery.graphql';
 import { AdminUserManagementUpdateUserMutation } from '../../../__generated__/AdminUserManagementUpdateUserMutation.graphql';
+import { PurgeUsersModalDeploymentsQuery as PurgeUsersModalDeploymentsQueryType } from '../../../__generated__/PurgeUsersModalDeploymentsQuery.graphql';
 import { App } from '../../../app-shim';
 import { convertFirstOrderByToString, convertToOrderBy } from '../../../helper';
 import { type ActAsTarget } from '../../../helper/actAs';
@@ -19,7 +20,9 @@ import { buildUserCSVExportFilter } from '../helper/userCSVExportFilter';
 import { useUnblockUserLogin } from '../hooks/useUnblockUserLogin';
 import ActAsConfirmModal from './ActAsConfirmModal';
 import BulkCreateUserFromCSVModal from './BulkCreateUserFromCSVModal';
-import PurgeUsersModal from './PurgeUsersModal';
+import PurgeUsersModal, {
+  PurgeUsersModalDeploymentsQuery,
+} from './PurgeUsersModal';
 import UpdateUsersModal from './UpdateUsersModal';
 import UserInfoModal from './UserInfoModal';
 import UserSettingModal from './UserSettingModal';
@@ -67,6 +70,7 @@ import {
   graphql,
   useMutation,
   usePreloadedQuery,
+  useQueryLoader,
   type PreloadedQuery,
   type UseQueryLoaderLoadQueryOptions,
 } from 'react-relay';
@@ -91,6 +95,7 @@ export const AdminUserManagementQuery = graphql`
       edges {
         node {
           id
+          entityId
           basicInfo {
             email
           }
@@ -143,9 +148,15 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const [openBulkCreateCSVModal, setOpenBulkCreateCSVModal] =
     useState<boolean>(false);
   const [selectedUserList, setSelectedUserList] = useState<UserNode[]>([]);
-  const [openPurgeUsersModal, { toggle: togglePurgeUsersModal }] =
-    useToggle(false);
-  const [purgeTargetId, setPurgeTargetId] = useState<string | null>(null);
+  // The users `purgeQueryRef` looked up. The table stays interactive while the
+  // lookup is pending, so the dialog must not read the live selection.
+  const [purgeTargets, setPurgeTargets] = useState<
+    NonNullable<UserNode['node']>[]
+  >([]);
+  const [purgeQueryRef, loadPurgeQuery, disposePurgeQuery] =
+    useQueryLoader<PurgeUsersModalDeploymentsQueryType>(
+      PurgeUsersModalDeploymentsQuery,
+    );
   const [openUpdateUsersModal, { toggle: toggleUpdateUsersModal }] =
     useToggle(false);
   const [actAsTarget, setActAsTarget] = useState<ActAsTarget | null>(null);
@@ -433,7 +444,17 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                       size="1em"
                     />
                   }
-                  onClick={togglePurgeUsersModal}
+                  action={async () => {
+                    loadPurgeQuery(
+                      {
+                        userIds: selectedUserFragmentRefs.map(
+                          (user) => user.entityId,
+                        ),
+                      },
+                      { fetchPolicy: 'network-only' },
+                    );
+                    setPurgeTargets(selectedUserFragmentRefs);
+                  }}
                 />
               )}
             </BAIFlex>
@@ -662,9 +683,14 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
                           title: t('credential.PermanentlyDelete'),
                           icon: <Trash2 size="1em" />,
                           type: 'danger' as const,
-                          onClick: () => {
-                            if (record?.id) {
-                              setPurgeTargetId(record.id);
+                          action: async () => {
+                            const user = record?.id && findUserNode(record.id);
+                            if (user) {
+                              loadPurgeQuery(
+                                { userIds: [user.entityId] },
+                                { fetchPolicy: 'network-only' },
+                              );
+                              setPurgeTargets([user]);
                             }
                           },
                         },
@@ -796,40 +822,27 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
           }}
         />
       </BAIUnmountAfterClose>
-      <BAIUnmountAfterClose>
+      {purgeQueryRef != null && purgeTargets.length > 0 && (
         <PurgeUsersModal
-          open={openPurgeUsersModal}
-          onOk={() => {
-            togglePurgeUsersModal();
-            setSelectedUserList([]);
-            onReload(variables, { fetchPolicy: 'network-only' });
-          }}
-          onCancel={() => {
-            togglePurgeUsersModal();
-          }}
-          usersFrgmt={selectedUserFragmentRefs}
-        />
-      </BAIUnmountAfterClose>
-      <BAIUnmountAfterClose>
-        <PurgeUsersModal
-          open={!!purgeTargetId}
+          queryRef={purgeQueryRef}
           onOk={() => {
             setSelectedUserList((prev) =>
-              prev.filter((user) => user?.node?.id !== purgeTargetId),
+              prev.filter(
+                (user) =>
+                  !purgeTargets.some((target) => target.id === user?.node?.id),
+              ),
             );
-            setPurgeTargetId(null);
+            setPurgeTargets([]);
+            disposePurgeQuery();
             onReload(variables, { fetchPolicy: 'network-only' });
           }}
           onCancel={() => {
-            setPurgeTargetId(null);
+            setPurgeTargets([]);
+            disposePurgeQuery();
           }}
-          usersFrgmt={filterOutNullAndUndefined(
-            scopedUsersV2?.edges
-              ?.filter((edge) => edge?.node?.id === purgeTargetId)
-              .map((edge) => edge?.node),
-          )}
+          usersFrgmt={purgeTargets}
         />
-      </BAIUnmountAfterClose>
+      )}
       <BAIUnmountAfterClose>
         <UpdateUsersModal
           open={openUpdateUsersModal}
