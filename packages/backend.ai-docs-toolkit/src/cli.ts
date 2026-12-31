@@ -4,7 +4,7 @@
  * docs-toolkit CLI
  *
  * Usage:
- *   docs-toolkit pdf [--lang all|en|ko|...] [--theme default]
+ *   docs-toolkit pdf [--lang all|en|ko|...] [--theme default] [--min]
  *   docs-toolkit preview [--mode sample|catalog|document] [--lang en] [--port 3456]
  *   docs-toolkit preview:html [--mode document|catalog] [--lang en] [--port 3457]
  *   docs-toolkit init
@@ -60,6 +60,9 @@ Options:
     --theme <name>            Theme name (default: default)
     --chapters <list>         Comma-separated chapter names to include (default: all)
     --note <text>             Note displayed on the cover page (e.g. "Draft — internal review")
+    --min                     Build the low-size variant (*.min.pdf): images become
+                              downsampled JPEGs, stepping 120→110→96→80 dpi until it fits
+    --min-max-mb <n>          Size cap for --min in MiB (default: 10); fails above it
 
   preview:
     --mode <sample|catalog|document>  Preview mode (default: sample)
@@ -555,11 +558,14 @@ async function main(): Promise<void> {
         ? chaptersRaw.split(",").map((c) => c.trim())
         : undefined;
       const noteArg = getFlagValue(argv, "--note");
+      const maxMb = getNumberFlag(argv, "--min-max-mb");
       await generatePdf(config, {
         lang: langArg,
         theme: themeArg,
         chapters: chaptersArg,
         note: noteArg,
+        min: hasFlag(argv, "--min"),
+        minMaxBytes: maxMb === undefined ? undefined : maxMb * 1024 * 1024,
       });
       break;
     }
