@@ -576,11 +576,18 @@ describe('DeploymentDetailPage adding an address', () => {
         (label, index) => label + (reasons[index] ?? ''),
       ),
     );
-    options.forEach((option, index) =>
-      expect(option.getAttribute('aria-disabled') === 'true').toBe(
-        !!reasons[index],
-      ),
-    );
+    options.forEach((option, index) => {
+      const reason = reasons[index];
+      expect(option.getAttribute('aria-disabled') === 'true').toBe(!!reason);
+      // The reason wraps instead of being cut to one line.
+      if (reason) {
+        expect(within(option).getByText(reason)).toHaveStyle({
+          display: 'block',
+          whiteSpace: 'normal',
+          minWidth: '100%',
+        });
+      }
+    });
     expect(dialog.getByText('appAddress.TargetPortHelp')).toBeInTheDocument();
   });
 

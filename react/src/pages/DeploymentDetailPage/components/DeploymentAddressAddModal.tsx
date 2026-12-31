@@ -16,6 +16,7 @@ import { HTTPS_DEFAULT_PORT } from '../../AppAddressDetailPage/helper/ports';
 import IngressGatewayGroupField from './IngressGatewayGroupField';
 import type { IngressGatewayGroupOption } from './IngressGatewayGroupSelect';
 import {
+  BAIFlex,
   BAIModal,
   type BAIModalProps,
   BAINumberInput,
@@ -226,8 +227,33 @@ const DeploymentAddressAddModal: React.FC<DeploymentAddressAddModalProps> = ({
               value: port,
               label: `${port}, ${protocol}`,
               disabled: !!blockedReason,
-              description: blockedReason,
+              reason: blockedReason,
             }))}
+            // A string `description` is cut to one line; the reason wraps.
+            optionRender={({ label, data }) => (
+              <BAIFlex
+                direction="column"
+                align="stretch"
+                style={{ flex: 1, minWidth: 0 }}
+              >
+                {label}
+                {data.reason ? (
+                  // Zero width, so a long reason does not widen the list.
+                  <BAIText
+                    type="secondary"
+                    size="sm"
+                    style={{
+                      display: 'block',
+                      width: 0,
+                      minWidth: '100%',
+                      whiteSpace: 'normal',
+                    }}
+                  >
+                    {data.reason}
+                  </BAIText>
+                ) : null}
+              </BAIFlex>
+            )}
           />
         </BAIFormItem>
         <BAIFormItem
