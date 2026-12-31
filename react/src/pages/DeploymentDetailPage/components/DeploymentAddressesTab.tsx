@@ -30,11 +30,13 @@ import {
 interface DeploymentAddressesTabProps {
   deploymentId: string;
   deploymentFrgmt: DeploymentAddressesTab_deployment$key;
+  onAdded: () => void;
 }
 
 const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
   deploymentId,
   deploymentFrgmt,
+  onAdded,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -105,6 +107,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
               // The newest address is on the first page.
               page.setTablePaginationOption({ current: 1 });
               reread();
+              onAdded();
             }}
             onAppTaken={reread}
           />
