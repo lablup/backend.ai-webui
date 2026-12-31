@@ -1223,7 +1223,9 @@ describe('DeploymentDetailPage address being prepared', () => {
       } as never);
     });
     expect(
-      screen.getByText('deployment.NotAccessibleOrDeleted'),
+      screen.getByRole('heading', {
+        name: 'deployment.NotAccessibleOrDeleted',
+      }),
     ).toBeInTheDocument();
 
     await advance(10_000);
