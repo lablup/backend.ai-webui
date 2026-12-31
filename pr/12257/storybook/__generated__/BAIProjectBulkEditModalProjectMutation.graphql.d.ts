@@ -18,6 +18,7 @@ export type BAIProjectBulkEditModalProjectMutation$variables = {
 };
 export type BAIProjectBulkEditModalProjectMutation$data = {
     readonly modify_group: {
+        readonly msg: string | null | undefined;
         readonly ok: boolean | null | undefined;
     } | null | undefined;
 };
