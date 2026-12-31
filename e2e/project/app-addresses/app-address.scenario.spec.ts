@@ -121,3 +121,12 @@ test.fixme(
   },
   async () => {},
 );
+
+test.fixme(
+  'User can share an app from its address',
+  {
+    tag: ['@scenario', '@sc:app-address.share'],
+    annotation: [DETAIL, PENDING],
+  },
+  async () => {},
+);
