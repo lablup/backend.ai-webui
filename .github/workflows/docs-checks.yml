@@ -32,6 +32,7 @@ on:
       - "!packages/backend.ai-webui-docs/**/*.svg"
       - "!packages/backend.ai-webui-docs/**/*.pdf"
       - ".github/workflows/docs-checks.yml"
+      - ".github/workflows/docs-site-sync.yml"
 
 permissions:
   contents: read

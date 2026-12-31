@@ -48,7 +48,7 @@ flowchart LR
   pdftag -- "PR adding the minor or bumping pdfTag" --> main
   rel -- "release tag" --> pkg
   pkg -- "per-language PDFs" --> ghrel
-  main -- "push touching watched paths" --> build
+  main -- "push that changes the site<br/>(docs-site-sync.yml, webhook)" --> build
   arch -- "git fetch + worktree under .docs-archive/" --> build
   build -- "rendered versions" --> site
   rules -- "/ and /lang paths to /latest/" --> site
@@ -61,7 +61,7 @@ flowchart LR
 
 - **Hostname**: A single Amplify app serves the whole site at `https://webui.docs.backend.ai`. Versions differ only by path, `/<label>/<lang>/…`.
 - **Monorepo manifest**: The build spec lives in the repository-root `amplify.yml`, which uses the `applications:` schema. The docs app is the entry with `appRoot: packages/backend.ai-webui-docs`, and the Amplify console sets the same App root. Another package that needs its own Amplify app gets another `applications[]` entry in this file, as `react` and `packages/backend.ai-ui` already have.
-- **Build trigger**: The Amplify console, not `amplify.yml`, holds the trigger settings. The console builds only from `main`, its watched paths limit rebuilds to `packages/backend.ai-webui-docs/**` and `packages/backend.ai-docs-toolkit/**`, and it has no scheduled rebuild; the header of `amplify.yml` lists these watched paths as the desired console values. When a build fails, Amplify keeps serving the last successful deployment.
+- **Build trigger**: The Amplify console, not `amplify.yml`, holds the trigger settings. The console builds only from `main`. Its automatic build is off for this app, because Amplify cannot limit it to some paths, so a build starts only from the incoming webhook. `docs-site-sync.yml` calls the webhook when `main` or a release changes the site ([ADR 0070](0070-docs-site-versions-from-release-tags.md#4-one-workflow-compares-the-site-with-the-repository)), and **Live refresh** below calls it for an archive. When a build fails, Amplify keeps serving the last successful deployment.
 
 ### 2. Archive branches hold source, rendered by `main`'s toolkit
 
@@ -70,7 +70,7 @@ flowchart LR
 - **Fixing an archive**: A docs fix reaches an archived minor only by landing on that minor's release branch, which re-runs the workflow.
 - **Rendering**: The Amplify build fetches every `ref:` line in `docs-toolkit.config.yaml` whose whole value matches `docs-archive/<digits>.<digits>`, checks each one out as a worktree under `.docs-archive/<ref with / replaced by __>`, and runs `docs-toolkit build:web --lang all --no-strict` once. `resolveVersionSource` in `packages/backend.ai-docs-toolkit/src/versions.ts` maps an `archive-branch` entry to that worktree, and `generateWebsite` in `website-generator.ts` renders it with the toolkit built from `main`.
 - **Missing archive**: The Amplify build does not fetch a ref that is missing on `origin` or that does not match `docs-archive/<digits>.<digits>`. For such an entry no worktree exists, so `resolveVersionSource` returns a warning and the build skips that version instead of failing.
-- **Live refresh**: After every run that is not a dry run, whether started by a push, a release, or `workflow_dispatch`, the workflow POSTs the Amplify incoming webhook stored in the repository secret `AMPLIFY_DOCS_WEBHOOK_URL`, so the refreshed archive is re-rendered without waiting for the next `main` merge. When the secret is unset or the POST fails, the workflow logs a warning and still succeeds.
+- **Live refresh**: After every run that is not a dry run, whether started by a push, a release, or `workflow_dispatch`, the workflow POSTs the Amplify incoming webhook stored in the repository secret `AMPLIFY_DOCS_WEBHOOK_URL`, so the refreshed archive is re-rendered at once. When the secret is unset or the POST fails, the workflow logs a warning and still succeeds.
 
 ### 3. `versions:` lists minors only
 

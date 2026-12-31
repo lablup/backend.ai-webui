@@ -64,14 +64,10 @@
 #    Reference: AWS Amplify Hosting "Rewrites and redirects"
 #    https://docs.aws.amazon.com/amplify/latest/userguide/redirects.html
 #
-# 3. Paths-filter rebuild trigger (FR-8): CONSOLE-BASED. Amplify's
-#    GitHub-app integration reads "Build settings → Build image
-#    settings → Custom build images / Monorepo settings → Watched
-#    paths" from the Amplify console — NOT from this file.
-#
-#    Desired watched paths (rebuild only when these change):
-#      packages/backend.ai-webui-docs/**
-#      packages/backend.ai-docs-toolkit/**
+# 3. Build trigger of the docs app (ADR 0070): its automatic build is off
+#    in the Amplify console, which cannot limit it to some paths.
+#    `.github/workflows/docs-site-sync.yml` calls the app's incoming
+#    webhook when something the site is built from has changed.
 #
 # 4. HTTPS / TLS: managed by Amplify (ACM cert + CloudFront). No config
 #    needed here.

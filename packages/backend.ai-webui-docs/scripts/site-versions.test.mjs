@@ -1,16 +1,19 @@
 // Unit tests for site-versions.mjs (`pnpm run test:scripts`).
 
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { parse, stringify } from "yaml";
 import {
   assetExists,
   describeSite,
   findDrift,
   groupStableTags,
+  hashDocsDependencies,
+  hashInputs,
   readDrift,
   resolveVersions,
+  SITE_INPUTS,
 } from "./site-versions.mjs";
 
 const next = { label: "next", source: { kind: "workspace" } };
@@ -179,19 +182,20 @@ test("fails when no minor can be latest", async () => {
 });
 
 test("reports every difference between the site and the repository", () => {
-  const trees = { docs: "d1", toolkit: "t1" };
+  const inputs = { docs: "d1", toolkit: "t1" };
   const archives = new Map([["26.9", "a1"], ["26.4", "a2"]]);
-  const expected = describeSite(LISTED, archives, trees);
+  const expected = describeSite(LISTED, archives, inputs);
   assert.deepEqual(findDrift(expected, { startedAt: "x", ...expected }), []);
   assert.equal(findDrift(expected, null).length, 1);
 
   const old = describeSite(
     [next, minor("26.9", { latest: true, pdfTag: "v26.9.0" })],
     new Map([["26.9", "a0"]]),
-    { ...trees, docs: "d0" },
+    { docs: "d0" },
   );
   assert.deepEqual(findDrift(expected, old), [
     "docs on main: site has d0, expected d1",
+    "toolkit on main: site has undefined, expected t1",
     "version list: site has next, 26.9, expected next, 26.9, 26.4",
     "26.9 pdfTag: site has v26.9.0, expected null",
     "26.9 archive: site has a0, expected a1",
@@ -203,7 +207,7 @@ test("next is never latest, even when it is committed so", async () => {
   assert.deepEqual(await latestOf(listed, TAGS, ARCHIVES.filter((a) => a !== "26.10")), ["26.9"]);
 });
 
-const state = (docs) => ({ trees: { docs }, versions: [] });
+const state = (docs) => ({ inputs: { docs }, versions: [] });
 /** Answers each call with the next item, then with the last one again. */
 const answers = (...items) => async () => {
   const item = items.length > 1 ? items.shift() : items[0];
@@ -232,6 +236,58 @@ test("a push during the wait does not fail a site that caught up", async () => {
   assert.deepEqual(drift, []);
 });
 
+test("a push that changes the site ends the wait, so that its own run can start", async () => {
+  // The build of "a" failed, or built a commit between two readings.
+  for (const published of ["old", "between"]) {
+    const drift = await readDrift({
+      readExpected: answers(state("a"), state("a"), state("b")),
+      readPublished: answers(state("old"), state(published)),
+      waitFor: hashInputs(state("a")),
+      handoverMs: 10,
+      waitMs: 5_000,
+      pollMs: 1,
+    });
+    assert.deepEqual(drift, []);
+  }
+});
+
+test("a push between the check and the wait ends the wait too", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("b")),
+    readPublished: answers(state("a")),
+    waitFor: hashInputs(state("a")),
+    handoverMs: 10,
+    waitMs: 5_000,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, []);
+});
+
+test("a push during a healthy build does not end the wait before the build is over", async () => {
+  let readings = 0;
+  const drift = await readDrift({
+    readExpected: answers(state("a"), state("b")),
+    readPublished: async () => (readings++, state(readings < 5 ? "old" : "b")),
+    waitFor: hashInputs(state("a")),
+    waitMs: 5_000,
+    pollMs: 1,
+  });
+  assert.deepEqual(drift, []);
+  assert.equal(readings, 5);
+});
+
+test("a new archive or release does not end the wait", async () => {
+  const drift = await readDrift({
+    readExpected: answers(state("a"), { ...state("a"), versions: [{ label: "26.11" }] }),
+    readPublished: answers(state("old")),
+    waitFor: hashInputs(state("a")),
+    handoverMs: 10,
+    waitMs: 20,
+    pollMs: 1,
+  });
+  assert.notDeepEqual(drift, []);
+});
+
 test("reports the drift when the wait ends", async () => {
   const drift = await readDrift({
     readExpected: answers(state("a")),
@@ -240,6 +296,66 @@ test("reports the drift when the wait ends", async () => {
     pollMs: 1,
   });
   assert.deepEqual(drift, ["docs on main: site has old, expected a"]);
+});
+
+const ROOT = new URL("../../../", import.meta.url);
+const readRoot = (path) => readFileSync(new URL(path, ROOT), "utf8");
+const readConfig = () => parse(readRoot("packages/backend.ai-webui-docs/docs-toolkit.config.yaml"));
+
+test("docs-site-sync.yml runs on a push to exactly the files the comparison reads", () => {
+  const { push } = parse(readRoot(".github/workflows/docs-site-sync.yml")).on;
+  assert.deepEqual(push.branches, ["main"]);
+  const paths = push.paths.map((path) => path.replace(/\/\*\*$/, ""));
+  assert.deepEqual(paths, [...SITE_INPUTS, "package.json", "pnpm-lock.yaml"]);
+  for (const path of push.paths) {
+    const isDirectory = statSync(new URL(path.replace("/**", ""), ROOT)).isDirectory();
+    assert.equal(path.endsWith("/**"), isDirectory, path);
+  }
+});
+
+test("the files the config names outside the package are compared", () => {
+  const { branding, versionSource } = readConfig();
+  for (const path of [branding.logoLight, branding.logoDark]) {
+    assert.ok(SITE_INPUTS.includes(path.replace("../../", "")), path);
+  }
+  assert.equal(versionSource, "../../package.json");
+});
+
+const DOCS = "packages/backend.ai-webui-docs";
+const TOOLKIT = "packages/backend.ai-docs-toolkit";
+const lockfile = ({ marked = "12.0.2", deep = "1.0.0", other = "1.0.0", shared = "1.0.0" } = {}) =>
+  stringify({
+    importers: {
+      [DOCS]: { devDependencies: { "backend.ai-docs-toolkit": { version: "link:../toolkit" } } },
+      [TOOLKIT]: {
+        dependencies: { marked: { version: marked }, native: { version: "typescript@7.0.2" } },
+      },
+      react: { dependencies: { other: { version: other } } },
+    },
+    packages: {},
+    snapshots: {
+      [`marked@${marked}`]: { dependencies: { deep } },
+      [`deep@${deep}`]: { optionalDependencies: { marked }, dependencies: { shared } },
+      "typescript@7.0.2": { dependencies: { a: "shared@1.0.0", b: "shared@2.0.0" } },
+      "shared@1.0.0": {},
+      "shared@2.0.0": {},
+      [`other@${other}`]: {},
+    },
+  });
+
+test("only the packages the docs install change the dependency hash", () => {
+  const hash = hashDocsDependencies(lockfile());
+  assert.equal(hashDocsDependencies(lockfile({ other: "2.0.0" })), hash);
+  assert.notEqual(hashDocsDependencies(lockfile({ marked: "12.0.3" })), hash);
+  assert.notEqual(hashDocsDependencies(lockfile({ deep: "1.0.1" })), hash);
+  // `deep` moves to a version of `shared` that is already installed for another package.
+  assert.notEqual(hashDocsDependencies(lockfile({ shared: "2.0.0" })), hash);
+  assert.match(hashDocsDependencies(readRoot("pnpm-lock.yaml")), /^[0-9a-f]{64}$/);
+});
+
+test("a dependency the lockfile does not describe is an error", () => {
+  const broken = lockfile().replace("deep@1.0.0", "deep@9.9.9");
+  assert.throws(() => hashDocsDependencies(broken), /no entry for deep@1\.0\.0/);
 });
 
 test("a site that is current already waits for the requested build", async () => {
@@ -256,9 +372,7 @@ test("a site that is current already waits for the requested build", async () =>
   }
 });
 
-const SYNC = parse(
-  readFileSync(new URL("../../../.github/workflows/docs-site-sync.yml", import.meta.url), "utf8"),
-).jobs["docs-site-sync"];
+const SYNC = parse(readRoot(".github/workflows/docs-site-sync.yml")).jobs["docs-site-sync"];
 /** The value of a workflow `if:`. These expressions mean the same in JavaScript. */
 const holds = (condition, { github, steps }) =>
   new Function("github", "steps", "contains", `return ${condition.slice(3, -2)}`)(
@@ -283,15 +397,25 @@ test("a build is requested after every stable release, and otherwise only for a 
     assert.equal(requests(packageRun("v26.10.0-rc.2"), stale), false);
     assert.equal(requests(packageRun("v26.11.0-alpha.1"), stale), false);
     assert.equal(requests(packageRun("main", "workflow_dispatch"), stale), false);
-    for (const event_name of ["schedule", "workflow_dispatch"]) {
+    for (const event_name of ["push", "schedule", "workflow_dispatch"]) {
       assert.equal(requests({ event_name }, stale), stale === "true");
     }
   }
 });
 
+test("a pending release run is replaced only by a newer release", () => {
+  const group = (event_name) =>
+    SYNC.concurrency.group.replace(/\$\{\{.*\}\}/, (part) => holds(part, { github: { event_name } }));
+  assert.equal(group("workflow_run"), "docs-site-sync-release");
+  for (const event_name of ["push", "schedule", "workflow_dispatch"]) {
+    assert.equal(group(event_name), "docs-site-sync");
+  }
+});
+
 test("the workflow waits for the build only after its request was sent", () => {
   const wait = SYNC.steps.at(-1);
-  assert.match(wait.run, /check --wait-minutes 30 --started-after "\$REQUESTED_AT"$/);
+  assert.match(wait.run, /site-versions\.mjs wait 30 "\$INPUTS" "\$REQUESTED_AT"$/);
+  assert.equal(wait.env.INPUTS, "${{ steps.check.outputs.inputs }}");
   assert.equal(wait.env.REQUESTED_AT, "${{ steps.request.outputs.at }}");
   assert.equal(holds(wait.if, { steps: { request: { outcome: "success" } } }), true);
   assert.equal(holds(wait.if, { steps: { request: { outcome: "skipped" } } }), false);
@@ -299,8 +423,7 @@ test("the workflow waits for the build only after its request was sent", () => {
 });
 
 test("the committed config has the fields the script reads", () => {
-  const url = new URL("../docs-toolkit.config.yaml", import.meta.url);
-  const config = parse(readFileSync(url, "utf8"));
+  const config = readConfig();
   assert.match(config.og.baseUrl, /^https:/);
   const latest = config.versions.filter((v) => v.latest).map((v) => v.label);
   assert.equal(latest.length, 1);
