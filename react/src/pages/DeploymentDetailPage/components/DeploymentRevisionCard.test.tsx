@@ -43,6 +43,7 @@ const TestRenderer: React.FC = () => {
       deploymentFrgmt={deployment ?? null}
       revisionFetchKey="initial"
       onAddRevision={vi.fn()}
+      onEditRevision={vi.fn()}
     />
   );
 };
