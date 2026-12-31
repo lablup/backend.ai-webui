@@ -277,6 +277,13 @@ const renderButton = (
   return { environment, seenOperations };
 };
 
+// The tooltip opens on a move over the trigger, not on arrival alone.
+const hoverGroupOf = (button: HTMLElement) => {
+  const group = button.closest('[role="group"]')!;
+  fireEvent.mouseEnter(group);
+  fireEvent.mouseMove(group, { movementX: 1 });
+};
+
 describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
   beforeEach(() => {
     mockCreateIfNotExists.mockClear();
@@ -300,10 +307,10 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     // antd `Space.Compact` -> Astryx `ButtonGroup`, which exposes itself as
     // `role="group"` with the group label as its accessible name. The
     // tooltip stays on the GROUP because a disabled button swallows hover.
-    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText('data.CannotLaunchSessionInAdminMenu'),
-    ).toBeInTheDocument();
+    hoverGroupOf(launchButton);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'data.CannotLaunchSessionInAdminMenu',
+    );
   });
 
   it('creates the SFTP session in exactly the passed project, with per-project vhost info and permission lookup', async () => {
@@ -434,12 +441,10 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
       screen.getByRole('button', { name: 'import.StartWithOptions' }),
     ).toHaveAttribute('aria-disabled', 'true');
 
-    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText(
-        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
-      ),
-    ).toBeInTheDocument();
+    hoverGroupOf(launchButton);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
   });
 
   it('shows the caller-provided reason before the missing SFTP group one', async () => {
@@ -464,12 +469,10 @@ describe('SFTPServerButtonV2 project prop contract (ADR-0001, FR-3412)', () => {
     const launchButton = await screen.findByRole('button', {
       name: /RunSSH\/SFTPserver/,
     });
-    fireEvent.mouseEnter(launchButton.closest('[role="group"]')!);
-    expect(
-      await screen.findByText(
-        'resourceGroup.CannotCreateSessionWithoutResourceGroup',
-      ),
-    ).toBeInTheDocument();
+    hoverGroupOf(launchButton);
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'resourceGroup.CannotCreateSessionWithoutResourceGroup',
+    );
     expect(
       screen.queryByText('data.explorer.NoSFTPSupportingScalingGroup'),
     ).not.toBeInTheDocument();
