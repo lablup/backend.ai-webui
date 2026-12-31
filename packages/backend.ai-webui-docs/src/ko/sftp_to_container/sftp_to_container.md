@@ -42,7 +42,7 @@ f310e8dbce83:~$
 SFTP로 접속하는 방법도 거의 동일합니다. SFTP 클라이언트를 실행한 후 공개 키 기반 접속 방식을 설정하고, SSH 개인 키로 본인의 개인 키 파일을 지정합니다. FTP 클라이언트마다 설정 방법이 다르므로 자세한 내용은 해당 FTP 클라이언트의 매뉴얼을 참고하세요.
 
 :::note
-SSH/SFTP 접속 포트 번호는 세션이 생성될 때마다 무작위로 할당됩니다. 특정 SSH/SFTP 포트 번호를 쓰려면 SSH / SFTP 아이콘을 클릭하기 전에 앱 대화 상자에서 **선호 포트**를 선택하고 1025에서 65534 사이의 포트 번호를 입력합니다. 이 옵션이 표시되지 않으면 관리자에게 활성화를 요청하세요. 단, 두 개 이상의 연산 세션에서 동시에 SSH/SFTP 접속을 하면 두 번째 SSH/SFTP 접속은 지정된 포트를 쓸 수 없어(첫 번째 SSH/SFTP 접속이 이미 그 포트를 사용 중이므로) 무작위 포트 번호가 할당됩니다.
+SSH/SFTP 접속 포트 번호는 연결을 열 때 무작위로 할당됩니다. 특정 SSH/SFTP 포트 번호를 쓰려면 SSH / SFTP 아이콘을 클릭하기 전에 앱 대화 상자에서 **선호 포트**를 선택하고 1025에서 65534 사이의 포트 번호를 입력합니다. 이 옵션이 표시되지 않으면 관리자에게 활성화를 요청하세요. 다른 연결이 이미 그 포트를 쓰고 있거나 포트가 포트 풀에 없으면 연결이 열리지 않습니다. 다른 포트를 입력하거나, 옵션 선택을 해제하여 무작위 포트를 사용하세요.
 :::
 
 :::note
@@ -69,7 +69,7 @@ SSH/SFTP 접속 정보는 세션이 실행 중인 자원 그룹의 App Proxy를 
 
 ## Windows / FileZilla 환경
 
-Backend.AI WebUI 앱은 OpenSSH 기반 공개 키 접속(RSA2048)을 지원합니다. Windows에서 PuTTY와 같은 클라이언트로 접속하려면 PuTTYgen과 같은 프로그램으로 개인 키를 `ppk` 파일로 변환해야 합니다. 변환 방법은 다음 링크를 참고하세요: https://wiki.filezilla-project.org/Howto. 이 절에서는 Windows에서 FileZilla 클라이언트로 SFTP에 접속하는 방법을 설명합니다.
+Backend.AI WebUI 앱은 OpenSSH 기반 공개 키 접속을 지원합니다. Windows에서 PuTTY와 같은 클라이언트로 접속하려면 PuTTYgen과 같은 프로그램으로 개인 키를 `ppk` 파일로 변환해야 합니다. 변환 방법은 다음 링크를 참고하세요: https://wiki.filezilla-project.org/Howto. 이 절에서는 Windows에서 FileZilla 클라이언트로 SFTP에 접속하는 방법을 설명합니다.
 
 Linux/Mac에서의 접속 방법을 참고하여, 연산 세션을 생성하고 접속 포트를 확인한 후, 사용자 설정에 등록한 키페어의 개인 키를 준비합니다. 개인 키가 OpenSSH 기반 키이고 Windows 전용이거나 ppk 타입 키만 지원하는 클라이언트를 쓴다면 변환이 필요합니다. 여기서는 PuTTY와 함께 설치되는 PuTTYgen 프로그램으로 변환합니다. PuTTYgen을 실행한 후 Conversions 메뉴에서 import key를 클릭합니다. 파일 열기 대화상자에서 개인 키 파일을 선택합니다. PuTTYgen의 Save private key 버튼을 클릭하고 파일을 `.ppk` 파일(예: `my_key.ppk`)로 저장합니다.
 
@@ -103,16 +103,15 @@ Backend.AI는 연산 세션에 대한 SSH/SFTP 접속을 통해 로컬 Visual St
 
 ![](../images/vscode_install_remote_ssh.webp)
 
-확장을 설치한 후, 연산 세션에 대한 SSH 접속을 설정합니다. VSCode Remote Connection 대화상자에서 복사 아이콘 버튼을 클릭하여 Visual Studio Code 원격 SSH 비밀번호를 복사합니다. 대화상자에 표시된 호스트와 포트 번호도 기억해 둡니다.
+확장을 설치한 후, 연산 세션에 대한 SSH 접속을 설정합니다. VSCode Remote Connection 대화상자에서 복사 아이콘 버튼을 클릭하여 Visual Studio Code 원격 SSH 비밀번호를 복사합니다. 대화상자에 표시된 SSH 설정 블록도 복사합니다.
 
 ![=622px](../images/download_ssh_key.webp)
 
-그런 다음 SSH config 파일을 설정합니다. `~/.ssh/config` 파일(Linux/Mac의 경우) 또는 `C:\Users\[사용자 이름]\.ssh\config` 파일(Windows의 경우)을 편집하고 다음 블록을 추가합니다. `Hostname`과 `Port` 항목에는 대화상자에 표시된 호스트와 포트 번호를 입력합니다. 편의를 위해 호스트 이름을 `bai-vscode`로 설정합니다. 원하는 별칭으로 바꿔도 됩니다.
+그런 다음 SSH config 파일을 설정합니다. `~/.ssh/config` 파일(Linux/Mac의 경우) 또는 `C:\Users\[사용자 이름]\.ssh\config` 파일(Windows의 경우)을 편집하고 복사한 블록을 붙여 넣습니다. 블록은 아래 예시와 같습니다. 편의를 위해 호스트 이름을 `bai-vscode`로 설정합니다. 원하는 별칭으로 바꿔도 됩니다.
 
 ```
 Host bai-vscode
 User work
-# 앞서 기억해 둔 호스트와 포트 번호를 입력합니다
 Hostname 127.0.0.1
 Port 49335
 StrictHostKeyChecking no

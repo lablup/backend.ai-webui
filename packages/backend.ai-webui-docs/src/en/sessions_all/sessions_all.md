@@ -86,8 +86,8 @@ To create a session on behalf of another user, a superadmin uses the
 
 Confirming it opens a new tab that works with the selected user's permissions
 and view, so a session you start there belongs to that user, and the audit log
-records the work under both accounts. Click **Exit** to return to your own
-account.
+records the work under both accounts. Click **Exit** to close the tab. Your
+own account is still open in the first tab.
 
 ![](../images/act_as_banner.webp)
 
@@ -110,8 +110,7 @@ For detailed explanations of each item that can be set on the second page, pleas
 refer to the following:
 
 - Environments: Users can select the base environment for compute sessions such as
-  TensorFlow, PyTorch, C++, etc. The compute session will automatically included into the base environment library.
-  If users choose another environment, the corresponding packages will be installed by default.
+  TensorFlow, PyTorch, C++, etc. The session starts with the libraries of the selected environment installed.
 - Version: Users can specify the version of the environment.
   There are multiple versions in a single environment. For example, TensorFlow has multiple versions such as 1.15, 2.3, etc.,
 - Image Name: Users can specify the name of the image to be used for the
@@ -512,19 +511,17 @@ The scheduling history table displays records with the following columns:
 - **Attempts**: How many times this scheduling step was attempted
 - **Message**: A summary message for this scheduling step
 
-You can sort the table by the **Created At** or **Updated At** columns to view records in your
-preferred order.
+The newest record comes first.
 
 #### History table pagination
 
 The scheduling history table is paginated with offset-based pagination. The default page size is 10
-records per page. Changing a filter or the sort order automatically resets the view back to page 1.
+records per page. Changing a filter automatically resets the view back to page 1.
 
 #### Expandable sub-steps
 
-Some history records contain detailed sub-steps. When sub-steps are available, an expand arrow appears
-on the left side of the row. Click it to reveal a nested table showing the individual sub-steps of
-that scheduling phase.
+Some history records contain detailed sub-steps, which appear in a nested table under the row. Rows that
+did not succeed are already open. Click the arrow on the left side of a row to open or close it.
 
 ![](../images/session_scheduling_history_substeps.webp)
 
@@ -534,8 +531,8 @@ The sub-steps table includes the following columns:
 - **Result**: The outcome of the sub-step, shown as a color-coded badge
 - **Error Code**: A specific error code if the step failed
 - **Message**: Detailed information or error description
-- **Started At**: When the sub-step began
-- **Ended At**: When the sub-step completed
+- **Duration**: How long the sub-step took
+- **Time**: When the sub-step started and ended
 
 #### Result badge colors
 
@@ -549,7 +546,7 @@ Each scheduling step and sub-step displays a color-coded result badge indicating
 | NEED_RETRY | Yellow | The step needs to be retried |
 | EXPIRED | Red | The scheduling attempt expired |
 | GIVE_UP | Red | The system gave up on scheduling |
-| SKIPPED | Gray | The step was skipped |
+| SKIPPED | Gray | The step was not tried this time, for example because there were not enough free resources. The session keeps waiting |
 
 <a id="session-audit-log"></a>
 
@@ -786,11 +783,11 @@ glance how close each session is to being reclaimed by the utilization checker.
 The same badge replaces the plain label of the utilization entry in the
 **Reclamation Status** row of the session detail panel.
 
-The badge has three levels, described in the popover legend as:
+The badge has three levels:
 
 - **Safe**: The current average utilization is comfortably above the threshold.
-- **Warning**: The current average is above the threshold, but close to it.
-- **At risk**: The current average is below the threshold.
+- **Warning**: The current average is below 10 times the threshold.
+- **At risk**: The current average is below 2 times the threshold.
 
 The badge changes level before the average actually falls below the threshold, so a
 session can show **At risk** while its current average is still above the configured
@@ -889,8 +886,7 @@ the final image. Remember that `/home/work` is a mount folder (scratch directory
 
 :::note
 Currently, Backend.AI supports "Convert Session to Image" only when the session is in `INTERACTIVE` mode.
-To prevent unexpected error, users may not be able to terminate the session during committing process.
-To stop the ongoing process, check the session, and force-terminate it.
+Do not terminate the session until the image is finished. If you terminate it before that, the image may not be saved.
 :::
 
 :::note

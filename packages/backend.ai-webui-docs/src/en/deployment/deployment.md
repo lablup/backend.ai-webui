@@ -16,7 +16,7 @@ A deployment extends a regular compute session with automated maintenance, repli
 
 ## Deployments page
 
-The Deployments page displays a list of all deployments in the current project. You can access it by clicking **Deployments** in the sidebar menu.
+The Deployments page lists your deployments in the current project. You can access it by clicking **Deployments** in the sidebar menu.
 
 ![](../images/serving_list_page.webp)
 
@@ -63,7 +63,7 @@ From the moment the modal opens, a warning notice sits under the **Resource Grou
 The resource group belongs to the deployment rather than to a revision, so you cannot move a deployment to a different resource group later — not by editing the deployment and not by adding a new revision. **Open to Public** is fixed in the same way: in the **Edit Deployment** modal the checkbox is read-only and the same notice is shown under it. Pick both values before you create the deployment; if you need different ones, create a new deployment.
 :::
 
-Click `Create` to create the deployment. You are then taken to the Deployment Detail Page, which offers to add the first revision right away: click `Add Revision` to open the Add Revision modal, or `Later` to skip it for now. The **No Current Revision** warning is shown until you add the first revision.
+Click `Create` to create the deployment. You are then taken to the Deployment Detail Page, which offers to add the first revision right away: click `Add Revision` to open the Add Revision modal, or `Later` to skip it for now. The **No revision is deployed** warning is shown until you add the first revision.
 
 To change deployment-level settings (name, desired replicas, or tags) after creation, click the **Edit** button on the **Basic Information** card, update the values in the **Edit Deployment** modal, and save your changes. The resource group and **Open to Public** setting cannot be changed here — both are fixed at creation, as described above.
 
@@ -86,7 +86,7 @@ Quickly add a revision using a pre-defined deployment preset.
 - **Model Source**: Where this revision's model comes from — **Model Folder** or **Model Card**. The selector below changes to match your choice, and switching the source clears the model and preset selections you already made.
 - **Model Folder** *(Model Folder source)*: The storage folder to mount on each replica.
 - **Model Card** *(Model Card source)*: The model card to deploy. Its backing model folder is mounted on each replica, and only presets compatible with that card are offered. Click the ⓘ button next to the selector to open the **Model Card Detail** drawer for the selected card.
-- **Preset**: A deployment preset compatible with the deployment's resource group. Click the ⓘ button next to the selector to view the preset details. With the **Model Card** source, the selector stays disabled with the hint *"Please select a model card first."* until you pick a card.
+- **Preset**: The deployment preset to apply. Click the ⓘ button next to the selector to view the preset details. With the **Model Card** source, the selector stays disabled with the hint *"Please select a model card first."* until you pick a card.
 
 If the model card you selected has no model folder to mount, the revision is not created and an error message appears: *"The selected model source has no model folder to mount. Choose a different model card or model folder."* Pick a different model card, or switch the source back to **Model Folder**.
 
@@ -402,8 +402,7 @@ synchronized with the status displayed in the user interface.
 
 To upload the model definition file (`model-definition.yml`) to the
 model type folder, you need to create a virtual folder. When creating
-the virtual folder, select the `model` type instead of the default
-`general` type. Refer to the section on [creating a storage folder](#create-storage-folder) in the Data page for
+the virtual folder, set **Usage Mode** to **Models** instead of the default **General**. Refer to the section on [creating a storage folder](#create-storage-folder) in the Data page for
 instructions on how to create a folder.
 
 ![=650px](../images/model_type_folder_creation.webp)
@@ -570,8 +569,8 @@ The following fields are displayed:
 - **Model Definition File Path**: Path to the model definition file within the model folder.
 - **Additional Mounts**: Extra storage folders mounted into each replica.
 - **Runtime**: The serving runtime (for example, `vLLM`, `SGLang`, or `Custom`).
-- **Runtime Parameters**: Runtime-variant preset parameter values configured for this revision (for example, DType: float32, Quantization: awq). Shown only for `vLLM` or `SGLang` revisions that have preset parameter values configured. Shows a dash for the `Custom` runtime or revisions with no preset values.
-- **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shown only when such configuration exists for the runtime.
+- **Runtime Parameters**: Runtime-variant preset parameter values configured for this revision (for example, DType: float32, Quantization: awq). Shows `-` when no values are configured.
+- **Runtime Configuration**: Additional `vLLM` or `SGLang` settings, displayed as a JSON blob. Shows `-` when there are none.
 - **Image**: The container image used to run the replica.
 - **Cluster Mode**: The clustering layout of each replica's compute session (mode / size).
 - **Environment Variables**: Key-value pairs injected into the container, displayed as a shell script block.
@@ -622,7 +621,7 @@ To see what changed between two revisions, select two rows with their checkboxes
 - A yellow **Applying** tag (with a loading spinner) marks a revision that is being applied.
 - The **Apply** button is disabled for the currently active revision and any revision that is being applied. It is also unavailable while the deployment is stopped, and while an apply or rollback is already in progress.
 
-Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an **Apply** button and a **New revision based on this** button; the **Apply** button is disabled under the same conditions as in the table.
+Clicking the revision number in any row opens the revision detail drawer, which shows the full configuration of that revision. The drawer also has an **Apply** button, and **New revision based on this** in the **More** menu; the **Apply** button is disabled under the same conditions as in the table.
 
 :::note
 The **Runtime Parameters** field also appears in the revision detail drawer for `vLLM` and `SGLang` revisions, showing the same preset parameter values as the Current Revision tab.
@@ -794,7 +793,7 @@ For more information about the chat feature, please refer to the [Chat page](#ch
 
 When the Chat page is talking to a Backend.AI deployment, the token field is a selector listing that deployment's access tokens rather than a plain text box:
 
-- Every option shows the **last six characters** of the token as a code chip, plus its expiry date (for example `~ Aug 26, 2026`, or `~ Dec 31, 2099` for tokens created with **No Expiration**). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart. Hover an option to see the full issued → expiry timestamps.
+- Every option shows the **last six characters** of the token as a code chip, plus its expiry date (for example `~ Aug 26, 2026`, or `~ Dec 31, 2099` for tokens created with **No Expiration**). All tokens begin with the same JWT header, so the tail is the part that actually tells them apart.
 - **Expired tokens are hidden.** Only tokens that are still valid appear in the list.
 - When the field is empty, the **most recently created valid token** is selected for you. If you clear the selection deliberately, it is not re-applied.
 - The gear icon next to the field (**Access Token Settings**) opens the deployment's Access Tokens section, so you can issue a new token without losing your place. The list reloads when you come back, so a token you just created is immediately selectable.
@@ -868,7 +867,7 @@ Click the **Deploy** button in the drawer header to deploy the model as a servic
 - **Auto-deploy**: If the model has exactly one available preset and the current project has exactly one accessible resource group, the deployment is created silently without showing a modal. You are then navigated to the Deployment Detail Page.
 - **Create New Deployment with Preset modal**: Otherwise, the **Create New Deployment with Preset** modal opens with the following required fields:
 
-   - **Preset**: A grouped dropdown of available deployment presets. When presets span multiple runtime variants, options are grouped by runtime variant name; otherwise the options are shown as a flat list.
+   - **Preset**: The deployment preset to apply, from the list of available presets.
    - **Resource Group**: The resource group where the service will run.
 
    Click the **Deploy** button in the modal to start the deployment. A success toast confirms that the model has been deployed, and you are navigated to the Deployment Detail Page.

@@ -6,7 +6,7 @@ navTitle: Admin Features
 
 # Admin Features
 
-Superadmins land on the administration pages right after logging in, and move between them and the user pages with **Switch to Admin Console** and **Switch to User Console** in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the **Users** menu. A super-admin can see all users' information, and create or deactivate users.
+Superadmins land on the administration pages right after logging in, and move between them and the user pages with **Switch to Admin Console** and **Switch to User Console** in the user menu. While you are on these pages, the sidebar lists only the administration menus. User information registered in Backend.AI is listed under the **Users** menu. A super-admin can see the information of all users in the current domain, and create or deactivate users.
 
 ![](../images/admin_user_page.webp)
 
@@ -69,6 +69,8 @@ The user create/edit dialog contains the following fields:
   in. Before Verification is a status that indicates a user needs an additional
   step to activate the account such as email verification or an approval from an
   admin. Note that the inactive users are listed in the Inactive tab separately.
+  Choose Before Verification only when you create an account. When you edit an account that has this
+  status, set it to Active or Inactive in the same step.
 
   ![](../images/active_user_selection.webp)
 
@@ -106,8 +108,7 @@ in that tab.
 
 ![=520px](../images/admin_user_use_as_this_user.webp)
 
-The new tab runs as that user; click **Exit** in its banner to return the tab to your own
-account. Your other tabs keep your admin view, and the audit log records that your admin
+The new tab runs as that user; click **Exit** in its banner to close the tab. Your other tabs keep your admin view, and the audit log records that your admin
 account performed the actions.
 
 <a id="bulk-create-users"></a>
@@ -128,7 +129,7 @@ sequential numbers to the prefix.
 - **Email prefix (before @)**: The prefix portion of the auto-generated email addresses.
   Must contain only letters, numbers, dots, hyphens, or underscores (max 30 characters).
 - **Email suffix (after @)**: The domain portion of the auto-generated email addresses.
-  This field displays a `@` prefix automatically (max 30 characters).
+  Enter it without the `@` (max 30 characters).
 - **Number of users**: The number of user accounts to create (1 to 100). A live email
   preview is displayed below this field, showing the email addresses that will be generated.
   For 4 or fewer users, all emails are shown. For more than 4, the first two, an ellipsis,
@@ -191,7 +192,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 - **password**: The initial password. The same password rules apply as for single user creation (at least 8 characters with at least 1 alphabet, special character, and number). A password is still required for every account, but it does not have to come from the file — see the note below.
 - **full_name**: The user's display name.
 - **role**: The user's role (`user`, `admin`, or `superadmin`). Defaults to `user` if omitted.
-- **status**: The user's initial status (`active` or `inactive`). Defaults to `active` if omitted.
+- **status**: The user's initial status (`active`, `inactive`, `before-verification`, or `deleted`). Defaults to `active` if omitted.
 - **description**: An optional description for the user.
 - **need_password_change**: Whether the user must change their password on first login (`true` or `false`). If the file has no such column, the **Password change required** value of the **Defaults** panel applies, which is off by default. An empty cell means `false`.
 - **resource_policy**: The name of the resource policy to assign.
@@ -202,7 +203,7 @@ A file that is missing one of these two columns is rejected, and the dialog expl
 The left side of the dialog holds a **Defaults** panel. Any value you set there fills in the matching
 field for every row that leaves it blank, so you do not have to repeat it in each CSV cell. The panel
 covers **Project**, **Resource Policy**, **Password**, **Password change required**, and
-**Description**. Fields you leave alone read `No default`.
+**Description**. Fields you leave alone read `No default`, except **Resource Policy**, which starts as `default`.
 
 After selecting your CSV file, the dialog shows a preview table listing all rows with the following indicators:
 
@@ -217,6 +218,11 @@ A CSV without a `password` column — for example a file exported from the Users
 normally. The rows simply show a per-row `Password is required.` error, and the create button stays
 disabled while any row carries one. Enter a password in the **Defaults** panel and the preview updates
 live: the errors clear and the button enables, with no need to re-upload the file.
+
+Before you load a file exported from the Users list, rename its resource policy column to
+`resource_policy`. Otherwise the value in the **Defaults** panel is used. Export the list without the project
+columns, because a user in several projects otherwise appears in several rows, which are refused. Then select the
+project in the **Defaults** panel, or the new users belong to no project.
 :::
 
 #### Creating the users
@@ -257,8 +263,7 @@ selected users:
 - **Resource Policy**: Apply a user resource policy to every selected account.
 - **Container UID**, **Container GID**, **Supplementary GID**: Set the numeric IDs assigned to processes inside the container.
 
-When the operation finishes, a message reports how many of the selected users were updated. Any account
-that could not be changed is reported separately with its own error.
+When the operation finishes, a message reports how many of the selected users were updated. If some accounts could not be changed, one message shows the errors together, without the account names.
 
 <a id="inactivate-user-account"></a>
 
@@ -327,8 +332,8 @@ If some of the selected users cannot be permanently deleted, a failure dialog li
 user's email together with the error message, while the remaining users are purged normally.
 
 :::danger
-Purging a user is **irreversible**. The user's virtual folders, kernel history,
-and related keypairs are also deleted. Make sure you have selected the correct
+Purging a user is **irreversible**. The user's virtual folders and related keypairs
+are also deleted. The records of the user's sessions stay, without an owner. Make sure you have selected the correct
 users before confirming.
 :::
 
@@ -480,8 +485,8 @@ URL changes to this path so that the deployment detail can be linked to or bookm
 
 When you open a deployment from the Admin Deployments page, the **Revisions** card on the Deployment Detail Page provides three tabs: **Current Revision**, **Revision History**, and **Audit Log**. These behave the same as on the user-facing Deployments page — for the full description of each tab, see the [Revisions Tab](#revisions-tab) section in the Model Deployment documentation.
 
-- **Current Revision**: Shows the full configuration of the revision currently serving traffic. This includes a **Runtime Parameters** row that lists the runtime-variant parameter values configured for the revision (for `vLLM` and `SGLang` runtimes).
-- **Revision History**: Lists every revision added to the deployment. Clicking a revision opens a detail view that shows the full configuration of that revision, including the **Runtime Parameters** row for `vLLM` and `SGLang` revisions.
+- **Current Revision**: Shows the full configuration of the revision currently serving traffic. This includes a **Runtime Parameters** row that lists the runtime-variant parameter values configured for the revision, or `-` when there are none.
+- **Revision History**: Lists every revision added to the deployment. Clicking a revision opens a detail view that shows the full configuration of that revision, including the **Runtime Parameters** row.
 - **Audit Log**: Shows a record of actions performed on the deployment.
 
 The **Audit Log** tab tracks all action history for the deployment. Each entry includes:
@@ -564,7 +569,7 @@ The deletion confirmation dialog includes an **Also delete the associated model 
 - When this option is checked, the storage folder (vfolder) linked to the model card is moved to the trash at the same time the model card is removed. A trash notification appears so superadmins can confirm that the linked folder was sent to the trash, and the folder can be restored (or permanently deleted) from **Data > Trash** if needed. Note that deleting the associated folder also removes every other model card that references the same folder.
 - When this option is unchecked, only the model card record is removed; the linked storage folder remains untouched and can be reused for another model card.
 
-The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and a trash notification is shown for each folder that was moved.
+The same behavior applies to **bulk deletion** (the label becomes **Also delete the associated model folders**): each selected model card's linked storage folder is moved to the trash when the option is checked, and one trash notification is shown.
 
 <a id="prometheus-query-presets"></a>
 
@@ -587,7 +592,7 @@ When a superadmin opens the Auto Scaling Rule editor for a deployment, sets **Me
 The preset table lists all Prometheus query presets across the cluster. The main columns are:
 
 - **Name**: A unique, human-readable identifier for the preset. The cell also exposes inline **Edit** and **Delete** actions.
-- **Metric Name**: The metric this preset reports (used as the display label by consumers such as auto-scaling rules).
+- **Metric Name**: The name of the metric that the query reports. Auto-scaling rules show the **Name** of the preset instead.
 - **Query Template**: The PromQL expression that will be executed. The cell is **copyable** — hover over the value and click the copy icon to copy the full template to the clipboard. This is useful when you want to paste the template into a Prometheus UI to verify the result.
 - **Time Window**: The default look-back window (for example, `5m`) used when the query references a range vector.
 - **Category Name**: The optional category the preset belongs to.
@@ -595,13 +600,13 @@ The preset table lists all Prometheus query presets across the cluster. The main
 
 Other columns, such as **ID**, **Description**, and **Created At**, are hidden by default. Turn them on in the column settings.
 
-You can search and narrow the list with the property filter above the table, and click any column header to change the sort order. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
+You can search and narrow the list with the property filter above the table, and change the sort order by name, creation time, or update time. The **Category** property can be selected from the categories defined on this cluster instead of typing a category ID.
 
 <a id="prometheus-preset-column-settings"></a>
 
 ### Column settings persistence
 
-The table includes a column-settings control that lets you hide columns you do not need and reorder the visible columns. Your choices are **persisted across sessions** per browser, so the table opens with your preferred layout the next time you visit the tab. Resetting the column settings restores the default Backend.AI layout.
+The table includes a column-settings control that lets you hide columns you do not need and reorder the visible columns. Your choices are **saved to your account**, so the table opens with your preferred layout the next time you visit the tab. Resetting the column settings restores the default Backend.AI layout.
 
 <a id="prometheus-preset-create"></a>
 
@@ -616,7 +621,7 @@ The modal contains the following fields:
 - **Name**: The preset's unique name. Must be unique across all Prometheus query presets.
 - **Description**: A free-form description shown alongside the preset in selectors.
 - **Category**: An optional category for grouping related presets. This is a dropdown listing the categories defined on the server, not a free-text field; leave it empty for **No category**. While the category list is still loading, the field shows a loading indicator and the rest of the form stays usable.
-- **Metric Name**: The metric label that consumers (for example, auto-scaling rules) will display.
+- **Metric Name**: The name of the Prometheus metric that the query uses.
 - **Query Template**: The PromQL expression to execute. As you type, a **live preview** area below the field shows what value the template returns against your Prometheus instance, so you can verify the template works before saving. The preview is debounced and updates automatically as you edit.
 - **Time Window**: The default range-vector window, for example `5m`. Leave empty if the query does not use a range vector.
 - **Filter Labels**: Optional list of label selectors that consumers can apply on top of the preset.
@@ -761,7 +766,7 @@ End users apply a deployment preset through the **Create New Deployment with Pre
 
 ![](../images/vfolder_deploy_preset_detail.webp)
 
-The **Deployment Preset Detail** view shows every field that the preset will apply when used — image, runtime, resources, cluster mode, replica count, visibility, and so on. It also includes a **Health Check** card:
+The **Deployment Preset Detail** view shows the main settings of the preset — image, runtime, resources, cluster mode, replica count, and visibility. If the preset has a model definition, it also includes a **Health Check** card:
 
 - When health check is enabled in the preset: the card shows **Enabled** along with the configured Path, Interval, Max Retries, Max Wait Time, Status Code, and Startup Grace Period.
 - When health check is disabled: the card shows **Disabled**.
@@ -845,7 +850,8 @@ About details of each option in resource policy dialog, see the description belo
     from running indefinitely.
   - Max Pending Session Count: Maximum number of compute sessions that can be in
     the `PENDING` status simultaneously.
-  - Concurrent Sessions: Maximum number of concurrent compute session per keypair.
+  - Concurrent Sessions: Maximum number of concurrent compute sessions per user,
+    with all keypairs of the user together.
     If this value is set to 3, for example, users bound to this resource policy
     cannot create more than 3 compute sessions simultaneously.
   - Idle timeout (s): Configurable period of time during which the user can
@@ -853,7 +859,8 @@ About details of each option in resource policy dialog, see the description belo
     compute session for idle timeout, the session will be garbage collected
     and destroyed automatically. The criteria of the "idleness" can be
     various and set by the administrators.
-  - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions.
+  - Max Concurrent SFTP Sessions: Maximum number of concurrent SFTP sessions per user,
+    with all keypairs of the user together.
 
 - Folders
   - Allowed hosts: Backend.AI supports many NFS mountpoint. This field limits
@@ -871,7 +878,8 @@ Each setting value is the same as described above.
 To create a resource policy and associate it with a keypair, go to the
 Credentials tab of the Users page, click the **Edit** (pencil) action located in the
 **User ID** column of the desired keypair, and select the policy in the
-**Resource Policy** field.
+**Resource Policy** field. Only the policy of the user's main access key counts.
+A policy on another keypair of the user has no effect.
 
 You can also delete a resource policy by clicking the trash can icon
 in the Name column. When you click the icon, a confirmation dialog appears. Type the
@@ -923,7 +931,7 @@ To create a new user resource policy, click the **Create** button.
   folder. If set to Unlimited, it is displayed as "∞".
 - Max Concurrent Logins: The maximum number of concurrent login sessions allowed for the user.
   If set to Unlimited, it is displayed as "∞".
-- Max Session Count Per Model Session: The maximum number of available sessions per model
+- Max Session Count Per Model Session: The maximum number of sessions per model
   service created by a user. Increasing this value can put a heavy load on the session
   scheduler and potentially lead to system downtime, so please caution when
   adjusting this setting.
@@ -1026,7 +1034,8 @@ attributes such as result, cluster mode, priority, and creation or termination t
 
 Exporting the list as a CSV file applies the property filter currently in effect, so you can narrow the
 list first and export only the sessions you need. Filter conditions the export does not support are
-ignored, so the exported file may contain more sessions than the table shows, never fewer.
+ignored, so the exported file may contain more sessions than the table shows. A few waiting
+sessions, for example with the status `DEPRIORITIZING`, are missing from it.
 
 When the experimental **Session resource grid view** feature is enabled in User Settings (refer to the
 [Experimental features](#experimental-features) section), the **Sessions** tab shows a **View mode**
@@ -1038,8 +1047,7 @@ own controls, refer to the [Session List View](#session-list-view-and-refresh) s
 
 ## Fair share scheduler
 
-The Fair Share Scheduler page is available in the
-**Admin Settings** menu. This feature allows superadmins to manage fair share scheduling weights
+To open the Fair Share Scheduler page, select **Scheduler** in the admin sidebar menu. This feature allows superadmins to manage fair share scheduling weights
 across a hierarchical structure of resource groups, domains, projects, and users.
 
 Fair share scheduling allocates compute resources based on historical usage patterns,
@@ -1249,11 +1257,6 @@ nodes, there will be an `installed` tag in the Status column. Private images
 additionally show a `Private` tag in the Status column, and a private image
 cannot be selected in the session launcher even when it is installed.
 
-:::note
-The feature to install images by selecting specific agents is currently
-under development.
-:::
-
 ![](../images/image_list_page.webp)
 
 
@@ -1429,7 +1432,7 @@ would not be shown.
 
 The resource preset dialog includes:
 
-- **Preset Name**: A unique name for the preset (only alphanumeric characters, periods, hyphens, and underscores allowed).
+- **Preset Name**: A name for the preset, unique within its resource group (only alphanumeric characters, periods, hyphens, and underscores allowed).
 - **Resource Group**: Associate the preset with a specific resource group. This field is optional — leave it empty (or clear it) to keep the preset global, so it applies regardless of the resource group.
 - **Resource Preset**: Dynamic fields for each available resource type (CPU, Memory, GPU, etc.). Memory fields support dynamic unit input (`MiB`, `GiB`, `TiB`, `PiB`).
 - **Shared Memory**: The amount of shared memory allocated for the preset. This value must be less than the **Memory** value.
@@ -1437,8 +1440,7 @@ The resource preset dialog includes:
 ![=520px](../images/modify_resource_preset_dialog.webp)
 
 You can also create a resource preset by clicking the **Create Preset** button in the
-right top of the Resource Presets tab. Resource preset names must still be
-unique. If you enter a name that already exists, the server rejects the request
+right top of the Resource Presets tab. Resource preset names must be unique within a resource group. If you enter a name that already exists there, the server rejects the request
 when you click **Create** and an error message is displayed.
 
 ![=520px](../images/create_resource_preset_dialog.webp)
@@ -1588,11 +1590,9 @@ The resource group edit dialog contains the following additional fields:
   PENDING indefinitely, set this time. Set this value to zero (0) if you do not
   want to apply the pending timeout feature.
 - **Retries to skip pending session**:
-  The number of retries the scheduler tries before skipping a PENDING session.
-  It can be configured to prevent the situation where one PENDING session blocks
-  the scheduling of the subsequent sessions indefinitely (Head-of-line blocking,
-  HOL). If no value is specified, the global value in Etcd will be used (`num
-retries to skip`, default three times).
+  The server keeps this number but does not use it. To limit how often a waiting session is tried
+  before its priority is lowered, set the maximum retry count in **Default Session Options** >
+  **Handler Options**.
 
 You can create a new resource group by clicking the **Create Resource Group** button.
 Likewise other creating options, you cannot create a resource group with the name
@@ -1712,7 +1712,7 @@ condition instead of adding a second one.
 #### Quota settings
 
 Please note that quota setting is only available in storage that provides quota setting
-(e.g. XFS, CephFS, NetApp, Purestorage, etc.). The usage of the storage host is shown at the top
+(e.g. XFS, CephFS, NetApp, VAST, etc.). The usage of the storage host is shown at the top
 of the drawer, whether or not the host supports quotas.
 
 <a id="set-user-quota"></a>
@@ -1721,7 +1721,7 @@ of the drawer, whether or not the host supports quotas.
 
 In Backend.AI, there are two types of vfolders created by user and admin(project). In this section,
 we would like to show how to check current quota setting per-user and how to configure it.
-First, on the Capacity tab, make sure the active sub-tab of the Quota Settings panel is `For User`. Then, select user you desire to
+First, on the **Capacity** tab, select `For User`. Then, select user you desire to
 check and edit the quota. You can see the quota id that corresponds to user's id and the configuration already set
 in the table, if you already set the quota.
 
@@ -1737,8 +1737,7 @@ Click the Edit button in the Quota Scope ID column to open the modal for configu
 
 #### Set project quota
 
-Setting a quota on project-folder is similar to setting a user quota. The only difference is that you
-set the active sub-tab of the Quota Settings panel to `For Project` and then select the project, as in
+Setting a quota on project-folder is similar to setting a user quota. The only difference is that you select `For Project` on the **Capacity** tab and then select the project, as in
 the picture below. The rest are the same.
 
 ![](../images/per_project_quota.webp)
@@ -1765,8 +1764,7 @@ is used as the default value.
 
 ## System settings
 
-Select **System Settings** from the admin sidebar menu to manage how the WebUI behaves for
-everyone on the server. The page has two tabs: **System Settings** and **Configurations**.
+Select **System Settings** from the admin sidebar menu to manage how the WebUI behaves for everyone in the current domain. The page has two tabs: **System Settings** and **Configurations**.
 
 On the **System Settings** tab, superadmins set the options the WebUI offers to every user in
 the domain, such as the available sign-in options, session creation options, and sidebar menus.
@@ -1877,16 +1875,13 @@ group-specific setting, this value will be ignored.
 
 Currently supported scheduling methods include `FIFO`, `LIFO`, `DRF`, and `Fair Share`.
 Each method of scheduling is exactly the same as the [scheduling methods](#scheduling-methods) above.
-Scheduler options include session creation retries. Session creation retries refers to the number
-of retries to create a session if it fails. If the session cannot be created within the trials,
-the request will be ignored and Backend.AI will process the next request. Currently, changes are
+Scheduler options include session creation retries. The server keeps this number but does not
+use it to decide when a session is tried again. The number that counts is set in
+**Default Session Options** > **Handler Options** of the resource group. After that many failed tries, a waiting
+session gets a lower priority, so that it does not block the others. Currently, changes are
 only possible when the scheduler is FIFO.
 
 ![=360px](../images/system_setting_dialog_scheduler_settings.webp)
-
-:::note
-We will continue to add broader range of setting controls.
-:::
 
 :::note
 System settings are default settings. If resource group has certain value,
@@ -1917,16 +1912,11 @@ bar at the top of the page filters the list when you are looking for a specific 
   Backend.AI-connected docker registry. The scan can take a long time; progress is reported in the
   notification area.
 
-:::note
-We will continue to add other settings needed for management, such as
-removing unused images or registering periodic maintenance schedules.
-:::
-
 <a id="system-announcement"></a>
 
 ### System announcement
 
-Superadmins can publish a short message that every user sees as a banner at the top of
+Superadmins can publish a short message that every user in the current domain sees as a banner at the top of
 every page — for example, a planned maintenance window. The announcement is written in Markdown and is
 managed entirely from the WebUI, whether or not one has been published before.
 
@@ -1950,7 +1940,7 @@ message below it is optional; readers see it when they expand the banner. You wr
 
 The footer holds four actions:
 
-- **Publish**: Saves the announcement and makes the banner visible to every user.
+- **Publish**: Saves the announcement and makes the banner visible to every user in the current domain.
 - **Save as Draft**: An option in the **Publish** menu. It saves the announcement without showing it to
   users, and the dialog marks a saved draft as a **Draft**.
 - **Cancel**: Closes the dialog without saving.
@@ -2001,8 +1991,7 @@ addresses are stored as observed.
 The Information page shows the details of the Backend.AI installation:
 
 - **Core**: The Manager version and the API version.
-- **Security**: Whether the default administrator account has been changed, and whether the connection
-  uses SSL.
+- **Security**: Whether the connection uses SSL.
 - **Component**: The components that Backend.AI uses: Docker, PostgreSQL, ETCD, and Redis.
 - **License**: Whether the license is valid, with its type, licensee, key, and expiration date.
 
@@ -2124,7 +2113,7 @@ The toolbar provides:
 - `Apply`: Saves the current settings as the theme.
 - `Preview`: Opens a new window that previews the current theme changes.
 - `JSON Config`: Opens a modal where the theme configuration can be edited directly as JSON and exported. An imported file is loaded into the draft, which you then save with `Apply`.
-- A reset control that restores all branding settings to their defaults.
+- A reset control that returns all branding settings to the theme that is applied now.
 - A search bar to filter the settings.
 
 The settings are divided into the following groups:
