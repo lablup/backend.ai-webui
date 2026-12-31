@@ -137,7 +137,13 @@ const renderCard = (
     url = null,
     agentId,
     purpose,
-  }: { url?: string | null; agentId?: string; purpose?: string } = {},
+    baseURL,
+  }: {
+    url?: string | null;
+    agentId?: string;
+    purpose?: string;
+    baseURL?: string;
+  } = {},
 ) => {
   const environment = createMockEnvironment();
   environment.mock.queueOperationResolver((operation) =>
@@ -166,7 +172,7 @@ const renderCard = (
       usingParameters: false,
       parameters: {} as ChatData['parameters'],
       messages: [],
-      provider: { deploymentId, agentId },
+      provider: { deploymentId, agentId, baseURL },
     });
     return (
       <ChatCard
@@ -578,4 +584,113 @@ describe('ChatCard with a key or token of another address', () => {
       'saved-token',
     );
   });
+});
+
+describe('ChatCard with a direct address', () => {
+  const A = 'https://a.example.com';
+  const B = 'https://b.example.com';
+
+  const connect = () =>
+    fireEvent.click(
+      screen.getByRole('button', { name: 'chatui.customEndpoint.Connect' }),
+    );
+  const changeURL = (value: string) =>
+    fireEvent.change(screen.getByLabelText('chatui.customEndpoint.BaseURL'), {
+      target: { value },
+    });
+  const openForm = async () => {
+    setCustomEndpointApiKey('chat-1', 'key-of-a', `${A}/v1`);
+    renderCard('', { baseURL: `${A}/v1` });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'custom endpoint' }),
+    );
+    expect(screen.getByLabelText('chatui.customEndpoint.ApiKey')).toHaveValue(
+      'key-of-a',
+    );
+    fetchMock.mockClear();
+  };
+
+  beforeEach(() => {
+    models.result = { data: [{ id: 'model-1' }] };
+    fetchMock.mockImplementation(async () =>
+      Response.json({ data: [{ id: 'model-1' }] }),
+    );
+  });
+
+  it('empties the filled key when the address is edited', async () => {
+    await openForm();
+
+    changeURL(`${B}/v1`);
+    expect(screen.getByLabelText('chatui.customEndpoint.ApiKey')).toHaveValue(
+      '',
+    );
+    connect();
+
+    // The probe of the form, then the model list of the chat.
+    await waitFor(() => expect(requestsTo(B, '/v1/models')).toHaveLength(2));
+    expect(requestsTo(B, '/v1/models').join()).not.toContain('key-of-a');
+  });
+
+  it('keeps a typed key when the address is edited', async () => {
+    await openForm();
+
+    fireEvent.change(screen.getByLabelText('chatui.customEndpoint.ApiKey'), {
+      target: { value: 'key-of-b' },
+    });
+    changeURL(`${B}/v1`);
+    connect();
+
+    await waitFor(() =>
+      expect(requestsTo(B, '/v1/models')).toContain('Bearer key-of-b'),
+    );
+  });
+
+  it('keeps the filled key for the same address', async () => {
+    await openForm();
+
+    connect();
+
+    await waitFor(() =>
+      expect(requestsTo(A, '/v1/models')).toContain('Bearer key-of-a'),
+    );
+  });
+
+  it('keeps the filled key on the retry with /v1', async () => {
+    setCustomEndpointApiKey('chat-1', 'key-of-a', A);
+    fetchMock.mockImplementation(async () => new Response('', { status: 404 }));
+    renderCard('', { baseURL: A });
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'custom endpoint' }),
+    );
+    connect();
+    fetchMock.mockClear();
+
+    fireEvent.click(
+      await screen.findByRole('button', {
+        name: 'chatui.customEndpoint.error.RetryWithV1',
+      }),
+    );
+
+    await waitFor(() =>
+      expect(requestsTo(A, '/v1/models')).toContain('Bearer key-of-a'),
+    );
+  });
+
+  // A legacy agent can hold a token and no address.
+  it.each([
+    { deploymentId: undefined, endpoint_id: undefined },
+    { deploymentId: '', endpoint_id: '' },
+  ])(
+    'sends no token of an agent without an address to it ($endpoint_id)',
+    async ({ deploymentId, endpoint_id }) => {
+      aiAgent.bindings = {
+        'agent-1': { endpoint_id, endpoint_token: 'saved-token' },
+      };
+
+      renderCard(deploymentId, { agentId: 'agent-1', baseURL: `${B}/v1` });
+
+      await waitFor(() => expect(requestsTo(B, '/v1/models')).not.toEqual([]));
+      expect(requestsTo(B, '/v1/models').join()).not.toContain('saved-token');
+    },
+  );
 });

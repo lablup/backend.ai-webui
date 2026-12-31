@@ -165,6 +165,12 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
         size="small"
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
+        onValuesChange={(changed) => {
+          // The filled key belongs to the saved address; a typed one stays.
+          if ('baseURL' in changed && !form.isFieldTouched('apiKey')) {
+            form.setFieldsValue({ apiKey: '' });
+          }
+        }}
       >
         {failureView ? (
           <Banner

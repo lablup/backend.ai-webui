@@ -309,7 +309,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   // A saved token belongs to the address or the deployment saved with it.
   const agentToken =
     agentEndpointUrl ||
-    chat.provider.deploymentId === agentEndpoint?.endpoint_id
+    (isDeploymentChat &&
+      chat.provider.deploymentId &&
+      chat.provider.deploymentId === agentEndpoint?.endpoint_id)
       ? agentEndpoint?.endpoint_token
       : undefined;
   const effectiveApiKey =
