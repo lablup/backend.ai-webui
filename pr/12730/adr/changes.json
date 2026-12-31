@@ -1,8 +1,8 @@
 {
   "base": "main",
   "head": "refactor/gh-12709-name-action-cell",
-  "baseSha": "c2a89e3fe35726adabe0406733b86f8ef49b8591",
-  "headSha": "26a7d2395cc312bef5a7b07eae697f47ca7d5c3c",
+  "baseSha": "c18f7419ad5f19b19a99e8581902ac38ca6e6876",
+  "headSha": "765a95b4915606ee9e93432cf2b3e441c2bdb1ff",
   "adrs": [
     {
       "id": "0009",
@@ -33,10 +33,25 @@
           "status": "modified"
         }
       }
+    },
+    {
+      "id": "0076",
+      "status": "added",
+      "title": "Table name cell shared through ui-common",
+      "files": {
+        "en": {
+          "path": "adr/0076-table-name-cell-shared-through-ui-common.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0076-table-name-cell-shared-through-ui-common.ko.md",
+          "status": "added"
+        }
+      }
     }
   ],
   "architecture": {
-    "en": "unchanged",
-    "ko": "unchanged"
+    "en": "modified",
+    "ko": "modified"
   }
 }
