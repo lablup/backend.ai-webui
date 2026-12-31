@@ -108,8 +108,8 @@ is honored), which is exactly the prod delivery channel — making this a faithf
 
 ### `script-src 'self' 'nonce-{{nonce}}' 'strict-dynamic' 'wasm-unsafe-eval'` + `script-src-attr 'none'`
 
-- **`'nonce-{{nonce}}'`** authorizes the 5 nonced `<script>` tags in `index.html`
-  (`index.html:25,41,60,124` plus the splash/bootstrap) and the Vite-injected entry module.
+- **`'nonce-{{nonce}}'`** authorizes the 6 nonced `<script>` tags in `index.html`
+  (`index.html:48,51,102,121,208,389`) and the Vite-injected entry module.
 - **`'strict-dynamic'`** propagates the nonce's trust to scripts the entry loads without a
   nonce of their own: Vite code-split chunks, `React.lazy` imports (`react/src/routes.tsx`),
   and the runtime plugin `import()` in `react/src/components/PluginLoader.tsx` and
@@ -143,7 +143,7 @@ nonce every style path it can control (these prove `'unsafe-inline'` is not lazi
   static-method (`message`/`notification`/`Modal`) holder in `ConfigProvider csp={{ nonce }}`.
 - `packages/backend.ai-ui/src/components/BAIModal.tsx` — the scroll-unlock
   `createElement('style')` sets `style.nonce = globalThis.baiNonce`.
-- `index.html:30` splash `<style nonce="{{nonce}}">`.
+- `index.html:89` splash `<style nonce="{{nonce}}">`.
 
 to-astryx ticket 33 removed two entries that used to sit in this list: the
 `@emotion/react` `<CacheProvider>` (nonce for `createGlobalStyle`) and antd-style's
@@ -198,13 +198,13 @@ beyond your own backend infra — an external image host would become a CSS-exfi
 
 ### `font-src 'self' data:`
 
-Self-hosted Roboto + Ubuntu woff/woff2 (`resources/fonts/*`, linked at `index.html:21-22`),
+Self-hosted Roboto + Ubuntu woff/woff2 (`resources/fonts/*`, linked at `index.html:41-42`),
 all same-origin → `'self'`. `data:` is not currently used but is a zero-cost margin against a
 future antd/icon-font upgrade inlining a base64 woff; data: fonts are not an XSS vector.
 
 ### `worker-src 'self' blob:`
 
-`'self'` = same-origin `/sw.js` (VitePWA `generateSW`, registered `index.html:176`).
+`'self'` = same-origin `/sw.js` (VitePWA `generateSW`, registered `index.html:437`).
 `blob:` was there for Monaco's worker bootstrap. Monaco is removed (ADR 0050) and no
 app-authored `new Worker`/`SharedWorker` exists, so nothing in the app is known to need
 `blob:` here. The recommended policy keeps it until a build without it has passed the
@@ -291,7 +291,7 @@ break SSO — verify a SAML/OpenID login during rollout.
 
 ### `manifest-src 'self'`
 
-Same-origin PWA `manifest.json` (`index.html:20`).
+Same-origin PWA `manifest.json` (`index.html:33`).
 
 ### `upgrade-insecure-requests` (PROD only)
 
@@ -304,10 +304,10 @@ the http-backend test variant** — it would silently upgrade `http://10.122.10.
 Three coordinated mechanisms make every JS entry point either nonced or trusted via
 propagation:
 
-1. **`index.html` nonce placeholders.** All 5 `<script>` tags carry `nonce="{{nonce}}"`
-   (`index.html:25,41,60,124`), plus `<meta property="csp-nonce" nonce="{{nonce}}">`
+1. **`index.html` nonce placeholders.** All 6 `<script>` tags carry `nonce="{{nonce}}"`
+   (`index.html:48,51,102,121,208,389`), plus `<meta property="csp-nonce" nonce="{{nonce}}">`
    (`index.html:14`) as the runtime nonce source for Vite's `__vitePreload` helper, and
-   `globalThis.baiNonce = "{{nonce}}"` (`index.html:50`) as the mirror that all runtime
+   `globalThis.baiNonce = "{{nonce}}"` (`index.html:111`) as the mirror that all runtime
    injectors read. The web server substitutes `{{nonce}}` per request (empty in dev).
 2. **The Vite `csp-nonce` meta → modulepreload.** Vite's preload helper reads
    `document.querySelector("meta[property=csp-nonce]")` at runtime and stamps that nonce on
