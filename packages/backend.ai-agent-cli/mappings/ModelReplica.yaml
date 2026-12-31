@@ -1,13 +1,13 @@
 # yaml-language-server: $schema=./schema.json
 type: ModelReplica
 concept: replica
-docs: deployment#replicas
+docs: deployment_manage#replica-states
 meaning: One replica of a deployment — a single inference session serving the deployment's model.
 fields:
   status:
     label: Status
     meaning: Where the replica's own session is in its lifecycle, independent of whether it passes health checks.
-    docs: deployment#replicas
+    docs: deployment_manage#replica-states
     values:
       PROVISIONING:
         label: Provisioning
@@ -32,18 +32,18 @@ fields:
   healthStatus:
     label: Health
     meaning: What the deployment's health check most recently said about this replica.
-    docs: deployment#replicas
+    docs: deployment_manage#replica-states
   trafficStatus:
     label: Traffic
     meaning: Whether the App Proxy is currently routing requests to this replica.
     concept: app-proxy
-    docs: deployment#accessing-your-deployment
+    docs: deployment_manage#replica-states
   session:
     label: Session
     meaning: The inference session backing the replica, which is where its logs and utilization live.
     concept: session-type-inference
-    docs: sessions_all#session-detail-panel
+    docs: session_page#see-the-details-of-a-session
   revision:
     label: Revision
     meaning: The deployment revision this replica was created from, which fixes its image and settings.
-    docs: deployment#revisions-tab
+    docs: deployment_manage#change-what-the-deployment-runs

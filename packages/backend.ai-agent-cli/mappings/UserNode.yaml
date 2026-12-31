@@ -1,19 +1,19 @@
 # yaml-language-server: $schema=./schema.json
 type: UserNode
-docs: admin_menu#browse-and-manage-users
+docs: admin_users#browse-and-manage-users
 meaning: One user account, as the admin Users page lists and edits it.
 fields:
   email:
     meaning: The address the user signs in with; it is the account's identity and cannot be changed.
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users
   username:
     label: User Name
     meaning: The display name shown next to the account across the WebUI.
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users
   status:
     label: Status
     meaning: Whether the account may sign in, and whether it still exists at all.
-    docs: admin_menu#inactivate-user-account
+    docs: admin_users#inactivate-user-account
     values:
       active:
         label: Active
@@ -35,7 +35,7 @@ fields:
     label: Role
     meaning: How far the account's built-in authority reaches, which decides the menus it sees.
     concept: rbac-role
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users
     values:
       user:
         label: User
@@ -59,22 +59,22 @@ fields:
   is_active:
     label: Active
     meaning: The boolean shorthand for the status; false is what the Inactivate action sets.
-    docs: admin_menu#inactivate-user-account
+    docs: admin_users#inactivate-user-account
   domain_name:
     label: Domain
     meaning: The domain the account belongs to, which bounds every resource it can reach.
     concept: domain
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users
   resource_policy:
     label: Resource Policy
     meaning: The user resource policy capping what this account may allocate at once.
     concept: resource-policy
-    docs: admin_menu#manage-resource-policies
+    docs: admin_resource_policies#manage-resource-policies
   totp_activated:
     label: Two-Factor Authentication
     meaning: Whether the account is required to enter a one-time code at sign-in.
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users
   need_password_change:
     label: Require Password Change
     meaning: Whether the account must set a new password the next time it signs in.
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#browse-and-manage-users

@@ -4,11 +4,11 @@ import { runCli } from './run.js';
 import { loadDocsPages } from './search/docs-corpus.js';
 import { DOMAINS, runSearch } from './search/engine.js';
 import type { SearchData } from './search/engine.js';
-import { SCORE } from './search/rank.js';
 import {
   buildI18nReverseIndex,
   clearI18nIndexCache,
 } from './search/i18n-index.js';
+import { SCORE } from './search/rank.js';
 import { clearSchemaCache, loadSchema } from './search/schema-sdl.js';
 import {
   clearSchemaEntryCache,
@@ -27,6 +27,20 @@ const context = resolveRepoContext(import.meta.dirname);
 
 const search = (query: string, limit = 10): SearchData =>
   runSearch(context, { query, lang: 'en', domains: [...DOMAINS], limit });
+
+/**
+ * The first ten hits, and the hits of the same domain that score no less. Which
+ * of the equal sections make the ten depends on the other pages of the manual.
+ */
+const topHits = (query: string): string[] => {
+  const lowest = new Map<string, number>();
+  for (const { domain, score } of search(query).hits) {
+    lowest.set(domain, Math.min(score, lowest.get(domain) ?? score));
+  }
+  return search(query, 100)
+    .hits.filter((hit) => hit.score >= (lowest.get(hit.domain) ?? Infinity))
+    .map((hit) => hit.id);
+};
 
 interface Expectation {
   query: string;
@@ -49,7 +63,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ResourcePreset',
     reason: 'name-exact',
     contains: [
-      'docs:admin_menu#admin_menu-manage-resource-preset',
+      'docs:admin_environments#admin_environments-manage-resource-preset',
       'schema:Query.resource_preset',
       // The `verb-delete` verb names the preset in its context, so it rides along.
       'term:verb-delete',
@@ -64,8 +78,8 @@ const EXPECTATIONS: Expectation[] = [
     top: 'schema:ComputeSessionNode.status',
     reason: 'name-tokens',
     contains: [
-      'docs:sessions_all#sessions_all-session-detail-panel',
-      'docs:sessions_all#sessions_all-session-scheduling-history',
+      'docs:session_page#session_page-see-the-details-of-a-session',
+      'docs:session_page#session_page-see-in-the-scheduling-history-why-a-session-does-not-start',
     ],
     normalisedTo: ['Session Status'],
     uiLabels: { 'schema:ComputeSessionNode.status': 'Status' },
@@ -84,15 +98,15 @@ const EXPECTATIONS: Expectation[] = [
     contains: ['schema:ModelServiceConfig'],
   },
   {
-    // Three headings carry the phrase; the shortest one is the most focused,
+    // Several headings carry the phrase; the shortest one is the most focused,
     // which is what the title-length tie-break picks. The schema's
     // `SchedulingResult` ties at 80 but loses on description coverage.
     query: 'scheduling',
-    top: 'docs:deployment#deployment-scheduling-history',
+    top: 'docs:deployment_manage#deployment_manage-scheduling-history',
     reason: 'heading-phrase',
     contains: [
-      'docs:appendix#appendix-automated-job-scheduling',
-      'docs:sessions_all#sessions_all-session-scheduling-history',
+      'docs:resource_sharing#resource_sharing-gpu-sharing-and-scheduling',
+      'docs:session_page#session_page-see-in-the-scheduling-history-why-a-session-does-not-start',
       'schema:SchedulingResult',
     ],
   },
@@ -100,7 +114,7 @@ const EXPECTATIONS: Expectation[] = [
     query: 'storage folder',
     top: 'term:storage-folder',
     reason: 'exact-title',
-    contains: ['docs:vfolder#vfolder-create-storage-folder'],
+    contains: ['docs:vfolder#vfolder-create-a-storage-folder'],
     normalisedTo: ['storage folder'],
   },
   {
@@ -110,23 +124,21 @@ const EXPECTATIONS: Expectation[] = [
     query: '환경 변수',
     top: 'schema:EnvironmentVariables',
     reason: 'name-exact',
-    contains: [
-      'docs:sessions_all#sessions_all-how-to-add-environment-variable-before-creating-a-session',
-    ],
+    contains: ['docs:sessions_all#sessions_all-set-environment-variables'],
     normalisedTo: ['Environment Variables'],
   },
   {
     query: 'endpoint',
     top: 'term:endpoint',
     reason: 'exact-title',
-    contains: ['docs:login#login-api-endpoint', 'schema:Endpoint'],
+    contains: ['docs:login#login-log-in', 'schema:Endpoint'],
   },
   {
     query: 'keypair',
     top: 'term:keypair',
     reason: 'exact-title',
     contains: [
-      'docs:admin_menu#admin_menu-manage-users-keypairs',
+      'docs:admin_credentials#admin_credentials-manage-users-keypairs',
       'schema:Query.keypair',
     ],
     normalisedTo: ['keypair', 'Keypair'],
@@ -136,7 +148,10 @@ const EXPECTATIONS: Expectation[] = [
     query: 'agent',
     top: 'term:agent',
     reason: 'exact-title',
-    contains: ['docs:admin_menu#admin_menu-manage-agent-nodes', 'schema:Agent'],
+    contains: [
+      'docs:admin_resources#admin_resources-manage-agent-nodes',
+      'schema:Agent',
+    ],
     uiLabels: { 'schema:ComputeSessionNode.agent_ids': 'Agent' },
     normalisedTo: ['agent'],
   },
@@ -162,7 +177,7 @@ const EXPECTATIONS: Expectation[] = [
     // (the trailing `v2` does not count), but the manual's own heading carries
     // all three too and wins at 75.
     query: 'resource policy keypair',
-    top: 'docs:admin_menu#admin_menu-keypair-resource-policy',
+    top: 'docs:admin_resource_policies#admin_resource_policies-keypair-resource-policy',
     reason: 'heading-tokens',
     contains: ['schema:KeypairResourcePolicyV2'],
   },
@@ -173,7 +188,7 @@ const EXPECTATIONS: Expectation[] = [
     top: 'term:resource-group',
     reason: 'exact-title',
     contains: [
-      'docs:admin_menu#admin_menu-resource-group',
+      'docs:admin_scheduler#admin_scheduler-resource-group',
       'schema:ScalingGroup',
       'schema:ComputeSessionNode.scaling_group',
     ],
@@ -216,7 +231,7 @@ describe.each(EXPECTATIONS.map((one) => [one.query, one] as const))(
 
     if (expectation.contains) {
       it.each(expectation.contains)('also returns %s', (id) => {
-        expect(ids).toContain(id);
+        expect(topHits(expectation.query)).toContain(id);
       });
     }
 
@@ -249,9 +264,7 @@ describe('terminology verbs', () => {
     expect(verb!.reason).toBe('exact-title');
     expect(verb!.score).toBe(SCORE.exactTitle);
     expect(verb!.title).toBe('Delete');
-    expect(data.hits.map((hit) => hit.id)).toContain(
-      'docs:vfolder#vfolder-delete-folder',
-    );
+    expect(topHits('delete')).toContain('docs:vfolder#vfolder-delete-a-folder');
   });
 
   it('resolves a verb through its avoid[] spellings', () => {
@@ -273,9 +286,13 @@ describe('page title as a field', () => {
       domains: ['docs'],
       limit: 5,
     });
-    expect(data.hits.length).toBeGreaterThan(0);
-    for (const hit of data.hits) {
-      expect(hit.id.startsWith('docs:vfolder#')).toBe(true);
+    // A heading of another page may be the same words, so read this page's hits.
+    const [title, ...rest] = data.hits.filter((hit) =>
+      hit.id.startsWith('docs:vfolder#'),
+    );
+    expect(title.reason).toBe('exact-title');
+    expect(rest.length).toBeGreaterThan(0);
+    for (const hit of rest) {
       expect(hit.reason).toBe('page-title');
       expect(hit.score).toBe(SCORE.exactField);
     }
@@ -492,6 +509,22 @@ async function invoke(argv: string[]) {
   return { exitCode, stdout, stderr };
 }
 
+describe('page titles', () => {
+  it.each([
+    ['branding', 'docs:admin_branding#'],
+    ['pending sessions', 'docs:admin_sessions#'],
+    ['system settings', 'docs:admin_system_settings#'],
+  ])('finds the page of its own for %s', (query, page) => {
+    const { hits } = runSearch(context, {
+      query,
+      lang: 'en',
+      domains: ['docs'],
+      limit: 5,
+    });
+    expect(hits.some((hit) => hit.id.startsWith(page))).toBe(true);
+  });
+});
+
 describe('search, docs and schema commands', () => {
   it('mirrors the JSON envelope in the text output', async () => {
     const json = await invoke([
@@ -574,8 +607,25 @@ describe('search, docs and schema commands', () => {
     );
   });
 
+  it('shows the introduction of a page for the id of its title', async () => {
+    const page = loadDocsPages(context, 'en').find(
+      (entry) => entry.slug === 'vfolder',
+    );
+    const [title, next] = page!.parsed.headings;
+    const shown = await invoke([
+      'docs',
+      'show',
+      `docs:vfolder#${title.anchor}`,
+      '--json',
+    ]);
+    const { content, full } = JSON.parse(shown.stdout).data;
+    expect(full).toBe(false);
+    expect(content.startsWith(`# ${title.text}`)).toBe(true);
+    expect(content).not.toContain(`# ${next.text}`);
+  });
+
   it('shows exactly one section, and the whole page with --full', async () => {
-    const id = 'docs:vfolder#vfolder-models';
+    const id = 'docs:vfolder#vfolder-find-a-folder';
     const section = await invoke(['docs', 'show', id, '--json']);
     const full = await invoke(['docs', 'show', id, '--full', '--json']);
     const sectionData = JSON.parse(section.stdout).data;
@@ -583,9 +633,9 @@ describe('search, docs and schema commands', () => {
 
     expect(sectionData.full).toBe(false);
     expect(sectionData.content.split('\n')[0]).toMatch(/^## /);
-    expect(sectionData.content).not.toContain('# Handling Data');
+    expect(sectionData.content).not.toContain('# Data');
     expect(fullData.full).toBe(true);
-    expect(fullData.content).toContain('# Handling Data');
+    expect(fullData.content).toContain('# Data');
     expect(fullData.content.length).toBeGreaterThan(sectionData.content.length);
   });
 
@@ -593,11 +643,13 @@ describe('search, docs and schema commands', () => {
     const { exitCode, stdout } = await invoke([
       'docs',
       'show',
-      'vfolder#vfolder-models',
+      'vfolder#vfolder-find-a-folder',
       '--json',
     ]);
     expect(exitCode).toBe(EXIT.ok);
-    expect(JSON.parse(stdout).data.id).toBe('docs:vfolder#vfolder-models');
+    expect(JSON.parse(stdout).data.id).toBe(
+      'docs:vfolder#vfolder-find-a-folder',
+    );
   });
 
   it('exits 5 with suggestions on an unknown id', async () => {

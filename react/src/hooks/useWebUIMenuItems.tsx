@@ -300,10 +300,10 @@ export const useWebUIMenuItems = (props?: UseWebUIMenuItemsProps) => {
   const createAdminMenuItem = (
     key: WebUIMenuCatalogKey,
     group: AdminMenuGroupName,
-    icon: React.ReactNode = catalog[key].icon,
+    icon?: React.ReactNode,
   ): WebUIAdminMenuItemType => ({
     to: getPathFromMenuKey(key, activeProjectName, effectiveAdminRole),
-    icon,
+    icon: icon === undefined ? catalog[key].icon : icon,
     key,
     group,
     labelText: catalog[key].labelText,

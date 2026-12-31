@@ -390,11 +390,8 @@ const ResourceAllocationFormItems: React.FC<
     getSupportedAcceleratorTypes(ruleContext);
 
   // Writes what a rule decides and says whether anything was written.
-  const runRule = (
-    event: RuleEvent,
-    values = form.getFieldsValue(true),
-  ): boolean => {
-    const patch = applyRule(values, event, ruleContext);
+  const runRule = (event: RuleEvent): boolean => {
+    const patch = applyRule(form.getFieldsValue(true), event, ruleContext);
     if (_.isEmpty(patch)) return false;
     // `allocationPreset: null` clears the select; the form type only knows `string | undefined`.
     form.setFieldsValue(patch as Store);

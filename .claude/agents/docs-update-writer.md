@@ -77,59 +77,14 @@ Write the documentation following these rules:
 
 #### Writing Style
 
-Follow `DOCUMENTATION-STYLE-GUIDE.md` for the full style guide. Key rules:
+Follow "Writing Rules" in `DOCUMENTATION-STYLE-GUIDE.md`: every rule is a yes/no question, and every answer must be yes. Pick the page pattern (task, concept, reference, administration) from "Page Patterns" in the same file before you write, and use its skeleton. Do not mix patterns inside a section.
 
-- **Tone**: Professional, instructional, user-friendly
-- **Perspective**: Second person ("You can...", "Click the...")
-- **Voice**: Active voice preferred
-- **Sentences**: Clear and concise, avoid jargon where possible
-- **Technical terms**: Use terminology from `TERMINOLOGY.md` consistently (compute session, storage folder, vfolder, resource group, keypair, etc.)
-
-#### Formatting Conventions
-
-```markdown
-# Page Title
-
-Brief introduction explaining the feature/page and its purpose.
-
-![](images/feature_screenshot.webp)
-
-## Major Section
-
-Description of the section with context.
-
-- Feature point 1: Explanation
-- Feature point 2: Explanation
-
-### Subsection
-
-Detailed instructions:
-
-1. Step one description
-2. Step two description
-3. Step three description
-
-![](images/step_screenshot.webp)
-
-:::note
-Important notes, cautions, and system-dependent information go in an admonition
-(`:::note`, `:::tip`, `:::warning`, ...). 3-space indented notes are legacy.
-:::
-
-## Another Section
-
-Additional content following the same patterns.
-```
-
-#### Content Guidelines
-
-1. **Start with context**: Explain what the feature is and why a user would use it
-2. **Visual first**: Include a screenshot early to orient the user
-3. **Step-by-step**: Use numbered lists for procedures
-4. **Field descriptions**: When documenting forms/dialogs, describe each field with bullet lists
-5. **Notes and warnings**: Use admonitions (`:::note`, `:::warning`, ...) for important information
-6. **Cross-references**: Link to related sections using `[Display Text](#anchor-id)` format
-7. **Completeness**: Cover both happy path and edge cases/limitations
+- **UI names** are bold and spelled as in `resources/i18n/{lang}.json`; code font is only for what the reader types or reads as code.
+- **Headings** are in sentence case. When you reword or move one, keep the `<a id>` in front of it, run `pnpm --filter backend.ai-webui-docs run check:addresses` and put the lines it prints into `src/moved.yaml` ("Heading Rules" in the style guide).
+- **Terms** come from `TERMINOLOGY.md` (compute session, storage folder, vfolder, resource group, keypair, etc.).
+- **Fields** of a dialog are described only when the name does not tell the reader what to enter or what follows from the choice.
+- **Pictures** only where they help the reader find or recognize something, at most one per dialog.
+- **Limits and side effects** that the screen does not explain are stated; what cannot be undone is a `:::danger` before the step.
 
 #### Content Exclusions — do NOT write these (FR-3480, PR #8619)
 
@@ -165,22 +120,7 @@ Always write the English (`en/`) version first as the primary reference. This en
 
 After English is complete, write the translated versions. See `TRANSLATION-GUIDE.md` for the full translation rules and `TERMINOLOGY.md` for per-language terminology tables.
 
-#### Korean (`ko/`)
-- Use 합니다체 (formal polite style) consistently
-- Keep widely-used English technical terms (e.g., "session", "vfolder", "GPU")
-- Translate UI labels to match `resources/i18n/ko.json`
-- Use natural Korean sentence structure, not word-for-word translation
-
-#### Japanese (`ja/`)
-- Use 丁寧語 (polite language) consistently
-- Use katakana for common English loanwords (セッション, フォルダ, etc.)
-- Translate UI labels to match `resources/i18n/ja.json`
-- Use natural Japanese sentence structure
-
-#### Thai (`th/`)
-- Use formal Thai writing style (ภาษาทางการ)
-- Keep English technical terms commonly used in Thai IT context
-- Translate UI labels to match `resources/i18n/th.json`
+Translate the page, not the sentence: same headings, steps, pictures and links, but prose a native writer would have written. Answer the rules of each language in `TRANSLATION-GUIDE.md` (K1–K4, J1–J4, T1–T5), then read the text once without the English beside it.
 
 **Important**: For each language, check the corresponding i18n JSON files to ensure UI labels in the documentation match the actual translated labels shown in the application.
 
@@ -207,43 +147,9 @@ After writing, verify:
 
 ## Content Templates
 
-### New Feature Documentation Template
+### New Page or Section
 
-```markdown
-# Feature Name
-
-Brief description of what this feature does and when users would use it.
-
-![](images/feature_overview.webp)
-
-## Getting Started
-
-To access this feature, navigate to [location] from the sidebar.
-
-## [Main Functionality]
-
-### [Sub-feature 1]
-
-Description of the sub-feature.
-
-1. Click the [button/link name] button
-2. Fill in the required fields:
-   - **Field 1**: Description of what to enter
-   - **Field 2**: Description of options available
-3. Click [action button] to confirm
-
-![](images/feature_dialog.webp)
-
-   Note: [Important information about limitations or prerequisites]
-
-### [Sub-feature 2]
-
-Description and steps...
-
-## [Additional Section]
-
-Additional documentation as needed.
-```
+Use the skeleton of the matching pattern in `DOCUMENTATION-STYLE-GUIDE.md` → "Page Patterns".
 
 ### Updating Existing Section Template
 
@@ -256,7 +162,7 @@ When updating an existing section, preserve the surrounding content and only mod
 
 ### New Sub-section for Updated Feature
 
-[Add new content here following the same style as surrounding sections]
+[Add new content here. It follows the Writing Rules even where the text around it does not]
 
 [Keep remaining existing content unchanged]
 ```
@@ -264,8 +170,8 @@ When updating an existing section, preserve the surrounding content and only mod
 ## Quality Standards
 
 1. **Accuracy**: All described steps must match actual application behavior
-2. **Completeness**: Cover all user-visible aspects of the feature
+2. **Completeness**: A reader can finish every task the feature is for, not: every widget is described
 3. **Clarity**: A first-time user should be able to follow the instructions
-4. **Consistency**: Match the style and formatting of existing documentation
+4. **Consistency**: Use the terms and the structure of the existing pages; for the wording, the Writing Rules come first
 5. **Multilingual parity**: All languages should have equivalent content
-6. **Visual support**: Include image references for key UI states
+6. **Prose**: Run `pnpm --filter backend.ai-webui-docs run report:prose <files>` and read every line it lists again. A hit is not an error by itself

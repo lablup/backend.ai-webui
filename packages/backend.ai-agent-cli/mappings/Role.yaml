@@ -1,20 +1,20 @@
 # yaml-language-server: $schema=./schema.json
 type: Role
 concept: rbac-role
-docs: rbac_management#role-list
+docs: rbac_management#system-roles-and-custom-roles
 meaning: One RBAC role — a named set of permissions that can be assigned to users over a scope.
 fields:
   name:
     label: Role Name
     meaning: The role's name, which is what the RBAC Management role list shows.
-    docs: rbac_management#role-list
+    docs: rbac_management#find-a-role
   description:
     meaning: The free-text note explaining what the role is for.
     docs: rbac_management#create-a-role
   status:
     label: Status
     meaning: Whether the role still grants anything, and whether it can be assigned.
-    docs: rbac_management#view-role-details
+    docs: rbac_management#deactivate-or-delete-a-role
     values:
       ACTIVE:
         label: Active
@@ -31,7 +31,7 @@ fields:
   source:
     label: Source
     meaning: Whether Backend.AI ships the role or an administrator created it, which decides if it can be edited.
-    docs: rbac_management#system-vs-custom-roles
+    docs: rbac_management#system-roles-and-custom-roles
     values:
       SYSTEM:
         label: System
@@ -45,12 +45,12 @@ fields:
     label: Permissions
     meaning: The operations the role allows, grouped by the entity type they act on.
     concept: rbac-permission
-    docs: rbac_management#manage-permissions
+    docs: rbac_management#set-the-permissions-of-a-role
   users:
     label: Users
     meaning: The accounts the role is currently assigned to.
     concept: rbac-role-assignment
-    docs: rbac_management#manage-user-assignments
+    docs: rbac_management#give-a-role-to-users
   scopeType:
     label: Scope Type
     meaning: The kind of scope the role belongs to — a domain, a project or a user — within which its permissions apply.
@@ -65,4 +65,4 @@ fields:
   autoAssign:
     label: Auto Assign
     meaning: Whether new accounts matching the role's scope receive it without an administrator acting.
-    docs: rbac_management#manage-user-assignments
+    docs: rbac_management#create-a-role

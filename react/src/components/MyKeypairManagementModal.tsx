@@ -237,8 +237,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
 
   const deferredQueryRef = useDeferredValue(queryRef);
   const isRefetching = deferredQueryRef !== queryRef;
-  // Row-level UI (Controls cell, empty text) follows the rendered dataset,
-  // not the pending filter.
+  // The empty text follows the rendered dataset, not the pending filter.
   const deferredActiveFilter: ActiveFilter = deferredQueryRef.variables.filter
     ?.isActive
     ? 'active'
@@ -309,7 +308,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: false },
       },
       onCompleted: () => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairDeactivated'));
       },
       onError: (error) => {
@@ -325,7 +323,6 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
         input: { accessKey, isActive: true },
       },
       onCompleted: () => {
-        onReload(queryRef.variables, { fetchPolicy: 'network-only' });
         message.success(t('credential.KeypairRestored'));
       },
       onError: (error) => {
@@ -531,7 +528,7 @@ const MyKeypairManagementModal: React.FC<MyKeypairManagementModalProps> = ({
                 title: t('credential.Controls'),
                 fixed: 'right' as const,
                 render: (_: unknown, record: KeypairNode) => {
-                  if (deferredActiveFilter === 'active') {
+                  if (record.isActive) {
                     const isMain = record.isDefault;
                     return (
                       <BAIFlex gap="xxs">

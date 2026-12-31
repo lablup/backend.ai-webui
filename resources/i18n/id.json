@@ -1276,6 +1276,7 @@
     "PausedTooltip": "Deployment yang belum dihentikan tetapi jumlah replika yang diinginkan 0, sehingga tidak menangani permintaan. Kolom Siklus Hidup menunjukkan apakah Anda mengaturnya ke 0 atau aturan penskalaan otomatis menurunkannya. Deployment kembali melayani saat jumlah replika yang diinginkan 1 atau lebih.",
     "Phase": "Tahap",
     "PresetMode": "Mode Preset",
+    "PresetsLoadFailed": "Tidak dapat memuat preset penerapan.",
     "Private": "Privat",
     "PrivateDeploymentAlertTitle": "Penerapan privat - gunakan token akses untuk mengakses endpoint.",
     "Project": "Proyek",
@@ -1498,7 +1499,7 @@
     "PleaseTypeToConfirm": "Harap ketik {{confirmText}} untuk mengonfirmasi.",
     "ask": {
       "DoYouWantToDelete": "Apakah Anda yakin ingin menghapus?",
-      "DoYouWantToDeleteSomething": "Apakah Anda yakin ingin menghapus \"{{ nama }}\"?",
+      "DoYouWantToDeleteSomething": "Apakah Anda yakin ingin menghapus \"{{ name }}\"?",
       "DoYouWantToProceed": "Apakah Anda ingin lanjut?",
       "DoYouWantToResetChanges": "Apakah Anda ingin mengatur ulang perubahan Anda?"
     },
@@ -1541,7 +1542,6 @@
   },
   "environment": {
     "AddApp": "Tambah aplikasi",
-    "Aliases": "__NOT_TRANSLATED__",
     "AllProjects": "Semua proyek",
     "AlreadyInstalledImage": "Gambar yang sudah terpasang",
     "AppName": "Nama Aplikasi",
@@ -1562,7 +1562,6 @@
     "FullImagePath": "Jalur gambar penuh",
     "ID": "ID",
     "Image": "Image",
-    "ImageStatus": "__NOT_TRANSLATED__",
     "Images": "Image",
     "ImagesSuccessfullyAdded": "{{count}} Image berhasil diimpor.",
     "ImportImage": "Impor Image",
@@ -1625,8 +1624,6 @@
     "ProtocolMustBeOneOfSupported": "Protokol harus salah satu dari 'http', 'tcp', 'preopen' dan 'pty'",
     "Registries": "Registri",
     "Registry": "Registri",
-    "RegistryID": "__NOT_TRANSLATED__",
-    "RegistryProject": "__NOT_TRANSLATED__",
     "RescanImage": "Pindai Ulang",
     "RescanImageRequiresSuperadmin": "Hanya superadmin yang dapat memindai ulang image.",
     "RescanImageSuccess": "{{name}} telah dipindai ulang.",
@@ -1634,10 +1631,8 @@
     "ResourceLimitAppliesToNewSessionsOnly": "Batas minimum sumber daya hanya berlaku untuk sesi yang baru dibuat dan tidak memengaruhi sesi yang sudah berjalan.",
     "ResourcePresets": "Preset Sumber Daya",
     "SearchImages": "Cari gambar",
-    "Size": "__NOT_TRANSLATED__",
     "Status": "Status",
     "SuccessfullyModified": "Berhasil dimodifikasi",
-    "SupportedAccelerators": "__NOT_TRANSLATED__",
     "Tags": "Tag",
     "Version": "Versi"
   },
@@ -1804,7 +1799,7 @@
     "LineNumberMessage": "Baris {{line}}: {{message}}",
     "Loading": "Memuat...",
     "Manual": "Manual",
-    "MaxValueNotification": "{{nama}} harus maksimal {{max}}",
+    "MaxValueNotification": "{{name}} harus maksimal {{max}}",
     "ModifiedAt": "Tanggal diubah",
     "NewPassword": "Kata Sandi Baru",
     "None": "Tidak ada",
@@ -1827,7 +1822,7 @@
     "Username": "Nama pengguna",
     "ValidationIssues": "Terdapat masalah validasi",
     "Value": "Nilai",
-    "ValueRequired": "Silakan masukkan {{ nama }}",
+    "ValueRequired": "Silakan masukkan {{ name }}",
     "validation": {
       "LetterNumber-_dot": "Memungkinkan huruf, angka, dan -_.",
       "NumbersOnly": "Memungkinkan angka saja"
@@ -1933,7 +1928,7 @@
   },
   "interactiveLogin": {
     "CallbackNotAllowed": "Alamat kembali ini tidak diizinkan. Hanya alamat di situs yang sama dengan server ini yang dapat digunakan.",
-    "ConfirmLoginMessage": "Apakah Anda ingin masuk dengan akun {{nama pengguna}} ({{email}})?",
+    "ConfirmLoginMessage": "Apakah Anda ingin masuk dengan akun {{username}} ({{email}})?",
     "InteractiveLoginWithBackendAI": "Login dengan akun Backend.AI Anda",
     "RedirectDestination": "Tujuan pengalihan",
     "ServiceName": "Nama Layanan",
@@ -2031,7 +2026,7 @@
     "UnsupportedManagerVersionDesc": "Versi WebUI ini kompatibel dengan Backend.AI {{minVersion}} atau yang lebih baru. Periksa versi Backend.AI Anda.",
     "WebUIVersion": "Versi WebUI",
     "singleSignOn": {
-      "LoginWithRealm": "Masuk dengan {{ namaRealm }}",
+      "LoginWithRealm": "Masuk dengan {{ realmName }}",
       "LoginWithRealmFailed": "Gagal masuk dengan {{ realmName }}",
       "LoginWithSAML": "Masuk dengan SAML",
       "OpenIDAccessDenied": "Proses masuk dibatalkan, atau izin yang diminta tidak diberikan. Silakan masuk lagi dan selesaikan semua langkah di halaman penyedia identitas. Jika organisasi Anda mewajibkan persetujuan administrator untuk aplikasi ini, hubungi administrator Anda.",
@@ -2258,7 +2253,8 @@
     "StepFailed": "Langkah gagal",
     "StepProgress": "Langkah {{current}}/{{total}}: {{label}}",
     "StepWarning": "Tindakan diperlukan",
-    "SuccessfullyUpdated": "Berhasil Diperbarui"
+    "SuccessfullyUpdated": "Berhasil Diperbarui",
+    "TaskConnectionLost": "Koneksi terputus saat memantau tugas ini. Tugas mungkin masih berjalan."
   },
   "project": {
     "Activate": "Aktifkan",
@@ -2549,7 +2545,7 @@
     "Inactive": "Tidak aktif",
     "LastUpdated": "Terakhir diperbarui",
     "Name": "Nama",
-    "PullLatestVersion": "Tarik versi terbaru ({{{version}})",
+    "PullLatestVersion": "Tarik versi terbaru ({{version}})",
     "PullSelectedVersions": "Tarik versi yang dipilih",
     "PullThisVersion": "Tarik versi ini",
     "PullingArtifact": "Menarik Artifact {{name}}: {{version}}",
@@ -2804,7 +2800,6 @@
     "DependedByOthers": "Bergantung padanya",
     "DependsOn": "Bergantung pada",
     "DescCommitSession": "Anda akan melakukan komit kontainer yang berhubungan dengan sesi di bawah ini:",
-    "Domain": "__NOT_TRANSLATED__",
     "ElapsedTime": "Waktu yang Telah Berlalu",
     "ErrorCode": "Kode Kesalahan",
     "ExecuteSpecificApp": "Jalankan aplikasi {{appName}}",
@@ -2848,7 +2843,6 @@
     "Port": "Pelabuhan",
     "Priority": "Prioritas",
     "PrioritySuccessfullyUpdated": "Prioritas sesi berhasil diperbarui.",
-    "ProjectName": "__NOT_TRANSLATED__",
     "RecentlyCreatedSessions": "Sesi yang baru dibuat",
     "ReclamationStatus": "Status Reklamasi",
     "ReclamationStatusAtRisk": "Berisiko",
