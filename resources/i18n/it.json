@@ -716,7 +716,7 @@
     "DeleteDeploymentsAsWellHint": "Se un utente ha distribuzioni, eliminale prima oppure seleziona questa opzione.",
     "DeleteKeypair": "Elimina coppia di chiavi",
     "DeleteSharedVirtualFolders": "Eliminare anche le cartelle virtuali condivise?",
-    "DeleteSharedVirtualFoldersHint": "Se non selezionata, le cartelle condivise con altri utenti non vengono eliminate e ne diventi il proprietario. Le trovi nella pagina Dati della console amministratore.",
+    "DeleteSharedVirtualFoldersHint": "Se non selezionata, le cartelle condivise con altri utenti non vengono eliminate. Alcune cartelle potrebbero rimanere anche se selezioni questa opzione. Trovi le cartelle rimanenti nella pagina Dati della console amministratore.",
     "Deleted": "Cancellato",
     "DescActiveUser": "Utente attivo?",
     "DescRequirePasswordChange": "Cambio password richiesto",
