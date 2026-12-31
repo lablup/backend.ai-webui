@@ -665,12 +665,18 @@ describe('DeploymentDetailPage adding an address', () => {
 
     await user.click(addButton()!);
     const again = within(await screen.findByRole('dialog'));
-    await answer(GROUPS, groupsData);
-    await user.click(
-      await again.findByRole('combobox', {
-        name: /ingressGatewayGroup\.IngressGatewayGroup/,
-      }),
+    const groupSelect = {
+      name: /ingressGatewayGroup\.IngressGatewayGroup/,
+    };
+    // Relay keeps the list the first dialog read for up to 5 minutes when a
+    // render of it never committed, and then does not ask for it again.
+    await waitFor(() =>
+      expect(
+        pending(GROUPS)[0] ?? again.queryByRole('combobox', groupSelect),
+      ).toBeTruthy(),
     );
+    if (pending(GROUPS).length) await answer(GROUPS, groupsData);
+    await user.click(await again.findByRole('combobox', groupSelect));
     await user.click(await screen.findByRole('option', { name: /lab-public/ }));
     await user.click(again.getByRole('button', { name: 'button.Add' }));
     await waitFor(() => expect(pending(MUTATION)).toHaveLength(1));
