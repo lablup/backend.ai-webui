@@ -33,8 +33,10 @@ import DeploymentAddRevisionModal, {
 } from './components/DeploymentAddRevisionModal';
 import DeploymentAutoScalingCard from './components/DeploymentAutoScalingCard';
 import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
+import DeploymentEventsCard from './components/DeploymentEventsCard';
 import DeploymentHeaderActions from './components/DeploymentHeaderActions';
 import DeploymentMetricsCard from './components/DeploymentMetricsCard';
+import DeploymentRecentReplicasCard from './components/DeploymentRecentReplicasCard';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
 import DeploymentSummaryCard from './components/DeploymentSummaryCard';
@@ -44,9 +46,11 @@ import { Button } from '@lablup/ui-common/Button';
 import { Code } from '@lablup/ui-common/Code';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
 import { Heading } from '@lablup/ui-common/Heading';
+import { HStack, StackItem } from '@lablup/ui-common/Stack';
 import { Tab } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
 import { useTheme } from '@lablup/ui-common/theme';
+import * as stylex from '@stylexjs/stylex';
 import {
   BAIButton,
   BAIDeploymentStatus,
@@ -86,12 +90,13 @@ const REVISION_ROLLOUT_POLL_INTERVAL = 5000;
 const PAGE_POLL_INTERVAL = 15_000;
 
 const tabParser = parseAsStringLiteral([
+  'events',
   'revision',
   'monitoring',
   'auto-scaling',
   'access-tokens',
   'basic-info',
-]).withDefault('revision');
+]).withDefault('events');
 type DeploymentDetailTab = (typeof tabParser)['defaultValue'];
 
 // Section hashes older links carry (`bai-agent`, the Chat token selector).
@@ -99,6 +104,13 @@ const TAB_BY_HASH: Record<string, DeploymentDetailTab> = {
   '#revisions': 'revision',
   '#access-tokens': 'access-tokens',
 };
+
+// The Events tab's 2:1 split: bases and grow factors share the ratio, so the
+// row splits 2:1 exactly and stacks (events first) below 980px (ADR 0020 R2).
+const eventsTabStyles = stylex.create({
+  events: { flex: '2 1 640px', minWidth: 0 },
+  replicas: { flex: '1 1 320px', minWidth: 0 },
+});
 
 const currentMinute = () => dayjs().startOf('minute').toISOString();
 
@@ -363,6 +375,7 @@ const DeploymentDetailPage: React.FC = () => {
             ...DeploymentAddRevisionModal_deployment
             ...DeploymentHeaderActions_deployment
             ...DeploymentSummaryCard_deployment @arguments(now: $now)
+            ...DeploymentRecentReplicasCard_deployment
             ...DeploymentBasicInfoCard_deployment
             ...DeploymentRevisionCard_deployment
             ...DeploymentReplicasCard_deployment
@@ -687,6 +700,7 @@ const DeploymentDetailPage: React.FC = () => {
         onChange={onTabChange}
         aria-label={t('deployment.DetailSections')}
       >
+        <Tab value="events" label={t('deployment.tab.Events')} />
         <Tab value="revision" label={t('deployment.tab.Revision')} />
         {/* TODO(needs-decision): who may see the serving metrics, hejo FR-5 */}
         <Tab value="monitoring" label={t('deployment.tab.Monitoring')} />
@@ -696,6 +710,25 @@ const DeploymentDetailPage: React.FC = () => {
       </BAITabList>
       <BAIErrorBoundary resetKeys={[currentTab]}>
         <Suspense fallback={<BAISkeleton />}>
+          {currentTab === 'events' && (
+            <HStack wrap="wrap" align="start" gap={5}>
+              <StackItem xstyle={eventsTabStyles.events}>
+                <DeploymentEventsCard
+                  deploymentId={deploymentId}
+                  refreshKey={tabRefreshKey}
+                />
+              </StackItem>
+              <StackItem xstyle={eventsTabStyles.replicas}>
+                <DeploymentRecentReplicasCard
+                  deploymentFrgmt={deployment}
+                  deploymentId={deploymentGlobalId}
+                  project={pageProject}
+                  onViewAll={() => onTabChange('monitoring')}
+                  refreshKey={tabRefreshKey}
+                />
+              </StackItem>
+            </HStack>
+          )}
           {currentTab === 'revision' && (
             <DeploymentRevisionCard
               deploymentFrgmt={deployment}

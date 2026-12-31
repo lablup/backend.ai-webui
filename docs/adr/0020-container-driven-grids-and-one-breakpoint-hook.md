@@ -5,7 +5,7 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - A layout whose column count changes with the available width is a [container-driven](#glossary) Astryx `Grid` with `columns={{ minWidth, max }}`. The grid reflows on the width of its container, not on the viewport, and no JavaScript runs on resize.
-- A split that never changes with width is `Grid columns={n}`, or `Grid columns={24}` with `GridSpan`. A single row of controls is `HStack` or `BAIFlex`.
+- A split that never changes with width is `Grid columns={n}`, or `Grid columns={24}` with `GridSpan`. A single row of controls is `HStack` or `BAIFlex`. An unequal split that stacks in a narrow container is an `HStack wrap="wrap"` whose items carry the split ratio in `flex` (section 2).
 - A [behaviour branch](#glossary) that depends on the viewport reads `useBAIBreakpoint()` or `useBAIActiveBreakpoint()` from `backend.ai-ui`. No code calls Astryx `useMediaQuery` for this, and no code renders both branches and hides one with CSS.
 - A breakpoint number used as a fixed width reads `BAI_BREAKPOINTS.<step>`. `BAI_BREAKPOINTS.xs` is `0`, so it is never a width.
 - A settings-style left rail is a `Layout` + `LayoutPanel` + `List` composition with a drill-down below `md`, not a horizontal `TabList` (section 6).
@@ -25,6 +25,7 @@ flowchart TD
   q1{"what changes with width"}
   r1["R1: Grid columns with minWidth and max"]
   r2["R2: Grid columns as a number, or GridSpan, or HStack"]
+  r2w["R2: HStack wrap with the ratio in flex"]
   r3["R3: useBAIBreakpoint or useBAIActiveBreakpoint"]
   r4["R4: BAI_BREAKPOINTS step value"]
   css["browser CSS grid"]
@@ -32,10 +33,12 @@ flowchart TD
   need -- "asks" --> q1
   q1 -- "track count of a uniform grid" --> r1
   q1 -- "nothing, the split is fixed" --> r2
+  q1 -- "an unequal split stacks when narrow" --> r2w
   q1 -- "which components mount, or a mode, or a text format" --> r3
   q1 -- "a fixed width borrowed from a breakpoint" --> r4
   r1 -- "auto-fill tracks of at least minWidth" --> css
   r2 -- "exactly n tracks" --> css
+  r2w -- "flex items that wrap below their bases" --> css
   r3 -- "media query per step, read during render" --> mm
 ```
 
@@ -66,6 +69,7 @@ flowchart TD
 
 - **Equal columns**: A split that does not change with width is `Grid columns={n}`. A numeric `columns` creates exactly n tracks at every width and never reflows.
 - **Unequal columns**: Mixed widths are `Grid columns={24}` with one `GridSpan columns={k}` per item.
+- **Unequal columns that stack**: This is the one case under R2 that changes with width. It is not a uniform grid, so R1 does not describe it. An unequal split that stacks to one column in a narrow container is an `HStack wrap="wrap"` with one `StackItem` per column whose `flex` sets grow factors and bases in the split ratio, as the Events tab of `DeploymentDetailPage.tsx` does with `2 1 640px` and `1 1 320px`. Equal ratios keep the split exact on one line, and below the bases plus the gap the columns stack with the first item on top.
 - **One row**: A single row of controls is `HStack` with `gap`, or the existing `BAIFlex`, not a grid.
 
 ### 3. R3 — Behaviour branches read the BUI breakpoint hook

@@ -99,6 +99,11 @@ export const useSchedulingHistoryExpandable = <
      * master modes never open a row the table renders as non-expandable.
      */
     isExpandable?: (record: T) => boolean;
+    /**
+     * For a table that refreshes on its own: a data change keeps the rows the
+     * user opened or closed and applies the mode only to rows new to the list.
+     */
+    keepsManualToggles?: boolean;
   },
 ): UseSchedulingHistoryExpandableResult => {
   const { t } = useBAIi18n();
@@ -127,11 +132,26 @@ export const useSchedulingHistoryExpandable = <
   // `mode` change re-applies the master mode.
   const [prevDataSignature, setPrevDataSignature] = useState(dataSignature);
   const [prevMode, setPrevMode] = useState(mode);
+  const [prevRowIds, setPrevRowIds] = useState(() =>
+    dataSource.map((record) => record.id),
+  );
   if (dataSignature !== prevDataSignature || mode !== prevMode) {
     setPrevDataSignature(dataSignature);
     setPrevMode(mode);
+    setPrevRowIds(dataSource.map((record) => record.id));
     setExpandedRowKeys(
-      computeExpandedRowKeysForMode(dataSource, mode, isExpandable),
+      options?.keepsManualToggles && mode === prevMode
+        ? [
+            ...expandedRowKeys.filter((key) =>
+              dataSource.some((record) => record.id === key),
+            ),
+            ...computeExpandedRowKeysForMode(
+              dataSource.filter((record) => !prevRowIds.includes(record.id)),
+              mode,
+              isExpandable,
+            ),
+          ]
+        : computeExpandedRowKeysForMode(dataSource, mode, isExpandable),
     );
   }
 

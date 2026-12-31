@@ -18,6 +18,8 @@ export interface BAIDeploymentSchedulingHistoryTableProps extends Omit<
   schedulingHistoryFrgmt: BAIDeploymentSchedulingHistoryTableFragment$key;
   expandMode?: SchedulingHistoryExpandMode;
   onExpandModeChange?: (mode: SchedulingHistoryExpandMode) => void;
+  /** For a table that refreshes on its own: a refresh keeps the rows the user opened or closed. */
+  keepsRowTogglesOnRefresh?: boolean;
 }
 
 /**
@@ -31,6 +33,7 @@ const BAIDeploymentSchedulingHistoryTable = ({
   schedulingHistoryFrgmt,
   expandMode,
   onExpandModeChange,
+  keepsRowTogglesOnRefresh,
   ...rest
 }: BAIDeploymentSchedulingHistoryTableProps) => {
   const histories = useFragment(
@@ -57,6 +60,7 @@ const BAIDeploymentSchedulingHistoryTable = ({
     useSchedulingHistoryExpandable(dataSource, {
       mode: expandMode,
       onModeChange: onExpandModeChange,
+      keepsManualToggles: keepsRowTogglesOnRefresh,
       isExpandable: (record) =>
         countExecutedSubSteps(record.subSteps ?? [], record.phase) > 0,
     });
