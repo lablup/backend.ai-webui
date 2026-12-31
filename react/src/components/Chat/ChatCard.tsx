@@ -29,6 +29,7 @@ import CustomEndpointForm from './CustomEndpointForm';
 import { CustomModelForm } from './CustomModelForm';
 import type { DeploymentScope } from './ScopedDeploymentSelect';
 import {
+  clearCustomEndpointApiKey,
   setCustomEndpointApiKey,
   useCustomEndpointApiKey,
 } from './customEndpointKeyStore';
@@ -226,10 +227,15 @@ function createBaseURL(
   basePath?: string,
   deploymentUrl?: string | null,
 ) {
+  if (!deploymentUrl) return undefined;
   try {
-    return deploymentUrl
-      ? new URL(basePath ?? '', deploymentUrl).toString()
-      : undefined;
+    // Only the path is taken from `basePath`, which is typed by hand.
+    const { pathname, search } = new URL(basePath ?? '', deploymentUrl);
+    const baseURL = new URL(deploymentUrl);
+    baseURL.pathname = pathname;
+    baseURL.search = search;
+    baseURL.hash = '';
+    return baseURL.toString();
   } catch {
     logger.error('Invalid base URL:', basePath, 'deploymentUrl', deploymentUrl);
   }
@@ -303,7 +309,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
   const isCustomEndpoint =
     !agentEndpointUrl && isCustomEndpointProvider(chat.provider);
   const isDeploymentChat = !agentEndpointUrl && !isCustomEndpoint;
-  const keyAddress = agentEndpointUrl || chat.provider.baseURL;
+  const keyAddress = agentEndpointUrl || chat.provider.baseURL || '';
   const customApiKey = useCustomEndpointApiKey(chat.id, keyAddress);
   const [isCustomFormOpen, setIsCustomFormOpen] = useState(false);
   // A saved token belongs to the address or the deployment saved with it.
@@ -538,6 +544,9 @@ const PureChatCard: React.FC<ChatCardProps> = ({
 
   // Helper function to handle message sending with files
   const handleSendMessage = async (textContent: string, files?: File[]) => {
+    // A synced send reaches a disabled panel too; with no address the request
+    // and its token would go to the WebUI's own server.
+    if (!baseURL) return;
     setStartTime(null);
     setEndTime(null);
 
@@ -651,7 +660,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
             // Cleared before the update, so no request to the new address has it.
             // The select also reports a pick of the agent already in use.
             if (agent.id !== chat.provider.agentId) {
-              setCustomEndpointApiKey(chat.id, undefined);
+              clearCustomEndpointApiKey(chat.id);
             }
             onUpdateChat?.({
               provider: {
@@ -665,7 +674,7 @@ const PureChatCard: React.FC<ChatCardProps> = ({
           deploymentFrgmt={deployment}
           onChangeDeployment={(deploymentId) => {
             setIsCustomFormOpen(false);
-            setCustomEndpointApiKey(chat.id, undefined);
+            clearCustomEndpointApiKey(chat.id);
             onUpdateChat?.({
               provider: {
                 deploymentId,

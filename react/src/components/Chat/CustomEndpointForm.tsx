@@ -4,7 +4,11 @@
  */
 import { Form, type FormInstance } from '../../form-engine';
 import BAIFormItem from '../BAIFormItem';
-import { normalizeCustomEndpointURL, type ChatModel } from './ChatModel';
+import {
+  getCustomEndpointOrigin,
+  normalizeCustomEndpointURL,
+  type ChatModel,
+} from './ChatModel';
 import { fetchOpenAIModels, type ModelsFetchError } from './openAIModels';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -59,11 +63,40 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
 
   const isBusy = !!loading || isProbing;
 
+  // The key last filled in or sent, and the server it belongs to.
+  const sentKeyRef = useRef(
+    apiKey
+      ? { key: apiKey, origin: getCustomEndpointOrigin(baseURL) }
+      : undefined,
+  );
+  // Run on a complete address only: a half-typed one names other servers.
+  const clearKeyOfOtherServer = () => {
+    const sent = sentKeyRef.current;
+    const origin = getCustomEndpointOrigin(
+      formRef.current?.getFieldValue('baseURL'),
+    );
+    if (
+      sent &&
+      origin &&
+      origin !== sent.origin &&
+      formRef.current?.getFieldValue('apiKey')?.trim() === sent.key
+    ) {
+      sentKeyRef.current = undefined;
+      formRef.current?.setFieldsValue({ apiKey: '' });
+    }
+  };
+
   const connect = async (values: CustomEndpointFormValues) => {
     const normalized = normalizeCustomEndpointURL(values.baseURL) ?? '';
     const key = values.apiKey?.trim() || undefined;
     setIsProbing(true);
     setFailure(undefined);
+    if (key) {
+      sentKeyRef.current = {
+        key,
+        origin: getCustomEndpointOrigin(normalized),
+      };
+    }
     try {
       const result = await fetchOpenAIModels(normalized, key);
       if (result.error) {
@@ -81,11 +114,13 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
   };
 
   const submit = () => {
+    clearKeyOfOtherServer();
     formRef.current?.validateFields().then(connect);
   };
 
   const retryWithV1 = (url: string) => {
     formRef.current?.setFieldsValue({ baseURL: url });
+    clearKeyOfOtherServer();
     connect({ baseURL: url, apiKey: formRef.current?.getFieldValue('apiKey') });
   };
 
@@ -166,11 +201,18 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
         key={baseURL}
         initialValues={{ baseURL: baseURL ?? '', apiKey: apiKey ?? '' }}
         onValuesChange={(changed) => {
+          // An emptied field holds no key; the same text typed again is a new one.
+          if ('apiKey' in changed && !changed.apiKey) {
+            sentKeyRef.current = undefined;
+          }
+          // Its retry button would put the failed address back under a newer key.
+          if ('baseURL' in changed) setFailure(undefined);
           // The filled key belongs to the saved address; a typed one stays.
           if (
             'baseURL' in changed &&
             !formRef.current?.isFieldTouched('apiKey')
           ) {
+            sentKeyRef.current = undefined;
             formRef.current?.setFieldsValue({ apiKey: '' });
           }
         }}
@@ -226,6 +268,12 @@ const CustomEndpointForm: React.FC<CustomEndpointFormProps> = ({
             placeholder="https://api.example.com/v1"
             disabled={isBusy}
             hasAutoFocus={!baseURL}
+            onBlur={(event) => {
+              // Switching windows blurs the input too, but it stays the active element.
+              if (event.target !== document.activeElement) {
+                clearKeyOfOtherServer();
+              }
+            }}
             onEnter={submit}
           />
         </BAIFormItem>

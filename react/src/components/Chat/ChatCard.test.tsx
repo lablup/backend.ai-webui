@@ -7,6 +7,7 @@ import '../../../__test__/resizeObserver.mock.js';
 import ChatCard from './ChatCard';
 import type { ChatData } from './ChatModel';
 import {
+  clearCustomEndpointApiKey,
   getCustomEndpointApiKey,
   setCustomEndpointApiKey,
 } from './customEndpointKeyStore';
@@ -123,6 +124,8 @@ vi.mock('./ChatInput', () => ({
     onSendMessage: (content: string) => void;
   }) => (
     <>
+      {/* A synced send from another panel skips `disabled`. */}
+      <button onClick={() => onSendMessage('hello')}>synced send</button>
       <input aria-label="draft" />
       <button disabled={disabled} onClick={() => onSendMessage('hello')}>
         send
@@ -138,7 +141,9 @@ const renderCard = (
     agentId,
     purpose,
     baseURL,
+    basePath,
   }: {
+    basePath?: string;
     url?: string | null;
     agentId?: string;
     purpose?: string;
@@ -172,7 +177,7 @@ const renderCard = (
       usingParameters: false,
       parameters: {} as ChatData['parameters'],
       messages: [],
-      provider: { deploymentId, agentId, baseURL },
+      provider: { deploymentId, agentId, baseURL, basePath },
     });
     return (
       <ChatCard
@@ -207,7 +212,7 @@ beforeEach(() => {
   aiAgent.binding = undefined;
   aiAgent.bindings = {};
   models.result = undefined;
-  setCustomEndpointApiKey('chat-1', undefined);
+  clearCustomEndpointApiKey('chat-1');
   fetchMock.mockReset();
   fetchMock.mockImplementation(async () => new Response('', { status: 401 }));
   vi.stubGlobal('fetch', fetchMock);
@@ -739,4 +744,119 @@ describe('ChatCard with a direct address', () => {
       expect(requestsTo(B, '/v1/models').join()).not.toContain('saved-token');
     },
   );
+});
+
+describe('ChatCard with a base path naming another server', () => {
+  const A = 'https://a.example.com';
+  const DEPLOYMENT = '00000000-0000-4000-8000-000000000001';
+  const requestsOn = (host: string) =>
+    fetchMock.mock.calls
+      .filter(([input]) => new URL(String(input)).host === host)
+      .map(([input, init]) => ({
+        url: String(input),
+        key: new Headers(init?.headers).get('authorization'),
+      }));
+  const otherHosts = () =>
+    fetchMock.mock.calls
+      .map(([input]) => new URL(String(input)).host)
+      .filter((host) => host !== 'a.example.com');
+  const send = async () => {
+    models.result = { data: [{ id: 'model-1' }] };
+    fireEvent.click(screen.getByRole('button', { name: 'send' }));
+    await waitFor(() =>
+      expect(
+        requestsOn('a.example.com').some(({ url }) =>
+          url.endsWith('/chat/completions'),
+        ),
+      ).toBe(true),
+    );
+  };
+
+  beforeEach(() => {
+    models.result = { data: [{ id: 'model-1' }] };
+  });
+
+  const paths = [
+    'https://b.example.com/v1',
+    '//b.example.com/v1',
+    '\\\\b.example.com\\v1',
+    'https://a.example.com//b.example.com/v1',
+    '/\\/b.example.com',
+  ];
+
+  it.each(paths)(
+    'keeps the saved token of an agent on its server (%s)',
+    async (basePath) => {
+      aiAgent.bindings = {
+        'agent-1': { endpoint_url: A, endpoint_token: 'saved-token' },
+      };
+
+      renderCard(undefined, { agentId: 'agent-1', basePath });
+      await waitFor(() =>
+        expect(requestsOn('a.example.com').map(({ key }) => key)).toContain(
+          'Bearer saved-token',
+        ),
+      );
+      await send();
+
+      expect(otherHosts()).toEqual([]);
+    },
+  );
+
+  it.each(paths)(
+    'keeps the token of a deployment agent on the deployment (%s)',
+    async (basePath) => {
+      aiAgent.bindings = {
+        'agent-1': { endpoint_id: DEPLOYMENT, endpoint_token: 'saved-token' },
+      };
+
+      renderCard(DEPLOYMENT, { url: A, agentId: 'agent-1', basePath });
+      await waitFor(() =>
+        expect(requestsOn('a.example.com').map(({ key }) => key)).toContain(
+          'Bearer saved-token',
+        ),
+      );
+      await send();
+
+      expect(otherHosts()).toEqual([]);
+    },
+  );
+
+  it.each([
+    { url: A, deploymentId: undefined, agent: { endpoint_url: A } },
+    { url: A, deploymentId: DEPLOYMENT, agent: { endpoint_id: DEPLOYMENT } },
+  ])(
+    'sends the token to the v1 path ($agent)',
+    async ({ url, deploymentId, agent }) => {
+      aiAgent.bindings = {
+        'agent-1': { ...agent, endpoint_token: 'saved-token' },
+      };
+
+      renderCard(deploymentId, { url, agentId: 'agent-1', basePath: 'v1' });
+      await waitFor(() =>
+        expect(requestsOn('a.example.com')).toContainEqual({
+          url: `${A}/v1/models`,
+          key: 'Bearer saved-token',
+        }),
+      );
+      await send();
+
+      expect(requestsOn('a.example.com')).toContainEqual({
+        url: `${A}/v1/chat/completions`,
+        key: 'Bearer saved-token',
+      });
+    },
+  );
+
+  it('sends nothing from a synced send of a panel without an address', async () => {
+    aiAgent.bindings = {
+      'agent-1': { endpoint_id: DEPLOYMENT, endpoint_token: 'saved-token' },
+    };
+    renderCard(DEPLOYMENT, { url: null, agentId: 'agent-1' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'synced send' }));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 100)));
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });

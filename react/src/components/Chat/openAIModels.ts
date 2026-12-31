@@ -19,9 +19,11 @@ export interface ModelsFetchResult {
 
 export function createModelsURL(baseURL: string) {
   const { origin, pathname: path } = new URL(baseURL.trim());
-  const normalizedPath = path === '/' ? '/models' : `${path}/models`;
+  const url = new URL(origin);
+  // Assigned, not resolved: a path that starts with `//` would name another server.
+  url.pathname = path === '/' ? '/models' : `${path}/models`;
 
-  return new URL(normalizedPath, origin).toString();
+  return url.toString();
 }
 
 // FR-3212: bound a TCP-connected-but-silent endpoint so the caller can recover.

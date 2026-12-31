@@ -4,6 +4,7 @@
  */
 import { getCustomEndpointHost, normalizeCustomEndpointURL } from './ChatModel';
 import {
+  clearCustomEndpointApiKey,
   copyCustomEndpointApiKey,
   getCustomEndpointApiKey,
   setCustomEndpointApiKey,
@@ -13,29 +14,31 @@ import { act, renderHook } from '@testing-library/react';
 
 describe('customEndpointKeyStore', () => {
   afterEach(() => {
-    setCustomEndpointApiKey('/chat/a', undefined);
-    setCustomEndpointApiKey('/chat/b', undefined);
+    clearCustomEndpointApiKey('/chat/a');
+    clearCustomEndpointApiKey('/chat/b');
   });
 
+  const URL_A = 'https://a.example.com';
+
   it('keeps keys per chat panel, not per endpoint', () => {
-    setCustomEndpointApiKey('/chat/a', 'key-a');
-    setCustomEndpointApiKey('/chat/b', 'key-b');
-    expect(getCustomEndpointApiKey('/chat/a')).toBe('key-a');
-    expect(getCustomEndpointApiKey('/chat/b')).toBe('key-b');
+    setCustomEndpointApiKey('/chat/a', 'key-a', URL_A);
+    setCustomEndpointApiKey('/chat/b', 'key-b', URL_A);
+    expect(getCustomEndpointApiKey('/chat/a', URL_A)).toBe('key-a');
+    expect(getCustomEndpointApiKey('/chat/b', URL_A)).toBe('key-b');
   });
 
   it('never writes the key to Web Storage', () => {
     sessionStorage.clear();
     localStorage.clear();
-    setCustomEndpointApiKey('/chat/a', 'key-a');
+    setCustomEndpointApiKey('/chat/a', 'key-a', URL_A);
     expect(sessionStorage.length).toBe(0);
     expect(localStorage.length).toBe(0);
   });
 
-  it('clears a key when set to undefined', () => {
-    setCustomEndpointApiKey('/chat/a', 'key-a');
-    setCustomEndpointApiKey('/chat/a', undefined);
-    expect(getCustomEndpointApiKey('/chat/a')).toBeUndefined();
+  it('clears a key', () => {
+    setCustomEndpointApiKey('/chat/a', 'key-a', URL_A);
+    clearCustomEndpointApiKey('/chat/a');
+    expect(getCustomEndpointApiKey('/chat/a', URL_A)).toBeUndefined();
   });
 
   it('reads a key back only for the address it was entered for', () => {
@@ -46,7 +49,6 @@ describe('customEndpointKeyStore', () => {
     expect(
       getCustomEndpointApiKey('/chat/a', 'https://b.example.com'),
     ).toBeUndefined();
-    expect(getCustomEndpointApiKey('/chat/a')).toBeUndefined();
   });
 
   it('copies a key with its address to a cloned panel', () => {
@@ -61,9 +63,9 @@ describe('customEndpointKeyStore', () => {
   });
 
   it('notifies subscribed panels of their own key only', () => {
-    const a = renderHook(() => useCustomEndpointApiKey('/chat/a'));
-    const b = renderHook(() => useCustomEndpointApiKey('/chat/b'));
-    act(() => setCustomEndpointApiKey('/chat/a', 'key-a'));
+    const a = renderHook(() => useCustomEndpointApiKey('/chat/a', URL_A));
+    const b = renderHook(() => useCustomEndpointApiKey('/chat/b', URL_A));
+    act(() => setCustomEndpointApiKey('/chat/a', 'key-a', URL_A));
     expect(a.result.current).toBe('key-a');
     expect(b.result.current).toBeUndefined();
   });

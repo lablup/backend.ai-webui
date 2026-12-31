@@ -270,6 +270,18 @@ const AgentEditorModal: React.FC<AgentEditorModalProps> = ({
         layout="vertical"
         preserve={false}
         initialValues={initialValues}
+        onValuesChange={(changed) => {
+          // The saved token belongs to the saved address; a typed one stays.
+          const savedToken = existingBinding?.endpoint_token;
+          if (
+            'endpointUrl' in changed &&
+            savedToken &&
+            changed.endpointUrl !== existingBinding.endpoint_url &&
+            form.getFieldValue('apiKey') === savedToken
+          ) {
+            form.setFieldsValue({ apiKey: '' });
+          }
+        }}
       >
         <BAIFormItem
           label={t('aiAgent.Name')}
