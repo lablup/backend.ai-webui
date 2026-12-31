@@ -81,7 +81,7 @@ const DeploymentAddressesTab: React.FC<DeploymentAddressesTabProps> = ({
       complete: () => setNeedsRead(false),
       error: () => setNeedsRead(true),
     });
-    // The apps the Add button offers come from the addresses.
+    // The Add button reads the apps of the deployment again too.
     fetchQuery<DeploymentAddressAddButtonQuery>(
       environment,
       deploymentAddressAddButtonQuery,
