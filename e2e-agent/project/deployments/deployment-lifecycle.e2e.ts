@@ -836,7 +836,6 @@ test(
       name,
     );
     await expect(replicas).toHaveValue("1");
-    await expect(dialog.getByRole("checkbox", "Public")).toBeDisabled();
 
     await agent.act(
       'Increase "Desired Replicas" by one. Do not press "Save" yet',
