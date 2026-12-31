@@ -35,6 +35,7 @@ import {
   publishedImagePath,
   sharedFolders,
 } from "./site-syntax.js";
+import { joinWideLines } from "./cjk-line-breaks.js";
 import { mapOutsideCode } from "./code-fences.js";
 import { mapProse } from "./markdown-publish.js";
 import {
@@ -174,7 +175,7 @@ interface RenderedChapter {
 const ELEMENT_ID_RE =
   /<[a-z][a-z0-9-]*\s(?:[^<>]*?\s)?id=(?:"([^"<>]+)"|'([^'<>]+)'|([^\s"'<>=`]+))/gi;
 
-function elementIds(html: string): string[] {
+export function elementIds(html: string): string[] {
   return Array.from(
     html.matchAll(ELEMENT_ID_RE),
     ([, double, single, bare]) => double ?? single ?? bare,
@@ -366,7 +367,8 @@ function detectDuplicatePages(
  * Resolution order for each href="#anchorId":
  * 1. If anchorId is already a resolved ID (e.g., chapter-prefixed heading ID) → skip
  * 2. Look up anchorId in registry
- * 3. Prefer entries in the current chapter (same-page priority)
+ * 3. Prefer entries in the current chapter (same-page priority), but an
+ *    explicit `<a id>` of another chapter over a heading that is only here
  * 4. For cross-chapter links:
  *    - single-page mode: rewrite to #resolvedId
  *    - multi-page mode: rewrite to ./targetChapter.html#resolvedId
@@ -382,6 +384,7 @@ function rewriteCrossPageLinks(
   sourceIds: boolean,
 ): string {
   const reportedAnchors = new Set<string>();
+  const ownIds = new Set(elementIds(html));
   return html.replace(/href="#([^"]+)"/g, (fullMatch, rawAnchorId: string) => {
     // Marked URL-encodes non-ASCII characters in href attributes (e.g. Korean,
     // Japanese). Decode here so the registry lookup uses the same unencoded
@@ -395,7 +398,8 @@ function rewriteCrossPageLinks(
       const inCurrentChapter = entries?.some(
         (e) => e.chapterSlug === currentChapterSlug,
       );
-      if (inCurrentChapter || !entries) {
+      // The registry holds a repeated `<a id>` once, so ask the page itself.
+      if (!entries || (inCurrentChapter && ownIds.has(anchorId))) {
         return fullMatch;
       }
     }
@@ -425,8 +429,12 @@ function rewriteCrossPageLinks(
       // Explicit anchors keep their raw ID which already works in-page
       const explicit = sameChapter.find((e) => e.source === "explicit");
       if (explicit) return fullMatch;
+      const elsewhere = entries.find((e) => e.source === "explicit");
       // Heading-only: rewrite to chapter-prefixed resolved ID
-      return `href="#${sameChapter[0].resolvedId}"`;
+      if (!elsewhere) return `href="#${sameChapter[0].resolvedId}"`;
+      // Single-page mode: the <a id> is in the same document
+      if (!multiPage) return fullMatch;
+      return `href="${pageHref(currentChapterSlug, elsewhere.chapterSlug, pageUrls)}#${elsewhere.resolvedId}"`;
     }
 
     // Cross-chapter link — resolve target first so diagnostic is accurate
@@ -983,7 +991,7 @@ export async function processMarkdownFilesForWeb(
       .relative(path.join(srcDir, lang), mdPath)
       .split(path.sep)
       .join("/");
-    let htmlContent = await marked.parse(markdown);
+    let htmlContent = joinWideLines(await marked.parse(markdown), lang);
     if (multiPage && pageUrls === "folder") {
       htmlContent = rewriteHtmlImagePaths(htmlContent, sourcePath);
     }
