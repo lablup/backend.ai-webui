@@ -69,8 +69,8 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
     { entityId: frontend.entityId, isDeployment },
     { fetchPolicy: 'store-and-network' },
   );
-  // `undefined` when the target cannot be read.
-  const targetName = (isDeployment ? deployment : session)?.name;
+  // Nullish when the target cannot be read, so there is no page to link to.
+  const target = isDeployment ? deployment : session;
 
   return (
     <BAIFlex direction="column" align="stretch" gap="sm">
@@ -119,13 +119,17 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
       )}
       <BAIMetadataList>
         <MetadataListItem label={t('ingressGatewayGroup.Target')}>
-          <BAILink
-            to={buildProjectPath(
-              `${isDeployment ? 'deployments' : 'session'}/${frontend.entityId}`,
-            )}
-          >
-            {targetName ?? frontend.entityId}
-          </BAILink>
+          {target ? (
+            <BAILink
+              to={buildProjectPath(
+                `${isDeployment ? 'deployments' : 'session'}/${frontend.entityId}`,
+              )}
+            >
+              {target.name ?? frontend.entityId}
+            </BAILink>
+          ) : (
+            frontend.entityId
+          )}
           {', '}
           {isDeployment
             ? t('ingressGatewayGroup.Deployment')

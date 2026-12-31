@@ -380,6 +380,7 @@
     "DaysLeft": "残り{{num}}日",
     "DeleteToken": "アクセストークンの削除",
     "DeleteTokenWarning": "このトークンを使用するプログラムは、このアプリのどのアドレスにもアクセスできなくなります。",
+    "Details": "詳細",
     "EditAddress": "アドレスの編集",
     "Expired": "期限切れ",
     "FirstPortOfRevision": "リビジョンの最初のポート",

@@ -380,6 +380,7 @@
     "DaysLeft": "Giorni rimanenti: {{num}}",
     "DeleteToken": "Elimina token di accesso",
     "DeleteTokenWarning": "I programmi che usano questo token non potranno più accedere a questa app da nessuno dei suoi indirizzi.",
+    "Details": "Dettagli",
     "EditAddress": "Modifica indirizzo",
     "Expired": "Scaduto",
     "FirstPortOfRevision": "Prima porta della revisione",

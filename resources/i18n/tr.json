@@ -380,6 +380,7 @@
     "DaysLeft": "Kalan gün: {{num}}",
     "DeleteToken": "Erişim belirtecini sil",
     "DeleteTokenWarning": "Bu belirteci kullanan programlar artık bu uygulamaya hiçbir adresinden erişemez.",
+    "Details": "Ayrıntılar",
     "EditAddress": "Adresi düzenle",
     "Expired": "Süresi doldu",
     "FirstPortOfRevision": "Revizyonun ilk bağlantı noktası",

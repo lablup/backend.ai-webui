@@ -380,6 +380,7 @@
     "DaysLeft": "剩余 {{num}} 天",
     "DeleteToken": "删除访问令牌",
     "DeleteTokenWarning": "使用此令牌的程序将无法再通过任何地址访问此应用。",
+    "Details": "详情",
     "EditAddress": "编辑地址",
     "Expired": "已过期",
     "FirstPortOfRevision": "修订版的第一个端口",

@@ -4818,6 +4818,7 @@
         "appAddress.DaysLeft",
         "appAddress.DeleteToken",
         "appAddress.DeleteTokenWarning",
+        "appAddress.Details",
         "appAddress.Expired",
         "appAddress.FirstPortOfRevision",
         "appAddress.InvitationCanManage",
