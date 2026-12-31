@@ -145,9 +145,8 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 **Proposed file**: `{lang}/new_section/new_section.md`
 **Reason**: [Why a new section is needed]
 **Outline**:
-1. Introduction
-2. [Sub-section 1]
-3. [Sub-section 2]
+1. [Section 1: its page pattern and what the reader can do after it]
+2. [Section 2]
 
 **Navigation update**: Add to `book.config.yaml` under each language
 
@@ -163,7 +162,7 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 - [ ] Thai (`th/`)
 
 ## Checklist
-- [ ] All user-facing changes are covered
+- [ ] Every change that alters what a reader can do or must decide is covered
 - [ ] Existing content accuracy verified
 - [ ] Navigation structure updated (if new pages)
 - [ ] Cross-references updated
@@ -173,7 +172,7 @@ Produce a structured plan saved as a Markdown file at `packages/backend.ai-webui
 ## Key Principles
 
 1. **User Perspective**: Always think from the user's perspective. What would a user need to know about these changes?
-2. **Completeness**: Cover all user-facing changes, not just the obvious ones
+2. **Completeness**: Cover every change that alters what a reader can do or must decide; a change that only adds self-evident UI needs no documentation
 3. **Specificity**: Each plan item should be specific enough for a writer to execute without ambiguity
 4. **Multilingual Awareness**: Remember that changes need to be applied across all 4 languages (en, ja, ko, th). The plan should be written in English as the primary reference, but note that translations will be needed
 5. **Screenshot Planning**: Identify where new screenshots are needed or existing ones need updating
@@ -192,7 +191,7 @@ See `packages/backend.ai-webui-docs/DOCUMENTATION-STYLE-GUIDE.md` for the full s
 - Admonitions (`:::note`, `:::warning`, ...) for notes/warnings; 3-space indented notes are legacy
 - `![](images/filename.webp)` for images, placed after introductory text
 - Cross-references: `[Display Text](#anchor-id)`
-- Professional, instructional tone, second person, active voice
+- "Writing Rules" (yes/no questions) and "Page Patterns": name the pattern of each new section in the plan
 - See `TERMINOLOGY.md` for standardized terminology
 
 ## Output

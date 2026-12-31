@@ -64,7 +64,7 @@ export function parseMarkdown(
 
 /**
  * The section a heading owns: its own line through the line before the next
- * heading of the same or a higher level.
+ * heading of the same or a higher level. An h1 ends at the first heading below it.
  */
 export function sliceSection(
   parsed: ParsedMarkdown,
@@ -73,7 +73,7 @@ export function sliceSection(
   const heading = parsed.headings[index];
   let end = parsed.lines.length;
   for (let i = index + 1; i < parsed.headings.length; i += 1) {
-    if (parsed.headings[i].level <= heading.level) {
+    if (heading.level === 1 || parsed.headings[i].level <= heading.level) {
       end = parsed.headings[i].line;
       break;
     }

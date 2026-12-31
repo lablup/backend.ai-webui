@@ -1,6 +1,8 @@
 # 0023 — Multi-version docs site from source archive branches
 
 > [ADR 0029](0029-user-manual-images-in-git-lfs.md) extends the **Branch content** item of Decision 2: an archive keeps each image blob as its source ref stores it, and when those are Git LFS pointers the archive root also holds a `.gitattributes` marking them `filter=lfs`. The other decisions stay in force.
+>
+> [ADR 0070](0070-docs-site-versions-from-release-tags.md) replaces the **Release automation** item of Decision 3, the `latest`, `pdfTag`, and list-order edits that item describes, the **Missing archive** item of Decision 2, and the **Release steps** item of Consequences: the Amplify build sets them from the release tags, and no bot PR is merged. `docs-version-pdftag-pr.yml` in the diagram no longer exists.
 
 ## Summary
 
@@ -46,11 +48,11 @@ flowchart LR
   pdftag -- "PR adding the minor or bumping pdfTag" --> main
   rel -- "release tag" --> pkg
   pkg -- "per-language PDFs" --> ghrel
-  main -- "push touching watched paths" --> build
+  main -- "push that changes the site<br/>(docs-site-sync.yml, webhook)" --> build
   arch -- "git fetch + worktree under .docs-archive/" --> build
   build -- "rendered versions" --> site
   rules -- "/ and /lang paths to /latest/" --> site
-  site -- "PDF card href built from pdfTag" --> ghrel
+  site -- "PDF menu links built from pdfTag" --> ghrel
 ```
 
 ## Decision
@@ -59,16 +61,16 @@ flowchart LR
 
 - **Hostname**: A single Amplify app serves the whole site at `https://webui.docs.backend.ai`. Versions differ only by path, `/<label>/<lang>/…`.
 - **Monorepo manifest**: The build spec lives in the repository-root `amplify.yml`, which uses the `applications:` schema. The docs app is the entry with `appRoot: packages/backend.ai-webui-docs`, and the Amplify console sets the same App root. Another package that needs its own Amplify app gets another `applications[]` entry in this file, as `react` and `packages/backend.ai-ui` already have.
-- **Build trigger**: The Amplify console, not `amplify.yml`, holds the trigger settings. The console builds only from `main`, its watched paths limit rebuilds to `packages/backend.ai-webui-docs/**` and `packages/backend.ai-docs-toolkit/**`, and it has no scheduled rebuild; the header of `amplify.yml` lists these watched paths as the desired console values. When a build fails, Amplify keeps serving the last successful deployment.
+- **Build trigger**: The Amplify console, not `amplify.yml`, holds the trigger settings. The console builds only from `main`. Its automatic build is off for this app, because Amplify cannot limit it to some paths, so a build starts only from the incoming webhook. `docs-site-sync.yml` calls the webhook when `main` or a release changes the site ([ADR 0070](0070-docs-site-versions-from-release-tags.md#4-one-workflow-compares-the-site-with-the-repository)), and **Live refresh** below calls it for an archive. When a build fails, Amplify keeps serving the last successful deployment.
 
 ### 2. Archive branches hold source, rendered by `main`'s toolkit
 
 - **Branch content**: `docs-archive/<minor>` is an orphan branch that holds only `src/` (the markdown, images, and `src/book.config.yaml`) and the provenance file `.archive-info.txt`. It holds no rendered HTML.
-- **Writer**: Only `.github/workflows/docs-archive-orphan-branch.yml` writes an archive branch, and it force-pushes, so the newest snapshot replaces the old one. It runs on a push to a bare `<MAJOR>.<MINOR>` branch that touches `packages/backend.ai-webui-docs/src/**`, on a published non-prerelease GitHub Release, and on `workflow_dispatch`. Nobody edits an archive branch by hand.
+- **Writer**: Only `.github/workflows/docs-archive-orphan-branch.yml` writes an archive branch, and it force-pushes, so the newest snapshot replaces the old one. It runs on a push to a bare `<MAJOR>.<MINOR>` branch that touches `packages/backend.ai-webui-docs/src/**`, on a published non-prerelease GitHub Release, and on `workflow_dispatch`. Runs for the same minor wait for each other. A run started by a push or a release snapshots the tip of the release branch, not the commit of its event, so whichever run ends last leaves the newest docs. A tag that is not on the release branch and a manual run are snapshotted as given. Nobody edits an archive branch by hand.
 - **Fixing an archive**: A docs fix reaches an archived minor only by landing on that minor's release branch, which re-runs the workflow.
 - **Rendering**: The Amplify build fetches every `ref:` line in `docs-toolkit.config.yaml` whose whole value matches `docs-archive/<digits>.<digits>`, checks each one out as a worktree under `.docs-archive/<ref with / replaced by __>`, and runs `docs-toolkit build:web --lang all --no-strict` once. `resolveVersionSource` in `packages/backend.ai-docs-toolkit/src/versions.ts` maps an `archive-branch` entry to that worktree, and `generateWebsite` in `website-generator.ts` renders it with the toolkit built from `main`.
 - **Missing archive**: The Amplify build does not fetch a ref that is missing on `origin` or that does not match `docs-archive/<digits>.<digits>`. For such an entry no worktree exists, so `resolveVersionSource` returns a warning and the build skips that version instead of failing.
-- **Live refresh**: After every run that is not a dry run, whether started by a push, a release, or `workflow_dispatch`, the workflow POSTs the Amplify incoming webhook stored in the repository secret `AMPLIFY_DOCS_WEBHOOK_URL`, so the refreshed archive is re-rendered without waiting for the next `main` merge. When the secret is unset or the POST fails, the workflow logs a warning and still succeeds.
+- **Live refresh**: After every run that is not a dry run, whether started by a push, a release, or `workflow_dispatch`, the workflow POSTs the Amplify incoming webhook stored in the repository secret `AMPLIFY_DOCS_WEBHOOK_URL`, so the refreshed archive is re-rendered at once. When the secret is unset or the POST fails, the workflow logs a warning and still succeeds.
 
 ### 3. `versions:` lists minors only
 
@@ -76,12 +78,12 @@ The `versions:` list in `packages/backend.ai-webui-docs/docs-toolkit.config.yaml
 
 - **Checked rules**: `loadVersions` in `versions.ts` rejects a config that breaks a rule in this table.
 
-| field    | checked rule                                                                                                                                                         |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`  | Matches `^[0-9]+\.[0-9]+$`, or is the literal `next`. A patch label such as `26.4.7` is an error. No two entries share a label.                                      |
-| `source` | `{ kind: workspace }`, or `{ kind: archive-branch, ref }` with a non-empty `ref`. `next` must use `workspace`.                                                       |
-| `latest` | Exactly one entry carries `latest: true`.                                                                                                                            |
-| `pdfTag` | Optional. Matches `^v[0-9]+\.[0-9]+\.[0-9]+$`, the patch tag whose GitHub Release PDFs the version's landing page links to. An entry without it renders no PDF card. |
+| field    | checked rule                                                                                                                                             |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`  | Matches `^[0-9]+\.[0-9]+$`, or is the literal `next`. A patch label such as `26.4.7` is an error. No two entries share a label.                          |
+| `source` | `{ kind: workspace }`, or `{ kind: archive-branch, ref }` with a non-empty `ref`. `next` must use `workspace`.                                           |
+| `latest` | Exactly one entry carries `latest: true`.                                                                                                                |
+| `pdfTag` | Optional. Matches `^v[0-9]+\.[0-9]+\.[0-9]+$`, the patch tag whose GitHub Release PDFs the version's pages link to. An entry without it has no PDF menu. |
 
 - **Unchecked conventions**: Nothing in the toolkit enforces the rules below, so the reviewer of a `versions:` change checks them.
 
@@ -93,7 +95,7 @@ The `versions:` list in `packages/backend.ai-webui-docs/docs-toolkit.config.yaml
 
 - **Release automation**: On a published stable release, `.github/workflows/docs-version-pdftag-pr.yml` opens a PR against `main`. For a new minor, the PR adds an `archive-branch` entry directly below `next` and moves `latest: true` to it only when it is newer than the current latest. An older-minor backfill therefore also lands directly below `next`, above newer minors, and the PR reviewer moves it into place. For an already listed minor, the PR bumps that entry's `pdfTag`. The edit lives in `packages/backend.ai-webui-docs/scripts/set-version-pdftag.mjs`, and merging the PR triggers the Amplify rebuild.
 - **PDF filename**: `pdfFilenameTemplate` stays `Backend.AI_WebUI_User_Guide_{version}_{lang}.pdf` with no literal `v`, because `getDocVersion()` already substitutes `{version}` with a `v`-prefixed value.
-- **PDF card URL**: `buildPdfReleaseUrl` in `website-builder.ts` builds the card's href from the hardcoded `PDF_RELEASE_BASE_URL` and the hardcoded name `Backend.AI_WebUI_User_Guide_<pdfTag>_<lang>.pdf`. It does not read `pdfFilenameTemplate`, so a change to the template breaks every PDF card, and no check reports it.
+- **PDF menu**: The header of every page has a menu with the PDFs of its version and language: the full file, and the small `.min.pdf` that `pdf --min` writes. `release-pdfs.ts` builds each link from `website.pdfBaseUrl`, `pdfTag`, and `pdfFilenameTemplate`, and asks for the file's size with a `HEAD` request during the build. A file that is missing or cannot be read is left out, and a version with neither file has no menu. The site build never fails because of a PDF. After the template changes, the menus of versions released with the old name are empty.
 
 ### 4. Redirects target the `/latest/` alias
 

@@ -297,7 +297,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const { modal } = App.useApp();
-  const [, startTransition] = useTransition();
+  const [isMenuActionPending, startTransition] = useTransition();
   const containerRef = useRef<HTMLDivElement>(null);
   const titleAreaRef = useRef<HTMLDivElement>(null);
   const [visibleCount, setVisibleCount] = useState<number>(
@@ -587,6 +587,7 @@ const BAINameActionCell: React.FC<BAINameActionCellProps> = ({
                 label: t('comp:BAINameActionCell.MoreActions'),
                 tooltip: t('comp:BAINameActionCell.MoreActions'),
                 isDisabled: moreMenuDisabled,
+                isLoading: isMenuActionPending,
               }}
               hasChevron={false}
             />

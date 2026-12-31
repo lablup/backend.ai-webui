@@ -47,7 +47,7 @@ flowchart LR
 - **Slow connection**: The idle preload stops before the next page when `navigator.connection` reports `saveData` or an `effectiveType` other than `4g`. A browser without that API counts as fast.
 - **Large pages**: A route with `skipIdlePreload: true` in its `handle` is left out of the idle preload. The chat page has it.
 - **Every link component**: `preloadOnLinkIntent` listens on the document, so `WebUILink`, `BAILink` and any other `<a href>` to a route are covered, and a new link component needs no code for it.
-- **Failure**: The browser keeps a failed module fetch for the page's lifetime ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. A page whose preload failed shows its error boundary with the reload button when it is opened, as a page whose download fails after the click does.
+- **Failure**: In older Chromium versions, and in some cases in WebKit, a failed download stays failed until the page is reloaded ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). No preload therefore starts while the browser is offline, and the idle preload stops at its first failure. A page whose preload failed is downloaded again when it is opened, unless the browser kept the failure. Without a successful download it shows its error boundary with the reload button, as a page whose download fails after the click does.
 
 ### 3. Code only
 
@@ -57,6 +57,7 @@ flowchart LR
 
 - **Router transitions**: React Router can keep the old page on screen until the new one is ready. Rejected, because #11550 turned them off after pending button actions held the router's update back.
 - **A `<link rel="modulepreload">` per page**: The browser would download the chunk without running it. Rejected, because the page would still suspend on its first render and wait out the reveal delay.
+- **No `modulepreload` links for lazy chunks**: WebKit would have no failed link to keep ([ADR 0048](0048-login-page-bundle-without-the-authenticated-shell.md)). Rejected, because the links `index.html` itself carries would still fail this way, and it changes how every browser loads every lazy chunk. Speed was not the reason: in WebKit the first load was faster without the links (opening the dashboard signed in 10664 → 9976 ms, `/data` 5873 → 5305 ms; median of 5 runs, HTTP/1.1, 50 ms added delay, empty cache).
 - **One chunk for all pages**: No page would wait for its code. Rejected, because the first load would grow by every page the user never opens.
 - **The service worker's precache alone**: It holds the chunks after the first visit. Rejected, because a component behind `React.lazy` suspends even when its chunk comes from a cache, and because HTTP deployments have no service worker.
 - **A new document for a page whose preload failed**: A click on its link would leave the router and load the chunk again. Rejected, because it stops links that act as buttons on that page, ends uploads that are still running, lets the auto-logout check end the session, and opens a file that does not exist in the desktop app.

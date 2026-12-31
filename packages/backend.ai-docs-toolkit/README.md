@@ -173,6 +173,10 @@ markdown:
   fileLinks: true # default: false
 ```
 
+A `#anchor` link opens the `<a id>` of that name, on this page first, then on another.
+Only when no page has one does it open the heading whose title makes that name.
+With `headingIds: source` it always means this page.
+
 With `pageUrls: folder` file and folder names are used as written, capitals and dots
 included, so they may hold only `a-z`, `A-Z`, digits and `- _ . ~`; the build stops at
 any other name. With `headingIds: source` some ids belong to the page itself:
@@ -185,6 +189,28 @@ when that page has no such id; use `[x](fleet.md#pools)` for another page.
 Folder addresses need a web server that serves `index.html` for a folder, as
 `docs-toolkit serve:web` does. `diff:web` reads `filename` addresses only, and
 the PDF ignores all three settings.
+
+### Pages and headings that move
+
+A site can keep the addresses of pages and headings that move to another page
+(ADR 0073). `docs-toolkit check:addresses --write` lists today's addresses in
+`src/addresses.json`; commit it before you move anything. After that the build
+finds each listed section by its `<a id>` or its title and forwards the old
+address, in every language. Only what it cannot find needs a line in
+`src/moved.yaml`:
+
+```yaml
+# The page left the navigation. A target may be a section.
+admin.md: users.md
+# The title and the <a id> both changed, or the section was removed.
+# Left: any listed id of the section. Right: an <a id>, or the page alone.
+admin.md#roles: users.md#permissions
+```
+
+`docs-toolkit check:addresses` fails when a listed address leads nowhere and
+prints the line to add. A forward does not show in the menu, the search, the
+sitemap, `llms.txt` or the PDF. A site without `src/addresses.json` is built
+exactly as before.
 
 ### Callouts, diagrams, shared images and section search
 
@@ -217,9 +243,18 @@ leaves the blocks as they are.
 <!-- /diagram -->
 ```
 
-### Welcome page, third level, footer and question panel
+### Wrapped lines in Japanese and Chinese
 
-Four parts of a page, website only. Each is off until you set it, and a site without
+On Japanese and Chinese pages, two source lines are joined without a space when both sides
+of the break are Japanese or Chinese text, on the website, in the search index and in the
+PDF. Code and `<br>` stay. These languages break lines between characters, Korean only at
+its spaces. Table cells on the website break at punctuation, so a wide table scrolls.
+The published `.md` files keep the source's lines. In other languages a break is shown as
+a space. Thai has spaces only between phrases, so write each Thai paragraph on one line.
+
+### Welcome page, third level, footer, PDF menu and question panel
+
+Five parts of a page, website only. Each is off until you set it, and a site without
 them builds to the same files as before
 ([ADR 0072](../../docs/adr/0072-optional-page-parts-in-the-docs-toolkit.md)).
 `packages/backend.ai-docs-toolkit-example/sections` uses the first three.
@@ -267,6 +302,23 @@ The sidebar then keeps categories and pages open and folds only this third level
 around the current page. Addresses, search, previous and next, `llms.txt` and the PDF
 stay as if the pages were in one list.
 
+**PDF menu.** The header has a menu with the PDFs attached to the version's release
+([ADR 0023](../../docs/adr/0023-multi-version-docs-site-from-source-archive-branches.md)):
+
+```yaml
+website:
+  # The folder of the files. {tag} is the version's `pdfTag`.
+  pdfBaseUrl: "https://github.com/acme/docs/releases/download/{tag}"
+```
+
+The build looks there for the file named by `pdfFilenameTemplate` and for its `.min.pdf`
+variant (`pdf --min`), and shows their sizes. `{version}` in the name is the `pdfTag` with
+its `v`, so a `version:` set in this file needs the `v` too when the PDFs are built. A
+file that is not there is left out; a version without files or without a `pdfTag` has no
+menu. The build goes on, with a warning, when it cannot read a file. The names of the
+items and the icon are at the top of `src/release-pdfs.ts`. An offline copy
+(`--standalone`) has no menu.
+
 **Question panel.** The panel sends a reader's question to an API of yours and shows the
 answer with its sources. It appears only when the build has an address:
 
@@ -292,6 +344,7 @@ where the question goes and that answers can be wrong. An offline copy
 | `docs-toolkit build:web`     | Generate a static multi-page website                                                                                                                                                                           |
 | `docs-toolkit serve:web`     | Static website dev server with live-reload                                                                                                                                                                     |
 | `docs-toolkit diff:web`      | Diff two website builds and mark the changed blocks                                                                                                                                                            |
+| `docs-toolkit check:addresses` | Check that every address in `src/addresses.json` still leads somewhere; `--write` adds the addresses of today |
 | `docs-toolkit init`          | Scaffold a new documentation project                                                                                                                                                                           |
 | `docs-toolkit agents`        | Generate Claude AI agent files from templates                                                                                                                                                                  |
 | `docs-toolkit accept:images` | Store re-captured PNG screenshots in an images directory, as lossless WebP, only where they visibly changed (`--from`, `--to`, `--force <file>`, `--format <webp\|png>`, `--dry-run`, `--json`; needs `sharp`) |
@@ -385,7 +438,7 @@ The PDF is generated through a multi-stage pipeline:
 1. **Markdown Processing** — Parses `.md` files, extracts headings, resolves image paths, processes admonitions, generates chapter-scoped heading IDs
 2. **HTML Assembly** — Builds a single HTML document with cover page, TOC, and all chapters
 3. **PDF Rendering** — Multi-pass Playwright rendering with TOC page number injection and layout stabilization
-4. **Post-processing** — pdf-lib stamps headers/footers on all pages, sets PDF metadata, and embeds CJK fonts
+4. **Post-processing** — pdf-lib stamps headers/footers on all pages, writes the bookmark titles (chapters as `N. Title`), sets PDF metadata, and embeds CJK fonts
 
 ## Project Structure
 
@@ -402,6 +455,7 @@ packages/backend.ai-docs-toolkit/
 │   ├── html-builder.ts           # Cover + TOC + chapters (PDF)
 │   ├── html-builder-web.ts       # Sidebar + content (web)
 │   ├── pdf-renderer.ts           # Playwright PDF rendering
+│   ├── pdf-outline.ts            # PDF bookmark titles
 │   ├── preview-server.ts         # PDF preview with live-reload
 │   ├── preview-server-web.ts     # HTML preview with live-reload
 │   ├── styles.ts                 # PDF CSS generation

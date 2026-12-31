@@ -1,12 +1,12 @@
 # yaml-language-server: $schema=./schema.json
 type: AgentNode
 concept: agent
-docs: admin_menu#manage-agent-nodes
+docs: admin_resources#agents
 meaning: One agent — the Backend.AI daemon on a physical node that actually runs a session's containers.
 fields:
   status:
     meaning: Whether the manager can still reach the agent, and therefore whether it can take new sessions.
-    docs: admin_menu#manage-agent-nodes
+    docs: admin_resources#agents
     values:
       ALIVE:
         label: Alive
@@ -27,32 +27,32 @@ fields:
   status_changed:
     label: Status Changed
     meaning: When the agent last changed status, which is how long it has been in this state.
-    docs: admin_menu#manage-agent-nodes
+    docs: admin_resources#agents
   schedulable:
     meaning: Whether an administrator allows the scheduler to place new sessions on this agent.
-    docs: admin_menu#manage-agent-nodes
+    docs: admin_resources#agents
   scaling_group:
     meaning: The resource group this agent contributes its resources to.
     concept: resource-group
-    docs: admin_menu#resource-group
+    docs: admin_resources#resource-groups
   available_slots:
     label: Total Resources
     meaning: Every resource slot the agent owns, whether or not it is in use.
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   occupied_slots:
     label: Allocated Resources
     meaning: The resource slots the agent's running sessions currently hold.
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   container_count:
     label: Containers
     meaning: How many session containers the agent is running right now.
     concept: container
-    docs: agent_summary#columns
+    docs: agent_summary#find-an-agent-with-free-resources
   region:
     meaning: The cloud region or platform the agent's node sits in.
     concept: physical-node
-    docs: admin_menu#manage-agent-nodes
+    docs: admin_resources#agents
   architecture:
     meaning: The CPU architecture of the agent's node, which decides which images can run on it.
     concept: kernel-image
-    docs: admin_menu#manage-agent-nodes
+    docs: admin_resources#agents

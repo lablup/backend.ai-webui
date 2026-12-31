@@ -19,9 +19,12 @@ import {
   DEFAULT_PRIMARY_COLOR_SOFT,
   validateCssColor,
 } from "./config.js";
+import {
+  LINE_BREAK_CSS,
+  lineBreakCss,
+  UNSPACED_LANGS,
+} from "./cjk-line-breaks.js";
 import type { DarkBrandingColors } from "./config.js";
-
-const CJK_LANGS = new Set(["ko", "ja", "zh", "zh-CN", "zh-TW"]);
 
 /**
  * Subset of `ResolvedBrandingConfig` consumed by the stylesheet. The
@@ -96,7 +99,6 @@ export function generateWebStyles(
   lang?: string,
   branding?: StyleBrandingTokens,
 ): string {
-  const isCjk = lang ? CJK_LANGS.has(lang) : false;
 
   // Validate every interpolated color so a misconfigured value cannot
   // break out of the surrounding declaration and inject CSS rules.
@@ -371,7 +373,7 @@ body {
   background: var(--bai-bg);
   margin: 0;
   padding: 0;
-  ${isCjk ? "word-break: keep-all;" : ""}
+  ${lineBreakCss(lang) ?? ""}
   overflow-wrap: break-word;
 }
 
@@ -3285,11 +3287,13 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
   // Base styles without any language-specific conditional
   const baseStyles = generateWebStyles(undefined, branding);
 
-  // Generate :lang() selectors for CJK word-break from CJK_LANGS
-  const cjkSelectors = Array.from(CJK_LANGS)
-    .sort()
-    .map((code) => `:lang(${code}) body`)
-    .join(",\n");
+  const lineBreakRules = Object.entries(LINE_BREAK_CSS)
+    .map(([code, css]) => `:lang(${code}) body {\n  ${css}\n}`)
+    .join("\n");
+  // A table scrolls on a narrow screen instead of wrapping its short labels.
+  const unspacedCells = UNSPACED_LANGS.map(
+    (code) => `:lang(${code}) :is(th, td)`,
+  ).join(",\n");
 
   return (
     baseStyles +
@@ -3490,49 +3494,10 @@ export function generateWebsiteStyles(branding?: StyleBrandingTokens): string {
 }
 
 /* ==========================================================================
-   Per-version PDF download card (FR-2732)
-   --------------------------------------------------------------------------
-   The card is rendered ONLY on the per-language landing page
-   (\`<version>/<lang>/index.html\`) when \`versions[].pdfTag\` is set.
-   The landing page is intentionally stylesheet-free in the no-tag
-   baseline (byte-equivalence with the legacy meta-refresh stub), so
-   the card ships its own inline copy of these rules. The class
-   definitions are mirrored here so consumers who want to extend the
-   card (e.g., add it to the topbar in a future phase) can rely on the
-   shared stylesheet.
-   ========================================================================== */
-.pdf-download-card {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--bai-border);
-  border-radius: var(--bai-radius);
-  background: var(--bai-primary-soft);
-  color: var(--bai-text);
-  text-decoration: none;
-  font-weight: 500;
-}
-.pdf-download-card:hover {
-  border-color: var(--bai-primary);
-  color: var(--bai-primary);
-}
-.pdf-download-card:focus-visible {
-  outline: 2px solid var(--bai-primary);
-  outline-offset: 2px;
-}
-.pdf-download-card__icon {
-  display: inline-flex;
-  color: var(--bai-primary);
-}
-.pdf-download-card__label {
-  flex: 1 1 auto;
-}
-
-/* ==========================================================================
    CJK Language Rules (via :lang() selectors for shared stylesheet)
    ========================================================================== */
-${cjkSelectors} {
+${lineBreakRules}
+${unspacedCells} {
   word-break: keep-all;
 }
 `

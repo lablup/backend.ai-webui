@@ -40,7 +40,7 @@ Agent output files (plans, review reports, lint reports, state) are stored in `.
 
 Read these before writing or editing documentation:
 
-- @DOCUMENTATION-STYLE-GUIDE.md - Formatting, structure, and writing conventions
+- @DOCUMENTATION-STYLE-GUIDE.md - Writing rules, page patterns, structure and formatting
 - @TERMINOLOGY.md - Standardized Backend.AI terminology across all languages
 - @TRANSLATION-GUIDE.md - Language-specific translation rules and workflows
 - @SCREENSHOT-GUIDELINES.md - Screenshot capture, naming, and maintenance
@@ -54,10 +54,12 @@ Read these before writing or editing documentation:
 
 - Always write English (`en/`) first, then translate to other languages
 - Use terminology from `TERMINOLOGY.md` consistently
-- Follow `DOCUMENTATION-STYLE-GUIDE.md` for all formatting
+- Follow `DOCUMENTATION-STYLE-GUIDE.md` for writing and formatting: its writing rules are yes/no questions, checked before the PR and in review
+- `pnpm run report:prose [file…]` lists phrases to delete and long sentences in the changed pages; it never fails
 - Check `resources/i18n/{lang}.json` in the main project for actual UI label translations
 - Images use the same filename in every language (`![](images/filename.webp)`), but each language directory holds its own capture
 - Keep all 4 language versions structurally identical
+- After moving, renaming or removing a page or heading, run `pnpm run check:addresses` and paste the lines it prints into `src/moved.yaml`
 
 ### Code blocks (cheat sheet)
 

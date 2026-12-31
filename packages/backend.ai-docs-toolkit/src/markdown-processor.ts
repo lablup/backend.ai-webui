@@ -15,6 +15,7 @@ import {
   getFigureLabel,
   parseImageSizeHint,
 } from './markdown-extensions.js';
+import { joinWideLines } from './cjk-line-breaks.js';
 import { fencedCodeLines, mapOutsideCode } from './code-fences.js';
 import type { ResolvedDocConfig } from './config.js';
 import { parseWebpDimensions } from './image-meta.js';
@@ -105,6 +106,8 @@ export interface Heading {
 
 export interface Chapter {
   title: string;
+  /** Anchor id of the page's H1; the PDF puts it on the chapter title. */
+  titleId?: string;
   slug: string;
   htmlContent: string;
   headings: Heading[];
@@ -333,8 +336,8 @@ export function normalizeRstTables(markdown: string): string {
 export function substituteTemplateVars(
   markdown: string,
   version: string,
+  now: Date = new Date(),
 ): string {
-  const now = new Date();
   const year = String(now.getFullYear());
   const month = String(now.getMonth() + 1).padStart(2, '0');
   const day = String(now.getDate()).padStart(2, '0');
@@ -469,6 +472,7 @@ export async function processMarkdownFiles(
     const currentChapterNum = chapterIndex;
     const figureLabel = getFigureLabel(lang, figureLabels);
     let h1Title: string | null = null;
+    let titleId: string | undefined;
 
     const marked = new Marked();
     const renderer = {
@@ -482,7 +486,8 @@ export async function processMarkdownFiles(
           }
           const numberedPlainText = `${currentChapterNum}. ${plainText}`;
           headings.push({ level, text: numberedPlainText, id });
-          return `<h1 id="${id}" class="chapter-h1-hidden">${currentChapterNum}. ${text}</h1>\n`;
+          titleId ??= id;
+          return ''; // buildContentHtml renders it as the chapter title
         }
 
         let numberedText = text;
@@ -568,13 +573,14 @@ export async function processMarkdownFiles(
 
     marked.use({ renderer });
 
-    let htmlContent = await marked.parse(markdown);
+    let htmlContent = joinWideLines(await marked.parse(markdown), lang);
     htmlContent = processCrossReferences(htmlContent, chapterSlug);
 
     chapters.push({
       // PDF keeps preferring the full H1; frontmatter navTitle and the
       // legacy config title are fallbacks for H1-less pages (FR-3277).
       title: h1Title || fmNavTitle || nav.title || nav.path,
+      titleId,
       slug: chapterSlug,
       htmlContent,
       headings,

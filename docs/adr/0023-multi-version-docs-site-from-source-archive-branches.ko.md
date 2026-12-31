@@ -1,6 +1,8 @@
 # 0023 — Multi-version docs site from source archive branches
 
 > Decision 2절의 **Branch content** 항목은 [ADR 0029](0029-user-manual-images-in-git-lfs.ko.md)가 넓힌다. archive는 각 이미지 blob을 source ref가 저장한 그대로 두며, 그것이 Git LFS pointer이면 archive 루트에 그 경로들을 `filter=lfs`로 표시하는 `.gitattributes`도 둔다. 나머지 결정은 그대로 발효 중이다.
+>
+> Decision 3절의 **Release automation** 항목, 그 항목이 설명하는 `latest`·`pdfTag`·목록 순서 편집, Decision 2절의 **Missing archive** 항목, Consequences의 **Release steps** 항목은 [ADR 0070](0070-docs-site-versions-from-release-tags.ko.md)이 대신한다. Amplify build가 release tag에서 이 값들을 정하며, merge할 봇 PR은 없다. 설계도의 `docs-version-pdftag-pr.yml`은 더 이상 존재하지 않는다.
 
 ## Summary
 
@@ -46,11 +48,11 @@ flowchart LR
   pdftag -- "minor 추가 또는 pdfTag 갱신 PR" --> main
   rel -- "release tag" --> pkg
   pkg -- "언어별 PDF" --> ghrel
-  main -- "감시 path를 건드린 push" --> build
+  main -- "site를 바꾸는 push<br/>(docs-site-sync.yml, webhook)" --> build
   arch -- "git fetch + .docs-archive/ 아래 worktree" --> build
   build -- "렌더된 version" --> site
   rules -- "/ 와 /lang path를 /latest/로" --> site
-  site -- "pdfTag로 만든 PDF card href" --> ghrel
+  site -- "pdfTag로 만든 PDF 메뉴 링크" --> ghrel
 ```
 
 ## Decision
@@ -59,16 +61,16 @@ flowchart LR
 
 - **Hostname**: Amplify app 하나가 site 전체를 `https://webui.docs.backend.ai`에서 제공한다. version은 path `/<label>/<lang>/…`로만 구분된다.
 - **Monorepo manifest**: build spec은 저장소 루트의 `amplify.yml`에 있고, 이 파일은 `applications:` schema를 쓴다. docs app은 `appRoot: packages/backend.ai-webui-docs` entry이고, Amplify console도 같은 App root를 설정한다. 자기 Amplify app이 필요한 다른 package는 이 파일에 `applications[]` entry를 하나 더 받는다. `react`와 `packages/backend.ai-ui`가 이미 그렇게 되어 있다.
-- **Build trigger**: trigger 설정은 `amplify.yml`이 아니라 Amplify console이 가진다. console은 `main`에서만 build하고, 감시 path로 rebuild를 `packages/backend.ai-webui-docs/**`와 `packages/backend.ai-docs-toolkit/**`로 제한하며, 예약 rebuild는 없다. `amplify.yml`의 머리말은 이 감시 path를 console이 가져야 할 값으로 적어 둔다. build가 실패하면 Amplify는 마지막으로 성공한 배포를 계속 제공한다.
+- **Build trigger**: trigger 설정은 `amplify.yml`이 아니라 Amplify console이 가진다. console은 `main`에서만 build한다. Amplify는 자동 build를 일부 path로 제한할 수 없으므로 이 app의 자동 build는 꺼 두고, build는 incoming webhook으로만 시작한다. `main`이나 release가 site를 바꾸면 `docs-site-sync.yml`이 webhook을 부르고([ADR 0070](0070-docs-site-versions-from-release-tags.ko.md#4-workflow-하나가-site와-저장소를-비교한다)), archive는 아래 **Live refresh**가 부른다. build가 실패하면 Amplify는 마지막으로 성공한 배포를 계속 제공한다.
 
 ### 2. archive branch는 source를 담고, `main`의 toolkit이 렌더한다
 
 - **Branch content**: `docs-archive/<minor>`는 `src/`(markdown, 이미지, `src/book.config.yaml`)와 출처 파일 `.archive-info.txt`만 담는 orphan branch다. 렌더된 HTML은 담지 않는다.
-- **Writer**: archive branch는 `.github/workflows/docs-archive-orphan-branch.yml`만 쓴다. 이 workflow는 force-push하므로 최신 snapshot이 이전 snapshot을 대신한다. workflow는 `packages/backend.ai-webui-docs/src/**`를 건드린 bare `<MAJOR>.<MINOR>` branch push, 게시된 non-prerelease GitHub Release, `workflow_dispatch`에서 실행된다. archive branch를 손으로 고치는 사람은 없다.
+- **Writer**: archive branch는 `.github/workflows/docs-archive-orphan-branch.yml`만 쓴다. 이 workflow는 force-push하므로 최신 snapshot이 이전 snapshot을 대신한다. workflow는 `packages/backend.ai-webui-docs/src/**`를 건드린 bare `<MAJOR>.<MINOR>` branch push, 게시된 non-prerelease GitHub Release, `workflow_dispatch`에서 실행된다. 같은 minor의 실행은 서로를 기다린다. push나 release로 시작한 실행은 event의 commit이 아니라 release branch의 끝을 snapshot으로 남기므로, 어느 실행이 마지막에 끝나도 최신 docs가 남는다. release branch에 없는 tag와 수동 실행은 주어진 ref를 그대로 snapshot으로 남긴다. archive branch를 손으로 고치는 사람은 없다.
 - **Fixing an archive**: docs 수정이 archive된 minor에 닿는 길은 그 minor의 release branch에 수정이 들어가는 것 하나다. 그러면 workflow가 다시 실행된다.
 - **Rendering**: Amplify build는 `docs-toolkit.config.yaml`의 `ref:` 줄 중 값 전체가 `docs-archive/<digits>.<digits>`에 맞는 줄을 모두 fetch하고, 각각을 `.docs-archive/<ref의 /를 __로 바꾼 이름>` 아래 worktree로 check out한 뒤, `docs-toolkit build:web --lang all --no-strict`를 한 번 실행한다. `packages/backend.ai-docs-toolkit/src/versions.ts`의 `resolveVersionSource`가 `archive-branch` entry를 그 worktree에 연결하고, `website-generator.ts`의 `generateWebsite`가 `main`에서 build한 toolkit으로 그것을 렌더한다.
 - **Missing archive**: Amplify build는 `origin`에 없거나 `docs-archive/<digits>.<digits>`에 맞지 않는 ref를 fetch하지 않는다. 그런 entry에는 worktree가 없으므로 `resolveVersionSource`가 경고를 돌려주고, build는 실패하지 않고 그 version을 건너뛴다.
-- **Live refresh**: dry run이 아닌 실행이 끝나면, push든 release든 `workflow_dispatch`든 시작 경로와 상관없이 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 다음 `main` merge를 기다리지 않고 다시 렌더된다. secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
+- **Live refresh**: dry run이 아닌 실행이 끝나면, push든 release든 `workflow_dispatch`든 시작 경로와 상관없이 workflow는 저장소 secret `AMPLIFY_DOCS_WEBHOOK_URL`에 저장된 Amplify incoming webhook에 POST한다. 그래서 갱신된 archive는 바로 다시 렌더된다. secret이 없거나 POST가 실패하면 workflow는 경고를 남기고 그대로 성공한다.
 
 ### 3. `versions:`는 minor만 나열한다
 
@@ -76,12 +78,12 @@ flowchart LR
 
 - **Checked rules**: `versions.ts`의 `loadVersions`는 이 표의 규칙을 어긴 config를 거부한다.
 
-| field    | 검사하는 규칙                                                                                                                                                                |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `label`  | `^[0-9]+\.[0-9]+$`에 맞거나 literal `next`다. `26.4.7` 같은 patch label은 오류다. 두 entry가 같은 label을 가질 수 없다.                                                      |
-| `source` | `{ kind: workspace }`, 또는 비어 있지 않은 `ref`를 가진 `{ kind: archive-branch, ref }`다. `next`는 `workspace`를 써야 한다.                                                 |
-| `latest` | 정확히 한 entry가 `latest: true`를 가진다.                                                                                                                                   |
-| `pdfTag` | 선택 항목이다. `^v[0-9]+\.[0-9]+\.[0-9]+$`에 맞으며, 그 version의 landing page가 링크하는 GitHub Release PDF의 patch tag다. 이 값이 없는 entry는 PDF card를 렌더하지 않는다. |
+| field    | 검사하는 규칙                                                                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`  | `^[0-9]+\.[0-9]+$`에 맞거나 literal `next`다. `26.4.7` 같은 patch label은 오류다. 두 entry가 같은 label을 가질 수 없다.                                       |
+| `source` | `{ kind: workspace }`, 또는 비어 있지 않은 `ref`를 가진 `{ kind: archive-branch, ref }`다. `next`는 `workspace`를 써야 한다.                                  |
+| `latest` | 정확히 한 entry가 `latest: true`를 가진다.                                                                                                                    |
+| `pdfTag` | 선택 항목이다. `^v[0-9]+\.[0-9]+\.[0-9]+$`에 맞으며, 그 version의 페이지가 링크하는 GitHub Release PDF의 patch tag다. 이 값이 없는 entry에는 PDF 메뉴가 없다. |
 
 - **Unchecked conventions**: toolkit의 어느 code도 아래 규칙을 강제하지 않는다. 그래서 `versions:` 변경의 reviewer가 이 규칙을 확인한다.
 
@@ -93,7 +95,7 @@ flowchart LR
 
 - **Release automation**: 안정 release가 게시되면 `.github/workflows/docs-version-pdftag-pr.yml`이 `main`을 향한 PR을 연다. 새 minor라면 PR은 `next` 바로 아래에 `archive-branch` entry를 더하고, 그 minor가 현재 latest보다 새것일 때만 `latest: true`를 그쪽으로 옮긴다. 그래서 오래된 minor의 backfill도 `next` 바로 아래, 더 새 minor들 위에 들어가고, PR reviewer가 그 entry를 제자리로 옮긴다. 이미 나열된 minor라면 PR은 그 entry의 `pdfTag`를 올린다. 이 편집은 `packages/backend.ai-webui-docs/scripts/set-version-pdftag.mjs`에 있고, PR을 merge하면 Amplify rebuild가 시작된다.
 - **PDF filename**: `pdfFilenameTemplate`은 literal `v` 없이 `Backend.AI_WebUI_User_Guide_{version}_{lang}.pdf`로 둔다. `getDocVersion()`이 이미 `{version}`을 `v`가 붙은 값으로 바꾸기 때문이다.
-- **PDF card URL**: `website-builder.ts`의 `buildPdfReleaseUrl`은 하드코딩된 `PDF_RELEASE_BASE_URL`과 하드코딩된 이름 `Backend.AI_WebUI_User_Guide_<pdfTag>_<lang>.pdf`로 card의 href를 만든다. 이 함수는 `pdfFilenameTemplate`을 읽지 않는다. 그래서 template을 바꾸면 모든 PDF card가 깨지고, 그것을 보고하는 검사는 없다.
+- **PDF 메뉴**: 모든 페이지의 header에는 그 version과 언어의 PDF를 담은 메뉴가 있다. 전체 파일과, `pdf --min`이 만드는 작은 `.min.pdf`다. `release-pdfs.ts`가 `website.pdfBaseUrl`, `pdfTag`, `pdfFilenameTemplate`으로 링크를 만들고, build 중에 `HEAD` 요청으로 파일 크기를 묻는다. 없거나 읽을 수 없는 파일은 빠지고, 두 파일이 모두 없는 version에는 메뉴가 없다. PDF 때문에 site build가 실패하는 일은 없다. template을 바꾸면 옛 이름으로 release된 version의 메뉴는 비게 된다.
 
 ### 4. redirect는 `/latest/` alias를 대상으로 한다
 

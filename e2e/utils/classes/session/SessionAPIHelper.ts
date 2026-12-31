@@ -154,6 +154,7 @@ export class SessionAPIHelper {
         if (msg.includes('404') || msg.includes('No matching')) return false;
         throw new Error(
           `Failed to terminate session ${name}: ${msg || JSON.stringify(e)}`,
+          { cause: e },
         );
       }
     }, sessionName);
