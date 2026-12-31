@@ -251,9 +251,7 @@ describe('AppAddressListPage, apps shared to you', () => {
     expect(
       screen.getByText('appAddress.InvitationCannotOpen'),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText('data.invitation.UnknownUser'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('data.invitation.UnknownUser')).toBeInTheDocument();
   });
 
   it("says the project's shares cannot be read, and asks for none", async () => {
