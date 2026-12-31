@@ -107,7 +107,7 @@ flowchart LR
 
 - #12271 — 이 결정의 이슈.
 - #7959 — localStorage 한도에 들어가지 않는 채팅에 관한 이슈.
-- `react/src/components/Chat/chatHistoryDB.ts`, `react/src/components/Chat/chatHistoryStore.ts` — 이 결정의 코드.
+- `react/src/pages/ChatPage/components/Chat/chatHistoryDB.ts`, `react/src/pages/ChatPage/components/Chat/chatHistoryStore.ts` — 이 결정의 코드.
 - [Storage quotas and eviction criteria](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria) — 브라우저 한도.
 - 2026-12-24에 결정했다.
 

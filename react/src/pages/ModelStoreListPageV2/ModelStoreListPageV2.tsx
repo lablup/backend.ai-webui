@@ -7,12 +7,12 @@ import {
   ModelStoreListPageV2Query,
 } from '../../__generated__/ModelStoreListPageV2Query.graphql';
 import { ModelStoreListPageV2_ModelCardV2Fragment$key } from '../../__generated__/ModelStoreListPageV2_ModelCardV2Fragment.graphql';
-import ModelBrandIcon from '../../components/ModelBrandIcon';
-import ModelCardDrawer from '../../components/ModelCardDrawer';
 import { useSuspendedBackendaiClient } from '../../hooks';
 import { useBAIPaginationOptionStateOnSearchParam } from '../../hooks/reactPaginationQueryOptions';
 import { useResourceGroupStatusForCurrentProject } from '../../hooks/useCurrentProject';
 import AuthorIcon from './components/AuthorIcon';
+import ModelBrandIcon from './components/ModelBrandIcon';
+import ModelCardDrawer from './components/ModelCardDrawer';
 import WebMCPModelCardListTools from './components/WebMCPModelCardListTools';
 import { Banner } from '@lablup/ui-common/Banner';
 import { EmptyState } from '@lablup/ui-common/EmptyState';
