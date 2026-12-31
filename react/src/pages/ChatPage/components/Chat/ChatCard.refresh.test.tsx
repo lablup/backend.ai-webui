@@ -106,7 +106,10 @@ const setup = (provider: Partial<ChatData['provider']>) => {
 // the same `fetch`, and tries again 350 ms after the first failure.
 const usedTokens = () =>
   mockFetch.mock.calls
-    .filter(([input]) => String(input).startsWith(ENDPOINT_URL))
+    .filter(
+      ([input]) =>
+        new URL(String(input), window.location.href).origin === ENDPOINT_URL,
+    )
     .map(([, init]) => new Headers(init?.headers).get('authorization'));
 
 describe('ChatCard, opened again', () => {
