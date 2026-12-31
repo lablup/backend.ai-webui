@@ -5,7 +5,8 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - The table cell that shows a row's name with its actions beside it is ui-common `NameActionCell`. `BAINameActionCell` in `packages/backend.ai-ui/` (BUI) is an [adapter](0009-ui-common-as-the-single-entry-point-to-astryx.md#glossary) over it and keeps the props its call sites use.
-- This reverses one sentence of [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.md), section 1, **Table cluster**: "`BAINameActionCell` stays in BUI because of its link adapter and its BUI-only tokens". The rest of ADR 0009 stays in force.
+- This reverses one sentence of [ADR 0009](0009-ui-common-as-the-single-entry-point-to-astryx.md), section 1, **Table cluster**: "`BAINameActionCell` stays in BUI because of its link adapter and its BUI-only tokens".
+- This cell has two exceptions to ADR 0009: the adapter passes two theme tokens through knobs (section 1, **Single components**), and its props type does not extend the ui-common type (section 4, **Adapter props**). For every other component ADR 0009 stays in force.
 
 ## Context
 
@@ -49,13 +50,13 @@ flowchart LR
 | Hover colors  | It passes `--color-info-bg` and `--color-error-bg` through the [component knobs](#glossary) `--name-action-cell-info-hover` and `--name-action-cell-danger-hover`.              |
 | Class name    | It puts `bai-name-action-cell-actions` on the group of actions, which `custom.css` files and the e2e specs select.                                                              |
 
-- **Props type**: `BAINameActionCellProps` is standalone and does not extend `NameActionCellProps`, as `.claude/rules/component-props-extension.md` allows for a frozen antd-shaped interface. A new `NameActionCell` prop reaches call sites only when the adapter adds it.
+- **Props type**: `BAINameActionCellProps` is standalone and does not extend `NameActionCellProps`. This is an exception to section 4 of ADR 0009 that `.claude/rules/component-props-extension.md` allows for a frozen antd-shaped interface. A new `NameActionCell` prop reaches call sites only when the adapter adds it.
 - **Import**: Code in `react/` and BUI renders `BAINameActionCell`, not `NameActionCell`.
 - **Reversible actions only**: `popConfirm` is for an action that can be undone. A permanent deletion opens `BAIDeleteConfirmModal` from `onClick` (`.claude/rules/destructive-confirmation.md`).
 
 ### 3. ui-common reads Astryx tokens and the adapter passes the others
 
-`NameActionCell` reads `var(--color-info, var(--color-accent))` and `var(--color-error)`. Its hover backgrounds have defaults made from Astryx tokens, and the adapter replaces them with the WebUI theme's values through the two knobs. This differs from the **Single components** item of ADR 0009, where ui-common reads the names of the WebUI theme directly.
+`NameActionCell` reads `var(--color-info, var(--color-accent))` and `var(--color-error)`. Its hover backgrounds have defaults made from Astryx tokens, and the adapter replaces them with the WebUI theme's values through the two knobs. This is an exception to the **Single components** item of ADR 0009, where ui-common reads the names of the WebUI theme directly.
 
 ## Rejected alternatives
 
