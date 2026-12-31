@@ -197,6 +197,43 @@ describe('BAINameActionCell — popConfirm', () => {
     );
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
+
+  it('renders a node title and description in the popover and the dialog', async () => {
+    const nodes = {
+      ...popConfirm,
+      title: (
+        <>
+          Deactivate <b>this key</b>?
+        </>
+      ),
+      description: <code>user@example.com</code>,
+    };
+    const { unmount } = renderAction({ popConfirm: nodes });
+    await userEvent.click(screen.getByTestId('bai-name-action-act'));
+    const popover = screen.getByRole('dialog', { name: 'Act' });
+    expect(within(popover).getByText('this key').tagName).toBe('B');
+    expect(within(popover).getByText('user@example.com').tagName).toBe('CODE');
+    unmount();
+
+    renderAction({ showInMenu: 'always', popConfirm: nodes });
+    await userEvent.click(screen.getByRole('button', { name: 'More actions' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Act' }));
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Deactivate this key?',
+    });
+    expect(dialog).toHaveAccessibleDescription('user@example.com');
+    expect(within(dialog).getByText('user@example.com').tagName).toBe('CODE');
+  });
+
+  it('names a question without a title after the action', async () => {
+    renderAction({ popConfirm: { okText: 'Deactivate' } });
+    await userEvent.click(screen.getByTestId('bai-name-action-act'));
+    expect(
+      within(screen.getByRole('dialog', { name: 'Act' })).getByRole('button', {
+        name: 'Deactivate',
+      }),
+    ).toBeInTheDocument();
+  });
 });
 
 it('marks the action area for custom.css and the e2e specs', () => {

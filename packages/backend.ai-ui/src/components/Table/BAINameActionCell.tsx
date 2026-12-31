@@ -67,12 +67,15 @@ export const disabledReason = (
   disabled: BAINameActionCellAction['disabled'],
 ) => (typeof disabled === 'object' ? disabled.reason : undefined);
 
-/** The antd `PopconfirmProps` subset the call sites pass. */
+/**
+ * The antd `PopconfirmProps` subset the call sites pass. The button texts are
+ * strings: Astryx `Button` also writes them to `aria-label` while pending.
+ */
 export interface BAIPopconfirmConfig {
-  title: string;
+  title?: React.ReactNode;
   /** Accepted and ignored: the popover anchors itself to the row action. */
   placement?: string;
-  description?: string | null;
+  description?: React.ReactNode;
   okText?: string;
   cancelText?: string;
   okButtonProps?: { danger?: boolean; disabled?: boolean };
@@ -159,8 +162,9 @@ const CellTitle: React.FC<
 };
 
 const toConfirm = (popConfirm: BAIPopconfirmConfig): NameActionConfirm => ({
-  title: popConfirm.title,
-  description: popConfirm.description ?? undefined,
+  // Typed `string` in ui-common, but both questions render them only as children.
+  title: popConfirm.title as string,
+  description: popConfirm.description as string | undefined,
   actionLabel: popConfirm.okText,
   actionVariant: popConfirm.okButtonProps?.danger ? 'destructive' : 'primary',
   isActionDisabled: popConfirm.okButtonProps?.disabled,
