@@ -115,6 +115,9 @@ export type AdminDeploymentPresetFormValue = {
   ingressFrontends?: Array<{
     targetPort: number | null;
     ingressGatewayGroupId: string;
+    /** Of a group picked here, for display; not sent. */
+    name?: string;
+    purpose?: string;
   }> | null;
   replicaCount?: number;
   revisionHistoryLimit?: number;

@@ -21,7 +21,7 @@ const PresetIngressGatewayGroupField: React.FC<
       <Suspense fallback={<BAISkeleton variant="input" />}>
         <PresetIngressGatewayGroupSelect {...props} />
       </Suspense>
-      {props.isStoredEmpty && !props.value?.length ? (
+      {props.storedFrontends?.length === 0 && !props.value?.length ? (
         <BAIText type="secondary">
           {t('adminDeploymentPreset.IngressFrontendsNone')}
         </BAIText>

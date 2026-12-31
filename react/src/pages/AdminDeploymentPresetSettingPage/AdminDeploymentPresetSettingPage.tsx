@@ -530,7 +530,10 @@ const AdminDeploymentPresetSettingPage: React.FC = () => {
           value: entry.value,
         })) ?? null;
       const ingressFrontends = values.ingressFrontends?.length
-        ? values.ingressFrontends
+        ? values.ingressFrontends.map((f) => ({
+            targetPort: f.targetPort,
+            ingressGatewayGroupId: f.ingressGatewayGroupId,
+          }))
         : null;
       if (mode === 'edit' && presetId) {
         // Left out unless the groups changed, so the saved value stays as it is.

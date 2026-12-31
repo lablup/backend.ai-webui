@@ -20,8 +20,8 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 type FrontendsValue = AdminDeploymentPresetFormValue['ingressFrontends'];
 
 export interface PresetIngressGatewayGroupSelectProps {
-  /** The preset is saved as making no address, so an empty value stays `[]`. */
-  isStoredEmpty: boolean;
+  /** The saved value, or in a new preset the one seeded from a revision. */
+  storedFrontends: FrontendsValue;
   /** Injected by `Form.Item`. */
   value?: FrontendsValue;
   onChange?: (value: FrontendsValue) => void;
@@ -33,7 +33,7 @@ type GroupOption = NonNullable<
 
 const PresetIngressGatewayGroupSelect: React.FC<
   PresetIngressGatewayGroupSelectProps
-> = ({ isStoredEmpty, value, onChange, ...selectProps }) => {
+> = ({ storedFrontends, value, onChange, ...selectProps }) => {
   'use memo';
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
@@ -94,7 +94,9 @@ const PresetIngressGatewayGroupSelect: React.FC<
   const knownGroups = [...(allGroups?.items ?? []), ...(paginationData ?? [])];
   const selected = selectedIds.map((id) => ({
     id,
-    group: knownGroups.find((g) => g.entityId === id),
+    group:
+      knownGroups.find((g) => g.entityId === id) ??
+      value?.find((f) => f.ingressGatewayGroupId === id && f.name),
   }));
 
   return (
@@ -123,12 +125,28 @@ const PresetIngressGatewayGroupSelect: React.FC<
           const kept = (value ?? []).filter((f) =>
             ids.includes(f.ingressGatewayGroupId),
           );
-          const added = _.difference(ids, selectedIds).map((id) => ({
-            targetPort: null,
-            ingressGatewayGroupId: id,
-          }));
+          const added = _.difference(ids, selectedIds).flatMap((id) => {
+            // A stored group picked again gets its entries and ports back.
+            const stored = (storedFrontends ?? []).filter(
+              (f) => f.ingressGatewayGroupId === id,
+            );
+            const entries = stored.length
+              ? stored
+              : [{ targetPort: null, ingressGatewayGroupId: id }];
+            // A searched group may be in no later read; keep what names it.
+            const group = knownGroups.find((g) => g.entityId === id);
+            return entries.map((f) => ({
+              ...f,
+              name: group?.name,
+              purpose: group?.purpose,
+            }));
+          });
           const frontends = [...kept, ...added];
-          onChange?.(frontends.length || isStoredEmpty ? frontends : null);
+          onChange?.(
+            frontends.length || storedFrontends?.length === 0
+              ? frontends
+              : null,
+          );
         }}
         total={result.adminIngressGatewayGroups?.totalCount ?? 0}
         searchValue={search}

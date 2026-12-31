@@ -1237,9 +1237,7 @@ const AdminDeploymentPresetSettingPageContent: React.FC<
               extra={t('adminDeploymentPreset.IngressFrontendsHelp')}
             >
               <PresetIngressGatewayGroupField
-                isStoredEmpty={
-                  preset?.deploymentDefaults.ingressFrontends?.length === 0
-                }
+                storedFrontends={initialValues.ingressFrontends}
               />
             </BAIFormItem>
           </BAICard>

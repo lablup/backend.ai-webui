@@ -12,6 +12,9 @@ import { graphql, useLazyLoadQuery } from 'react-relay';
 interface PresetIngressFrontend {
   readonly targetPort?: number | null;
   readonly ingressGatewayGroupId: string;
+  /** Known to a form that picked the group. */
+  readonly name?: string;
+  readonly purpose?: string;
 }
 
 interface PresetIngressFrontendsProps {
@@ -19,7 +22,7 @@ interface PresetIngressFrontendsProps {
   frontends: ReadonlyArray<PresetIngressFrontend> | null | undefined;
 }
 
-/** A group missing from `groups` shows its id. */
+/** A group neither in `groups` nor named by its entry shows its id. */
 const PresetIngressFrontendList: React.FC<
   PresetIngressFrontendsProps & {
     groups:
@@ -46,8 +49,11 @@ const PresetIngressFrontendList: React.FC<
   }
   return (
     <BAIFlex direction="column" align="start" gap="xxs">
-      {frontends.map(({ targetPort, ingressGatewayGroupId }) => {
-        const group = groups?.find((g) => g.entityId === ingressGatewayGroupId);
+      {frontends.map((frontend) => {
+        const { targetPort, ingressGatewayGroupId } = frontend;
+        const group =
+          groups?.find((g) => g.entityId === ingressGatewayGroupId) ??
+          (frontend.name ? frontend : undefined);
         return (
           <Text
             key={`${ingressGatewayGroupId}:${targetPort}`}
