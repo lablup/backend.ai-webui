@@ -182,7 +182,7 @@ test("reports every difference between the site and the repository", () => {
   const trees = { docs: "d1", toolkit: "t1" };
   const archives = new Map([["26.9", "a1"], ["26.4", "a2"]]);
   const expected = describeSite(LISTED, archives, trees);
-  assert.deepEqual(findDrift(expected, { builtAt: "x", ...expected }), []);
+  assert.deepEqual(findDrift(expected, { startedAt: "x", ...expected }), []);
   assert.equal(findDrift(expected, null).length, 1);
 
   const old = describeSite(
@@ -240,6 +240,62 @@ test("reports the drift when the wait ends", async () => {
     pollMs: 1,
   });
   assert.deepEqual(drift, ["docs on main: site has old, expected a"]);
+});
+
+test("a site that is current already waits for the requested build", async () => {
+  const startedAfter = "2026-12-24T03:18:40Z";
+  const site = (startedAt) => ({ ...state("a"), startedAt });
+  const read = (readPublished, waitMs) =>
+    readDrift({ readExpected: answers(state("a")), readPublished, startedAfter, waitMs, pollMs: 1 });
+  const before = site("2026-12-24T03:18:39.900Z");
+  assert.deepEqual(await read(answers(before, site("2026-12-24T03:20:00.000Z")), 5_000), []);
+  for (const old of [before, state("a"), site("unknown")]) {
+    const drift = await read(answers(old), 20);
+    assert.equal(drift.length, 1);
+    assert.match(drift[0], /^build: /);
+  }
+});
+
+const SYNC = parse(
+  readFileSync(new URL("../../../.github/workflows/docs-site-sync.yml", import.meta.url), "utf8"),
+).jobs["docs-site-sync"];
+/** The value of a workflow `if:`. These expressions mean the same in JavaScript. */
+const holds = (condition, { github, steps }) =>
+  new Function("github", "steps", "contains", `return ${condition.slice(3, -2)}`)(
+    github,
+    steps,
+    (text, part) => text.includes(part),
+  );
+const step = (id) => SYNC.steps.find((s) => s.id === id);
+
+test("a build is requested after every stable release, and otherwise only for a difference", () => {
+  const packageRun = (head_branch, event = "release", conclusion = "success") => ({
+    event_name: "workflow_run",
+    event: { workflow_run: { event, head_branch, conclusion } },
+  });
+  const requests = (github, stale) =>
+    holds(SYNC.if, { github }) &&
+    holds(step("request").if, { github, steps: { check: { outputs: { stale } } } });
+
+  for (const stale of ["true", "false"]) {
+    assert.equal(requests(packageRun("v26.10.5"), stale), true);
+    assert.equal(requests(packageRun("v26.10.5", "release", "failure"), stale), true);
+    assert.equal(requests(packageRun("v26.10.0-rc.2"), stale), false);
+    assert.equal(requests(packageRun("v26.11.0-alpha.1"), stale), false);
+    assert.equal(requests(packageRun("main", "workflow_dispatch"), stale), false);
+    for (const event_name of ["schedule", "workflow_dispatch"]) {
+      assert.equal(requests({ event_name }, stale), stale === "true");
+    }
+  }
+});
+
+test("the workflow waits for the build only after its request was sent", () => {
+  const wait = SYNC.steps.at(-1);
+  assert.match(wait.run, /check --wait-minutes 30 --started-after "\$REQUESTED_AT"$/);
+  assert.equal(wait.env.REQUESTED_AT, "${{ steps.request.outputs.at }}");
+  assert.equal(holds(wait.if, { steps: { request: { outcome: "success" } } }), true);
+  assert.equal(holds(wait.if, { steps: { request: { outcome: "skipped" } } }), false);
+  assert.ok(SYNC["timeout-minutes"] > 30);
 });
 
 test("the committed config has the fields the script reads", () => {

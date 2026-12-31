@@ -11,6 +11,9 @@
  * and exits 1 on a dead page or anchor in any shipped language. It checks the
  * links of the manual's first page (`src/<lang>/welcome.yaml`) the same way.
  *
+ * An address that moved passes too when `src/addresses.json` keeps it: the
+ * site forwards it, which `docs-toolkit check:addresses` checks (ADR 0073).
+ *
  * Anchor ids are replicated from backend.ai-docs-toolkit, which is TypeScript
  * and ships no build output in this workspace, so it cannot be imported from a
  * plain `node` script. `slugify` / `slugFromNavPath` / `stripHtmlTags` /
@@ -34,6 +37,7 @@ const HELP_ANCHORS_PATH = path.join(
 );
 const DOCS_ROOT = path.join(REPO_ROOT, "packages/backend.ai-webui-docs/src");
 const BOOK_CONFIG_PATH = path.join(DOCS_ROOT, "book.config.yaml");
+const ADDRESSES_PATH = path.join(DOCS_ROOT, "addresses.json");
 const DOCS_LANGUAGES = ["en", "ko", "ja", "th"];
 
 // ── Ports of the docs-toolkit slug rules ──────────────────────────────
@@ -304,6 +308,22 @@ export function checkWelcomeLinks(yamlText, index) {
   return problems;
 }
 
+// ── Kept addresses ────────────────────────────────────────────────────
+
+/** Map of `<slug>.html` → anchor ids that `src/addresses.json` keeps for `lang`. */
+export function readKeptAddresses(jsonText, lang) {
+  const kept = new Map();
+  for (const [slug, sections] of Object.entries(JSON.parse(jsonText))) {
+    const anchors = new Set();
+    for (const { id, idLanguages, headings } of sections) {
+      if (id && (idLanguages?.includes(lang) ?? true)) anchors.add(id);
+      if (headings?.[lang]) anchors.add(`${slug}-${headings[lang]}`);
+    }
+    kept.set(`${slug}.html`, anchors);
+  }
+  return kept;
+}
+
 // ── Resolution ────────────────────────────────────────────────────────
 
 /** Human-readable label for an entry, for the failure list. */
@@ -316,9 +336,13 @@ const entryLabel = (entry) => {
  * Resolve every entry against the manual index. Returns one problem per dead
  * page or anchor; an empty array means every target resolves.
  */
-export function checkEntries(entries, index) {
+export function checkEntries(entries, index, kept = new Map()) {
   const problems = [];
   for (const entry of entries) {
+    const keptAnchors = kept.get(entry.docPage);
+    if (keptAnchors && (!entry.anchor || keptAnchors.has(entry.anchor))) {
+      continue;
+    }
     const page = index.get(entry.docPage);
     if (!page) {
       problems.push({
@@ -339,13 +363,23 @@ export function checkEntries(entries, index) {
   return problems;
 }
 
+/** Entries whose target moved: the link forwards, but the entry is out of date. */
+export function forwardedEntries(entries, index) {
+  return entries.filter((entry) => checkEntries([entry], index).length > 0);
+}
+
 function main() {
   const { entries } = JSON.parse(fs.readFileSync(HELP_ANCHORS_PATH, "utf8"));
   const indexes = new Map(
     DOCS_LANGUAGES.map((lang) => [lang, buildManualIndex({ lang })]),
   );
+  const keptAddresses = fs.readFileSync(ADDRESSES_PATH, "utf8");
   const problems = DOCS_LANGUAGES.flatMap((lang) =>
-    checkEntries(entries, indexes.get(lang)).map((problem) => ({
+    checkEntries(
+      entries,
+      indexes.get(lang),
+      readKeptAddresses(keptAddresses, lang),
+    ).map((problem) => ({
       ...problem,
       lang,
       message: `[${lang}] ${problem.message}`,
@@ -358,6 +392,20 @@ function main() {
   console.log(
     `Checked ${entries.length} help-anchor entries against published manual pages (${pageCounts}).`,
   );
+  if (problems.length === 0) {
+    const moved = new Set(
+      DOCS_LANGUAGES.flatMap((lang) =>
+        forwardedEntries(entries, indexes.get(lang)).map(entryLabel),
+      ),
+    );
+    // The assistant looks the page up in the search index, which has no forwards.
+    for (const label of moved) {
+      const message = `${label}: the manual address moved. The help button follows the forward, but the WebUI Assistant does not find the page. Update the entry.`;
+      console.log(
+        process.env.GITHUB_ACTIONS ? `::warning::${message}` : `  ${message}`,
+      );
+    }
+  }
   const welcomeProblems = DOCS_LANGUAGES.flatMap((lang) => {
     const file = path.join(DOCS_ROOT, lang, "welcome.yaml");
     if (!fs.existsSync(file)) return [];

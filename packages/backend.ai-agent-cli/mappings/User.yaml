@@ -2,13 +2,13 @@
 # The pre-node User type. Same vocabulary as UserNode; the user profile and the
 # bulk-edit modals still read it.
 type: User
-docs: admin_menu#browse-and-manage-users
+docs: admin_users#users
 meaning: One user account, read through the pre-node API the profile and bulk-edit modals still use.
 fields:
   status:
     label: Status
     meaning: Whether the account may sign in, and whether it still exists at all.
-    docs: admin_menu#inactivate-user-account
+    docs: admin_users#user-status
     values:
       active:
         label: Active
@@ -30,7 +30,7 @@ fields:
     label: Role
     meaning: How far the account's built-in authority reaches, which decides the menus it sees.
     concept: rbac-role
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#user-fields
     values:
       user:
         label: User
@@ -55,13 +55,13 @@ fields:
     label: Main Access Key
     meaning: The keypair the WebUI acts under for this account when it has several.
     concept: keypair
-    docs: admin_menu#manage-users-keypairs
+    docs: admin_credentials#credentials
   sudo_session_enabled:
     label: Sudo Session Enabled
     meaning: Whether the account's sessions may run commands as root inside their containers.
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#user-fields
   groups:
     label: Projects
     meaning: The projects the account is a member of, which is what it can pick in the project selector.
     concept: project
-    docs: admin_menu#browse-and-manage-users
+    docs: admin_users#user-fields

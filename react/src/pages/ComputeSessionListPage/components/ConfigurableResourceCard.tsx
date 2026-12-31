@@ -4,7 +4,6 @@
  */
 import { ConfigurableResourceCardQuery } from '../../../__generated__/ConfigurableResourceCardQuery.graphql';
 import MyResource from '../../../components/MyResource';
-import MyResourceWithinResourceGroup from '../../../components/MyResourceWithinResourceGroup';
 import TotalResourceWithinResourceGroup, {
   useIsAvailableTotalResourceWithinResourceGroup,
 } from '../../../components/TotalResourceWithinResourceGroup';
@@ -12,6 +11,7 @@ import { useCurrentUserRole } from '../../../hooks/backendai';
 import { useBAISettingUserState } from '../../../hooks/useBAISetting';
 import { useCurrentResourceGroupValue } from '../../../hooks/useCurrentProject';
 import './ConfigurableResourceCard.css';
+import MyResourceWithinResourceGroup from './MyResourceWithinResourceGroup';
 import {
   DropdownMenu,
   type DropdownMenuOption,
@@ -144,29 +144,11 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
     />
   );
 
-  const renderResourcePanel = () => {
-    const commonProps = {
-      fetchKey,
-      style: { border: 'none', ...props.style },
-      extra: settingsButton,
-      ..._.omit(props, ['style', 'title']),
-    };
-
-    switch (currentPanelType) {
-      case 'TotalResourceWithinResourceGroup':
-        return (
-          isAvailableTotalResourcePanel && (
-            <TotalResourceWithinResourceGroup
-              {...commonProps}
-              queryRef={queryRefForTotalResource}
-            />
-          )
-        );
-      case 'MyResourceWithinResourceGroup':
-        return <MyResourceWithinResourceGroup {...commonProps} />;
-      default:
-        return <MyResource {...commonProps} />;
-    }
+  const panelProps = {
+    fetchKey,
+    style: { border: 'none', ...props.style },
+    extra: settingsButton,
+    ..._.omit(props, ['style', 'title']),
   };
 
   return (
@@ -183,7 +165,18 @@ const ConfigurableResourceCard: React.FC<ConfigurableResourceCardProps> = ({
           <BAISkeleton style={{ padding: `0px ${token('--spacing-5')}` }} />
         }
       >
-        {renderResourcePanel()}
+        {currentPanelType === 'TotalResourceWithinResourceGroup' ? (
+          isAvailableTotalResourcePanel && (
+            <TotalResourceWithinResourceGroup
+              {...panelProps}
+              queryRef={queryRefForTotalResource}
+            />
+          )
+        ) : currentPanelType === 'MyResourceWithinResourceGroup' ? (
+          <MyResourceWithinResourceGroup {...panelProps} />
+        ) : (
+          <MyResource {...panelProps} />
+        )}
       </Suspense>
     </BAICard>
   );

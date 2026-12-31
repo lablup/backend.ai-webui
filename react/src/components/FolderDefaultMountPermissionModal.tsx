@@ -72,7 +72,6 @@ const FolderDefaultMountPermissionModal: React.FC<
   const inputId = useId();
 
   const [picked, setPicked] = useState<FolderMountLevel | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
   const value = picked ?? mountLevel;
 
   const handleSave = async () => {
@@ -80,7 +79,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       onRequestClose();
       return;
     }
-    setIsSaving(true);
     try {
       await updateFolder({
         vfolderId,
@@ -91,8 +89,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       onRequestClose();
     } catch (error) {
       message.error(getErrorMessage(error));
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -118,7 +114,6 @@ const FolderDefaultMountPermissionModal: React.FC<
       okText={t('button.Save')}
       onOk={handleSave}
       onCancel={() => onRequestClose()}
-      confirmLoading={isSaving}
       okButtonProps={{ disabled: value === mountLevel }}
       width={480}
     >

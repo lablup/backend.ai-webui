@@ -426,6 +426,8 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
       ? activeResourceType
       : resourceTypes[0];
 
+  const activeChartData = chartDataMap[activeKey];
+
   const getResourceDisplayName = (resourceType: string): string => {
     const slotInfo = mergedResourceSlots[resourceType];
     return slotInfo?.human_readable_name || resourceType;
@@ -456,152 +458,6 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
         ? t('fairShare.Project')
         : t('fairShare.User');
 
-  const renderChart = (resourceType: string) => {
-    const chartData = chartDataMap[resourceType];
-    return (
-      <div className="usage-bucket-chart">
-        <ResponsiveContainer width="100%" height={300}>
-          <AreaChart data={chartData.data}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              stroke={token('--color-border')}
-            />
-            <XAxis dataKey="periodStart" tick={{ fontSize: 12 }} />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              tickFormatter={(value) => {
-                const slotInfo = mergedResourceSlots[resourceType];
-                if (slotInfo?.number_format?.binary) {
-                  return (
-                    convertToBinaryUnit(value, 'auto', 1)?.displayValue || ''
-                  );
-                }
-                return toFixedFloorWithoutTrailingZeros(value, 1);
-              }}
-            />
-            <ChartTooltip
-              content={({ active, payload, label }) => {
-                if (!active || !payload?.length) return null;
-                const capacityEntries = payload.filter(
-                  (p) => p.dataKey === CAPACITY_KEY,
-                );
-                const entityEntries = payload.filter(
-                  (p) => p.dataKey !== CAPACITY_KEY,
-                );
-                return (
-                  <ChartTooltipSurface style={{ maxWidth: 'none' }}>
-                    <BAIText
-                      style={{
-                        color: 'inherit',
-                        display: 'block',
-                        fontWeight: 600,
-                        marginBottom: 'var(--spacing-2)',
-                      }}
-                    >
-                      {`${label} - ${t('fairShare.usageBucket.AverageDailyUsage')}`}
-                    </BAIText>
-                    {capacityEntries.length > 0 && (
-                      <BAIFlex
-                        direction="column"
-                        align="stretch"
-                        style={{
-                          marginBottom: token('--spacing-2'),
-                        }}
-                      >
-                        <BAIText style={{ color: 'inherit' }}>
-                          {parentScopeLabel}
-                        </BAIText>
-                        <BAIText
-                          style={{
-                            color: 'var(--color-text-secondary)',
-                          }}
-                        >
-                          {capacityName} :
-                          {resourceType === 'mem'
-                            ? convertToBinaryUnit(
-                                Number(capacityEntries[0].value),
-                                'g',
-                                2,
-                              )?.numberFixed
-                            : toFixedFloorWithoutTrailingZeros(
-                                Number(capacityEntries[0].value),
-                                2,
-                              )}
-                          <BAIText
-                            style={{
-                              fontSize: token('--font-size-sm'),
-                              color: 'inherit',
-                            }}
-                          >
-                            {` ${mergedResourceSlots[resourceType]?.display_unit}/${t('fairShare.Days')}`}
-                          </BAIText>
-                        </BAIText>
-                      </BAIFlex>
-                    )}
-                    {entityEntries.length > 0 && (
-                      <BAIFlex direction="column" align="stretch">
-                        <BAIText style={{ color: 'inherit' }}>
-                          {entityTypeLabel}
-                        </BAIText>
-                        {entityEntries.map((entry) => (
-                          <BAIText
-                            key={entry.dataKey}
-                            style={{ color: entry.color || 'inherit' }}
-                          >
-                            {entry.name} :
-                            {resourceType === 'mem'
-                              ? convertToBinaryUnit(Number(entry.value), 'g', 2)
-                                  ?.numberFixed
-                              : toFixedFloorWithoutTrailingZeros(
-                                  Number(entry.value),
-                                  2,
-                                )}
-                            <BAIText
-                              style={{
-                                fontSize: token('--font-size-sm'),
-                                color: 'inherit',
-                              }}
-                            >
-                              {` ${mergedResourceSlots[resourceType]?.display_unit}/${t('fairShare.Days')}`}
-                            </BAIText>
-                          </BAIText>
-                        ))}
-                      </BAIFlex>
-                    )}
-                  </ChartTooltipSurface>
-                );
-              }}
-            />
-            <Legend />
-            {chartData.hasCapacity && (
-              <Area
-                type="monotone"
-                dataKey={CAPACITY_KEY}
-                name={`${parentScopeLabel} (${capacityName})`}
-                stroke={token('--color-fill')}
-                fill={token('--color-fill')}
-                fillOpacity={0.75}
-                legendType="square"
-              />
-            )}
-            {chartData.entities.map((entity, idx) => (
-              <Area
-                key={entity}
-                type="monotone"
-                dataKey={entity}
-                name={entity}
-                stackId="1"
-                stroke={CHART_COLORS[idx % CHART_COLORS.length]}
-                fill={CHART_COLORS[idx % CHART_COLORS.length]}
-                fillOpacity={0.3}
-              />
-            ))}
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-    );
-  };
-
   return (
     <BAIFlex direction="column" align="stretch" gap="md">
       <BAITabList
@@ -617,7 +473,151 @@ const UsageBucketChartContent: React.FC<UsageBucketChartContentProps> = ({
           />
         ))}
       </BAITabList>
-      {activeKey ? renderChart(activeKey) : null}
+      {activeKey ? (
+        <div className="usage-bucket-chart">
+          <ResponsiveContainer width="100%" height={300}>
+            <AreaChart data={activeChartData.data}>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke={token('--color-border')}
+              />
+              <XAxis dataKey="periodStart" tick={{ fontSize: 12 }} />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickFormatter={(value) => {
+                  const slotInfo = mergedResourceSlots[activeKey];
+                  if (slotInfo?.number_format?.binary) {
+                    return (
+                      convertToBinaryUnit(value, 'auto', 1)?.displayValue || ''
+                    );
+                  }
+                  return toFixedFloorWithoutTrailingZeros(value, 1);
+                }}
+              />
+              <ChartTooltip
+                content={({ active, payload, label }) => {
+                  if (!active || !payload?.length) return null;
+                  const capacityEntries = payload.filter(
+                    (p) => p.dataKey === CAPACITY_KEY,
+                  );
+                  const entityEntries = payload.filter(
+                    (p) => p.dataKey !== CAPACITY_KEY,
+                  );
+                  return (
+                    <ChartTooltipSurface style={{ maxWidth: 'none' }}>
+                      <BAIText
+                        style={{
+                          color: 'inherit',
+                          display: 'block',
+                          fontWeight: 600,
+                          marginBottom: 'var(--spacing-2)',
+                        }}
+                      >
+                        {`${label} - ${t('fairShare.usageBucket.AverageDailyUsage')}`}
+                      </BAIText>
+                      {capacityEntries.length > 0 && (
+                        <BAIFlex
+                          direction="column"
+                          align="stretch"
+                          style={{
+                            marginBottom: token('--spacing-2'),
+                          }}
+                        >
+                          <BAIText style={{ color: 'inherit' }}>
+                            {parentScopeLabel}
+                          </BAIText>
+                          <BAIText
+                            style={{
+                              color: 'var(--color-text-secondary)',
+                            }}
+                          >
+                            {capacityName} :
+                            {activeKey === 'mem'
+                              ? convertToBinaryUnit(
+                                  Number(capacityEntries[0].value),
+                                  'g',
+                                  2,
+                                )?.numberFixed
+                              : toFixedFloorWithoutTrailingZeros(
+                                  Number(capacityEntries[0].value),
+                                  2,
+                                )}
+                            <BAIText
+                              style={{
+                                fontSize: token('--font-size-sm'),
+                                color: 'inherit',
+                              }}
+                            >
+                              {` ${mergedResourceSlots[activeKey]?.display_unit}/${t('fairShare.Days')}`}
+                            </BAIText>
+                          </BAIText>
+                        </BAIFlex>
+                      )}
+                      {entityEntries.length > 0 && (
+                        <BAIFlex direction="column" align="stretch">
+                          <BAIText style={{ color: 'inherit' }}>
+                            {entityTypeLabel}
+                          </BAIText>
+                          {entityEntries.map((entry) => (
+                            <BAIText
+                              key={entry.dataKey}
+                              style={{ color: entry.color || 'inherit' }}
+                            >
+                              {entry.name} :
+                              {activeKey === 'mem'
+                                ? convertToBinaryUnit(
+                                    Number(entry.value),
+                                    'g',
+                                    2,
+                                  )?.numberFixed
+                                : toFixedFloorWithoutTrailingZeros(
+                                    Number(entry.value),
+                                    2,
+                                  )}
+                              <BAIText
+                                style={{
+                                  fontSize: token('--font-size-sm'),
+                                  color: 'inherit',
+                                }}
+                              >
+                                {` ${mergedResourceSlots[activeKey]?.display_unit}/${t('fairShare.Days')}`}
+                              </BAIText>
+                            </BAIText>
+                          ))}
+                        </BAIFlex>
+                      )}
+                    </ChartTooltipSurface>
+                  );
+                }}
+              />
+              <Legend />
+              {activeChartData.hasCapacity && (
+                <Area
+                  type="monotone"
+                  dataKey={CAPACITY_KEY}
+                  name={`${parentScopeLabel} (${capacityName})`}
+                  stroke={token('--color-fill')}
+                  fill={token('--color-fill')}
+                  fillOpacity={0.75}
+                  legendType="square"
+                />
+              )}
+              {activeChartData.entities.map((entity, idx) => (
+                <Area
+                  key={entity}
+                  type="monotone"
+                  dataKey={entity}
+                  name={entity}
+                  stackId="1"
+                  stroke={CHART_COLORS[idx % CHART_COLORS.length]}
+                  fill={CHART_COLORS[idx % CHART_COLORS.length]}
+                  fillOpacity={0.3}
+                />
+              ))}
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      ) : null}
     </BAIFlex>
   );
 };

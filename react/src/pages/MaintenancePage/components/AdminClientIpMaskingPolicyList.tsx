@@ -31,6 +31,7 @@ import {
   type BAIColumnType,
   type GraphQLFilter,
   BAIUnmountAfterClose,
+  useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
@@ -53,9 +54,29 @@ const clientIpMaskingFilterParser = parseAsJson<ClientIPMaskingPolicyFilter>(
     _.pick(value as ClientIPMaskingPolicyFilter, CLIENT_IP_MASKING_FILTER_KEYS),
 );
 
+/** The prefix length a truncating policy keeps; the other modes have none. */
+const PolicyPrefix: React.FC<{
+  policy: ClientIpMaskingPolicyNode;
+  prefix: number | null | undefined;
+  defaultPrefix: number;
+}> = ({ policy, prefix, defaultPrefix }) => {
+  const { t } = useTranslation();
+  if (policy.mode !== 'TRUNCATE') {
+    return <BAIText type="secondary">-</BAIText>;
+  }
+  return _.isNumber(prefix) ? (
+    `/${prefix}`
+  ) : (
+    <BAIText type="secondary">
+      {t('clientIpMasking.DefaultPrefix', { prefix: defaultPrefix })}
+    </BAIText>
+  );
+};
+
 const AdminClientIpMaskingPolicyList: React.FC = () => {
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const [isRefetchPending, startRefetchTransition] = useTransition();
   const [fetchKey, updateFetchKey] = useUpdatableState('initial-fetch');
   const [isOpenSettingModal, setIsOpenSettingModal] = useState(false);
@@ -152,26 +173,9 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
         refetch();
       },
       onError: (error) => {
-        message.error(error.message);
+        message.error(getErrorMessage(error));
       },
     });
-  };
-
-  const renderPrefix = (
-    policy: ClientIpMaskingPolicyNode,
-    prefix: number | null | undefined,
-    defaultPrefix: number,
-  ) => {
-    if (policy.mode !== 'TRUNCATE') {
-      return <BAIText type="secondary">-</BAIText>;
-    }
-    return _.isNumber(prefix) ? (
-      `/${prefix}`
-    ) : (
-      <BAIText type="secondary">
-        {t('clientIpMasking.DefaultPrefix', { prefix: defaultPrefix })}
-      </BAIText>
-    );
   };
 
   const columns: Array<BAIColumnType<ClientIpMaskingPolicyNode>> = [
@@ -217,15 +221,25 @@ const AdminClientIpMaskingPolicyList: React.FC = () => {
       title: t('clientIpMasking.IPv4Prefix'),
       dataIndex: 'ipv4Prefix',
       key: 'ipv4Prefix',
-      render: (__, row) =>
-        renderPrefix(row, row.ipv4Prefix, DEFAULT_IPV4_PREFIX),
+      render: (__, row) => (
+        <PolicyPrefix
+          policy={row}
+          prefix={row.ipv4Prefix}
+          defaultPrefix={DEFAULT_IPV4_PREFIX}
+        />
+      ),
     },
     {
       title: t('clientIpMasking.IPv6Prefix'),
       dataIndex: 'ipv6Prefix',
       key: 'ipv6Prefix',
-      render: (__, row) =>
-        renderPrefix(row, row.ipv6Prefix, DEFAULT_IPV6_PREFIX),
+      render: (__, row) => (
+        <PolicyPrefix
+          policy={row}
+          prefix={row.ipv6Prefix}
+          defaultPrefix={DEFAULT_IPV6_PREFIX}
+        />
+      ),
     },
     {
       title: t('general.UpdatedAt'),

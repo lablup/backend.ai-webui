@@ -1,7 +1,7 @@
 # The first page of this language. Format: backend.ai-docs-toolkit README, "Welcome page".
 eyebrow: คู่มือ Backend.AI WebUI
-title: ตั้งแต่การรันเซสชันไปจนถึงการปรับใช้โมเดล
-description: คู่มือนี้อธิบายวิธีรันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI
+title: ตั้งแต่เซสชันแรกไปจนถึงการปรับใช้โมเดล
+description: รันเซสชันการคำนวณ เก็บไฟล์ในโฟลเดอร์จัดเก็บ และปรับใช้โมเดล AI ด้วย Backend.AI WebUI
 tasks:
   - { title: เริ่มเซสชันการคำนวณ, note: เมนูเซสชัน, link: sessions_all/sessions_all.md#start-a-new-session }
   - { title: สร้างโฟลเดอร์จัดเก็บ, note: เมนูข้อมูล, link: vfolder/vfolder.md#create-storage-folder }
@@ -11,28 +11,28 @@ sections:
   - type: steps
     half: true
     title: เซสชันแรกของคุณ
-    description: ตั้งแต่เข้าสู่ระบบจนถึงการคืนทรัพยากร ตามลำดับการใช้งานจริง
+    description: ลำดับตั้งแต่เข้าสู่ระบบจนถึงยุติเซสชัน ดูรายละเอียดแต่ละขั้นได้ในเริ่มต้นอย่างรวดเร็ว
     items:
-      - { title: เข้าสู่ระบบ, description: สมัครก่อนหากยังไม่มีบัญชี, link: login/login.md }
-      - { title: สร้างโฟลเดอร์จัดเก็บ, description: ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันสิ้นสุด, link: vfolder/vfolder.md#create-storage-folder }
-      - { title: เริ่มเซสชัน, description: เลือกสภาพแวดล้อมและทรัพยากร แล้วเมาท์โฟลเดอร์, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: ทำงานในเซสชัน, description: เปิดแอป เช่น Jupyter Notebook หรือเทอร์มินัล, link: sessions_all/sessions_all.md#use_session }
-      - { title: ยุติเซสชัน, description: คืนทรัพยากรที่ใช้อยู่, link: sessions_all/sessions_all.md#delete_session }
+      - { title: เข้าสู่ระบบ, description: ลงทะเบียนก่อนหากยังไม่มีบัญชี, link: login/login.md }
+      - { title: สร้างโฟลเดอร์, description: ไฟล์ในโฟลเดอร์ยังอยู่หลังเซสชันยุติ, link: vfolder/vfolder.md#create-storage-folder }
+      - { title: เริ่มเซสชัน, description: เลือกสภาพแวดล้อมแล้วเมานต์โฟลเดอร์, link: sessions_all/sessions_all.md#start-a-new-session }
+      - { title: รันโค้ด, description: เปิดแอป เช่น Jupyter Notebook, link: session_apps/session_apps.md#use_session }
+      - { title: ยุติเซสชันเมื่อใช้เสร็จ, description: คืนทรัพยากรที่ใช้อยู่, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: ก่อนเริ่มต้น
     description: อ่านสักครั้งหากคุณเพิ่งเริ่มใช้ Backend.AI
     items:
-      - { icon: play, title: เริ่มต้นอย่างรวดเร็ว, description: รายการคู่มือพื้นฐานและขั้นสูง, link: quickstart.md }
-      - { icon: book, title: แนวคิดหลัก, description: ผู้ใช้ โปรเจกต์ โดเมน เซสชัน และโฟลเดอร์, link: overview/overview.md#key-concepts }
-      - { icon: terminal, title: การติดตั้ง, description: วิธีเปิด WebUI, link: installation/installation.md }
+      - { icon: play, title: เริ่มต้นอย่างรวดเร็ว, description: "ทำเซสชันแรกทีละขั้นตอนพร้อมรันโค้ดสั้น ๆ", link: quickstart.md }
+      - { icon: book, title: แนวคิดหลัก, description: เซสชัน โฟลเดอร์ โปรเจกต์ โดเมน และกลุ่มทรัพยากร, link: overview/overview.md#key-concepts }
+      - { icon: terminal, title: การติดตั้ง, description: "ใช้ในเบราว์เซอร์หรือติดตั้งแอปเดสก์ท็อป", link: installation/installation.md }
       - { icon: settings, title: แถบด้านบน, description: การเลือกโปรเจกต์ การแจ้งเตือน และเมนูผู้ใช้, link: header/header.md }
   - type: cards
     title: ค้นหาตามฟีเจอร์
     description: แต่ละการ์ดเปิดหน้าที่อธิบายส่วนหนึ่งของ WebUI
     items:
-      - { icon: terminal, title: เซสชัน, description: รันโค้ดในสภาพแวดล้อมที่แยกออกมาด้วย CPU และ GPU ที่คุณเลือก, action: เกี่ยวกับเซสชัน, link: session_page/session_page.md }
-      - { icon: folder, title: โฟลเดอร์จัดเก็บ, description: อัปโหลด แก้ไข และแชร์ไฟล์ที่ยังอยู่หลังเซสชันสิ้นสุด, action: เกี่ยวกับโฟลเดอร์จัดเก็บ, link: vfolder/vfolder.md }
+      - { icon: terminal, title: เซสชัน, description: รันโค้ดด้วย CPU และ GPU ที่คุณเลือก ในสภาพแวดล้อมที่แยกเฉพาะ, action: เกี่ยวกับเซสชัน, link: session_page/session_page.md }
+      - { icon: folder, title: โฟลเดอร์จัดเก็บ, description: อัปโหลด แก้ไข และแชร์ไฟล์ที่ยังอยู่หลังเซสชันยุติ, action: เกี่ยวกับโฟลเดอร์จัดเก็บ, link: vfolder/vfolder.md }
       - { icon: server, title: การปรับใช้, description: ให้บริการโมเดลผ่านที่อยู่ที่โปรแกรมอื่นเรียกใช้ได้, action: เกี่ยวกับการปรับใช้, link: deployment/deployment.md }
       - { icon: chat, title: แชท, description: พูดคุยกับโมเดลที่ปรับใช้แล้ว และเปรียบเทียบคำตอบเคียงข้างกัน, action: เกี่ยวกับแชท, link: chat/chat.md }
       - { icon: box, title: สภาพแวดล้อมของฉัน, description: จัดการอิมเมจที่คุณสร้างจากเซสชันของตัวเอง, action: เกี่ยวกับสภาพแวดล้อม, link: my_environments/my_environments.md }
@@ -40,12 +40,13 @@ sections:
   - type: goals
     title: ค้นหาตามสิ่งที่ต้องการทำ
     items:
-      - { title: เชื่อมต่อเซสชันจากคอมพิวเตอร์ของฉัน, note: การเชื่อมต่อ SFTP ไปยังเซสชันการคำนวณ, description: SSH SFTP และ Visual Studio Code, link: sftp_to_container/sftp_to_container.md }
+      - { title: เชื่อมต่อเซสชันจากคอมพิวเตอร์ของฉัน, note: การเชื่อมต่อ SSH / SFTP, description: "SSH, SFTP และ Visual Studio Code", link: sftp_to_container/sftp_to_container.md }
       - { title: ใช้หลายคอนเทนเนอร์กับงานเดียว, note: เซสชันคลัสเตอร์, link: cluster_session/cluster_session.md }
-      - { title: ใช้แพ็กเกจที่ติดตั้งไว้ในเซสชันถัดไป, note: การเมาท์โฟลเดอร์จัดเก็บ, link: mount_vfolder/mount_vfolder.md }
-      - { title: ให้เพื่อนร่วมทีมใช้โฟลเดอร์ของฉัน, note: การแชร์โฟลเดอร์จัดเก็บ, link: share_vfolder/share_vfolder.md }
-      - { title: ตั้งค่าคีย์ SSH และสคริปต์, note: ตั้งค่าผู้ใช้, link: user_settings/user_settings.md }
-      - { title: แก้ปัญหา, note: FAQ และการแก้ไขปัญหา, link: trouble_shooting/trouble_shooting.md }
+      - { title: ใช้แพ็กเกจที่ติดตั้งไว้แล้วต่อในเซสชันถัดไป, note: เมานต์โฟลเดอร์จัดเก็บ, link: mount_vfolder/mount_vfolder.md }
+      - { title: ให้เพื่อนร่วมทีมใช้โฟลเดอร์ของฉัน, note: แชร์โฟลเดอร์จัดเก็บ, link: share_vfolder/share_vfolder.md }
+      - { title: เปลี่ยนรหัสผ่านหรือคีย์ของฉัน, note: บัญชีและความปลอดภัย, link: my_account/my_account.md }
+      - { title: เปลี่ยนภาษา ธีม หรือสคริปต์ของฉัน, note: การตั้งค่าและบันทึก, link: user_settings/user_settings.md }
+      - { title: แก้ปัญหา, note: แก้ไขปัญหา, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true
     title: สำหรับผู้ดูแลระบบ

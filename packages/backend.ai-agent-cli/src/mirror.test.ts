@@ -57,7 +57,7 @@ const SAMPLE_DATA: Record<string, unknown> = {
       outcome: 'installed',
       files: ['SKILL.md', 'references/agent-block.md'],
     },
-    block: { skipped: 'no checkout CLAUDE.md here' },
+    block: { skipped: 'no WebUI checkout here' },
     configPath: '/home/user/.config/backend.ai-agent/config.json',
   },
   sync: {

@@ -26,9 +26,6 @@ import { App } from '../app-shim';
 import { Form } from '../form-engine';
 import { isDeletedCategory } from '../helper/vfolderStatus';
 import { useSuspendedBackendaiClient, useWebUINavigate } from '../hooks';
-import { useCurrentUserInfo } from '../hooks/backendai';
-import { useCurrentUserProjectRoles } from '../hooks/useCurrentUserProjectRoles';
-import { ProjectContextOrNull } from '../types/projectContext';
 import BAIFormItem from './BAIFormItem';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -40,6 +37,7 @@ import {
   useErrorMessageResolver,
   useTanMutation,
 } from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import { PencilIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -52,14 +50,6 @@ import {
 
 interface EditableVFolderNameV2Props {
   vfolderNodeFrgmt: EditableVFolderNameV2Fragment$key;
-  /**
-   * Explicit project prop contract (ADR-0001, FR-3413): the project context
-   * the page decided on, compared against the folder's ownership project for
-   * the rename gate. With `null` (super-admin pages) the project-membership
-   * branch simply doesn't match — the folder owner and super admins keep
-   * their rename power. Never reads the ambient current project.
-   */
-  project: ProjectContextOrNull;
   enableLink?: boolean;
   /** `'title'` renders an Astryx `Heading level={3}`; `'text'` a body `Text`. */
   variant?: 'text' | 'title';
@@ -71,7 +61,6 @@ interface EditableVFolderNameV2Props {
 
 const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   vfolderNodeFrgmt,
-  project,
   enableLink = true,
   variant = 'text',
   editable = false,
@@ -88,10 +77,7 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
         metadata {
           name
         }
-        ownership {
-          userId
-          projectId
-        }
+        permissions
       }
     `,
     vfolderNodeFrgmt,
@@ -99,10 +85,6 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   const [optimisticName, setOptimisticName] = useState(
     vfolderNode.metadata?.name,
   );
-  const [userInfo] = useCurrentUserInfo();
-  // Not `useEffectiveAdminRole` — it resolves its target from the ambient
-  // project, which this contract must not depend on.
-  const { isSuperAdmin } = useCurrentUserProjectRoles();
   const baiClient = useSuspendedBackendaiClient();
   const renameMutation = useTanMutation({
     mutationFn: (input: { id: string; name: string }) => {
@@ -118,17 +100,12 @@ const EditableVFolderNameV2: React.FC<EditableVFolderNameV2Props> = ({
   const navigate = useWebUINavigate();
   const [isEditing, setIsEditing] = useState(false);
 
-  // Rename is allowed for the folder owner, super admins (any project —
-  // their power must not flicker with header state), or members of the
-  // page-decided project when the folder belongs to that project. With
-  // `project === null` the membership branch never matches.
+  // The manager checks UPDATE on the folder for a rename, and skips the check
+  // for super admins.
   const isEditingAllowed =
     editable &&
-    (userInfo.uuid === vfolderNode.ownership?.userId ||
-      isSuperAdmin ||
-      (project !== null &&
-        !!vfolderNode.ownership?.projectId &&
-        project.id === vfolderNode.ownership.projectId)) &&
+    (baiClient.is_superadmin ||
+      _.includes(vfolderNode.permissions, 'UPDATE')) &&
     !isDeletedCategory(vfolderNode.status);
 
   const isPendingRenameMutation =

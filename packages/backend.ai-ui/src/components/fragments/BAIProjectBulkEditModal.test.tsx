@@ -77,7 +77,7 @@ const Harness = ({
   );
 };
 
-const submit = async () => {
+const submit = async ({ isDoubleClick = false } = {}) => {
   const environment = createMockEnvironment();
   const user = userEvent.setup();
   const onOk = vi.fn();
@@ -104,7 +104,8 @@ const submit = async () => {
     </RelayEnvironmentProvider>,
   );
   await user.click(await screen.findByRole('button', { name: /^policy/ }));
-  await user.click(screen.getByRole('button', { name: 'general.button.Save' }));
+  const save = screen.getByRole('button', { name: 'general.button.Save' });
+  await (isDoubleClick ? user.dblClick(save) : user.click(save));
   await waitFor(() =>
     expect(environment.mock.getAllOperations()).toHaveLength(2),
   );
@@ -119,6 +120,7 @@ const submit = async () => {
   return {
     environment,
     user,
+    save,
     onOk,
     onCancelAfterPartialSave,
     onCancel,
@@ -154,6 +156,19 @@ describe('BAIProjectBulkEditModal save', () => {
     await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
     expect(onCancelAfterPartialSave).not.toHaveBeenCalled();
     expect(message.error).not.toHaveBeenCalled();
+  });
+
+  it('sends one request per project on a double click and keeps Save pending', async () => {
+    const { onOk, save, first, second, answer, environment } = await submit({
+      isDoubleClick: true,
+    });
+    expect(environment.mock.getAllOperations()).toHaveLength(2);
+    expect(save).toHaveAttribute('aria-busy', 'true');
+
+    await answer(first, { ok: true, msg: '' });
+    await answer(second, { ok: true, msg: '' });
+    await waitFor(() => expect(onOk).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(save).not.toHaveAttribute('aria-busy', 'true'));
   });
 
   it.each(['is refused', 'fails'])(

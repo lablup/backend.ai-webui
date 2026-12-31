@@ -13,7 +13,11 @@ import {
   USER_SETTINGS_PARAM,
 } from '../helper/userSettingsModal';
 import { useWebUILocation } from './index';
-import { useCurrentMenuKey, useRouteScope } from './useRouteScope';
+import {
+  useCurrentHelpKey,
+  useCurrentMenuKey,
+  useRouteScope,
+} from './useRouteScope';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 
 // Languages the hosted user manual is published in; others fall back to English.
@@ -111,6 +115,7 @@ export const useHelpURL = (): string | null => {
   // `/project/:name/<feature>` the first pathname segment is the scope prefix,
   // so the lookup uses the matched route's menu key, not the pathname.
   const routeMenuKey = useCurrentMenuKey() || '';
+  const routeHelpKey = useCurrentHelpKey() ?? routeMenuKey;
   const routeScope = useRouteScope();
   const searchParams = new URLSearchParams(location.search);
   // An open settings modal covers whatever page is underneath, so it owns the
@@ -118,7 +123,7 @@ export const useHelpURL = (): string | null => {
   const settingsCategory = coerceUserSettingsCategory(
     searchParams.get(USER_SETTINGS_PARAM),
   );
-  const matchingKey = settingsCategory ? 'usersettings' : routeMenuKey;
+  const matchingKey = settingsCategory ? 'usersettings' : routeHelpKey;
   const activeTab = settingsCategory ?? searchParams.get('tab');
 
   return resolveHelpURL(

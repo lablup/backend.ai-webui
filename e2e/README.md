@@ -350,11 +350,10 @@ test.describe(
   (`utils/test-resources.ts`) deletes declared names through the API however far
   the test got.
 - The `cleanup` teardown (`global-cleanup.teardown.ts`) is the safety net and
-  works only through the admin API. It purges the folders this run recorded in
-  `utils/run-registry.ts` plus `e2e-*` folders more than a day old, so another
-  run on the same server keeps its live fixtures, and sweeps leftover
-  `e2e-svc-*` services, deployments, `e2e-*` users, Prometheus presets, roles
-  and projects.
+  works only through the admin API. It purges the folders and users this run
+  recorded in `utils/run-registry.ts` plus `e2e-*` ones more than a day old, so
+  another run on the same server keeps its live fixtures, and sweeps leftover
+  `e2e-svc-*` services, deployments, Prometheus presets, roles and projects.
 
 ### File Naming Convention
 

@@ -4,150 +4,147 @@ navTitle: Chat
 
 <a id="chat-page"></a>
 
-# Chat Page
+# Chat
 
-
-Chat page enables users to conveniently compare and interact with different LLM models all in one location.
-This allows users to experience the services offered by Backend.AI as well as a variety of large language models (LLMs).
+Talk to the language models you have deployed, and compare the answers of several models side by side.
 
 ![](../images/chat_page.webp)
 
-:::note
-When you visit the Chat page for the first time, an introductory banner appears at the top of the page:
-"Chat with your deployed models — Chat with the LLM model defined in your deployment through an OpenAI-compatible API."
-You can dismiss this banner by clicking the close button, and it will not reappear after it has been dismissed.
-:::
-
 <a id="selecting-models"></a>
 
-## Selecting models
+## Choose a model
 
-Users can select the deployment and model from the top left corner of each chat card on the Chat page.
-Clicking the **Deployment** field opens a dropdown listing the available deployments, along with the total number of deployments.
-Once a deployment is selected, the model dropdown header updates to show "{deployment name}'s Models", listing the models associated with that deployment.
+You need a deployment first. [Deploy a model from the model store](#model-store) or [create a deployment](#create-deployment).
 
-![=195px](../images/chat_deployment_select.webp)
+1. At the top left of the chat card, select a **Deployment**.
+2. Next to it, select one of the deployment's models.
+3. Type a message and press `Enter`.
 
-Next to the **Deployment** field, a button with an info icon (**View Deployment Details**) opens the selected deployment's detail page; the button is disabled while no deployment is selected.
-If the selected deployment belongs to a project other than the currently active one, a confirmation dialog titled **Switch to another project?** appears before opening the detail page.
+To see the settings of the deployment, click **View Deployment Details** (the info icon) next to its name. If it belongs to another project, for example in an earlier chat, you are asked first whether to switch to that project.
 
 <a id="deployments-listed-in-chat"></a>
 
 ### Which deployments are listed
 
-The **Deployment** dropdown offers your own deployments in the current project, and only the ones that can answer a message right now. A deployment is offered when at least one of its replicas is currently serving traffic: the replica's **Lifecycle Status** is *Running* and its **Traffic Status** is *Active*. Both conditions have to hold, because the two statuses are independent axes — a *Running* replica may have been taken out of rotation, and a replica marked *Active* may no longer be running. The replica status axes are described in the [Deployments](#model-serving) chapter.
+The list shows your own deployments in the current project that can answer now. At least one replica must be **Running** under **Lifecycle** and **Active** under **Traffic Status**. A stopped deployment, or one whose **Desired Replicas** is 0, is not listed. To change the replicas or the traffic status, see [Deployments](#model-serving).
 
-Because availability is judged per replica rather than per deployment, a deployment stays available while a new revision is rolling out. After you apply a new revision, its inference session may stay pending for a while — for example, while it waits for resources — but the previous revision's replica keeps serving during that time. The deployment therefore remains in the dropdown, and you can keep chatting with the replica that is still alive.
+While a new revision starts, the deployment stays in the list, and the replicas of the previous revision answer. A deployment you have already selected keeps its place in the chat card even if it can no longer answer.
 
-A deployment that is not serving anything is not offered: for example, one that has been stopped, or whose desired replica count is 0. A deployment that a chat card already has selected stays selected and keeps its name in the field even when it is no longer offered, so you can always see which deployment the card is pointing at and read the warnings described below.
-
-Administrators also have **Chat** in the admin console menu, where the page works the same way but lists more deployments: a project admin's dropdown offers every serving deployment of the project, and a superadmin's every serving deployment in the domain.
+Administrators have one more **Chat** page, which lists other people's deployments too. A project admin opens **Project Settings** > **Chat** for the deployments of the project. A superadmin opens **Chat** in the admin console for those of the domain.
 
 <a id="connect-custom-endpoint"></a>
 
-### Connecting a custom deployment
+### Connect a custom deployment
 
-You can also chat with an OpenAI-compatible service that is not deployed on Backend.AI. Select **Connect a custom deployment…** in the **Deployment** dropdown, enter the service's **Base URL** and, if the service requires one, an **API key**, then click **Connect**. The chat card then lists the models that service offers, and **Edit custom deployment** reopens the form so you can change the address or the key.
+You can also talk to an OpenAI-compatible service outside Backend.AI, or to another person's deployment if they give you its address and an access token. The service must accept requests from your browser (CORS).
+
+1. Open the **Deployment** list and select **Connect a custom deployment…**.
+2. Enter the **Base URL** of the service. It usually ends with `/v1`. To the address of a deployment, add `/v1`.
+3. If the service needs an **API key**, enter it. For a deployment, this is the access token.
+4. Click **Connect**.
 
 ![](../images/chat_custom_endpoint_form.webp)
 
-:::note
-The API key is kept only in memory for that chat card and is never saved, so you have to enter it again after reloading the page. Requests are sent directly from your browser, so the service must allow them (CORS). The **Base URL** usually ends with `/v1`.
-:::
-
-<a id="model-connection-settings"></a>
-
-### Model connection settings
-
-When a chat card has no model list yet, a configuration panel appears above the message area. This happens both while the model list is still being fetched from the deployment and after that fetch has failed.
-
-![](../images/custom_model.webp)
-
-The chat card header — the deployment, model, and sync controls — is rendered right away and does not wait for the model list, so the panel is reachable while the fetch is still in progress. During the fetch, **Refresh Model Information** shows a loading indicator, the **Base Path** and **Token** fields are disabled, and the message input at the bottom of the card is disabled. All of them become usable again once the fetch settles. A deployment that never answers eventually times out and is reported as a failed fetch, so you can correct the settings and retry instead of waiting indefinitely.
-
-![](../images/chat_model_loading.webp)
-
-The panel can carry the following warnings:
-
-- **LLM models not found** (warning): The model list could not be retrieved from the deployment's endpoint. Adjust the base path or token in the panel and click **Refresh Model Information** to retry. This warning is part of the panel, so it is also on screen during the initial fetch — wait until **Refresh Model Information** stops loading before acting on it.
-- **Desired replica count is 0** (warning): The selected deployment has its desired replica count set to 0 and cannot respond. Set the desired replica count to 1 or more in the Deployment settings to enable it.
-
-The following alerts may also appear in the chat card:
-
-- **Endpoint URL is not valid** (error): The endpoint URL for the selected deployment could not be resolved. Verify that the deployment is properly configured and has a reachable URL.
-- **Streaming error** (error): An error occurred while communicating with the model. The message describes the cause. Dismiss the alert and retry your message after resolving the issue.
-
-Refer to the description below for the necessary inputs to configure custom model settings:
-
-- **Base Path** (optional): The path suffix appended to the deployment's endpoint URL when sending requests.
-  Make sure to include the version information.
-  For instance, when utilizing the OpenAI API, enter `v1`.
-- **Token** (optional): The authentication key used to access the model service. When a deployment is selected, this field is a dropdown labeled **Select Token** that lists that deployment's access tokens. When no deployment is selected, it is a plain text field you can paste a token into — tokens can be generated by services other than Backend.AI, and their format and generation process vary by service, so refer to that service's own guide.
-   * Each option is labeled with the last six characters of the token and its expiry date. A token created with **No Expiration** shows the date `Dec 31, 2099`; only a token that has no expiry date at all is labeled **No Expiration**.
-   * Point at an option to see its full issue and expiry timestamps.
-   * Expired tokens are not listed. When the field is empty, the most recently created valid token is selected for you.
-   * The gear icon beside the field (**Access Token Settings**) opens the Access Tokens section of the deployment's detail page, where you can issue a new token. The list is read again when you return, so a token you just created is immediately selectable. For instructions, refer to the [Generating Tokens](#generating-tokens) section.
-
-![=379px](../images/chat_token_select.webp)
-
-<a id="add-or-remove-comparison-chat-cards"></a>
-
-## Add or remove comparison chat cards
-
-To add a new comparison chat card, click **Add comparison chat** in the chat card's header.
-
-![](../images/add_cards.webp)
-
-When two or more chat cards are open, you can remove one: click on the `More` button located in the upper right corner of the chat card.
-Then a dropdown menu will appear, and users can select `Delete Chat` to remove a chat session.
-Please be cautious as this will delete all entered content.
-
-![=171px](../images/delete_chatting_session.webp)
-
-<a id="clear-chat-history"></a>
-
-## Clear chat history
-
-Clicking the `More` button will reveal the `Clear Chat` option.
-By selecting this, users will erase all chat history associated with the card,
-although the card session itself will remain active.
-
-![=171px](../images/delete_chatting_session.webp)
-
-<a id="synchronize-input"></a>
-
-## Synchronize input
-
-The `Sync chat input` button, shown at the top right when two or more chat cards are open, enables the synchronization of input across chat cards where the option is enabled.
-Enabling 'Sync chat input' means that pressing `Enter` or clicking the `Send` button on
-any card will submit the input from the card users are currently working on.
-This functionality is beneficial for comparing the outputs of various models using identical input data.
-
-![=775px](../images/synchronized_input.webp)
+The key is never saved: after you reload the page, enter it again. To change the address or the key, click **Edit custom deployment**.
 
 <a id="chat-attachments"></a>
 
 ## Attach files
 
-To send images or text files with a message, click the **Attachments** button in the message input and choose the files. You can attach several files at once, and you can send a message that has only attachments.
+To send images or text files, click **Attachments** in the message input, or drop the files on the chat card. You can attach several files, and you can send them without a message.
 
 <a id="parameter-adjustment"></a>
 
-## Parameter adjustment
+## Adjust the parameters
 
-Click **Parameters** in a chat card's header to adjust the parameters for that model. You can set values such as Max Tokens, Temperature, Top P, and Top K.
-Using the synchronize feature, users can apply different parameters to the same model and then compare the results.
+1. In the chat card's header, click **Parameters**.
+2. Turn on the switch. Without it, the model uses its own settings.
+3. Set the values: **Max Tokens**, **Temperature**, **Top P**, **Top K**, **Frequency Penalty** and **Presence Penalty**.
 
 ![](../images/parameter_settings.webp)
 
+<a id="add-or-remove-comparison-chat-cards"></a>
+
+## Compare models
+
+To add another chat card, click **Add comparison chat** in the chat card's header. Each card has its own deployment, model and parameters.
+
+![](../images/add_cards.webp)
+
+<a id="synchronize-input"></a>
+
+### Ask several models at once
+
+**Sync chat input** at the top right of each card is on at first. What you type or attach in one of these cards appears in the others, and when you send the message, all of them send it. To ask only one model, turn off **Sync chat input** on its card.
+
+![=775px](../images/synchronized_input.webp)
+
+<a id="clear-chat-history"></a>
+
+### Clear or remove a chat card
+
+:::danger
+**Clear Chat** and **Delete Chat** take effect at once, without a question, and cannot be undone.
+:::
+
+Click **More actions** (⋮) at the top right of the card, then:
+
+- **Clear Chat** deletes the messages of this card, also from **History**, and keeps the card.
+- **Delete Chat** removes the card with its messages. It is shown when two or more cards are open.
+
+![=171px](../images/delete_chatting_session.webp)
+
 <a id="chat-history"></a>
 
-## Chat history
+## Return to an earlier chat
 
-To start new chat, click the `+` button located in the top right corner.
+1. At the top right of the page, click **History**.
+2. Click a chat to open it.
 
-![](../images/new_chat.webp)
+To start a new chat, click **New Chat** (`+`). After your first message, you can rename the chat with the pencil next to its title.
 
-All chat history is stored in local storage, and users can access previous chats by clicking the history button in the top-right corner.
+:::danger
+A deleted chat cannot be restored, and you are not asked to confirm.
+:::
 
-![](../images/history_button.webp)
+To delete a chat, click **Delete Chat** next to it in **History**. This deletes all the cards of the chat.
+
+Chats are kept only in this browser, so you do not see them on another computer. They stay in this browser after you log out. On a shared computer, delete them before you log out. When the space for them is full, the attachments of the oldest chats are removed first, then the oldest chats.
+
+If you see **This browser cannot store the chat history. Recent changes to this chat will be gone after a reload.**, copy what you want to keep before you reload the page or close the tab.
+
+<a id="model-connection-settings"></a>
+
+## If the model does not answer
+
+If the chat card cannot read the list of models, a form appears above the messages.
+
+![](../images/custom_model.webp)
+
+1. Check the **Base Path**. It is added to the address of the deployment and must include the version, for example `v1` for an OpenAI-compatible API.
+2. Check the **Token**, which gives you access to the deployment.
+3. Click **Refresh Model Information**.
+
+If the form stays, check that the page of the deployment shows **Deployment is ready**. The chat works only with models that have an OpenAI-compatible API.
+
+If you see one of these messages, do what the table says:
+
+| Message | What to do |
+|---|---|
+| **LLM models not found.** | Correct the base path or the token as above. |
+| **The desired replica count for this deployment is 0, so it cannot respond.** | Set **Desired Replicas** of the deployment to 1 or more. |
+| **Endpoint URL is not valid.** | Select a deployment. If one is selected, check that it is running and has an address. |
+| **The endpoint rejected the request (401/403).** | The key is wrong or no longer valid. If you chat with an agent, correct its **API Key** on **AI Agents**. For a custom deployment, enter the key again. |
+| Any other red banner | It shows the error message of the server. If the deployment is yours, look for the cause in the session logs of its replica. If not, tell its owner. Then send your message again. |
+
+<a id="choose-a-token"></a>
+
+### Choose a token
+
+**Select Token** lists the access tokens of the deployment that have not expired. Each one shows its last six characters and its expiry date. If you select nothing, the newest one is used. Your choice is not saved: after you reload the page, the newest one is used again.
+
+A token created with **No Expiration** shows the date `Dec 31, 2099`.
+
+If the list is empty, click **Access Token Settings** (the gear icon) and [create a token](#generating-tokens). When you come back, the new token is in the list.
+
+![=379px](../images/chat_token_select.webp)

@@ -15,7 +15,7 @@ const pad = (entries: Array<[string, string]>): string => {
 const flagRows = (flags: FlagSpec[]): Array<[string, string]> =>
   flags.map((flag) => [flag.flag, flag.description]);
 
-// Derived from ERROR_CODES / EXIT_BY_CODE, like the CLAUDE.md block, so there
+// Derived from ERROR_CODES / EXIT_BY_CODE, like the agent block, so there
 // is one table and it cannot drift.
 const OUTPUT_FORMAT = [
   'Output format',

@@ -7,7 +7,7 @@
 - `https://webui.docs.backend.ai`는 사람이 `main`의 `versions:`를 고치는 봇 PR을 merge한 뒤에야 release를 보여 주었다. 그 PR들이 열린 채로 남아서 site는 계속 옛 patch를 표시했다.
 - 이제 Amplify build가 version 목록, latest version, 각 `pdfTag`를 직접 정한다. build는 `origin`의 release tag와 `docs-archive/<minor>` branch를 읽고, web bundle을 내려받을 수 있는 release만 센다.
 - latest version은 archive branch가 있는, 게시된 [안정 release](#용어) 가운데 가장 높은 것이다. 높낮이는 숫자로 비교한다. 사람이 확인하는 단계는 없다.
-- `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다르면 build를 요청하고, site가 따라오지 않으면 실패한다.
+- `.github/workflows/docs-site-sync.yml`이 게시된 site와 저장소를 비교해, 다를 때와 안정 release 뒤마다 build를 요청하고, site가 따라오지 않으면 실패한다.
 - [minor](0023-multi-version-docs-site-from-source-archive-branches.ko.md#용어)와 그 archive branch `docs-archive/<minor>`는 ADR 0023이 정의한 그대로다. 이 결정은 그 ADR의 **Release automation** 항목, **Missing archive** 항목, merge 단계를 대신한다. ADR 0023의 Amplify app, archive branch, redirect는 그대로다.
 
 ## Context
@@ -46,7 +46,7 @@ flowchart LR
   pkg -- "workflow_run completed" --> sync
   origin -- "기대하는 version" --> sync
   site -- "site-versions.json" --> sync
-  sync -- "다를 때 webhook POST 한 번" --> amp
+  sync -- "다를 때나 안정 release 뒤에<br/>webhook POST 한 번" --> amp
 ```
 
 ## Decision
@@ -77,10 +77,11 @@ flowchart LR
 
 ### 4. workflow 하나가 site와 저장소를 비교한다
 
-- **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`의 docs package와 toolkit의 git tree id를 담는다.
-- **Runs**: `docs-site-sync.yml`은 release의 `package.yml`이 끝났을 때, 6시간마다, 그리고 손으로 실행된다. 자동 event 두 가지는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
+- **Build record**: build가 끝나면 `site-versions.mjs record`가 `dist/web/site-versions.json`을 쓴다. 이 파일은 `resolve`가 release를 읽은 시각, 모든 version의 label, `latest`, `pdfTag`, archive commit과, `main`의 docs package와 toolkit의 git tree id를 담는다.
+- **Runs**: `docs-site-sync.yml`은 안정 release의 `package.yml`이 성공이든 실패든 끝났을 때, 6시간마다, 그리고 손으로 실행된다. `-`가 들어 있는 prerelease tag는 실행을 시작하지 않는다. 자동 event 두 가지는 모두 `main`의 파일을 쓰므로 release branch에 복사본이 필요 없다.
 - **CDN**: CDN은 이 기록을 1년까지 보관할 수 있고 query string을 무시하지만, Amplify 배포마다 비워진다. 그래서 workflow는 마지막 배포의 기록을 읽는다.
-- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보내고 30분까지 기다린다. 그래도 site가 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 나중의 push는 자기 build를 시작하기 때문이다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
+- **Action**: 기록이 저장소가 만들 결과와 다르면 workflow는 Amplify webhook에 POST를 한 번 보낸다. 안정 release 뒤에는 다르지 않아도 보낸다. 그런 다음 POST 뒤에 시작한 build를 30분까지 기다리고, 그런 build가 없거나 site가 여전히 다르면 실패한다. 읽기에 실패하면 다시 읽는다. 기다리는 동안 저장소가 가졌던 상태 가운데 하나와 site가 같으면 통과한다. 나중의 push는 자기 build를 시작하기 때문이다. `concurrency` group이 한 번에 하나의 실행만 허용한다.
+- **Build after every release**: `package.yml`은 PDF를 web bundle보다 나중에 붙이고, archive workflow는 게시 약 50초 뒤에 build를 요청한다. 그 사이에 도는 build는 새 patch를 표시하면서 PDF를 찾지 못한다. 기록에는 PDF가 없으므로 비교로는 이것을 알 수 없다. 2026년 10월부터 12월까지의 release 네 개에서 PDF는 web bundle보다 7~143초 늦게 붙었다.
 - **Access**: workflow는 `contents: read` 권한을 갖고, 이미 있는 secret `AMPLIFY_DOCS_WEBHOOK_URL`을 쓴다.
 
 ### 5. 봇 PR workflow를 없앤다

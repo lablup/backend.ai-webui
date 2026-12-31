@@ -21,30 +21,13 @@ import type {
   DeploymentAddRevisionModal_revisionSource$key,
 } from '../../../__generated__/DeploymentAddRevisionModal_revisionSource.graphql';
 import { App } from '../../../app-shim';
-import type {
-  ModelHealthCheckFormValue,
-  PreStartActionFormValue,
-} from '../../../components/AdminDeploymentPresetFormTypes';
 import BAIFormItem from '../../../components/BAIFormItem';
 import DeploymentPresetDetailModal from '../../../components/DeploymentPresetDetailModal';
-import EnvVarFormList, {
-  type EnvVarFormListValue,
-} from '../../../components/EnvVarFormList';
 import FolderCreateModal from '../../../components/FolderCreateModal';
 import { useFolderExplorerOpener } from '../../../components/FolderExplorerOpener';
 import ImageEnvironmentSelectFormItems, {
   type ImageEnvironmentFormInput,
 } from '../../../components/ImageEnvironmentSelectFormItems';
-import ModelCardDrawer from '../../../components/ModelCardDrawer';
-import ModelServiceHealthCheckFormItems from '../../../components/ModelServiceFormItems/ModelServiceHealthCheckFormItems';
-import PreStartActionsFormList from '../../../components/ModelServiceFormItems/PreStartActionsFormList';
-import ServiceConfigurationFormItems from '../../../components/ModelServiceFormItems/ServiceConfigurationFormItems';
-import RuntimeParameterFormSection, {
-  RUNTIME_PARAMS_NAMESPACE,
-  type RuntimeCustomParamRow,
-  type RuntimeCustomParamValues,
-  type RuntimeParameterValues,
-} from '../../../components/RuntimeParameterFormSection';
 import ResourceAllocationFormItems, {
   AUTOMATIC_DEFAULT_SHMEM,
   RESOURCE_ALLOCATION_INITIAL_FORM_VALUES,
@@ -52,42 +35,59 @@ import ResourceAllocationFormItems, {
 } from '../../../components/SessionFormItems/ResourceAllocationFormItems';
 import '../../../components/collapsible-section.css';
 import { Form, type FormInstance, type NamePath } from '../../../form-engine';
+import { queryWithinOpenModal } from '../../../helper/openModalRoot';
+import { useSuspendedBackendaiClient } from '../../../hooks';
+import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
+import { useBAISettingUserState } from '../../../hooks/useBAISetting';
+import { useRouteScope } from '../../../hooks/useRouteScope';
+import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
+import type { ProjectContextOrNull } from '../../../types/projectContext';
+import type {
+  ModelHealthCheckFormValue,
+  PreStartActionFormValue,
+} from '../../AdminDeploymentPresetSettingPage/components/AdminDeploymentPresetFormTypes';
+import ModelCardDrawer from '../../ModelStoreListPageV2/components/ModelCardDrawer';
+import EnvVarFormList, {
+  type EnvVarFormListValue,
+} from '../../SessionLauncherPage/components/EnvVarFormList';
+import { useMountableStorageHosts } from '../../SessionLauncherPage/hooks/useMountableStorageHosts';
 import {
   DEFAULT_MODEL_SERVICE_SHELL,
   deriveCommandModeState,
   resolveCommandShell,
   type CommandExecutionMode,
-} from '../../../helper/modelServiceCommand';
-import { queryWithinOpenModal } from '../../../helper/openModalRoot';
+} from '../helper/modelServiceCommand';
 import {
   modelDefinitionFromGraphQL,
   type ParsedModelDefinition,
-} from '../../../helper/parseModelDefinitionYaml';
+} from '../helper/parseModelDefinitionYaml';
 import {
   getExtraArgsEnvName,
   mergeExtraArgsEnv,
   splitExtraArgsEnv,
-} from '../../../helper/runtimeParameterArgs';
-import { useSuspendedBackendaiClient } from '../../../hooks';
-import { useAccessibleProjects } from '../../../hooks/useAccessibleProjects';
-import { useBAISettingUserState } from '../../../hooks/useBAISetting';
-import { useModelDefinitionPlaceholders } from '../../../hooks/useModelDefinitionDefaults';
-import { useMountableStorageHosts } from '../../../hooks/useMountableStorageHosts';
-import { useRouteScope } from '../../../hooks/useRouteScope';
-import {
-  buildRuntimeVariantPresetValues,
-  type RuntimeParameterGroup,
-  type RuntimeVariantPresetValueEntry,
-} from '../../../hooks/useRuntimeParameterSchema';
-import { useCommonEnvVarConfigs } from '../../../hooks/useVariantConfigs';
-import { useEffectiveLoginConfig } from '../../../hooks/useWebUIConfig';
-import type { ProjectContextOrNull } from '../../../types/projectContext';
+} from '../helper/runtimeParameterArgs';
 import {
   effectiveTensorParallelValue,
   findTensorParallelParam,
   tensorParallelFgpuWarningKind,
 } from '../helper/tensorParallelWarning';
+import { useModelDefinitionPlaceholders } from '../hooks/useModelDefinitionDefaults';
+import {
+  buildRuntimeVariantPresetValues,
+  type RuntimeParameterGroup,
+  type RuntimeVariantPresetValueEntry,
+} from '../hooks/useRuntimeParameterSchema';
+import { useCommonEnvVarConfigs } from '../hooks/useVariantConfigs';
 import ModelCardSelect from './ModelCardSelect';
+import ModelServiceHealthCheckFormItems from './ModelServiceFormItems/ModelServiceHealthCheckFormItems';
+import PreStartActionsFormList from './ModelServiceFormItems/PreStartActionsFormList';
+import ServiceConfigurationFormItems from './ModelServiceFormItems/ServiceConfigurationFormItems';
+import RuntimeParameterFormSection, {
+  RUNTIME_PARAMS_NAMESPACE,
+  type RuntimeCustomParamRow,
+  type RuntimeCustomParamValues,
+  type RuntimeParameterValues,
+} from './RuntimeParameterFormSection';
 import PresetTensorParallelFgpuWarning from './TensorParallelFgpuWarning';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -136,7 +136,6 @@ import React, {
   useEffectEvent,
   useRef,
   useState,
-  useTransition,
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -235,6 +234,7 @@ interface DeploymentAddRevisionModalProps extends BAIModalProps {
   // persisted mode. When omitted, the modal behaves as a plain "Add revision"
   // entry — Custom mode shows the alert with a button that loads on demand.
   sourceRevisionFrgmt?: DeploymentAddRevisionModal_revisionSource$key | null;
+  queryRef: PreloadedQuery<DeploymentAddRevisionModalPresetCountQuery>;
   open?: boolean;
 }
 
@@ -342,6 +342,17 @@ const SectionHeader: React.FC<{ children: React.ReactNode }> = ({
   // dropped per defaults-first.
   return <Divider label={children} />;
 };
+
+export const DeploymentAddRevisionQuery = graphql`
+  query DeploymentAddRevisionModalPresetCountQuery {
+    deploymentRevisionPresets(
+      orderBy: [{ field: RANK, direction: "ASC" }]
+      first: 1
+    ) {
+      count
+    }
+  }
+`;
 
 const PresetDetailQuery = graphql`
   query DeploymentAddRevisionModalPresetDetailQuery($id: UUID!) {
@@ -472,10 +483,16 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   onRequestClose,
   deploymentFrgmt,
   sourceRevisionFrgmt,
+  queryRef,
   open,
   ...restModalProps
 }) => {
   const { t } = useTranslation();
+  const { deploymentRevisionPresets } = usePreloadedQuery(
+    DeploymentAddRevisionQuery,
+    queryRef,
+  );
+  const hasNoPresets = deploymentRevisionPresets?.count === 0;
   const { token } = useTheme();
   const { message } = App.useApp();
   const relayEnvironment = useRelayEnvironment();
@@ -741,8 +758,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   );
   // Drives the (i) button's loading spinner while the detail-drawer prefetch
   // query is in flight (see the persistent Suspense boundary below).
-  const [isModelCardDetailPending, startModelCardDetailTransition] =
-    useTransition();
   // In Preset mode's "model card" source, the selected card resolves to its
   // backing vfolder. We keep that vfolder id here so the submit path can reuse
   // the same `modelMountConfig.vfolderId` a model-folder selection would send.
@@ -788,51 +803,6 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
   // Bumped on every prefill: the section hydrates on mount, and a prefill with
   // the same runtime already selected must hydrate again.
   const [runtimeParamsHydrationKey, setRuntimeParamsHydrationKey] = useState(0);
-
-  // The preset "empty state" probe runs as a side-effect fetchQuery rather
-  // than part of the main `useLazyLoadQuery`, because reading the count
-  // from the lazy query throws a Suspense up to the nearest parent
-  // boundary — which, with no inner boundary, lands in the deployment
-  // detail page and blanks the whole page while the modal opens.
-  // `undefined` means "still probing"; we render the form optimistically
-  // until the answer arrives.
-  const [hasNoPresets, setHasNoPresets] = useState<boolean | undefined>(
-    undefined,
-  );
-  useEffect(() => {
-    if (!open) return;
-    let cancelled = false;
-    fetchQuery<DeploymentAddRevisionModalPresetCountQuery>(
-      relayEnvironment,
-      graphql`
-        query DeploymentAddRevisionModalPresetCountQuery {
-          deploymentRevisionPresets(
-            orderBy: [{ field: RANK, direction: "ASC" }]
-            first: 1
-          ) {
-            count
-          }
-        }
-      `,
-      {},
-      { fetchPolicy: 'network-only' },
-    )
-      .toPromise()
-      .then((result) => {
-        if (cancelled) return;
-        setHasNoPresets((result?.deploymentRevisionPresets?.count ?? 0) === 0);
-      })
-      .catch(() => {
-        if (cancelled) return;
-        // On error, assume presets exist — the BAIAvailablePresetSelect's
-        // own paginated query will surface a per-select empty state if it
-        // also fails.
-        setHasNoPresets(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [open, relayEnvironment]);
 
   // The parent deployment's vfolder is the default Model Folder. Users can
   // override it in this mode (in contrast to the VFolder/ModelStore entry
@@ -1542,38 +1512,39 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       setIsResolvingImage(true);
       // TODO(needs-backend): #10300 no V2 lookup by reference falls back to the manager's
       // default architecture when the name carries no `@architecture`.
-      try {
-        const result =
-          await fetchQuery<DeploymentAddRevisionModalManualImageQuery>(
-            relayEnvironment,
-            graphql`
-              query DeploymentAddRevisionModalManualImageQuery(
-                $reference: String!
-                $architecture: String
-              ) {
-                image(reference: $reference, architecture: $architecture) {
-                  id
-                }
+      const resolved =
+        await fetchQuery<DeploymentAddRevisionModalManualImageQuery>(
+          relayEnvironment,
+          graphql`
+            query DeploymentAddRevisionModalManualImageQuery(
+              $reference: String!
+              $architecture: String
+            ) {
+              image(reference: $reference, architecture: $architecture) {
+                id
               }
-            `,
-            { reference, architecture: architecture || null },
-            { fetchPolicy: 'network-only' },
-          ).toPromise();
-        imageId = result?.image?.id ?? undefined;
-      } catch (error) {
-        // A thrown error here is a transport/GraphQL failure — an unmatched
-        // reference resolves to `null`, not an error. Surface and log it as a
-        // generic failure so a transient error isn't mislabeled as
-        // "image not found".
-        logger.error(
-          '[DeploymentAddRevisionModal] failed to resolve manual image reference',
-          error,
-        );
-        message.error(t('general.ErrorOccurred'));
-        return;
-      } finally {
-        setIsResolvingImage(false);
-      }
+            }
+          `,
+          { reference, architecture: architecture || null },
+          { fetchPolicy: 'network-only' },
+        )
+          .toPromise()
+          .then((result) => ({ imageId: result?.image?.id ?? undefined }))
+          .catch((error) => {
+            // A thrown error here is a transport/GraphQL failure — an unmatched
+            // reference resolves to `null`, not an error. Surface and log it as a
+            // generic failure so a transient error isn't mislabeled as
+            // "image not found".
+            logger.error(
+              '[DeploymentAddRevisionModal] failed to resolve manual image reference',
+              error,
+            );
+            message.error(t('general.ErrorOccurred'));
+            return null;
+          })
+          .finally(() => setIsResolvingImage(false));
+      if (!resolved) return;
+      imageId = resolved.imageId;
       if (!imageId) {
         flagImageError(imageFieldName, 'modelService.ManualImageNotFound');
         return;
@@ -2084,6 +2055,21 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
           }
         />
       ) : null}
+      {effectiveMode === 'preset' && !deploymentRevisionPresets ? (
+        <Banner
+          role="alert"
+          status="warning"
+          style={{ marginBottom: token('--spacing-5') }}
+          title={t('deployment.PresetsLoadFailed')}
+          endContent={
+            <Button
+              size="sm"
+              label={t('deployment.SwitchToCustomMode')}
+              onClick={() => void handleModeChange('custom')}
+            />
+          }
+        />
+      ) : null}
       {effectiveMode === 'preset' ? (
         hasNoPresets ? (
           // Empty-state: per spec, when no preset is available in Preset Mode,
@@ -2155,7 +2141,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
 
             {/* 2) The source selector — model folder or model card. */}
-            <BAIFormItem dependencies={['presetModelSource']} noStyle>
+            <BAIFormItem
+              shouldUpdate={(prev, next) =>
+                prev.presetModelSource !== next.presetModelSource
+              }
+              noStyle
+            >
               {(form) => {
                 // BAIFormItem render-prop children receive `unknown`
                 // (antd typed this as FormInstance); narrow it back.
@@ -2202,7 +2193,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['modelCardId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.modelCardId !== next.modelCardId
+                        }
+                        noStyle
+                      >
                         {(cardForm) => {
                           const { getFieldValue: getCardId } =
                             cardForm as FormInstance<PresetFormValues>;
@@ -2212,13 +2208,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                               icon={<Info size="1em" />}
                               label={t('modelStore.ModelCardDetail')}
                               tooltip={t('modelStore.ModelCardDetail')}
-                              isLoading={isModelCardDetailPending}
                               isDisabled={!selectedCardId}
-                              onClick={() => {
+                              clickAction={() => {
                                 if (selectedCardId)
-                                  startModelCardDetailTransition(() => {
-                                    setModelCardDetailId(selectedCardId);
-                                  });
+                                  setModelCardDetailId(selectedCardId);
                               }}
                             />
                           );
@@ -2265,7 +2258,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['modelFolderId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.modelFolderId !== next.modelFolderId
+                        }
+                        noStyle
+                      >
                         {(folderForm) => {
                           const { getFieldValue: getModelFolderId } =
                             folderForm as FormInstance<PresetFormValues>;
@@ -2323,7 +2321,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             {/* 3) The preset selector for the chosen source. In card mode the
                 options are scoped to the card's compatible presets. */}
             <BAIFormItem
-              dependencies={['presetModelSource', 'modelCardId']}
+              shouldUpdate={(prev, next) =>
+                prev.presetModelSource !== next.presetModelSource ||
+                prev.modelCardId !== next.modelCardId
+              }
               noStyle
             >
               {(form) => {
@@ -2377,7 +2378,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                           />
                         </BAIFormItem>
                       </Suspense>
-                      <BAIFormItem dependencies={['revisionPresetId']} noStyle>
+                      <BAIFormItem
+                        shouldUpdate={(prev, next) =>
+                          prev.revisionPresetId !== next.revisionPresetId
+                        }
+                        noStyle
+                      >
                         {(presetIdForm) => {
                           const { getFieldValue: getPresetId } =
                             presetIdForm as FormInstance<PresetFormValues>;
@@ -2473,7 +2479,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   />
                 </BAIFormItem>
               </Suspense>
-              <BAIFormItem dependencies={['modelFolderId']} noStyle>
+              <BAIFormItem
+                shouldUpdate={(prev, next) =>
+                  prev.modelFolderId !== next.modelFolderId
+                }
+                noStyle
+              >
                 {(form) => {
                   const { getFieldValue } = form as FormInstance<FormValues>;
                   const modelFolderId = getFieldValue('modelFolderId');
@@ -2588,7 +2599,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             </BAIFormItem>
           </Suspense>
 
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          <BAIFormItem
+            shouldUpdate={(prev, next) =>
+              prev.runtimeVariantId !== next.runtimeVariantId
+            }
+            noStyle
+          >
             {(form) => {
               const { getFieldValue } = form as FormInstance<FormValues>;
               const variantId = getFieldValue('runtimeVariantId');
@@ -2628,7 +2644,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
             }}
           </BAIFormItem>
 
-          <BAIFormItem dependencies={['runtimeVariantId']} noStyle>
+          <BAIFormItem
+            shouldUpdate={(prev, next) =>
+              prev.runtimeVariantId !== next.runtimeVariantId
+            }
+            noStyle
+          >
             {(form) => {
               const { getFieldValue } = form as FormInstance<FormValues>;
               const variantId = getFieldValue('runtimeVariantId');
@@ -2727,7 +2748,12 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
                   />
                 </BAIFormItem>
               )}
-              <BAIFormItem noStyle dependencies={['modelFolderId']}>
+              <BAIFormItem
+                noStyle
+                shouldUpdate={(prev, next) =>
+                  prev.modelFolderId !== next.modelFolderId
+                }
+              >
                 {(form) => (
                   <ExtraVFolderMountsFormItem
                     project={deploymentProject}
@@ -2749,11 +2775,10 @@ const DeploymentAddRevisionModal: React.FC<DeploymentAddRevisionModalProps> = ({
       )}
       {/*
         The boundary stays mounted (not gated by `modelCardDetailId`) so opening
-        the drawer recedes an already-resolved boundary. Inside the
-        `startModelCardDetailTransition` update React then holds the prior UI and
-        keeps `isModelCardDetailPending` true while the detail prefetch loads —
-        driving the (i) button's spinner — instead of committing the null
-        fallback immediately.
+        the drawer recedes an already-resolved boundary. The (i) button's
+        `clickAction` is a transition, so React then holds the prior UI and the
+        button stays pending while the detail prefetch loads, instead of
+        committing the null fallback immediately.
       */}
       <Suspense fallback={null}>
         {modelCardDetailId && (

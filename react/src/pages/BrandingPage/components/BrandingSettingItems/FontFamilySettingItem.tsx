@@ -3,7 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { getStaticAppearanceConfig } from '../../../../helper/customThemeConfig';
-import { usePreviewThemeConfig } from '../../../../hooks/usePreviewThemeConfig';
+import { usePreviewThemeConfig } from '../../hooks/usePreviewThemeConfig';
 import { BAIUncontrolledInput } from 'backend.ai-ui';
 
 const FontFamilySettingItem: React.FC = () => {

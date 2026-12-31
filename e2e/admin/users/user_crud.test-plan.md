@@ -529,7 +529,7 @@ Tests should pass on:
 
 ## Related Documentation
 
-- User Management Guide: `webui.docs.backend.ai/en/latest/admin_menu/admin_menu.html`
+- User Management Guide: `webui.docs.backend.ai/next/en/admin_users.html`
 - GraphQL Schema: `/data/`
 - Component Source:
   - UserManagement: `/react/src/components/UserManagement.tsx`

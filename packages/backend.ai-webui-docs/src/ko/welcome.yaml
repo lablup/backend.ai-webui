@@ -11,27 +11,27 @@ sections:
   - type: steps
     half: true
     title: 첫 세션 실행하기
-    description: 로그인부터 정리까지 실제로 하는 순서대로 안내합니다.
+    description: 로그인부터 정리까지의 순서입니다. 자세한 과정은 빠른 시작에 있습니다.
     items:
-      - { title: 로그인, description: 계정이 없으면 먼저 가입합니다, link: login/login.md }
-      - { title: 스토리지 폴더 만들기, description: 세션이 끝나도 폴더의 파일은 남습니다, link: vfolder/vfolder.md#create-storage-folder }
-      - { title: 세션 시작, description: 실행 환경과 자원을 고르고 폴더를 마운트합니다, link: sessions_all/sessions_all.md#start-a-new-session }
-      - { title: 세션에서 작업, description: Jupyter Notebook이나 터미널 같은 앱을 엽니다, link: sessions_all/sessions_all.md#use_session }
-      - { title: 세션 종료, description: 사용하던 자원을 반납합니다, link: sessions_all/sessions_all.md#delete_session }
+      - { title: 로그인하기, description: 계정이 없으면 먼저 가입합니다, link: login/login.md }
+      - { title: 폴더 만들기, description: 세션이 끝나도 폴더의 파일은 남습니다, link: vfolder/vfolder.md#create-storage-folder }
+      - { title: 세션 시작하기, description: 실행 환경을 고르고 폴더를 연결합니다, link: sessions_all/sessions_all.md#start-a-new-session }
+      - { title: 코드 실행하기, description: Jupyter Notebook 같은 앱을 엽니다, link: session_apps/session_apps.md#use_session }
+      - { title: 정리하기, description: 세션을 종료하고 자원을 반납합니다, link: session_page/session_page.md#delete_session }
   - type: links
     half: true
     title: 시작하기 전에
     description: Backend.AI가 처음이라면 한 번 읽어 보세요.
     items:
-      - { icon: play, title: 빠른 시작, description: 기본 안내와 고급 안내의 목록, link: quickstart.md }
-      - { icon: book, title: 주요 개념, description: "사용자, 프로젝트, 도메인, 세션, 폴더", link: overview/overview.md#key-concepts }
-      - { icon: terminal, title: 설치, description: WebUI를 여는 방법, link: installation/installation.md }
+      - { icon: play, title: 빠른 시작, description: "짧은 코드를 실행하며 첫 세션을 처음부터 끝까지 따라 하기", link: quickstart.md }
+      - { icon: book, title: 주요 개념, description: "세션, 폴더, 프로젝트, 도메인, 자원 그룹", link: overview/overview.md#key-concepts }
+      - { icon: terminal, title: 설치, description: "브라우저로 쓰거나 데스크톱 앱 설치하기", link: installation/installation.md }
       - { icon: settings, title: 상단 바, description: "프로젝트 선택, 알림, 사용자 메뉴", link: header/header.md }
   - type: cards
     title: 기능별로 찾기
-    description: 카드를 누르면 해당 기능을 설명하는 페이지가 열립니다.
+    description: 카드를 클릭하면 그 기능을 설명하는 페이지가 열립니다.
     items:
-      - { icon: terminal, title: 세션, description: 원하는 만큼의 CPU와 GPU로 격리된 환경에서 코드를 실행합니다., action: 세션 알아보기, link: session_page/session_page.md }
+      - { icon: terminal, title: 세션, description: 필요한 만큼의 CPU와 GPU로 격리된 환경에서 코드를 실행합니다., action: 세션 알아보기, link: session_page/session_page.md }
       - { icon: folder, title: 스토리지 폴더, description: "세션이 끝나도 남는 파일을 올리고, 편집하고, 공유합니다.", action: 스토리지 폴더 알아보기, link: vfolder/vfolder.md }
       - { icon: server, title: 배포, description: 다른 프로그램이 호출할 수 있는 주소로 모델을 제공합니다., action: 배포 알아보기, link: deployment/deployment.md }
       - { icon: chat, title: 채팅, description: 배포한 모델과 대화하고 여러 모델의 답을 나란히 비교합니다., action: 채팅 알아보기, link: chat/chat.md }
@@ -40,12 +40,13 @@ sections:
   - type: goals
     title: 하고 싶은 일로 찾기
     items:
-      - { title: 내 컴퓨터에서 세션에 접속하고 싶어요, note: 연산 세션에 대한 SFTP 연결, description: "SSH, SFTP, Visual Studio Code", link: sftp_to_container/sftp_to_container.md }
+      - { title: 내 컴퓨터에서 세션에 접속하고 싶어요, note: SSH / SFTP 연결, description: "SSH, SFTP, Visual Studio Code", link: sftp_to_container/sftp_to_container.md }
       - { title: 한 작업에 여러 컨테이너를 쓰고 싶어요, note: 클러스터 세션, link: cluster_session/cluster_session.md }
       - { title: 설치한 패키지를 다음 세션에서도 쓰고 싶어요, note: 스토리지 폴더 마운트, link: mount_vfolder/mount_vfolder.md }
       - { title: 동료와 폴더를 함께 쓰고 싶어요, note: 스토리지 폴더 공유, link: share_vfolder/share_vfolder.md }
-      - { title: SSH 키와 스크립트를 설정하고 싶어요, note: 사용자 설정, link: user_settings/user_settings.md }
-      - { title: 문제를 해결하고 싶어요, note: FAQ 및 문제 해결, link: trouble_shooting/trouble_shooting.md }
+      - { title: 비밀번호나 키를 바꾸고 싶어요, note: 계정과 보안, link: my_account/my_account.md }
+      - { title: 언어나 테마나 내 스크립트를 바꾸고 싶어요, note: 설정 및 로그, link: user_settings/user_settings.md }
+      - { title: 문제를 해결하고 싶어요, note: 문제 해결, link: trouble_shooting/trouble_shooting.md }
   - type: links
     half: true
     title: 관리자를 위한 안내

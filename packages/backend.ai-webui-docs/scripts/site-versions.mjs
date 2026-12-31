@@ -6,14 +6,16 @@
 //       rewrite `versions:` in this checkout's docs-toolkit.config.yaml
 //   node scripts/site-versions.mjs record    # amplify.yml, after the build:
 //       write dist/web/site-versions.json, what this build was made from
-//   node scripts/site-versions.mjs check [--wait-minutes N]   # docs-site-sync.yml:
+//   node scripts/site-versions.mjs check   # docs-site-sync.yml:
 //       compare that published file with the repository
+//   node scripts/site-versions.mjs check --wait-minutes N --started-after TIME
+//       wait for a build that started after TIME and matches the repository
 //
 // Every command fails instead of guessing when GitHub cannot be read: a failed
 // Amplify build keeps the previous site.
 
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -121,8 +123,11 @@ export function describeSite(versions, archives, trees) {
   };
 }
 
-/** One line per difference; empty when the published site is current. */
-export function findDrift(expected, published) {
+/**
+ * One line per difference; empty when the published site is current and, with
+ * `startedAfter`, comes from a build that started after that time.
+ */
+export function findDrift(expected, published, startedAfter) {
   if (!Array.isArray(published?.versions)) {
     return [`the site publishes no readable ${PUBLISHED_FILE}`];
   }
@@ -132,6 +137,10 @@ export function findDrift(expected, published) {
   };
   for (const [name, tree] of Object.entries(expected.trees)) {
     compare(`${name} on main`, tree, published.trees?.[name]);
+  }
+  // `!(>=)`: a missing or unreadable time counts as too old.
+  if (startedAfter && !(Date.parse(published.startedAt) >= Date.parse(startedAfter))) {
+    drift.push(`build: site started at ${published.startedAt}, expected after ${startedAfter}`);
   }
   const labels = (site) => site.versions.map((v) => v.label).join(", ");
   compare("version list", labels(expected), labels(published));
@@ -238,7 +247,8 @@ function recordCommand() {
     archives.set(label, git("-C", worktree, "rev-parse", "HEAD"));
   }
   const site = {
-    builtAt: new Date().toISOString(),
+    // `resolve` wrote the config when it read the releases, before the build.
+    startedAt: statSync(join(DOCS_ROOT, CONFIG_FILE)).mtime.toISOString(),
     ...describeSite(versions, archives, treesAt("HEAD")),
   };
   const out = join(DOCS_ROOT, "dist", "web", PUBLISHED_FILE);
@@ -267,7 +277,13 @@ async function readExpected() {
  * Reads until `waitMs` is over, or without it until one reading succeeds, at
  * most three times. Throws when the last reading failed.
  */
-export async function readDrift({ readExpected, readPublished, waitMs = 0, pollMs = 60_000 }) {
+export async function readDrift({
+  readExpected,
+  readPublished,
+  startedAfter,
+  waitMs = 0,
+  pollMs = 60_000,
+}) {
   const deadline = Date.now() + waitMs;
   const seen = [];
   for (let attempt = 1; ; attempt++) {
@@ -275,7 +291,7 @@ export async function readDrift({ readExpected, readPublished, waitMs = 0, pollM
     try {
       seen.push(await readExpected());
       const published = await readPublished();
-      const drifts = seen.map((expected) => findDrift(expected, published));
+      const drifts = seen.map((expected) => findDrift(expected, published, startedAfter));
       if (drifts.some((drift) => drift.length === 0)) return [];
       if (isLast || waitMs === 0) return drifts.at(-1);
     } catch (error) {
@@ -287,9 +303,9 @@ export async function readDrift({ readExpected, readPublished, waitMs = 0, pollM
 }
 
 /** Without `--wait-minutes`, reports drift as an output; with it, fails on drift. */
-async function checkCommand(waitMinutes) {
+async function checkCommand(waitMinutes, startedAfter) {
   const waitMs = waitMinutes * 60_000;
-  const drift = await readDrift({ readExpected, readPublished, waitMs });
+  const drift = await readDrift({ readExpected, readPublished, startedAfter, waitMs });
   console.log(drift.length ? drift.join("\n") : "The docs site is current.");
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `stale=${drift.length > 0}\n`);
@@ -299,14 +315,22 @@ async function checkCommand(waitMinutes) {
   }
 }
 
-async function main([command, flag, value]) {
+async function main([command, flag, value, timeFlag, time]) {
   if (command === "resolve") return resolveCommand();
   if (command === "record") return recordCommand();
   if (command === "check" && flag === undefined) return checkCommand(0);
-  if (command === "check" && flag === "--wait-minutes" && Number(value) > 0) {
-    return checkCommand(Number(value));
+  if (
+    command === "check" &&
+    flag === "--wait-minutes" &&
+    Number(value) > 0 &&
+    timeFlag === "--started-after" &&
+    !Number.isNaN(Date.parse(time))
+  ) {
+    return checkCommand(Number(value), time);
   }
-  throw new Error("usage: site-versions.mjs resolve | record | check [--wait-minutes N]");
+  throw new Error(
+    "usage: site-versions.mjs resolve | record | check [--wait-minutes N --started-after TIME]",
+  );
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
