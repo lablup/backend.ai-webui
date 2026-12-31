@@ -716,6 +716,13 @@ export async function renderPdf(options: RenderOptions): Promise<void> {
       timeout: 120_000,
     });
 
+    // Paper cannot unfold a closed <details>, so print them all open.
+    await page.evaluate(() => {
+      document.querySelectorAll('details').forEach((el) => {
+        el.open = true;
+      });
+    });
+
     await page
       .waitForFunction(
         () => {
