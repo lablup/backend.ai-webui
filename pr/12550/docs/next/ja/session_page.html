@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>セッションページ - Backend.AI WebUI User Guide - 日本語</title>
   <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
-  <link rel="stylesheet" href="../../assets/styles.6c19936f.css" />
+  <link rel="stylesheet" href="../../assets/styles.7ef4ab7f.css" />
   <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
   <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
   <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
@@ -25,7 +25,7 @@
   <meta name="twitter:title" content="セッションページ" />
   <meta name="twitter:description" content="Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。" />
   <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッションページ","inLanguage":"ja","description":"Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。","dateModified":"2026-12-28T15:37:14.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"セッションページ","inLanguage":"ja","description":"Backend.AIにおけるセッションは、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。","dateModified":"2026-12-31T01:47:32.000Z","url":"https://webui.docs.backend.ai/next/ja/session_page.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
   <link rel="alternate" hreflang="ko" href="../ko/session_page.html" />
   <link rel="alternate" hreflang="en" href="../en/session_page.html" />
   <link rel="alternate" hreflang="ja" href="../ja/session_page.html" />
@@ -44,7 +44,7 @@
       <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
       <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
     </a>
-    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (d145b50)">v26.11.0-alpha.0 (d145b50)</a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (b4c4a8c)">v26.11.0-alpha.0 (b4c4a8c)</a>
   </div>
   <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -160,39 +160,29 @@
     <section class="chapter" id="chapter-session_page">
 <p><a id="session-page"></a></p>
 <h1 data-bai-block="0" id="session_page-セッションページ">セッションページ<a class="hash-link" href="#session_page-セッションページ" aria-label="Direct link to セッションページ">#</a></h1>
-<p data-bai-block="1">Backend.AIにおける<code>セッション</code>は、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。
-各セッションは、ランタイムイメージ、リソースサイズ、環境設定など、ユーザーが定義した構成に基づいて作成されます。
-セッションが開始されると、インタラクティブアプリケーション、ターミナル、ログにアクセスでき、ワークロードを効率的に管理・監視できます。</p>
+<p data-bai-block="1">Backend.AIにおける<code>セッション</code>は、ユーザーが割り当てられたリソースを使用してコードを実行したり、モデルをトレーニングしたり、データ分析を行ったりできる、隔離されたコンピュート環境を意味します。各セッションは、ランタイムイメージ、リソースサイズ、環境設定など、ユーザーが定義した構成に基づいて作成されます。セッションが開始されると、インタラクティブアプリケーション、ターミナル、ログにアクセスでき、ワークロードを効率的に管理・監視できます。</p>
 <p><figure data-bai-block="2" class="doc-figure"><img src="./images/sessions_page.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2920" height="1800" /><figcaption>図 10.1</figcaption></figure>
 </p>
 <p><a id="resource-summary-panels"></a></p>
 <h2 data-bai-block="3" id="session_page-リソースサマリーパネル">リソースサマリーパネル<a class="hash-link" href="#session_page-リソースサマリーパネル" aria-label="Direct link to リソースサマリーパネル">#</a></h2>
-<p data-bai-block="4">「セッション」ページの上部には、CPU、RAM、AIアクセラレータなどのコンピューティングリソースを表示するパネルがあります。
-必要な情報に応じて、<strong>私の総リソース使用量</strong>、<strong>リソースグループの私のリソース</strong>、<strong>リソースグループの総リソース</strong>など、さまざまなパネルビューを選択できます。表示するパネルを変更するには、パネルヘッダーの設定（歯車）アイコンをクリックし、<strong>パネル設定</strong>からビューを選択してください。</p>
+<p data-bai-block="4">「セッション」ページの上部には、CPU、RAM、AIアクセラレータなどのコンピューティングリソースを表示するパネルがあります。必要な情報に応じて、<strong>私の総リソース使用量</strong>、<strong>リソースグループの私のリソース</strong>、<strong>リソースグループの総リソース</strong>など、さまざまなパネルビューを選択できます。表示するパネルを変更するには、パネルヘッダーの設定（歯車）アイコンをクリックし、<strong>パネル設定</strong>からビューを選択してください。</p>
 <p><figure data-bai-block="5" class="doc-figure"><img src="./images/panel_settings.webp" alt="" class="doc-image" style="width:228px" loading="lazy" decoding="async" width="456" height="264" /><figcaption>図 10.2</figcaption></figure>
 </p>
-<p data-bai-block="6"><strong>私の総リソース使用量</strong>パネルには、すべてのプロジェクトで現在使用しているリソースが表示されます。
-各リソースに適用される制限を確認するには、数値の下のステータスバーにマウスを合わせてください。複数の制限（ドメイン、プロジェクト、キーペアなど）が適用されている場合は、最も厳しい制限が適用されます。</p>
+<p data-bai-block="6"><strong>私の総リソース使用量</strong>パネルには、すべてのプロジェクトで現在使用しているリソースが表示されます。各リソースに適用される制限を確認するには、数値の下のステータスバーにマウスを合わせてください。複数の制限（ドメイン、プロジェクト、キーペアなど）が適用されている場合は、最も厳しい制限が適用されます。</p>
 <p data-bai-block="7">リソースパネルとその指標に関する詳細については、<a href="./dashboard.html#dashboard">ダッシュボード</a>ページを参照してください。</p>
 <p><a id="session-list"></a></p>
 <h2 data-bai-block="8" id="session_page-セッション一覧">セッション一覧<a class="hash-link" href="#session_page-セッション一覧" aria-label="Direct link to セッション一覧">#</a></h2>
-<p data-bai-block="9">個人の「セッション」ページには、自分自身のアクティブおよび完了したコンピュートセッションのみが表示されます。
-<code>全体</code>、<code>インタラクティブ</code>、<code>バッチ</code>、<code>推論</code>、または<code>アップロードセッション</code>のタイプ別にセッションをフィルタリングでき、
-<code>実行中</code>タブと<code>終了セッション</code>タブを切り替えてセッションを管理できます。</p>
+<p data-bai-block="9">個人の「セッション」ページには、自分自身のアクティブおよび完了したコンピュートセッションのみが表示されます。<code>全体</code>、<code>インタラクティブ</code>、<code>バッチ</code>、<code>推論</code>、または<code>アップロードセッション</code>のタイプ別にセッションをフィルタリングでき、<code>実行中</code>タブと<code>終了セッション</code>タブを切り替えてセッションを管理できます。</p>
 <div class="admonition admonition-note">
 <div data-bai-block="10" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
 <p data-bai-block="11">個人の「セッション」ページには、トップバーのプロジェクトセレクターで選択したプロジェクトのセッションのみが表示され、アドレスは
-<code>/project/&lt;プロジェクト名&gt;/session</code> の形式になります。このページは、ロールに関わらず常に自分自身のセッションのみを表示します。
-プロジェクト内のすべてのユーザーのセッションを表示・管理するには、サイドバーの<strong>プロジェクト設定</strong>にある
-<strong>セッション</strong>ページを使用してください。</p>
+<code>/project/&lt;プロジェクト名&gt;/session</code> の形式になります。このページは、ロールに関わらず常に自分自身のセッションのみを表示します。プロジェクト内のすべてのユーザーのセッションを表示・管理するには、サイドバーの<strong>プロジェクト設定</strong>にある<strong>セッション</strong>ページを使用してください。</p>
 </div></div>
 
 
-<p data-bai-block="12">デフォルトでは、セッション名、ステータス、割り当てられたリソース（AIアクセラレータ、CPU、メモリ）、経過時間を確認できます。
-テーブル右下の「設定」ボタンをクリックすると、追加のカラムを表示したり、特定のカラムを非表示にしたりして、ビューをカスタマイズできます。
-また、カラム設定ダイアログ内でカラムをドラッグして、テーブルに表示される順序を変更することもできます。</p>
+<p data-bai-block="12">デフォルトでは、セッション名、ステータス、割り当てられたリソース（AIアクセラレータ、CPU、メモリ）、経過時間を確認できます。テーブル右下の「設定」ボタンをクリックすると、追加のカラムを表示したり、特定のカラムを非表示にしたりして、ビューをカスタマイズできます。また、カラム設定ダイアログ内でカラムをドラッグして、テーブルに表示される順序を変更することもできます。</p>
 <p><figure data-bai-block="13" class="doc-figure"><img src="./images/session_table_settings.webp" alt="" class="doc-image" style="width:420px" loading="lazy" decoding="async" width="840" height="1096" /><figcaption>図 10.3</figcaption></figure>
 </p>
 <div class="admonition admonition-tip">
@@ -207,10 +197,7 @@
 <div data-bai-block="16" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="17">セッションランチャーの<strong>ローンチ</strong>ボタンは、既定で 1 つのセッションを作成します。
-同一の設定で複数のセッションを一度に起動するには、<strong>ローンチ</strong>ボタンの隣にある
-その他(<code>...</code>)アイコンをクリックしてドロップダウンメニューを開き、<strong>複数セッションを起動</strong>
-を選択します。詳細は<a href="./sessions_all.html#confirm-and-launch">レビューと開始</a>セクションを参照してください。</p>
+<p data-bai-block="17">セッションランチャーの<strong>ローンチ</strong>ボタンは、既定で 1 つのセッションを作成します。同一の設定で複数のセッションを一度に起動するには、<strong>ローンチ</strong>ボタンの隣にあるその他(<code>...</code>)アイコンをクリックしてドロップダウンメニューを開き、<strong>複数セッションを起動</strong>を選択します。詳細は<a href="./sessions_all.html#confirm-and-launch">レビューと開始</a>セクションを参照してください。</p>
 </div></div>
 
 
@@ -218,67 +205,38 @@
 <div data-bai-block="18" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 14 16"><path d="M6.3 5.69a.942.942 0 0 1-.28-.7c0-.28.09-.52.28-.7.19-.18.42-.28.7-.28.28 0 .52.09.7.28.18.19.28.42.28.7 0 .28-.09.52-.28.7a1 1 0 0 1-.7.3c-.28 0-.52-.11-.7-.3zM8 7.99c-.02-.25-.11-.48-.31-.69-.2-.19-.42-.3-.69-.31H6c-.27.02-.48.13-.69.31-.2.2-.3.44-.31.69h1v3c.02.27.11.5.31.69.2.2.42.31.69.31h1c.27 0 .48-.11.69-.31.2-.19.3-.42.31-.69H8V7.98v.01zM7 2.3c-3.14 0-5.7 2.54-5.7 5.68 0 3.14 2.56 5.7 5.7 5.7s5.7-2.55 5.7-5.7c0-3.15-2.56-5.69-5.7-5.69v.01zM7 .98c3.86 0 7 3.14 7 7s-3.14 7-7 7-7-3.12-7-7 3.14-7 7-7z"/></svg></span>注記</div>
 <div class="admonition-content">
 
-<p data-bai-block="19">セッション一覧ツールバーのダウンロードボタンを使用して、セッション一覧をCSVファイルとしてエクスポートできます。
-エクスポートは管理者だけでなくすべてのユーザーが利用でき、各ユーザーは自分自身のセッション履歴をエクスポートできます。
-個人の「セッション」ページからのCSVエクスポートには、常に自分自身のセッションのみが含まれます。</p>
+<p data-bai-block="19">セッション一覧ツールバーのダウンロードボタンを使用して、セッション一覧をCSVファイルとしてエクスポートできます。エクスポートは管理者だけでなくすべてのユーザーが利用でき、各ユーザーは自分自身のセッション履歴をエクスポートできます。個人の「セッション」ページからのCSVエクスポートには、常に自分自身のセッションのみが含まれます。</p>
 </div></div>
 
 
 <p><a id="session-list-view-and-refresh"></a></p>
 <h2 data-bai-block="20" id="session_page-セッションリストの表示">セッションリストの表示<a class="hash-link" href="#session_page-セッションリストの表示" aria-label="Direct link to セッションリストの表示">#</a></h2>
-<p data-bai-block="21">セッションリストはセッションタイプごとに <strong>全体</strong>、<strong>インタラクティブ</strong>、<strong>バッチ</strong>、
-<strong>推論</strong>、<strong>アップロードセッション</strong> のタブに分かれており、各タブには
-<strong>実行中</strong> / <strong>終了セッション</strong> の切り替えと、<strong>セッション名</strong>、<strong>リソースグループ</strong>、
-<strong>エージェント</strong> のプロパティフィルターが用意されています。</p>
+<p data-bai-block="21">セッションリストはセッションタイプごとに <strong>全体</strong>、<strong>インタラクティブ</strong>、<strong>バッチ</strong>、<strong>推論</strong>、<strong>アップロードセッション</strong> のタブに分かれており、各タブには<strong>実行中</strong> / <strong>終了セッション</strong> の切り替えと、<strong>セッション名</strong>、<strong>リソースグループ</strong>、<strong>エージェント</strong> のプロパティフィルターが用意されています。</p>
 <p><a id="session-resource-grid"></a></p>
 <h3 data-bai-block="22" id="session_page-リソースグリッド表示">リソースグリッド表示<a class="hash-link" href="#session_page-リソースグリッド表示" aria-label="Direct link to リソースグリッド表示">#</a></h3>
-<p data-bai-block="23">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると、リスト上部の
-更新ボタンの隣に <strong>表示モード</strong> の切り替えが表示され、リストを <strong>テーブル</strong> と <strong>グリッド</strong> で
-切り替えられます。機能を有効にする方法については、<a href="./user_settings.html#experimental-features">実験的特徴</a>
-セクションを参照してください。グリッド表示はテーブルと同じタイプタブ、<strong>実行中</strong> /
-<strong>終了セッション</strong> の切り替え、プロパティフィルターを使用するため、リストを絞り込んでから
-表示を切り替えることができます。</p>
+<p data-bai-block="23">ユーザー設定で実験的機能の <strong>セッションリソースグリッド表示</strong> を有効にすると、リスト上部の更新ボタンの隣に <strong>表示モード</strong> の切り替えが表示され、リストを <strong>テーブル</strong> と <strong>グリッド</strong> で切り替えられます。機能を有効にする方法については、<a href="./user_settings.html#experimental-features">実験的特徴</a>セクションを参照してください。グリッド表示はテーブルと同じタイプタブ、<strong>実行中</strong> /
+<strong>終了セッション</strong> の切り替え、プロパティフィルターを使用するため、リストを絞り込んでから表示を切り替えることができます。</p>
 <p><figure data-bai-block="24" class="doc-figure"><img src="./images/session_resource_grid.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2344" height="582" /><figcaption>図 10.4</figcaption></figure>
 </p>
-<p data-bai-block="25">グリッドでは、各セッションが小さなセルの集まった1枚のプレートとして表示され、セルの色は
-そのセッションのリアルタイムの利用率を表します。利用率が50%未満の場合は通常の色、50%以上
-80%未満の範囲では段階的に濃くなる警告色、80%以上の場合は赤色で表示されます。まだ実行されて
-いないセッションなどリアルタイムデータがないセッションは <strong>データなし</strong> の色のままとなり、
-リソースがまだ要求中のセッションは破線の枠線で表示されます。各色の意味は、グリッド上部の
-凡例で確認できます。</p>
-<p data-bai-block="26">プレートにマウスを重ねると、そのセッションのステータス、タイプ、クラスターモード、
-リソースグループ、実行環境、開始時刻と経過時間、割り当てられた各リソースの利用率、
-ディスクI/Oの概要が表示されます。プレートをクリックすると、セッション詳細パネルが開きます。</p>
+<p data-bai-block="25">グリッドでは、各セッションが小さなセルの集まった1枚のプレートとして表示され、セルの色はそのセッションのリアルタイムの利用率を表します。利用率が50%未満の場合は通常の色、50%以上
+80%未満の範囲では段階的に濃くなる警告色、80%以上の場合は赤色で表示されます。まだ実行されていないセッションなどリアルタイムデータがないセッションは <strong>データなし</strong> の色のままとなり、リソースがまだ要求中のセッションは破線の枠線で表示されます。各色の意味は、グリッド上部の凡例で確認できます。</p>
+<p data-bai-block="26">プレートにマウスを重ねると、そのセッションのステータス、タイプ、クラスターモード、リソースグループ、実行環境、開始時刻と経過時間、割り当てられた各リソースの利用率、ディスクI/Oの概要が表示されます。プレートをクリックすると、セッション詳細パネルが開きます。</p>
 <p data-bai-block="27">グリッド上部のコントロールで、セル1つが何を表すかを指定します。</p>
 <ul>
-<li data-bai-block="28"><strong>グリッドモード</strong>: <strong>リソース</strong> を選択すると、選択したリソース1単位につきセル1つを、
-<strong>カーネル</strong> を選択すると、セッションのカーネル1つにつきセル1つを表示します。</li>
-<li data-bai-block="29"><strong>リソース</strong>（リソースモードのみ）: 可視化するリソースを選択します。<strong>CPU</strong>、
-<strong>メモリ</strong>、またはリスト内のセッションが使用しているアクセラレータを選択できます。
-セル1つはCPUコア1つ、メモリ1単位、アクセラレータ1台に相当し、アクセラレータを分割して
-使用している場合は一部だけが塗られたセルで表示されます。デバイスメモリを報告する
-アクセラレータには、利用率（<code>util</code>）とデバイスメモリ（<code>mem</code>）の2つの項目が用意されます。</li>
-<li data-bai-block="30"><strong>メモリ単位</strong>（リソースモードでメモリ系リソースを選択した場合のみ）: セル1つが表す
-メモリ容量を 1、2、4、8 GiB から選択します。</li>
-<li data-bai-block="31"><strong>メトリック</strong>（カーネルモードのみ）: カーネルセルの色付けに使用するリアルタイム統計項目を
-選択します。リストに表示されているセッションのいずれもライブメトリクスを報告していない
-場合は、この選択欄は無効になり、<strong>ライブメトリクスなし</strong> と表示されます。</li>
-<li data-bai-block="32"><strong>レイアウト</strong>: <strong>蛇行</strong> は1行ごとに向きを交互にして、折り返したセッションのセルが
-つながって見えるように配置します。<strong>折り返し</strong> はすべての行を左端から開始します。</li>
+<li data-bai-block="28"><strong>グリッドモード</strong>: <strong>リソース</strong> を選択すると、選択したリソース1単位につきセル1つを、<strong>カーネル</strong> を選択すると、セッションのカーネル1つにつきセル1つを表示します。</li>
+<li data-bai-block="29"><strong>リソース</strong>（リソースモードのみ）: 可視化するリソースを選択します。<strong>CPU</strong>、<strong>メモリ</strong>、またはリスト内のセッションが使用しているアクセラレータを選択できます。セル1つはCPUコア1つ、メモリ1単位、アクセラレータ1台に相当し、アクセラレータを分割して使用している場合は一部だけが塗られたセルで表示されます。デバイスメモリを報告するアクセラレータには、利用率（<code>util</code>）とデバイスメモリ（<code>mem</code>）の2つの項目が用意されます。</li>
+<li data-bai-block="30"><strong>メモリ単位</strong>（リソースモードでメモリ系リソースを選択した場合のみ）: セル1つが表すメモリ容量を 1、2、4、8 GiB から選択します。</li>
+<li data-bai-block="31"><strong>メトリック</strong>（カーネルモードのみ）: カーネルセルの色付けに使用するリアルタイム統計項目を選択します。リストに表示されているセッションのいずれもライブメトリクスを報告していない場合は、この選択欄は無効になり、<strong>ライブメトリクスなし</strong> と表示されます。</li>
+<li data-bai-block="32"><strong>レイアウト</strong>: <strong>蛇行</strong> は1行ごとに向きを交互にして、折り返したセッションのセルがつながって見えるように配置します。<strong>折り返し</strong> はすべての行を左端から開始します。</li>
 </ul>
 <p data-bai-block="33">グリッド上部には、表示されていないセッションに関する案内も表示されます。</p>
 <ul>
-<li data-bai-block="34">現在のフィルターに一致するセッションがグリッドに表示できる数を超える場合は、最初の100件
-のみが表示され、全体の件数を知らせる案内が表示されます。</li>
-<li data-bai-block="35">リソースモードでは、選択したリソースを割り当てられていないセッションは表示されず、
-非表示にした件数を知らせる案内が表示されます。</li>
+<li data-bai-block="34">現在のフィルターに一致するセッションがグリッドに表示できる数を超える場合は、最初の100件のみが表示され、全体の件数を知らせる案内が表示されます。</li>
+<li data-bai-block="35">リソースモードでは、選択したリソースを割り当てられていないセッションは表示されず、非表示にした件数を知らせる案内が表示されます。</li>
 </ul>
 <p><a id="session-detail-panel"></a></p>
 <h2 data-bai-block="36" id="session_page-セッション詳細パネル">セッション詳細パネル<a class="hash-link" href="#session_page-セッション詳細パネル" aria-label="Direct link to セッション詳細パネル">#</a></h2>
-<p data-bai-block="37">セッションの詳細情報を確認するには、セッションリストでセッション名をクリックします。
-セッション詳細パネルには、セッションID、ユーザーID、ステータス、タイプ、実行環境、マウント情報、
-リソース割り当て、予約時間、経過時間、エージェント、クラスターモード、ネットワークI/Oを含む
-リソース使用量、カーネル情報などのセッション情報が表示されます。</p>
+<p data-bai-block="37">セッションの詳細情報を確認するには、セッションリストでセッション名をクリックします。セッション詳細パネルには、セッションID、ユーザーID、ステータス、タイプ、実行環境、マウント情報、リソース割り当て、予約時間、経過時間、エージェント、クラスターモード、ネットワークI/Oを含むリソース使用量、カーネル情報などのセッション情報が表示されます。</p>
 <p data-bai-block="38">「カーネル」の「ホスト名」の横にある「ログ」ボタンをクリックすると、そのカーネルのログを直接確認できます。</p>
 <p><figure data-bai-block="39" class="doc-figure"><img src="./images/session_detail.webp" alt="" class="doc-image" style="width:799px" loading="lazy" decoding="async" width="1598" height="1678" /><figcaption>図 10.5</figcaption></figure>
 </p>
@@ -449,41 +407,30 @@
 </ul>
 <p data-bai-block="123"><strong>更新</strong>ボタンでログを再読み込みできます。監査ログのクエリは遅延実行され、<strong>監査ログ</strong>タブを初めてアクティブにしたときにのみ送信されます。</p>
 <h2 data-bai-block="124" id="session_page-コンピュートセッションのログを照会する">コンピュートセッションのログを照会する<a class="hash-link" href="#session_page-コンピュートセッションのログを照会する" aria-label="Direct link to コンピュートセッションのログを照会する">#</a></h2>
-<p data-bai-block="125">セッション詳細パネルで<code>コンテナログを見る</code>アイコンをクリックすると、
-コンピュートセッションのログを確認できます。</p>
+<p data-bai-block="125">セッション詳細パネルで<code>コンテナログを見る</code>アイコンをクリックすると、コンピュートセッションのログを確認できます。</p>
 <p><figure data-bai-block="126" class="doc-figure"><img src="./images/session_log.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="2816" height="1740" /><figcaption>図 10.10</figcaption></figure>
 </p>
 <p data-bai-block="127">ログウィンドウのログ表示領域の上には、次のコントロールが用意されています。</p>
 <ul>
-<li data-bai-block="128"><strong>カーネルセレクター</strong>: ログを確認するセッションのカーネルを選択します。単一コンテナの
-セッションでは項目は1つだけですが、クラスターセッションでは各コンテナがホスト名とIDの
-先頭数文字とともに一覧表示されます。</li>
+<li data-bai-block="128"><strong>カーネルセレクター</strong>: ログを確認するセッションのカーネルを選択します。単一コンテナのセッションでは項目は1つだけですが、クラスターセッションでは各コンテナがホスト名とIDの先頭数文字とともに一覧表示されます。</li>
 <li data-bai-block="129"><strong>ダウンロード</strong>: 現在表示されているログをテキストファイルとして保存します。</li>
 </ul>
 <p data-bai-block="130">ログ表示に組み込まれた検索ボックスを使って、表示中のログ内を検索することもできます。</p>
 <p><a id="rename-running-session"></a></p>
 <h2 data-bai-block="131" id="session_page-実行中のセッションの名前を変更する">実行中のセッションの名前を変更する<a class="hash-link" href="#session_page-実行中のセッションの名前を変更する" aria-label="Direct link to 実行中のセッションの名前を変更する">#</a></h2>
-<p data-bai-block="132">実行中のセッションの名前を変更できます。セッション詳細パネルで<strong>編集</strong>ボタンをクリックして、
-セッション名を変更します。
-新しいセッション名も<a href="./sessions_all.html#session-naming-rule">セッション名の命名規則</a>に従う必要があります。</p>
+<p data-bai-block="132">実行中のセッションの名前を変更できます。セッション詳細パネルで<strong>編集</strong>ボタンをクリックして、セッション名を変更します。新しいセッション名も<a href="./sessions_all.html#session-naming-rule">セッション名の命名規則</a>に従う必要があります。</p>
 <p><figure data-bai-block="133" class="doc-figure"><img src="./images/session_renaming.webp" alt="" class="doc-image" loading="lazy" decoding="async" width="800" height="160" /><figcaption>図 10.11</figcaption></figure>
 </p>
 <p><a id="delete_session"></a></p>
 <h2 data-bai-block="134" id="session_page-コンピュートセッションを削除する">コンピュートセッションを削除する<a class="hash-link" href="#session_page-コンピュートセッションを削除する" aria-label="Direct link to コンピュートセッションを削除する">#</a></h2>
-<p data-bai-block="135">特定のセッションを終了するには、赤い電源ボタンをクリックし、ダイアログで「終了する」ボタンをクリックします。
-コンピュートセッションが終了すると同時にセッション内のフォルダのデータは削除されるため、
-データはマウントされたフォルダに移動するか、最初からマウントされたフォルダにアップロードすることをお勧めします。
-複数のセッションを一度に終了するには、セッションリストのチェックボックスでセッションを選択し、
-リストの上にある「セッションを終了する」ボタンをクリックします。</p>
+<p data-bai-block="135">特定のセッションを終了するには、赤い電源ボタンをクリックし、ダイアログで「終了する」ボタンをクリックします。コンピュートセッションが終了すると同時にセッション内のフォルダのデータは削除されるため、データはマウントされたフォルダに移動するか、最初からマウントされたフォルダにアップロードすることをお勧めします。複数のセッションを一度に終了するには、セッションリストのチェックボックスでセッションを選択し、リストの上にある「セッションを終了する」ボタンをクリックします。</p>
 <p><figure data-bai-block="136" class="doc-figure"><img src="./images/session_destroy_dialog.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="460" /><figcaption>図 10.12</figcaption></figure>
 </p>
 <div class="admonition admonition-warning">
 <div data-bai-block="137" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
 <div class="admonition-content">
 
-<p data-bai-block="138">ダイアログで<strong>強制終了</strong>をチェックすると、現在のステータスに関係なくセッションが終了またはキャンセルされます。
-セッションのステータスが異常に長い時間変化しない場合にのみ使用してください。
-エージェント上の実際のコンテナは削除されないため、手動でのクリーンアップが必要になる場合があります。</p>
+<p data-bai-block="138">ダイアログで<strong>強制終了</strong>をチェックすると、現在のステータスに関係なくセッションが終了またはキャンセルされます。セッションのステータスが異常に長い時間変化しない場合にのみ使用してください。エージェント上の実際のコンテナは削除されないため、手動でのクリーンアップが必要になる場合があります。</p>
 </div></div>
 
 
@@ -491,7 +438,7 @@
     <div class="page-footer">
       <div class="page-metadata">
   <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/session_page/session_page.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
-  <span class="last-updated">最終更新日 2026年12月28日</span>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
 </div>
       <nav class="pagination-nav" aria-label="Docs pages">
   <a class="pagination-nav__link pagination-nav__link--prev" href="./sessions_all.html">
