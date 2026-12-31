@@ -398,7 +398,7 @@ The PDF is generated through a multi-stage pipeline:
 1. **Markdown Processing** — Parses `.md` files, extracts headings, resolves image paths, processes admonitions, generates chapter-scoped heading IDs
 2. **HTML Assembly** — Builds a single HTML document with cover page, TOC, and all chapters
 3. **PDF Rendering** — Multi-pass Playwright rendering with TOC page number injection and layout stabilization
-4. **Post-processing** — pdf-lib stamps headers/footers on all pages, sets PDF metadata, and embeds CJK fonts
+4. **Post-processing** — pdf-lib stamps headers/footers on all pages, writes the bookmark titles (chapters as `N. Title`), sets PDF metadata, and embeds CJK fonts
 
 ## Project Structure
 
@@ -415,6 +415,7 @@ packages/backend.ai-docs-toolkit/
 │   ├── html-builder.ts           # Cover + TOC + chapters (PDF)
 │   ├── html-builder-web.ts       # Sidebar + content (web)
 │   ├── pdf-renderer.ts           # Playwright PDF rendering
+│   ├── pdf-outline.ts            # PDF bookmark titles
 │   ├── preview-server.ts         # PDF preview with live-reload
 │   ├── preview-server-web.ts     # HTML preview with live-reload
 │   ├── styles.ts                 # PDF CSS generation
