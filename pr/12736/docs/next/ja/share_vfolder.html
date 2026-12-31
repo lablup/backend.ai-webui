@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ストレージフォルダの共有 - Backend.AI WebUI User Guide - 日本語</title>
+  <script>(function(){try{var t=localStorage.getItem('docs-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){t='dark';}if(t){document.documentElement.setAttribute('data-theme',t);}}catch(_){ }})();</script>
+  <link rel="stylesheet" href="../../assets/styles.b26f513a.css" />
+  <link rel="stylesheet" href="../../assets/sections.a6feb6ec.css" />
+  <link rel="stylesheet" href="../../assets/nav-tree.92baf996.css" />
+  <link rel="stylesheet" href="../../assets/site-footer.1a3971e7.css" />
+  <link rel="icon" href="../../favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="../../apple-touch-icon.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <meta name="description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
+  <link rel="canonical" href="https://webui.docs.backend.ai/26.10/ja/share_vfolder.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="ストレージフォルダの共有" />
+  <meta property="og:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
+  <meta property="og:url" content="https://webui.docs.backend.ai/next/ja/share_vfolder.html" />
+  <meta property="og:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <meta property="og:site_name" content="Backend.AI WebUI User Guide" />
+  <meta property="og:locale" content="ja" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ストレージフォルダの共有" />
+  <meta name="twitter:description" content="フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。" />
+  <meta name="twitter:image" content="https://webui.docs.backend.ai/assets/og-default.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"ストレージフォルダの共有","inLanguage":"ja","description":"フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。マイプロジェクトにある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。","dateModified":"2026-12-31T01:56:59.000Z","url":"https://webui.docs.backend.ai/next/ja/share_vfolder.html","image":"https://webui.docs.backend.ai/assets/og-default.png","author":{"@type":"Organization","name":"Lablup Inc."},"publisher":{"@type":"Organization","name":"Lablup Inc."}}</script>
+  <link rel="alternate" hreflang="ko" href="../ko/share_vfolder.html" />
+  <link rel="alternate" hreflang="en" href="../en/share_vfolder.html" />
+  <link rel="alternate" hreflang="ja" href="../ja/share_vfolder.html" />
+  <link rel="alternate" hreflang="th" href="../th/share_vfolder.html" />
+  <link rel="alternate" hreflang="x-default" href="../en/share_vfolder.html" />
+  <link rel="alternate" type="text/markdown" href="./share_vfolder.md" />
+  <link rel="describedby" href="./llms.txt" />
+  <link rel="stylesheet" href="../../assets/pr-preview.css" />
+  <script defer src="../../assets/pr-preview.js" data-page="share_vfolder"></script>
+</head>
+<body data-copy-label="コピー" data-copied-label="コピーしました!" data-copy-failed-label="コピーに失敗しました" data-sections>
+<header class="bai-topbar" role="banner">
+  <button class="bai-iconbtn bai-topbar__menu" type="button" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__brandgroup">
+    <a class="bai-topbar__brand" href="./index.html">
+      <img class="bai-brand-logo bai-brand-logo--light" src="../../assets/brand-logo-light.3822d863.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" /><img class="bai-brand-logo bai-brand-logo--dark" src="../../assets/brand-logo-dark.d0b91eb5.svg" alt="Backend.AI WebUI User Guide" loading="eager" decoding="sync" />
+      <span class="bai-brand-divider" aria-hidden="true"></span><span class="bai-brand-sub">マニュアル</span>
+    </a>
+    <a class="bai-brand-version" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="Source repository for v26.11.0-alpha.0 (159104f)">v26.11.0-alpha.0 (159104f)</a>
+  </div>
+  <button class="bai-topbar__search" type="button" data-search-trigger aria-label="ドキュメント検索...">
+    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <span class="bai-topbar__search-label">ドキュメント検索...</span>
+    <span class="bai-kbd-group" aria-hidden="true"><kbd>⌘</kbd><kbd>K</kbd></span>
+  </button>
+  <button class="bai-iconbtn bai-topbar__searchicon" type="button" data-search-trigger aria-label="ドキュメント検索..."><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <div class="bai-topbar__actions">
+    <label class="lang-switcher" aria-label="Language switcher">
+    <select class="lang-switcher__select" aria-label="Language switcher" onchange="if(this.value)window.location.assign(this.value)"><option value="../ko/share_vfolder.html" lang="ko">한국어</option><option value="../en/share_vfolder.html" lang="en">English</option><option value="../ja/share_vfolder.html" lang="ja" selected>日本語</option><option value="../th/share_vfolder.html" lang="th">ภาษาไทย</option></select>
+    <svg class="lang-switcher__icon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M9.22 1.09V13.13H10.96V7.12H12.63V5.71H10.96V1.09ZM2.07 2.34V3.73H5.99C5.69 6.41 4.2 8.31 1.4 9.75L2.38 11.06C6.38 9.05 7.76 5.96 7.76 2.34Z M10.95 23H12.9L13.57 20.53H16.68L17.36 23H19.38L16.3 13.37H14.03ZM13.99 19.04 14.28 17.98C14.56 16.98 14.84 15.89 15.09 14.84H15.15C15.43 15.86 15.69 16.98 15.99 17.98L16.28 19.04Z"/></svg>
+  </label>
+    <button class="bai-iconbtn" type="button" data-theme-toggle aria-label="Toggle dark mode"><svg class="bai-theme-icon bai-theme-icon--light" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 3v2M12 19v2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg><svg class="bai-theme-icon bai-theme-icon--dark" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg></button>
+    <a class="bai-iconbtn" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+  </div>
+</header>
+<nav class="bai-sections" aria-label="セクション"><ul class="bai-sections__list"><li><a class="bai-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="bai-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="bai-sections__link" href="./vfolder.html" aria-current="true">ストレージとデータ</a></li><li><a class="bai-sections__link" href="./model_store.html">モデル</a></li><li><a class="bai-sections__link" href="./project_admin.html">管理</a></li><li><a class="bai-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul></nav>
+<script>(function(n){var a=n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})(document.currentScript.previousElementSibling)</script>
+<div class="docs-banner docs-banner--view-latest docs-banner--preview" role="status" data-current-version="next" data-latest-version="26.10">
+  <span class="docs-banner__icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg></span>
+  <div class="docs-banner__body">
+    <span class="docs-banner__title">WebUI 次期バージョン (Next) の未公開ドキュメントです。</span>
+    <span class="docs-banner__desc">最新のドキュメントは<a class="docs-banner__link" href="../../26.10/ja/index.html">最新バージョン(26.10)</a>をご覧ください。</span>
+  </div>
+</div>
+<div class="doc-page">
+  
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-version">
+    <span class="doc-sidebar-version__label">バージョン</span>
+    <select
+      id="version-switcher"
+      class="version-switcher"
+      aria-label="Version switcher"
+      data-current="next"
+      data-lang="ja"
+      data-slug="share_vfolder"
+      data-root-depth="3"
+      data-availability="{&quot;next&quot;:true,&quot;26.10&quot;:false,&quot;26.9&quot;:false,&quot;26.8&quot;:false,&quot;26.7&quot;:false,&quot;26.4&quot;:false}" data-legacy-url="https://webui.docs-archive.backend.ai/"
+    ><option value="next" selected>next</option><option value="26.10">26.10 (latest)</option><option value="26.9">26.9</option><option value="26.8">26.8</option><option value="26.7">26.7</option><option value="26.4">26.4</option><option value="__legacy__">以前のバージョン</option></select>
+    <script>(function(){
+  var sel = document.currentScript && document.currentScript.previousElementSibling;
+  if (!sel || sel.tagName !== 'SELECT') return;
+  sel.addEventListener('change', function(e) {
+    var target = e.target.value;
+    if (!target) return;
+    var current = sel.dataset.current;
+    if (target === '__legacy__') {
+      var legacy = sel.dataset.legacyUrl;
+      if (legacy) window.open(legacy, '_blank', 'noopener,noreferrer');
+      sel.value = current;
+      return;
+    }
+    if (target === current) return;
+    var lang = sel.dataset.lang;
+    var slug = sel.dataset.slug;
+    var rootDepth = parseInt(sel.dataset.rootDepth, 10) || 2;
+    var availability = {};
+    try { availability = JSON.parse(sel.dataset.availability || '{}'); } catch (_) {}
+    var hops = Math.max(0, rootDepth - 1);
+    var prefix = '';
+    for (var i = 0; i < hops; i++) { prefix += '../'; }
+    var hasSlug = availability[target] === true;
+    if (!hasSlug) {
+      try {
+        sessionStorage.setItem('docs.notice.notInVersion', target + '::' + slug);
+      } catch (_) {}
+    }
+    var dest = hasSlug
+      ? prefix + target + '/' + lang + '/' + slug + '.html'
+      : prefix + target + '/' + lang + '/index.html';
+    window.location.assign(dest);
+  });
+})();</script>
+  </div>
+  <div class="doc-sidebar__scroll">
+    <details class="doc-sidebar-sections">
+      <summary><span class="doc-sidebar-sections__label">セクション</span><span class="doc-sidebar-sections__current">ストレージとデータ</span></summary>
+      <ul><li><a class="doc-sidebar-sections__link" href="./quickstart.html">はじめに</a></li><li><a class="doc-sidebar-sections__link" href="./sessions_all.html">セッション</a></li><li><a class="doc-sidebar-sections__link" href="./vfolder.html" aria-current="true">ストレージとデータ</a></li><li><a class="doc-sidebar-sections__link" href="./model_store.html">モデル</a></li><li><a class="doc-sidebar-sections__link" href="./project_admin.html">管理</a></li><li><a class="doc-sidebar-sections__link" href="./trouble_shooting.html">リファレンス</a></li></ul>
+    </details>
+    <nav class="doc-sidebar-groups" aria-label="Documentation navigation">
+      <ul class="doc-tree"><li><a class="doc-tree__link" href="./vfolder.html">データ</a></li>
+      <li><a class="doc-tree__link" href="./mount_vfolder.html">ストレージフォルダのマウント</a></li>
+      <li><a class="doc-tree__link" href="./folder_transfer.html">ファイルの転送</a></li>
+      <li><a class="doc-tree__link" href="./share_vfolder.html" aria-current="page">ストレージフォルダの共有</a></li></ul>
+    </nav>
+  </div>
+</aside>
+  <main class="doc-main">
+    <div class="docs-notice docs-notice--not-in-version" role="status" hidden data-current-version="next" data-message-template="このページはバージョン {version} には存在しません。代わりにバージョンのインデックスを表示しています。">
+  <span class="docs-notice__body"></span>
+  <button type="button" class="docs-notice__dismiss" aria-label="閉じる" title="閉じる">&times;</button>
+</div>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol class="breadcrumb__list">
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./index.html">ホーム</a></li>
+    <li class="breadcrumb__item"><a class="breadcrumb__link" href="./vfolder.html">ストレージとデータ</a></li>
+    <li class="breadcrumb__item breadcrumb__item--current" aria-current="page">ストレージフォルダの共有</li>
+  </ol>
+</nav>
+    <section class="chapter" id="chapter-share_vfolder">
+<p><a id="sharing-storage-folders-and-access-control"></a></p>
+<h1 data-bai-block="0" id="share_vfolder-ストレージフォルダの共有">ストレージフォルダの共有<a class="hash-link" href="#share_vfolder-ストレージフォルダの共有" aria-label="Direct link to ストレージフォルダの共有">#</a></h1>
+<p data-bai-block="1">フォルダを共有すると、ほかのユーザーや、別のプロジェクトのメンバー全員が、そのフォルダを開いて自分のセッションにマウントできます。<strong>マイプロジェクト</strong>にある自分のフォルダは、自分で共有できます。プロジェクトのフォルダを共有できるのは、そのプロジェクトの管理者とスーパー管理者だけです。自分が作成したフォルダでも、管理者でなければ共有できません。</p>
+<p data-bai-block="2">フォルダが属するプロジェクトのメンバーは、招待しなくても使えます。どのプロジェクトに属しているかは、<strong>データ</strong>ページの<strong>プロジェクト</strong>列に表示されます。方法は<a href="#share-project-storage-folders-with-project-members">プロジェクトのメンバーと共有する</a>で説明しています。</p>
+<p><a id="share-storage-folders-with-other-users"></a></p>
+<h2 data-bai-block="3" id="share_vfolder-フォルダを共有する">フォルダを共有する<a class="hash-link" href="#share_vfolder-フォルダを共有する" aria-label="Direct link to フォルダを共有する">#</a></h2>
+<ol>
+<li data-bai-block="4"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。<strong>フォルダーの共有</strong>ダイアログが開きます。</li>
+<li data-bai-block="5"><strong>ユーザーを招待します</strong>で、<strong>ユーザーに共有</strong>または<strong>プロジェクトに共有</strong>を選択します。</li>
+<li data-bai-block="6">共有する相手を選択します。<ul>
+<li data-bai-block="7">ユーザーは<strong>Eメール</strong>で検索します。一覧に出るのは、自分と同じプロジェクトのメンバーだけです。一覧にない人は、メールアドレスを最後まで入力して<strong>メールで招待</strong>を選択します。</li>
+<li data-bai-block="8">プロジェクトは<strong>プロジェクト</strong>で選択します。自分が所属するほかのプロジェクトが表示されます。</li>
+</ul>
+</li>
+<li data-bai-block="9"><strong>権限</strong>で、受信者に許可する、フォルダとその中のファイルの操作を選択します。</li>
+<li data-bai-block="10">一覧から選択したユーザーには、その人のセッションにフォルダを<strong>読み取り専用</strong>でマウントするか、<strong>読み書き可能</strong>でマウントするかを、<strong>マウント権限</strong>で選択します。プロジェクトや、メールで招待する人には設定できません。その場合は、フォルダの<strong>デフォルトのマウント権限</strong>が適用されます。</li>
+<li data-bai-block="11"><strong>招待</strong>をクリックします。相手が承諾するまで、<strong>共有ユーザー</strong>に<strong>保留中</strong>と表示されます。</li>
+</ol>
+<p><figure data-bai-block="12" class="doc-figure"><img src="./images/send_vfolder_invitation.webp" alt="" class="doc-image" style="width:720px" loading="lazy" decoding="async" width="1440" height="1120" /><figcaption>図 24.1</figcaption></figure>
+</p>
+<p data-bai-block="13">ファイルを変更されたくない場合は、<strong>権限</strong>と<strong>マウント権限</strong>の両方で<strong>読み取り専用</strong>を選択します。プロジェクトに共有する場合や、メールで招待する場合は、招待する前に、フォルダの<strong>デフォルトのマウント権限</strong>が<strong>読み取り専用</strong>になっていることを<a href="#adjust-permission-for-shared-folders">確認します</a>。</p>
+<table>
+<thead>
+<tr data-bai-block="14">
+<th>権限</th>
+<th>できる操作</th>
+</tr>
+</thead>
+<tbody><tr data-bai-block="15">
+<td><strong>フルアクセス</strong></td>
+<td><strong>作成</strong>、<strong>読み取り</strong>、<strong>更新</strong>、<strong>削除</strong>、<strong>完全削除</strong></td>
+</tr>
+<tr data-bai-block="16">
+<td><strong>読み書き</strong></td>
+<td><strong>完全削除</strong>以外のすべて</td>
+</tr>
+<tr data-bai-block="17">
+<td><strong>読み取り専用</strong></td>
+<td><strong>読み取り</strong>（ファイルを開く、ダウンロードする）</td>
+</tr>
+<tr data-bai-block="18">
+<td><strong>カスタム</strong></td>
+<td>選択した操作だけ</td>
+</tr>
+</tbody></table>
+<p data-bai-block="19">ファイルのアップロードとフォルダの作成には<strong>作成</strong>が必要です。<strong>更新</strong>があれば、共有されたフォルダ自体の名前も変更できます。<strong>削除</strong>があれば、フォルダをゴミ箱に移動できるほか、フォルダの中のファイルも削除できます。削除したファイルは復元できません。<strong>完全削除</strong>があれば、フォルダを完全に削除できます。</p>
+<p data-bai-block="20">すでに共有している人や、招待にまだ回答していない人をもう一度招待すると、上書きするかどうかを確認するダイアログが表示されます。</p>
+<p><a id="accept-a-folder-invitation"></a>
+<a id="pending-invitations"></a></p>
+<h2 data-bai-block="21" id="share_vfolder-招待を承諾する">招待を承諾する<a class="hash-link" href="#share_vfolder-招待を承諾する" aria-label="Direct link to 招待を承諾する">#</a></h2>
+<ol>
+<li data-bai-block="22">トップバーのプロジェクトセレクターで<strong>マイプロジェクト</strong>を選択します。プロジェクトに共有されたフォルダの場合は、そのプロジェクトを選択します。</li>
+<li data-bai-block="23"><strong>データ</strong>ページで、一覧の上にある<strong>保留中の招待</strong>をクリックします。まだ回答していない招待があるときにだけ表示されます。<strong>招待されたフォルダー</strong>ダイアログが開きます。</li>
+<li data-bai-block="24">送信者と権限を確認し、<strong>受け入れる</strong>または<strong>拒否</strong>をクリックします。受け入れたフォルダは<strong>データ</strong>ページの一覧に表示され、セッションを開始するときに選択できます。</li>
+</ol>
+<p><figure data-bai-block="25" class="doc-figure"><img src="./images/invitation_accept.webp" alt="" class="doc-image" style="width:520px" loading="lazy" decoding="async" width="1040" height="356" /><figcaption>図 24.2</figcaption></figure>
+</p>
+<p data-bai-block="26">プロジェクト宛ての招待は、プロジェクトを代表して回答する権限を持つメンバーにだけ表示されます。表示されない場合は、プロジェクトの管理者に依頼してください。</p>
+<p><a id="adjust-permission-for-shared-folders"></a></p>
+<h2 data-bai-block="27" id="share_vfolder-権限を変更する">権限を変更する<a class="hash-link" href="#share_vfolder-権限を変更する" aria-label="Direct link to 権限を変更する">#</a></h2>
+<ol>
+<li data-bai-block="28"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。</li>
+<li data-bai-block="29"><strong>共有ユーザー</strong>で、受信者の行の<strong>権限</strong>または<strong>マウント権限</strong>を変更します。変更はすぐに保存されます。</li>
+</ol>
+<p data-bai-block="30">メールで招待した人の<strong>マウント権限</strong>は、相手が招待を承諾した後に変更できます。</p>
+<p data-bai-block="31"><strong>デフォルトのマウント権限</strong>を変更するには、同じダイアログの<strong>フォルダー情報</strong>で<strong>編集</strong>をクリックし、権限を選択して<strong>保存</strong>をクリックします。この値は、マウント権限を個別に設定していない受信者全員に適用されます。フォルダの作成者は、常に読み書きができます。</p>
+<p><a id="stop-sharing-a-folder"></a></p>
+<h2 data-bai-block="32" id="share_vfolder-共有を停止する">共有を停止する<a class="hash-link" href="#share_vfolder-共有を停止する" aria-label="Direct link to 共有を停止する">#</a></h2>
+<ol>
+<li data-bai-block="33"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。</li>
+<li data-bai-block="34"><strong>共有ユーザー</strong>で、受信者の行の<strong>共有を停止します</strong>をクリックします。まだ<strong>保留中</strong>の場合は、<strong>招待を取り消す</strong>をクリックします。</li>
+<li data-bai-block="35"><strong>確認</strong>をクリックします。</li>
+</ol>
+<p data-bai-block="36">相手がすでに実行しているセッションでは、そのセッションが終了するまでフォルダを使えます。急ぐ場合は、そのセッションの終了を管理者に依頼してください。</p>
+<p><figure data-bai-block="37" class="doc-figure"><img src="./images/modify_permission_and_stop_sharing.webp" alt="" class="doc-image" style="width:760px" loading="lazy" decoding="async" width="1520" height="1262" /><figcaption>図 24.3</figcaption></figure>
+</p>
+<p><a id="leave-a-shared-folder"></a></p>
+<h2 data-bai-block="38" id="share_vfolder-共有されたフォルダから退出する">共有されたフォルダから退出する<a class="hash-link" href="#share_vfolder-共有されたフォルダから退出する" aria-label="Direct link to 共有されたフォルダから退出する">#</a></h2>
+<div class="admonition admonition-warning">
+<div data-bai-block="39" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="40">プロジェクトに共有されたフォルダから退出すると、そのプロジェクトのメンバー全員がフォルダを使えなくなります。もう一度使うには、だれかがプロジェクトに共有し直す必要があります。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="41">トップバーのプロジェクトセレクターで<strong>マイプロジェクト</strong>を選択します。プロジェクトに共有されたフォルダの場合は、そのプロジェクトを選択します。</li>
+<li data-bai-block="42"><strong>データ</strong>ページで、フォルダ名の横にある<strong>シェア</strong>をクリックします。<strong>共有フォルダーの権限</strong>ダイアログが開きます。</li>
+<li data-bai-block="43"><strong>コントロール</strong>列の<strong>共有フォルダーから退出</strong>をクリックします。</li>
+<li data-bai-block="44">退出を確定します。プロジェクトに共有されたフォルダの場合は、先にフォルダ名を入力します。</li>
+</ol>
+<p data-bai-block="45">ボタンが無効になっている場合は、フォルダから退出する権限がありません。</p>
+<p><figure data-bai-block="46" class="doc-figure"><img src="./images/leave_shared_folder.webp" alt="" class="doc-image" style="width:650px" loading="lazy" decoding="async" width="1300" height="962" /><figcaption>図 24.4</figcaption></figure>
+</p>
+<p><a id="share-project-storage-folders-with-project-members"></a></p>
+<h2 data-bai-block="47" id="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する<a class="hash-link" href="#share_vfolder-プロジェクトのメンバーと共有する" aria-label="Direct link to プロジェクトのメンバーと共有する">#</a></h2>
+<p data-bai-block="48">プロジェクトにフォルダを作成すると、招待しなくてもメンバー全員がそのフォルダを開いてマウントできます。そのプロジェクトにフォルダを作成する権限が必要です。</p>
+<div class="admonition admonition-warning">
+<div data-bai-block="49" class="admonition-heading"><span class="admonition-icon"><svg viewBox="0 0 16 16"><path d="M8.893 1.5c-.183-.31-.52-.5-.887-.5s-.703.19-.886.5L.138 13.499a.98.98 0 0 0 0 1.001c.193.31.53.501.886.501h13.964c.367 0 .704-.19.877-.5a1.03 1.03 0 0 0 .01-1.002L8.893 1.5zm.133 11.497H6.987v-2.003h2.039v2.003zm0-3.004H6.987V5.987h2.039v4.006z"/></svg></span>警告</div>
+<div class="admonition-content">
+
+<p data-bai-block="50">プロジェクトのフォルダでは、デフォルトで、プロジェクトのメンバー全員がフォルダエクスプローラーでファイルを変更、削除でき、フォルダ自体も削除できます。ほかの人に変更、削除されたくないファイルは、<strong>マイプロジェクト</strong>にフォルダを作成して、<strong>読み取り専用</strong>で共有してください。</p>
+</div></div>
+
+
+<ol>
+<li data-bai-block="51">トップバーのプロジェクトセレクターで、プロジェクトを選択します。</li>
+<li data-bai-block="52"><a href="./vfolder.html#create-storage-folder">ストレージフォルダを作成します</a>。<strong>対象プロジェクト</strong>で<strong>現在のプロジェクト</strong>を選択します。</li>
+</ol>
+<p data-bai-block="53">最初は、ほかのメンバーはセッションでフォルダを読み取ることしかできません。書き込めるようにするには、プロジェクト管理者またはスーパー管理者が、<a href="#adjust-permission-for-shared-folders">権限を変更する</a>の手順で<strong>デフォルトのマウント権限</strong>を<strong>読み書き可能</strong>に変更します。<strong>モデル</strong>フォルダでは<strong>読み書き可能</strong>を選択できないため、ほかのメンバーは読み取りしかできません。</p>
+<p data-bai-block="54">プロジェクトのすべてのセッションにフォルダをマウントするには、フォルダを作成するときに<strong>自動マウント設定</strong>をオンにします。詳しくは<a href="./mount_vfolder.html#automount-folder">自動マウントフォルダ</a>をご覧ください。</p>
+
+</section>
+    <div class="page-footer">
+      <div class="page-metadata">
+  <a class="edit-link" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg> このページを編集</a>
+  <span class="last-updated">最終更新日 2026年12月31日</span>
+</div>
+      <nav class="pagination-nav" aria-label="Docs pages">
+  <a class="pagination-nav__link pagination-nav__link--prev" href="./folder_transfer.html">
+        <div class="pagination-nav__sublabel">前へ</div>
+        <div class="pagination-nav__label">&laquo; ファイルの転送</div>
+      </a>
+  <a class="pagination-nav__link pagination-nav__link--next" href="./model_store.html">
+        <div class="pagination-nav__sublabel">次へ &middot; モデル</div>
+        <div class="pagination-nav__label">モデルストア &raquo;</div>
+      </a>
+</nav>
+    </div>
+    
+  </main>
+  <aside class="doc-toc" aria-labelledby="doc-toc-heading">
+  <div class="doc-toc__heading" id="doc-toc-heading">このページの目次</div>
+  <ul class="doc-toc__list">
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%82%92%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-フォルダを共有する">フォルダを共有する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E6%8B%9B%E5%BE%85%E3%82%92%E6%89%BF%E8%AB%BE%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-招待を承諾する">招待を承諾する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E6%A8%A9%E9%99%90%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-権限を変更する">権限を変更する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E5%85%B1%E6%9C%89%E3%82%92%E5%81%9C%E6%AD%A2%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-共有を停止する">共有を停止する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E5%85%B1%E6%9C%89%E3%81%95%E3%82%8C%E3%81%9F%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E3%81%8B%E3%82%89%E9%80%80%E5%87%BA%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-共有されたフォルダから退出する">共有されたフォルダから退出する</a></li>
+      <li class="doc-toc__item doc-toc__item--h2"><a class="doc-toc__link" href="#share_vfolder-%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E3%83%A1%E3%83%B3%E3%83%90%E3%83%BC%E3%81%A8%E5%85%B1%E6%9C%89%E3%81%99%E3%82%8B" data-toc-target="share_vfolder-プロジェクトのメンバーと共有する">プロジェクトのメンバーと共有する</a></li>
+  </ul>
+  <div class="doc-toc__divider"></div>
+  <div class="doc-toc__contrib">
+    <div class="doc-toc__heading">ヘルプ</div>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui/edit/main/packages/backend.ai-webui-docs/src/ja/share_vfolder/share_vfolder.md" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/></svg>このページを編集</a>
+    <a class="doc-toc__link doc-toc__link--external" href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56 0-.27-.01-1.16-.02-2.1-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.04 0 0 .96-.31 3.16 1.18a10.95 10.95 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.84 1.18 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5Z"/></svg>GitHub</a>
+  </div>
+</aside>
+</div>
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__groups">
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-0">マニュアル</p>
+      <ul aria-labelledby="site-footer-0"><li><a href="./quickstart.html">クイックスタート</a></li><li><a href="./overview.html">概要</a></li><li><a href="./trouble_shooting.html">FAQ＆トラブルシューティング</a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-1">その他のドキュメント</p>
+      <ul aria-labelledby="site-footer-1"><li><a href="https://docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Backend.AI ドキュメント<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://client-py.docs.backend.ai/en/latest/" target="_blank" rel="noopener noreferrer">Python クライアント SDK<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://webui.docs-archive.backend.ai/" target="_blank" rel="noopener noreferrer">以前のマニュアル<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-2">コミュニティ</p>
+      <ul aria-labelledby="site-footer-2"><li><a href="https://github.com/lablup/backend.ai-webui" target="_blank" rel="noopener noreferrer">WebUI の GitHub<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/releases" target="_blank" rel="noopener noreferrer">リリース<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://github.com/lablup/backend.ai-webui/issues" target="_blank" rel="noopener noreferrer">問題を報告<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    <div class="site-footer__group">
+      <p class="site-footer__title" id="site-footer-3">Lablup</p>
+      <ul aria-labelledby="site-footer-3"><li><a href="https://www.backend.ai/" target="_blank" rel="noopener noreferrer">Backend.AI<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.backend.ai/blog" target="_blank" rel="noopener noreferrer">ブログ<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li><li><a href="https://www.lablup.com/" target="_blank" rel="noopener noreferrer">会社情報<svg class="ext-mark" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1h6v6M9 1 1.5 8.5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span class="sr-only"> (新しいタブで開く)</span></a></li></ul>
+    </div>
+    </div>
+    <p class="site-footer__legal">&copy; 2026 Lablup Inc. &middot; Backend.AI WebUI Docs</p>
+  </div>
+</footer>
+<div class="bai-palette" data-search-palette role="dialog" aria-modal="true" aria-label="ドキュメント検索..." hidden aria-hidden="true">
+  <div class="bai-palette__scrim"></div>
+  <div class="bai-palette__panel doc-search" role="search">
+    <div class="bai-palette__searchrow">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m21 21-5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input type="text" id="search-input" placeholder="ドキュメント検索..." data-no-results="結果が見つかりません" autocomplete="off" />
+      <kbd class="bai-palette__close-hint">esc</kbd>
+    </div>
+    <div id="search-results" class="search-results" hidden></div>
+  </div>
+</div>
+<script defer src="../../assets/search.51c09de9.js"></script>
+<script defer src="../../assets/code-copy.dce39c23.js"></script>
+<script defer src="../../assets/toc-scrollspy.0a397532.js"></script>
+<script defer src="../../assets/version-banner.f8680767.js"></script>
+<script defer src="../../assets/interactions.96180245.js"></script>
+<script defer src="../../assets/nav-tree.d2c3438a.js"></script>
+<script>(function(){function f(){var m=new Map(Object.entries({"share_vfolder-他のユーザーとストレージフォルダを共有する":"#share-storage-folders-with-other-users","share_vfolder-共有フォルダの権限を調整する":"#adjust-permission-for-shared-folders","share_vfolder-フォルダの共有を停止する":"#stop-sharing-a-folder"})),h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}var t=m.get(h);if(t)location.replace(t);}f();addEventListener("hashchange",f);})();</script>
+</body>
+</html>
