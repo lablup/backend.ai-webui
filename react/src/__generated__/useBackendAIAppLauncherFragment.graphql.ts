@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<941ee377584fd46e9dff5d039be66982>>
+ * @generated SignedSource<<d7f94dbb843d22ab2359a9884240b71c>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,12 +13,6 @@ import { FragmentRefs } from "relay-runtime";
 export type useBackendAIAppLauncherFragment$data = {
   readonly entityId: string;
   readonly name: string;
-  readonly project: {
-    readonly entityId: string;
-  } | null | undefined;
-  readonly resourceGroup: {
-    readonly name: string;
-  } | null | undefined;
   readonly " $fragmentType": "useBackendAIAppLauncherFragment";
 } | null | undefined;
 export type useBackendAIAppLauncherFragment$key = {
@@ -26,22 +20,7 @@ export type useBackendAIAppLauncherFragment$key = {
   readonly " $fragmentSpreads": FragmentRefs<"useBackendAIAppLauncherFragment">;
 };
 
-const node: ReaderFragment = (function(){
-var v0 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-};
-return {
+const node: ReaderFragment = {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": null,
@@ -49,40 +28,27 @@ return {
   "selections": [
     {
       "kind": "RequiredField",
-      "field": (v0/*: any*/),
+      "field": {
+        "alias": null,
+        "args": null,
+        "kind": "ScalarField",
+        "name": "entityId",
+        "storageKey": null
+      },
       "action": "NONE"
     },
-    (v1/*: any*/),
     {
       "alias": null,
       "args": null,
-      "concreteType": "ResourceGroup",
-      "kind": "LinkedField",
-      "name": "resourceGroup",
-      "plural": false,
-      "selections": [
-        (v1/*: any*/)
-      ],
-      "storageKey": null
-    },
-    {
-      "alias": null,
-      "args": null,
-      "concreteType": "Project",
-      "kind": "LinkedField",
-      "name": "project",
-      "plural": false,
-      "selections": [
-        (v0/*: any*/)
-      ],
+      "kind": "ScalarField",
+      "name": "name",
       "storageKey": null
     }
   ],
   "type": "Session",
   "abstractKey": null
 };
-})();
 
-(node as any).hash = "24117d5976b8cb03b5ee2f328ca358d3";
+(node as any).hash = "b2cc7b60e3b9e405ea210cb9cc4c5797";
 
 export default node;

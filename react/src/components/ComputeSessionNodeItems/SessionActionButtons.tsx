@@ -13,6 +13,8 @@ import {
 } from '../../helper/sessionStatus';
 import { useCurrentUserInfo } from '../../hooks/backendai';
 import { useSuspendedAppTemplateConfig } from '../../hooks/useAppTemplate';
+import { useBackendAIAppLauncher } from '../../hooks/useBackendAIAppLauncher';
+import AppLauncherModal from './AppLauncherModal';
 import ContainerLogModal from './ContainerLogModalLazy';
 import TerminateSessionModal from './TerminateSessionModal';
 import { Button } from '@lablup/ui-common/Button';
@@ -57,7 +59,8 @@ export type SessionActionButtonSize = 'small' | 'middle' | 'large';
 
 export type PrimaryAppOption = {
   appName: 'jupyter' | 'filebrowser';
-  urlPostfix?: string;
+  /** Page of the app to open. */
+  path?: string;
 };
 
 interface SessionActionButtonsProps {
@@ -109,6 +112,11 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
         sessionType
         state
         desiredState
+        apps {
+          name
+          protocol
+        }
+        ...useBackendAIAppLauncherFragment
         user {
           entityId
         }
@@ -140,6 +148,10 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
       }
     `);
 
+  const { launchAppWithNotification, isLaunching } =
+    useBackendAIAppLauncher(session);
+
+  const [openAppModal, setOpenAppModal] = useState(false);
   const [openTerminateModal, setOpenTerminateModal] = useState(false);
   const [openLogModal, setOpenLogModal] = useState(false);
 
@@ -184,9 +196,16 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
   const astryxSize = toAstryxSize(size);
   const LabelableButton = showLabels ? Button : IconButton;
 
-  // TODO(needs-backend): the v2 API has no app access, so the app, terminal
-  // and SFTP buttons stay disabled until it does.
-  const isAppDisabled = true;
+  // Permission is not checked here: the start request answers with the reason.
+  const isAppDisabled =
+    !session ||
+    session.state !== 'RUNNING' ||
+    session.desiredState !== 'RUNNING' ||
+    isTerminationPending(session.state, session.desiredState);
+  const isTerminalDisabled = isAppDisabled || isLaunching('ttyd');
+  const isJupyterDisabled = isAppDisabled || isLaunching('jupyter');
+  const isFileBrowserDisabled = isAppDisabled || isLaunching('filebrowser');
+  // TODO(needs-backend): the v2 API has no SFTP access.
   const isSftpDisabled = true;
   const isStopDisabled =
     !session ||
@@ -229,9 +248,15 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           <IconButton
             key="primary-jupyter"
             size={astryxSize}
-            variant={variantWhenEnabled(isAppDisabled, 'primary')}
-            isDisabled={isAppDisabled}
+            variant={variantWhenEnabled(isJupyterDisabled, 'primary')}
+            isDisabled={isJupyterDisabled}
             icon={<BAIJupyterIcon />}
+            onClick={() =>
+              launchAppWithNotification({
+                app: 'jupyter',
+                path: primaryAppOption.path,
+              })
+            }
             label={t('session.ExecuteSpecificApp', {
               appName: 'Jupyter Notebook',
             })}
@@ -244,9 +269,15 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           <IconButton
             key="primary-filebrowser"
             size={astryxSize}
-            variant={variantWhenEnabled(isAppDisabled, 'primary')}
-            isDisabled={isAppDisabled}
+            variant={variantWhenEnabled(isFileBrowserDisabled, 'primary')}
+            isDisabled={isFileBrowserDisabled}
             icon={<BAIFileBrowserIcon />}
+            onClick={() =>
+              launchAppWithNotification({
+                app: 'filebrowser',
+                path: primaryAppOption.path,
+              })
+            }
             label={t('session.ExecuteSpecificApp', {
               appName: 'File browser',
             })}
@@ -265,6 +296,10 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
             )}
             isDisabled={isAppDisabled}
             icon={<BAIAppIcon />}
+            onClick={() => {
+              onAction?.('appLauncher');
+              setOpenAppModal(true);
+            }}
             label={t('session.SeeAppDialog')}
             tooltip={t('session.SeeAppDialog')}
           />
@@ -284,9 +319,13 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
           <IconButton
             key="terminal"
             size={astryxSize}
-            variant={variantWhenEnabled(isAppDisabled, 'secondary')}
-            isDisabled={isAppDisabled}
+            variant={variantWhenEnabled(isTerminalDisabled, 'secondary')}
+            isDisabled={isTerminalDisabled}
             icon={<BAITerminalAppIcon />}
+            onClick={() => {
+              onAction?.('terminal');
+              launchAppWithNotification({ app: 'ttyd' });
+            }}
             label={t('session.ExecuteTerminalApp')}
             tooltip={t('session.ExecuteTerminalApp')}
           />
@@ -381,6 +420,24 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
       )}
 
       <Suspense fallback={null}>
+        {isVisible('appLauncher') && (
+          <BAIUnmountAfterClose>
+            <AppLauncherModal
+              open={openAppModal}
+              appNames={session.apps
+                .filter((app) => app.protocol === 'HTTP')
+                .map((app) => app.name)}
+              isLaunching={isLaunching}
+              onLaunch={(app) => {
+                launchAppWithNotification({ app });
+                setOpenAppModal(false);
+              }}
+              onCancel={() => {
+                setOpenAppModal(false);
+              }}
+            />
+          </BAIUnmountAfterClose>
+        )}
         {isVisible('logs') && (
           <BAIUnmountAfterClose>
             <ContainerLogModal

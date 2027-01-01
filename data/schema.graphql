@@ -15487,6 +15487,11 @@ type Mutation {
   startSession(id: UUID!): Session!
 
   """
+  Added in 27.01.0. Request to start an app of a running session: the request is recorded as `PENDING` and does not wait for the worker. A `PENDING` request of the same app becomes `SUPERSEDED`. Needs the update permission of the session. A session that is not running, or is asked to stop or terminate, answers a conflict, and a name that is not an app of the session is invalid. An HTTP app with no ingress also gets one in the same transaction, with an ingress frontend waiting to be applied in the ingress gateway group saved for the app, or in the default authenticated one when none is saved. That start also needs the create permission of an ingress in the project, and an ingress gateway group that is not allowed or a missing default one answers a bad request and records no request. No ingress is made for a TCP app, a name over 64 characters, a session that is a replica of a deployment or one created with an empty `ingressFrontends` list. An app whose ingress is deleted while the request is handled answers a conflict and records no request; send the request again.
+  """
+  startSessionApp(sessionId: UUID!, input: StartSessionAppInput!): SessionAppRequest!
+
+  """
   Added in 27.01.0. Request to terminate a session: `desiredState` becomes `TERMINATED` and the request does not wait for the worker. With `force`, the time of the request is also recorded and the worker ends the session without calling the runtime. Needs the permission to purge the session. Sending it again answers the session.
   """
   terminateSession(id: UUID!, force: Boolean = null): Session!
@@ -21999,6 +22004,11 @@ type Query {
   session(id: UUID!): Session
 
   """
+  Added in 27.01.0. Get a request to start or stop an app by its UUID. The caller needs the read permission of its session.
+  """
+  sessionAppRequest(id: UUID!): SessionAppRequest
+
+  """
   Added in 27.01.0. Search sessions (a superadmin, a monitor or a role with the global read of sessions). Without a condition on `state`, every state is returned. With no `limit` the page has 10 sessions.
   """
   adminSessions(filter: AdminSessionFilter = null, orderBy: [SessionOrderBy!] = null, limit: Int = null, offset: Int = null): SessionPage!
@@ -26765,6 +26775,11 @@ type Session implements Node {
   """The kernel group with the role `main`."""
   mainKernelGroup: KernelGroup
 
+  """
+  Added in 27.01.0. The apps of the main kernel, in the order of the port, as the image and the preopen ports gave them when the session was created. Empty for a session created before the server kept them.
+  """
+  apps: [SessionApp!]!
+
   """The kernel groups of the session."""
   kernelGroups(filter: KernelGroupFilter = null, orderBy: [KernelGroupOrderBy!] = null, limit: Int = null, offset: Int = null): KernelGroupPage!
 
@@ -26835,6 +26850,115 @@ type SessionAggregateValues {
   Number of sessions. It equals the `totalCount` of the search with the same filter.
   """
   count: Int!
+}
+
+"""Added in 27.01.0. An app of the main kernel of a session."""
+type SessionApp {
+  """Name of the app. The name of a preopen port is its number."""
+  name: String!
+
+  """Protocol of the app."""
+  protocol: SessionAppProtocol!
+
+  """Port the app listens on."""
+  port: Int!
+
+  """
+  Added in 27.01.0. UUID of the ingress gateway group the create named for the app with no name and no port. `null` when it named none, for an app with an ingress frontend and after the group is purged.
+  """
+  ingressGatewayGroupId: UUID
+}
+
+"""Added in 27.01.0. One option of the command of an app."""
+input SessionAppArgumentInput {
+  """
+  Name of the option, 1 to 256 characters without `=`. A value goes in `values`.
+  """
+  name: String!
+
+  """
+  Values that follow the name, at most 64. Left out passes the name alone.
+  """
+  values: [String!] = null
+}
+
+"""Added in 27.01.0. One environment variable of an app."""
+input SessionAppEnvironInput {
+  """
+  Name of the variable: a letter or `_` followed by letters, digits and `_`, 1 to 256 characters. The variables of the kernel entrypoint are rejected.
+  """
+  key: String!
+
+  """Value of the variable, at most 4096 characters."""
+  value: String!
+}
+
+"""Added in 27.01.0. What a request asks of an app."""
+enum SessionAppOperation {
+  START
+  STOP
+}
+
+"""Added in 27.01.0. The protocol of an app of a session."""
+enum SessionAppProtocol {
+  HTTP
+  TCP
+}
+
+"""
+Added in 27.01.0. A request to start or stop an app of the main kernel of a session. The values of the arguments and of the environment variables are not returned.
+"""
+type SessionAppRequest {
+  """UUID of the request."""
+  fieldId: UUID!
+
+  """UUID of the session."""
+  sessionId: UUID!
+
+  """
+  UUID of the main kernel the request is for. A kernel made later does not get the request.
+  """
+  kernelId: UUID!
+
+  """Name of the app."""
+  appName: String!
+
+  """Whether the request starts or stops the app."""
+  operation: SessionAppOperation!
+
+  """How far the request is."""
+  status: SessionAppRequestStatus!
+
+  """Names of the arguments, in the order of the request."""
+  argumentNames: [String!]!
+
+  """Names of the environment variables, sorted."""
+  environNames: [String!]!
+
+  """Why a failed request failed."""
+  errorMessage: String
+
+  """Time the request was made."""
+  createdAt: DateTime!
+
+  """Time the status last changed."""
+  updatedAt: DateTime!
+
+  """
+  Added in 27.01.0. The ingress of the app as the request is read. `null` when the app has none or when the caller may not read it.
+  """
+  ingress: Ingress
+}
+
+"""
+Added in 27.01.0. How far a request of an app is. A later request of the same app supersedes a `PENDING` one; the worker makes a request `RUNNING` before it calls the kernel.
+"""
+enum SessionAppRequestStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  SUPERSEDED
 }
 
 """Added in 27.01.0. The batch settings of a `BATCH` session."""
@@ -27972,6 +28096,20 @@ input SetEntityLabelInput {
 
   """Label value, 1 to 255 characters."""
   value: String!
+}
+
+"""
+Added in 27.01.0. Input for starting an app of a session. The names and values of `arguments` and `environ` together are at most 65536 bytes.
+"""
+input StartSessionAppInput {
+  """Name of an app of the session (`Session.apps`). 1 to 256 characters."""
+  name: String!
+
+  """Arguments of the command, at most 64 with distinct names."""
+  arguments: [SessionAppArgumentInput!] = null
+
+  """Environment variables of the app, at most 64 with distinct names."""
+  environ: [SessionAppEnvironInput!] = null
 }
 
 """

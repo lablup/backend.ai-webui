@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b842b222038660f37479409a6f8cbbd5>>
+ * @generated SignedSource<<90c0d5e9c91b4e1a7700a60e2d364fb8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -54,19 +54,19 @@ v4 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "UUID"
+  "type": "String"
 },
 v5 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "ID"
+  "type": "UUID"
 },
 v6 = {
   "enumValues": null,
   "nullable": false,
   "plural": false,
-  "type": "String"
+  "type": "ID"
 };
 return {
   "fragment": {
@@ -131,6 +131,25 @@ return {
             "args": null,
             "kind": "ScalarField",
             "name": "desiredState",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "concreteType": "SessionApp",
+            "kind": "LinkedField",
+            "name": "apps",
+            "plural": true,
+            "selections": [
+              (v3/*: any*/),
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "protocol",
+                "storageKey": null
+              }
+            ],
             "storageKey": null
           },
           {
@@ -230,7 +249,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "75e71464399443aede803ceb477f24d4",
+    "cacheID": "bc71100ee680d87e2465f7d613c2473a",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -239,6 +258,22 @@ return {
           "nullable": true,
           "plural": false,
           "type": "Session"
+        },
+        "session.apps": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": true,
+          "type": "SessionApp"
+        },
+        "session.apps.name": (v4/*: any*/),
+        "session.apps.protocol": {
+          "enumValues": [
+            "HTTP",
+            "TCP"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionAppProtocol"
         },
         "session.desiredState": {
           "enumValues": [
@@ -250,8 +285,8 @@ return {
           "plural": false,
           "type": "SessionDesiredState"
         },
-        "session.entityId": (v4/*: any*/),
-        "session.id": (v5/*: any*/),
+        "session.entityId": (v5/*: any*/),
+        "session.id": (v6/*: any*/),
         "session.kernels": {
           "enumValues": null,
           "nullable": false,
@@ -270,26 +305,26 @@ return {
           "plural": false,
           "type": "Agent"
         },
-        "session.kernels.items.agent.entityId": (v4/*: any*/),
-        "session.kernels.items.agent.id": (v5/*: any*/),
-        "session.kernels.items.agent.name": (v6/*: any*/),
-        "session.kernels.items.clusterHostname": (v6/*: any*/),
+        "session.kernels.items.agent.entityId": (v5/*: any*/),
+        "session.kernels.items.agent.id": (v6/*: any*/),
+        "session.kernels.items.agent.name": (v4/*: any*/),
+        "session.kernels.items.clusterHostname": (v4/*: any*/),
         "session.kernels.items.clusterIdx": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "Int"
         },
-        "session.kernels.items.clusterRole": (v6/*: any*/),
+        "session.kernels.items.clusterRole": (v4/*: any*/),
         "session.kernels.items.containerId": {
           "enumValues": null,
           "nullable": true,
           "plural": false,
           "type": "String"
         },
-        "session.kernels.items.fieldId": (v4/*: any*/),
-        "session.kernels.items.id": (v5/*: any*/),
-        "session.name": (v6/*: any*/),
+        "session.kernels.items.fieldId": (v5/*: any*/),
+        "session.kernels.items.id": (v6/*: any*/),
+        "session.name": (v4/*: any*/),
         "session.sessionType": {
           "enumValues": [
             "INTERACTIVE",
@@ -324,13 +359,13 @@ return {
           "plural": false,
           "type": "User"
         },
-        "session.user.entityId": (v4/*: any*/),
-        "session.user.id": (v5/*: any*/)
+        "session.user.entityId": (v5/*: any*/),
+        "session.user.id": (v6/*: any*/)
       }
     },
     "name": "SessionActionButtonsTestQuery",
     "operationKind": "query",
-    "text": "query SessionActionButtonsTestQuery {\n  session(id: \"session\") {\n    ...SessionActionButtonsFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query SessionActionButtonsTestQuery {\n  session(id: \"session\") {\n    ...SessionActionButtonsFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  apps {\n    name\n    protocol\n  }\n  ...useBackendAIAppLauncherFragment\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n}\n"
   }
 };
 })();
