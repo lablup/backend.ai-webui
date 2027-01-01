@@ -134,11 +134,8 @@ const VALUE_QUERIES: Record<string, object> = {
   useRuntimeParameterSchemaQuery: {
     data: { publicRuntimeVariants: { items: [] } },
   },
-  launcherImagesPublicQuery: {
-    data: { publicImages: { totalCount: 0, items: [] } },
-  },
-  launcherImagesNamespacesQuery: {
-    data: { scopedContainerRegistryNamespaces: { totalCount: 0, items: [] } },
+  launcherImagesQuery: {
+    data: { project: { images: { totalCount: 0, items: [] } } },
   },
   backendaiResourceSlotTypesQuery: {
     data: { publicResourceSlotTypes: { items: [] } },
