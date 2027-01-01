@@ -70,7 +70,8 @@ test.describe(
       // its presence is the readiness signal the bare press otherwise races.
       await expect(page.getByTestId('button-global-search')).toBeVisible();
 
-      await page.keyboard.press('ControlOrMeta+k');
+      // The emulated browser is Windows on every host, so `mod` is Ctrl.
+      await page.keyboard.press('Control+k');
 
       await expect(palette(page)).toBeVisible();
     });
@@ -161,7 +162,7 @@ test.describe(
       await resultRow(page, 'Statistics').click();
       await expect(page).toHaveURL(/\/statistics/);
 
-      await page.keyboard.press('ControlOrMeta+k');
+      await page.keyboard.press('Control+k');
 
       await expect(
         palette(page)
