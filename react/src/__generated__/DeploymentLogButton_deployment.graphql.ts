@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1a0e0795b15d6a091d0919f4cc9b342e>>
+ * @generated SignedSource<<17c91c23e2d2a936071a20c4142574ed>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,14 +11,7 @@
 import { ReaderFragment } from 'relay-runtime';
 import { FragmentRefs } from "relay-runtime";
 export type DeploymentLogButton_deployment$data = {
-  readonly logReplicas: {
-    readonly items: ReadonlyArray<{
-      readonly session: {
-        readonly entityId: string;
-        readonly name: string;
-      } | null | undefined;
-    }>;
-  };
+  readonly " $fragmentSpreads": FragmentRefs<"DeploymentLogModal_deployment">;
   readonly " $fragmentType": "DeploymentLogButton_deployment";
 };
 export type DeploymentLogButton_deployment$key = {
@@ -33,81 +26,15 @@ const node: ReaderFragment = {
   "name": "DeploymentLogButton_deployment",
   "selections": [
     {
-      "alias": "logReplicas",
-      "args": [
-        {
-          "kind": "Literal",
-          "name": "filter",
-          "value": {
-            "state": {
-              "equals": "RUNNING"
-            }
-          }
-        },
-        {
-          "kind": "Literal",
-          "name": "limit",
-          "value": 100
-        },
-        {
-          "kind": "Literal",
-          "name": "orderBy",
-          "value": [
-            {
-              "createdAt": "DESC"
-            }
-          ]
-        }
-      ],
-      "concreteType": "ReplicaPage",
-      "kind": "LinkedField",
-      "name": "replicas",
-      "plural": false,
-      "selections": [
-        {
-          "alias": null,
-          "args": null,
-          "concreteType": "Replica",
-          "kind": "LinkedField",
-          "name": "items",
-          "plural": true,
-          "selections": [
-            {
-              "alias": null,
-              "args": null,
-              "concreteType": "Session",
-              "kind": "LinkedField",
-              "name": "session",
-              "plural": false,
-              "selections": [
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "entityId",
-                  "storageKey": null
-                },
-                {
-                  "alias": null,
-                  "args": null,
-                  "kind": "ScalarField",
-                  "name": "name",
-                  "storageKey": null
-                }
-              ],
-              "storageKey": null
-            }
-          ],
-          "storageKey": null
-        }
-      ],
-      "storageKey": "replicas(filter:{\"state\":{\"equals\":\"RUNNING\"}},limit:100,orderBy:[{\"createdAt\":\"DESC\"}])"
+      "args": null,
+      "kind": "FragmentSpread",
+      "name": "DeploymentLogModal_deployment"
     }
   ],
   "type": "Deployment",
   "abstractKey": null
 };
 
-(node as any).hash = "a4b0ff90e9c9011b3af3d73705ef4972";
+(node as any).hash = "42ba8e79ce8152c693898e1d4be44322";
 
 export default node;

@@ -707,9 +707,7 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
           <BAIDeploymentStatusBadge status={deploymentStatus} />
         </BAIFlex>
         <BAIFlex direction="row" align="center" gap="xs" wrap="wrap">
-          {!isModelDeployment && (
-            <DeploymentLogButton deploymentFrgmt={deployment} />
-          )}
+          <DeploymentLogButton deploymentFrgmt={deployment} />
           <BAIButton
             type={isModelDeployment ? 'default' : 'primary'}
             icon={<PlusIcon />}
