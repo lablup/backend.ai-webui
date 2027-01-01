@@ -94,7 +94,9 @@ describe('VFolderFiles', () => {
     });
     const [url, init] = proxyCalls()[0];
     expect(url).toBe(`${PROXY}/v1/files?path=sub%2Fdir`);
-    expect(init.headers).toEqual({ Authorization: 'Bearer secret-token-1' });
+    expect([...init.headers]).toEqual([
+      ['authorization', 'Bearer secret-token-1'],
+    ]);
     expect(init.credentials).toBe('omit');
     expect(result.items).toEqual([
       {
@@ -161,7 +163,7 @@ describe('VFolderFiles', () => {
 
     await client.vfolder.list_files('.', FOLDER);
     expect(issuedCount).toBe(2);
-    expect(proxyCalls()[1][1].headers.Authorization).toBe(
+    expect(proxyCalls()[1][1].headers.get('Authorization')).toBe(
       'Bearer secret-token-2',
     );
 
@@ -183,6 +185,30 @@ describe('VFolderFiles', () => {
     await client.vfolder.list_files('.', FOLDER);
 
     expect(issuedCount).toBe(2);
+  });
+
+  it('forgets the tokens on a token login', async () => {
+    const client = makeClient();
+    await client.vfolder.list_files('.', FOLDER);
+
+    fetchMock.mockResolvedValueOnce(json({ authenticated: false }));
+    await client.token_login('stoken');
+    await client.vfolder.list_files('.', FOLDER);
+
+    expect(issuedCount).toBe(2);
+  });
+
+  it.each([
+    ['a Headers instance', new Headers({ 'Tus-Resumable': '1.0.0' })],
+    ['name and value pairs', [['Tus-Resumable', '1.0.0']] as HeadersInit],
+  ])('keeps the headers given as %s', async (_form, headers) => {
+    await makeClient().vfolder.files.request(FOLDER, ['list'], '/v1/files', {
+      headers,
+    });
+
+    const sent = proxyCalls()[0][1].headers;
+    expect(sent.get('Tus-Resumable')).toBe('1.0.0');
+    expect(sent.get('Authorization')).toBe('Bearer secret-token-1');
   });
 
   it('throws the problem of the Storage Proxy without the token', async () => {

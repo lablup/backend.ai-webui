@@ -1014,6 +1014,8 @@ export class Client {
     if (extraParams) {
       Object.assign(body, extraParams);
     }
+    // File tokens belong to the account that was signed in before.
+    this.vfolder.files.clearTokens();
     const rqst = this.newSignedRequest(
       'POST',
       `/server/token-login`,

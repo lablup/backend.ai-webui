@@ -210,11 +210,13 @@ export class VFolderFiles {
     init: RequestInit,
   ): Promise<Response> {
     const target = url.replace(/\/+$/, '') + route;
+    const headers = new Headers(init.headers);
+    headers.set('Authorization', `Bearer ${token}`);
     try {
       return await fetch(target, {
         signal: AbortSignal.timeout(this.client.requestTimeout),
         ...init,
-        headers: { ...init.headers, Authorization: `Bearer ${token}` },
+        headers,
         credentials: 'omit',
       });
     } catch (error) {
