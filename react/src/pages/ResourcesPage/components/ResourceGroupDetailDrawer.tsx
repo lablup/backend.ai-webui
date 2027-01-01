@@ -158,7 +158,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
           <Heading level={4}>{t('session.launcher.Node')}</Heading>
           <BAIText type="secondary">{t('session.usageTrend.LastHour')}</BAIText>
         </BAIFlex>
-        <BAIErrorBoundary resetKeys={[fetchKey]}>
+        <BAIErrorBoundary resetKeys={[fetchKey, resourceGroup.entityId]}>
           <Suspense fallback={<BAISkeleton />}>
             <ScopedNodeUsageTrend
               scope={{ resourceGroupId: resourceGroup.entityId }}
@@ -172,7 +172,7 @@ const ResourceGroupDetailDrawerContent: React.FC<{
           <Heading level={4}>{t('webui.menu.Sessions')}</Heading>
           <BAIText type="secondary">{t('session.usageTrend.LastHour')}</BAIText>
         </BAIFlex>
-        <BAIErrorBoundary resetKeys={[fetchKey]}>
+        <BAIErrorBoundary resetKeys={[fetchKey, resourceGroup.entityId]}>
           <Suspense fallback={<BAISkeleton />}>
             <ScopedUsageTrend
               scope={{ resourceGroupId: resourceGroup.entityId }}

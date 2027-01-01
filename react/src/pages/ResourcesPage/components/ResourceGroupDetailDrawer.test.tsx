@@ -39,23 +39,27 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
 }));
 
 // The usage sections have their own tests; here they print the scope they get.
-const usage = vi.hoisted(() => ({ isNodeBroken: false }));
+const usage = vi.hoisted(() => ({ isNodeBroken: false, brokenGroupId: '' }));
 vi.mock('../../../components/ScopedNodeUsageTrend', () => ({
-  default: ({ scope }: { scope: object }) => {
-    if (usage.isNodeBroken) throw new Error('node metrics');
+  default: ({ scope }: { scope: { resourceGroupId: string } }) => {
+    if (usage.isNodeBroken || scope.resourceGroupId === usage.brokenGroupId)
+      throw new Error('node metrics');
     return <div data-testid="node-usage">{JSON.stringify(scope)}</div>;
   },
 }));
 vi.mock('../../../components/ScopedUsageTrend', () => ({
-  default: ({ scope }: { scope: object }) => (
-    <div data-testid="session-usage">{JSON.stringify(scope)}</div>
-  ),
+  default: ({ scope }: { scope: { resourceGroupId: string } }) => {
+    if (scope.resourceGroupId === usage.brokenGroupId)
+      throw new Error('session metrics');
+    return <div data-testid="session-usage">{JSON.stringify(scope)}</div>;
+  },
 }));
 
 const PROFILE_ID = '00000000-0000-0000-0000-0000000000a1';
 const GROUP_ID = '00000000-0000-0000-0000-0000000000b1';
+const OTHER_GROUP_ID = '00000000-0000-0000-0000-0000000000b2';
 
-const Host = () => {
+const Host = ({ id }: { id: string }) => {
   const data = useLazyLoadQuery<ResourceGroupDetailDrawerTestQuery>(
     graphql`
       query ResourceGroupDetailDrawerTestQuery($id: UUID!) {
@@ -64,7 +68,7 @@ const Host = () => {
         }
       }
     `,
-    { id: '00000000-0000-0000-0000-000000000001' },
+    { id },
   );
   return (
     <ResourceGroupDetailDrawer open resourceGroupFrgmt={data.resourceGroup} />
@@ -83,7 +87,8 @@ const renderDrawer = () => {
       resolve();
       return MockPayloadGenerator.generate(operation, {
         ResourceGroup: () => ({
-          entityId: GROUP_ID,
+          // Each group answers with the id it was asked for.
+          entityId: operation.request.variables.id ?? GROUP_ID,
           name: 'rg-a',
           allowedSessionTypes: [],
         }),
@@ -108,20 +113,23 @@ const renderDrawer = () => {
     });
   };
   resolve();
-  render(
+  const tree = (id: string) => (
     <RelayEnvironmentProvider environment={environment}>
-      <QueryClientProvider client={new QueryClient()}>
+      <QueryClientProvider client={client}>
         <MemoryRouter>
           <BAIApp>
             <Suspense fallback={null}>
-              <Host />
+              <Host id={id} />
             </Suspense>
             <LocationProbe />
           </BAIApp>
         </MemoryRouter>
       </QueryClientProvider>
-    </RelayEnvironmentProvider>,
+    </RelayEnvironmentProvider>
   );
+  const client = new QueryClient();
+  const { rerender } = render(tree(GROUP_ID));
+  return { showGroup: (id: string) => rerender(tree(id)) };
 };
 
 describe('ResourceGroupDetailDrawer scheduling profile', () => {
@@ -164,6 +172,7 @@ describe('ResourceGroupDetailDrawer scheduling profile', () => {
 describe('ResourceGroupDetailDrawer usage', () => {
   afterEach(() => {
     usage.isNodeBroken = false;
+    usage.brokenGroupId = '';
   });
 
   it('reads both usage sections over the group only', async () => {
@@ -182,5 +191,25 @@ describe('ResourceGroupDetailDrawer usage', () => {
     expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
     expect(screen.getByTestId('session-usage')).toBeInTheDocument();
     expect(screen.getByText('gpu-share (FAIR-SHARE)')).toBeInTheDocument();
+  });
+
+  it('drops the errors of one group when another is shown', async () => {
+    usage.brokenGroupId = GROUP_ID;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { showGroup } = renderDrawer();
+    expect(await screen.findAllByText('errorBoundary.Title')).not.toHaveLength(
+      0,
+    );
+    expect(screen.queryByTestId('node-usage')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('session-usage')).not.toBeInTheDocument();
+
+    showGroup(OTHER_GROUP_ID);
+
+    const scope = JSON.stringify({ resourceGroupId: OTHER_GROUP_ID });
+    expect(await screen.findByTestId('node-usage')).toHaveTextContent(scope);
+    expect(screen.getByTestId('session-usage')).toHaveTextContent(scope);
+    expect(
+      screen.queryByRole('button', { name: 'errorBoundary.ReloadPage' }),
+    ).not.toBeInTheDocument();
   });
 });
