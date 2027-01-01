@@ -273,6 +273,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 statusCategory: value as typeof queryParams.statusCategory,
               });
               setTablePaginationOption({ current: 1 });
+              setSelectedSessionList([]);
             }}
           >
             <BAISegmentedControlItem
@@ -339,6 +340,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             value={filter}
             onChange={(value) => {
               setFilter(value);
+              setSelectedSessionList([]);
             }}
           />
         </BAIFlex>
@@ -379,6 +381,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
         showLabelsByDefault
         onLabelClick={(label) => {
           setFilter(toEntityLabelFilter(label));
+          setSelectedSessionList([]);
         }}
         sessionsFrgmt={sessionNodes}
         onRow={(session) =>
@@ -546,7 +549,10 @@ const ProjectAdminSessionPage: React.FC = () => {
         <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             {currentProject.id ? (
-              <ProjectAdminSessionContent projectId={currentProject.id} />
+              <ProjectAdminSessionContent
+                key={currentProject.id}
+                projectId={currentProject.id}
+              />
             ) : (
               <BAISkeleton />
             )}
