@@ -29,6 +29,7 @@ import {
   StartFromURLPanel,
   StartSessionPanel,
 } from './memberCards/StartActionPanels';
+import ProjectUsageTrendPanel from './projectAdminCards/ProjectUsageTrendPanel';
 import ResourceGroupCapacityPanel from './projectAdminCards/ResourceGroupCapacityPanel';
 import { resourceKeys, resourceRegistry } from './resourceRegistry';
 import AgentStatsPanel from './superadminCards/AgentStatsPanel';
@@ -377,6 +378,16 @@ const PROJECT_ADMIN_PANELS: ReadonlyArray<PanelDefinition> = [
     defaultSize: size(2, 3),
     minSize: size(2, 2),
     defaultHidden: ['admin'],
+  },
+  {
+    key: 'projectUsageTrend',
+    page: ['projectAdmin'],
+    group: 'resource',
+    titleKey: 'session.usageTrend.Title',
+    kind: 'custom',
+    Component: ProjectUsageTrendPanel,
+    defaultSize: size(6, 3),
+    minSize: size(3, 3),
   },
   {
     key: 'projectAllocations',
@@ -771,6 +782,7 @@ const PAGE_ORDER: Record<PanelPage, ReadonlyArray<string>> = {
   projectAdmin: [
     'projectSessionStatus',
     'projectResourceAllocation',
+    'projectUsageTrend',
     'pendingSessions',
     'resourceGroupCapacity',
     'longRunningSessions',

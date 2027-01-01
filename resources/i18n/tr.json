@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Kartın zaman aralığında projenin ve içindeki oturum, klasör ve dağıtımların denetim günlüğü.",
       "ProjectFolders": "Proje klasörleri",
       "ProjectFoldersTooltip": "Çöp kutusu hariç projenin klasörleri, projenin klasör sınırına göre.",
+      "ProjectUsageTrendTooltip": "Projede çalıştırılan oturumların son bir saatteki CPU ve bellek kullanımı.",
       "ProjectUsers": "Proje kullanıcıları",
       "ProjectUsersTooltip": "Projenin üyeleri hesap durumuna göre ve yönetici rolünün üyeleri.",
       "QueueWaitSampled": "Bekleme süreleri, başlatılan {{total}} oturumun en yeni {{sampled}} tanesinden hesaplandı.",

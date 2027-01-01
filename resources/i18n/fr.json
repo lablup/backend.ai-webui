@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Journal d'audit du projet et des sessions, dossiers et déploiements qu'il contient, sur la période de la carte.",
       "ProjectFolders": "Dossiers du projet",
       "ProjectFoldersTooltip": "Les dossiers du projet, hors corbeille, par rapport à la limite de dossiers du projet.",
+      "ProjectUsageTrendTooltip": "Utilisation du CPU et de la mémoire, au cours de la dernière heure, par les sessions exécutées dans le projet.",
       "ProjectUsers": "Utilisateurs du projet",
       "ProjectUsersTooltip": "Les membres du projet par état du compte, et les membres de son rôle d'administrateur.",
       "QueueWaitSampled": "Temps d'attente calculés sur les {{sampled}} sessions démarrées les plus récentes sur {{total}}.",

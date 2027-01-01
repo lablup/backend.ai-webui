@@ -20,58 +20,98 @@ vi.mock('react-i18next', async (importOriginal) => ({
 
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
-describe('DeploymentUsageTrendCard', () => {
-  it('recovers on refresh from a failed first read', async () => {
-    const environment = createMockEnvironment();
-    const deploymentId = '22222222-2222-4222-8222-222222222222';
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <RelayEnvironmentProvider environment={environment}>
-          <DeploymentUsageTrendCard deploymentId={deploymentId} />
-        </RelayEnvironmentProvider>
-      </QueryClientProvider>,
-    );
-    const pending = (name: string) =>
-      environment.mock
-        .getAllOperations()
-        .filter((operation) => operation.request.node.params.name === name);
-    const answer = (name: string, data: Record<string, unknown>) =>
-      act(async () => {
-        environment.mock.resolve(pending(name)[0], { data });
-        await tick();
-      });
-    const answerPreset = () =>
+const deploymentId = '22222222-2222-4222-8222-222222222222';
+
+const renderCard = () => {
+  const environment = createMockEnvironment();
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RelayEnvironmentProvider environment={environment}>
+        <DeploymentUsageTrendCard deploymentId={deploymentId} />
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>,
+  );
+  const pending = (name: string) =>
+    environment.mock
+      .getAllOperations()
+      .filter((operation) => operation.request.node.params.name === name);
+  const answer = (name: string, data: Record<string, unknown>) =>
+    act(async () => {
+      environment.mock.resolve(pending(name)[0], { data });
+      await tick();
+    });
+  return {
+    pending,
+    answerPreset: () =>
       answer('ScopedUsageTrendPresetQuery', {
         publicMetricPresets: {
           items: [{ queryTemplate: 'sum(backendai_container_utilization)' }],
         },
-      });
+      }),
+    answerMetrics: () =>
+      answer('ScopedUsageTrendQuery', {
+        scopedSessionMetric: { result: [] },
+      }),
+    failMetrics: () =>
+      act(async () => {
+        environment.mock.reject(
+          pending('ScopedUsageTrendQuery')[0],
+          new Error('network'),
+        );
+        await tick();
+      }),
+  };
+};
 
-    await answerPreset();
-    expect(pending('ScopedUsageTrendQuery')[0].request.variables.scope).toEqual(
-      {
-        deploymentId,
-      },
-    );
-    await act(async () => {
-      environment.mock.reject(
-        pending('ScopedUsageTrendQuery')[0],
-        new Error('network'),
-      );
-      await tick();
-    });
+const refresh = () =>
+  userEvent.click(screen.getByRole('button', { name: /refresh/i }));
+
+describe('DeploymentUsageTrendCard', () => {
+  it('recovers on refresh from a failed first read', async () => {
+    const card = renderCard();
+    await card.answerPreset();
+    expect(
+      card.pending('ScopedUsageTrendQuery')[0].request.variables.scope,
+    ).toEqual({ deploymentId });
+    await card.failMetrics();
     expect(
       screen.getByRole('heading', { name: 'errorBoundary.Title' }),
     ).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: /refresh/i }));
-    if (pending('ScopedUsageTrendPresetQuery').length > 0) await answerPreset();
-    await answer('ScopedUsageTrendQuery', {
-      scopedSessionMetric: { result: [] },
-    });
+    await refresh();
+    if (card.pending('ScopedUsageTrendPresetQuery').length > 0)
+      await card.answerPreset();
+    await card.answerMetrics();
 
     expect(
       screen.getByText('session.usageTrend.NoMetricsYet'),
     ).toBeInTheDocument();
+  });
+
+  it('recovers on the next refresh from a refresh that failed', async () => {
+    const card = renderCard();
+    await card.answerPreset();
+    await card.answerMetrics();
+
+    await refresh();
+    await card.answerPreset();
+    await card.failMetrics();
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
+
+    // The button ignores a click while its spinner stays up.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 800)));
+    await refresh();
+    if (card.pending('ScopedUsageTrendPresetQuery').length > 0)
+      await card.answerPreset();
+    await card.answerMetrics();
+
+    expect(
+      screen.getByText('session.usageTrend.NoMetricsYet'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
+    ).not.toBeInTheDocument();
   });
 });

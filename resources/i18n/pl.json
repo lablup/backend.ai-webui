@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Dziennik audytu projektu oraz sesji, folderów i wdrożeń w nim, w zakresie karty.",
       "ProjectFolders": "Foldery projektu",
       "ProjectFoldersTooltip": "Foldery projektu bez kosza w odniesieniu do limitu folderów projektu.",
+      "ProjectUsageTrendTooltip": "Użycie CPU i pamięci w ciągu ostatniej godziny przez sesje uruchomione w projekcie.",
       "ProjectUsers": "Użytkownicy projektu",
       "ProjectUsersTooltip": "Członkowie projektu według stanu konta oraz członkowie jego roli administratora.",
       "QueueWaitSampled": "Czasy oczekiwania z {{sampled}} najnowszych z {{total}} uruchomionych sesji.",

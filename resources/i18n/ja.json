@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "カードの期間内の、プロジェクトとその中のセッション、フォルダ、デプロイメントの監査ログです。",
       "ProjectFolders": "プロジェクトフォルダ",
       "ProjectFoldersTooltip": "ゴミ箱を除いたプロジェクトのフォルダ数を、プロジェクトのフォルダ上限とともに表示します。",
+      "ProjectUsageTrendTooltip": "プロジェクトで実行したセッションの直近1時間のCPUとメモリの使用量です。",
       "ProjectUsers": "プロジェクトユーザー",
       "ProjectUsersTooltip": "プロジェクトのメンバーをアカウント状態別に表示し、管理者ロールのメンバー数も表示します。",
       "QueueWaitSampled": "開始済みセッション {{total}} 件のうち最新 {{sampled}} 件から算出した待機時間です。",

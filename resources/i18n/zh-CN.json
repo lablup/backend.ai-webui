@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "卡片时间范围内项目及其中会话、文件夹和部署的审计日志。",
       "ProjectFolders": "项目文件夹",
       "ProjectFoldersTooltip": "项目的文件夹（不含回收站），对照项目的文件夹上限。",
+      "ProjectUsageTrendTooltip": "项目中运行的会话在最近 1 小时内的 CPU 和内存使用量。",
       "ProjectUsers": "项目用户",
       "ProjectUsersTooltip": "项目成员按账户状态分类，以及管理员角色的成员。",
       "QueueWaitSampled": "根据 {{total}} 个已启动会话中最新的 {{sampled}} 个计算的等待时间。",

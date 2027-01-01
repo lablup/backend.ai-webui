@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Log audit projek serta sesi, folder dan penggunaan di dalamnya, dalam julat kad.",
       "ProjectFolders": "Folder projek",
       "ProjectFoldersTooltip": "Folder projek, selain tong sampah, berbanding had folder projek.",
+      "ProjectUsageTrendTooltip": "Penggunaan CPU dan memori sejam yang lalu bagi sesi yang dijalankan dalam projek.",
       "ProjectUsers": "Pengguna projek",
       "ProjectUsersTooltip": "Ahli projek mengikut status akaun, dan ahli peranan pentadbirnya.",
       "QueueWaitSampled": "Masa menunggu daripada {{sampled}} sesi terkini yang dimulakan daripada {{total}}.",
