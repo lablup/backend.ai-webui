@@ -13,6 +13,10 @@ import {
   groupByLabels,
   isMetricStoreError,
 } from '../helper/metricQuery';
+import {
+  getMetricRefusalReason,
+  isExplainedMetricReadError,
+} from '../helper/metricReadRefusal';
 import { useTanQuery } from '../hooks/reactQueryAlias';
 import MetricStoreErrorBanner from './MetricStoreErrorBanner';
 import UsageTrendGraph from './UsageTrendGraph';
@@ -36,9 +40,6 @@ import {
   useLazyLoadQuery,
   useRelayEnvironment,
 } from 'react-relay';
-
-// The refusals the card explains; any other failure is its error boundary's.
-const REFUSAL = /_(bad-request|too-many-requests)$/;
 
 /**
  * The preset's query as the sums of the scope: at most the used and the limit
@@ -151,12 +152,7 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
         return { range, series: data?.scopedSessionMetric.result ?? [] };
       } catch (error) {
         const code = getErrorCode(error) ?? '';
-        if (
-          !isMetricStoreError(code) &&
-          !REFUSAL.test(code) &&
-          !isPermissionDeniedCode(code)
-        )
-          throw error;
+        if (!isExplainedMetricReadError(code)) throw error;
         return { range, series: [], code };
       }
     },
@@ -191,13 +187,7 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
   const unreadableReason =
     query === null
       ? t('session.usageTrend.NoPreset')
-      : isPermissionDeniedCode(code)
-        ? t('session.usageTrend.NoPermission')
-        : code.endsWith('_too-many-requests')
-          ? t('session.usageTrend.TooManyRequests')
-          : code.endsWith('_bad-request')
-            ? t('session.usageTrend.QueryRefused')
-            : null;
+      : getMetricRefusalReason(t, code);
   if (unreadableReason) {
     return <Banner status="info" title={unreadableReason} />;
   }

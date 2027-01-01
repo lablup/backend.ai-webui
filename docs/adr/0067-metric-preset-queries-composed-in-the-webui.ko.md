@@ -46,11 +46,12 @@ flowchart LR
 
 `react/src/helper/metricQuery.ts`만 template의 글을 바꾼다.
 
-| Function            | Change                                                                                                     |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Function            | Change                                                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
 | `addLabelMatchers`  | 한 metric의 모든 series selector에 matcher를 더하고, `__name__` selector가 있거나 그 metric의 selector가 없으면 `null`을 돌려준다 |
-| `groupByLabels`     | `by` 절을 더하고, label을 남길 수 없으면 `null`을 돌려준다                                                 |
-| `replaceTimeWindow` | range selector에 있는 preset의 `timeWindow`를 바꾼다                                                       |
+| `groupByLabels`     | `by` 절을 더하고, label을 남길 수 없으면 `null`을 돌려준다                                                                        |
+| `replaceTimeWindow` | range selector에 있는 preset의 `timeWindow`를 바꾼다                                                                              |
+| `averageSeries`     | query 전체를 `avg(...)`로 감싸 series를 하나의 평균으로 만든다                                                                    |
 
 화면은 `addLabelMatchers`가 `null`을 돌려주는 template에는 값을 보이지 않는다. metric을 `__name__`으로 쓴 template이 그렇다.
 
@@ -65,7 +66,7 @@ flowchart LR
 ## 대안과 기각 사유
 
 - **PromQL written in each screen**: 화면이 preset에 의존하지 않는다. 관리자의 preset이 화면에 보이는 값을 더 정하지 못해 기각했다.
-- **A PromQL parser dependency**: parser는 어떤 template이든 고쳐 쓸 수 있다. 화면에는 결정 2의 변경 세 가지만 필요해 기각했다.
+- **A PromQL parser dependency**: parser는 어떤 template이든 고쳐 쓸 수 있다. 화면에는 결정 2의 변경만 필요해 기각했다.
 - **A run API on the manager again**: WebUI가 PromQL을 고쳐 쓰지 않아도 된다. v2 매니저가 그 API를 제거해 기각했다.
 
 ## Consequences

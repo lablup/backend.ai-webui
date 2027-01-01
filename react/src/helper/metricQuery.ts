@@ -143,3 +143,6 @@ export const replaceTimeWindow = (
 /** The metric store is absent or does not answer. */
 export const isMetricStoreError = (code: string | undefined): boolean =>
   /^metric-store_read_(unavailable|bad-gateway)$/.test(code ?? '');
+
+/** The query's series averaged into one. */
+export const averageSeries = (query: string): string => `avg(${query})`;

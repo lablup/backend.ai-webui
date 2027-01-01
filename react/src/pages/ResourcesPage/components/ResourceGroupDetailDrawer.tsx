@@ -7,6 +7,8 @@ import {
   ResourceGroupDetailDrawerFragment$key,
 } from '../../../__generated__/ResourceGroupDetailDrawerFragment.graphql';
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
+import ScopedNodeUsageTrend from '../../../components/ScopedNodeUsageTrend';
+import ScopedUsageTrend from '../../../components/ScopedUsageTrend';
 import { getSchedulingProfilePath } from '../../../helper/schedulingProfilePath';
 import { getSessionTypeLabel } from '../../../helper/sessionTypeLabel';
 import ResourceGroupDefaultSessionOptionsPanel from './ResourceGroupDefaultSessionOptionsPanel';
@@ -150,6 +152,34 @@ const ResourceGroupDetailDrawerContent: React.FC<{
             )}
           </BAIMetadataList>
         </BAICard>
+      </BAIFlex>
+      <BAIFlex direction="column" gap="sm" align="stretch">
+        <BAIFlex gap="sm" align="baseline">
+          <Heading level={4}>{t('session.launcher.Node')}</Heading>
+          <BAIText type="secondary">{t('session.usageTrend.LastHour')}</BAIText>
+        </BAIFlex>
+        <BAIErrorBoundary resetKeys={[fetchKey, resourceGroup.entityId]}>
+          <Suspense fallback={<BAISkeleton />}>
+            <ScopedNodeUsageTrend
+              scope={{ resourceGroupId: resourceGroup.entityId }}
+              fetchKey={fetchKey}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
+      </BAIFlex>
+      <BAIFlex direction="column" gap="sm" align="stretch">
+        <BAIFlex gap="sm" align="baseline">
+          <Heading level={4}>{t('webui.menu.Sessions')}</Heading>
+          <BAIText type="secondary">{t('session.usageTrend.LastHour')}</BAIText>
+        </BAIFlex>
+        <BAIErrorBoundary resetKeys={[fetchKey, resourceGroup.entityId]}>
+          <Suspense fallback={<BAISkeleton />}>
+            <ScopedUsageTrend
+              scope={{ resourceGroupId: resourceGroup.entityId }}
+              fetchKey={fetchKey}
+            />
+          </Suspense>
+        </BAIErrorBoundary>
       </BAIFlex>
       <BAIFlex direction="column" gap="sm" align="stretch">
         <Heading level={4}>{t('resourceGroup.DefaultSessionOptions')}</Heading>

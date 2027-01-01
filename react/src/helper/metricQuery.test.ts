@@ -1,5 +1,6 @@
 import {
   addLabelMatchers,
+  averageSeries,
   isMetricStoreError,
   groupByLabels,
   replaceTimeWindow,
@@ -50,6 +51,12 @@ describe('groupByLabels', () => {
   ])('cannot group %s', (query) => {
     expect(groupByLabels(query, ['a', 'b'])).toBeNull();
   });
+});
+
+it('averages the series of the whole query into one', () => {
+  expect(averageSeries('100 * (1 - avg by (a) (m))')).toBe(
+    'avg(100 * (1 - avg by (a) (m)))',
+  );
 });
 
 it('replaces the preset window in the range selectors only when there is one', () => {
