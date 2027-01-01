@@ -130,7 +130,6 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
         mode="directoryPicker"
         isDirectorySizeVisible={isDirectorySizeVisible}
         targetVFolderId={vfolderUuid}
-        targetVFolderName={folderName ?? undefined}
         defaultPath={toExplorerPath(defaultPath ?? '')}
         onChangeCurrentPath={setCurrentPath}
         enableCreate={canModifyContent}

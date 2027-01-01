@@ -19,7 +19,6 @@ const createFile = async (name: string) => {
       <FolderInfoContext
         value={{
           targetVFolderId: 'folder-id',
-          targetVFolderName: 'workspace',
           currentPath: './sub',
         }}
       >

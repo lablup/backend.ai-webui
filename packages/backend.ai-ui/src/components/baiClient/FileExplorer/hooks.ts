@@ -183,10 +183,18 @@ export const useDownloadErrorMessage = () => {
   const { t } = useBAIi18n();
   const { getErrorMessage } = useErrorMessageResolver();
 
-  return (error: unknown): string =>
-    error instanceof DownloadPopupBlockedError
-      ? t('comp:FileExplorer.DownloadPopupBlocked')
+  return (error: unknown): string => {
+    if (error instanceof DownloadPopupBlockedError) {
+      return t('comp:FileExplorer.DownloadPopupBlocked');
+    }
+    const { type, origin } = (error ?? {}) as {
+      type?: string;
+      origin?: string;
+    };
+    return type === 'storage-proxy-unreachable'
+      ? t('comp:FileExplorer.StorageProxyUnreachable', { origin })
       : getErrorMessage(error);
+  };
 };
 
 /** One top-level entry a picked file list will create in the target directory. */

@@ -27,11 +27,7 @@ const renderExplorer = () => {
   });
   render(
     <QueryClientProvider client={queryClient}>
-      <BAIFileExplorer
-        targetVFolderId={VFOLDER_ID}
-        targetVFolderName="my-workspace"
-        enableDownload
-      />
+      <BAIFileExplorer targetVFolderId={VFOLDER_ID} enableDownload />
     </QueryClientProvider>,
   );
 };

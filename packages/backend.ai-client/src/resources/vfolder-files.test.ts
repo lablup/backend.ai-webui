@@ -432,6 +432,26 @@ describe('VFolderFiles', () => {
     expect(proxyCalls()).toHaveLength(2);
   });
 
+  it('sends nothing for a selection too large for one address', async () => {
+    const client = makeClient();
+    const names = Array.from(
+      { length: 1000 },
+      (_, i) => `${'가'.repeat(100)}-${i}`,
+    );
+
+    const error = await client.vfolder
+      .download_url(names, FOLDER)
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      isError: true,
+      statusCode: 431,
+      message:
+        'Too many items are selected to download at once. Select fewer.',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('gives no address and no token for a download the server refuses', async () => {
     const client = makeClient();
     proxyAnswers = [

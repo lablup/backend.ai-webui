@@ -17,6 +17,20 @@ describe('useDownloadErrorMessage', () => {
     );
   });
 
+  it('names the Storage Proxy that cannot be reached', () => {
+    const { result } = renderMessageHook();
+
+    expect(
+      result.current({
+        type: 'storage-proxy-unreachable',
+        origin: 'https://proxy.example.com:6021',
+        message: 'Cannot connect',
+      }),
+    ).toBe(
+      'Could not connect to the storage proxy at https://proxy.example.com:6021.',
+    );
+  });
+
   it('gives the reason of the server or the manager', () => {
     const { result } = renderMessageHook();
 
