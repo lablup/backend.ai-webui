@@ -59,6 +59,9 @@ vi.mock('./components/GeneralDeploymentSummary', () => ({
   default: () => null,
 }));
 vi.mock('./components/DeploymentLogButton', () => ({ default: () => null }));
+vi.mock('./components/DeploymentUsageTrendCard', () => ({
+  default: () => null,
+}));
 vi.mock('../../components/DeploymentAddRevisionModal', () => ({
   default: () => null,
 }));

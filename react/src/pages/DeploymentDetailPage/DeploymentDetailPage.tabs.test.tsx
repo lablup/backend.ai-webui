@@ -60,6 +60,9 @@ vi.mock('./components/DeploymentBasicInfoCard', () => ({
     />
   ),
 }));
+vi.mock('./components/DeploymentUsageTrendCard', () => ({
+  default: () => <div data-testid="usage-trend-card" />,
+}));
 vi.mock('./components/DeploymentRevisionCard', () => ({
   default: (props: { revisionCardRef: React.Ref<HTMLDivElement> }) => (
     <div data-testid="revision-card" ref={props.revisionCardRef} />
@@ -162,6 +165,7 @@ const PATH = '/deployments/deployment-0000';
 const CARDS = [
   'model-summary',
   'general-summary',
+  'usage-trend-card',
   'basic-info-card',
   'revision-card',
   'replicas-card',
@@ -191,7 +195,11 @@ describe('DeploymentDetailPage tabs', () => {
       const user = userEvent.setup();
       await screen.findByText('my-deployment');
 
-      expect(shownCards()).toEqual([summary, 'basic-info-card']);
+      expect(shownCards()).toEqual([
+        summary,
+        'usage-trend-card',
+        'basic-info-card',
+      ]);
       await user.click(tab('Revision'));
       expect(shownCards()).toEqual(['revision-card']);
       await user.click(tab('Replicas'));

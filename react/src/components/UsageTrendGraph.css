@@ -1,0 +1,13 @@
+/**
+ @license
+ Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
+
+ Recharts axis theming for UsageTrendGraph.
+*/
+.usage-trend-chart .recharts-cartesian-axis-line,
+.usage-trend-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--color-border);
+}
+.usage-trend-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--color-text-secondary);
+}

@@ -124,6 +124,9 @@ vi.mock('./components/DeploymentBasicInfoCard', async () => {
       React.createElement('div', { 'data-testid': 'mock-basic-info-card' }),
   };
 });
+vi.mock('./components/DeploymentUsageTrendCard', () => ({
+  default: () => null,
+}));
 vi.mock('./components/DeploymentRevisionCard', async () => {
   const React = await import('react');
   return {

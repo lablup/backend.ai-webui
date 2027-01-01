@@ -41,6 +41,7 @@ import DeploymentBasicInfoCard from './components/DeploymentBasicInfoCard';
 import DeploymentLogButton from './components/DeploymentLogButton';
 import DeploymentReplicasCard from './components/DeploymentReplicasCard';
 import DeploymentRevisionCard from './components/DeploymentRevisionCard';
+import DeploymentUsageTrendCard from './components/DeploymentUsageTrendCard';
 import GeneralDeploymentSummary from './components/GeneralDeploymentSummary';
 import ModelDeploymentSummary from './components/ModelDeploymentSummary';
 import SwitchToProjectButton from './components/SwitchToProjectButton';
@@ -775,6 +776,7 @@ const DeploymentDetail: React.FC<{ deploymentId: string }> = ({
                   fetchKey={fetchKey}
                 />
               )}
+              <DeploymentUsageTrendCard deploymentId={deploymentId} />
               <DeploymentBasicInfoCard
                 deploymentFrgmt={deployment}
                 isPendingRefetch={isPendingRefetch}
