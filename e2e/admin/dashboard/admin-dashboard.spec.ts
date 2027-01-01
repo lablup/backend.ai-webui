@@ -347,6 +347,19 @@ test.describe(
           const row = table.getByRole('row').filter({
             has: page.getByRole('cell', { name: 'default', exact: true }),
           });
+          // The card pages the projects by name, so `default` may be further on.
+          const firstCell = table.locator('tbody tr td').first();
+          await expect(firstCell).toBeVisible({ timeout: WIDGET_TIMEOUT });
+          const nextPage = widget.getByRole('button', {
+            name: 'Go to next page',
+          });
+          while (!(await row.isVisible()) && (await nextPage.isEnabled())) {
+            const before = await firstCell.innerText();
+            await nextPage.click();
+            await expect(firstCell).not.toHaveText(before, {
+              timeout: WIDGET_TIMEOUT,
+            });
+          }
           await expect(row).toBeVisible({ timeout: WIDGET_TIMEOUT });
           await expect(row.getByRole('cell').nth(1)).toContainText(
             usedOverLimit,

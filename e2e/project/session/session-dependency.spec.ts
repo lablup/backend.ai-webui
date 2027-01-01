@@ -4,9 +4,7 @@
 import { createAccount, signIn } from '../../utils/scenario-account';
 import { test } from '../../utils/scenario-api';
 import {
-  createProject,
   createSession,
-  joinProject,
   NO_ROOM,
   sessionState,
   type Cleanup,
@@ -20,30 +18,25 @@ import {
 } from '@playwright/test';
 
 /**
- * A new account in a project of its own, so its table settings and sessions are
- * touched by no other test. Removed with the project when the test ends.
+ * A new account, so its table settings and sessions are touched by no other
+ * test. Its sessions go in `default`: the server keeps a project that had any.
  */
-async function createOwner(cleanup: Cleanup) {
-  const project = await createProject(cleanup, 'depend');
-  const account = await createAccount(cleanup);
-  await joinProject(project.entityId, [account.userId]);
-  return { account, project };
-}
+const createOwner = (cleanup: Cleanup) => createAccount(cleanup);
 
 /** A session and another that waits for it; with `NO_ROOM` both stay pending. */
 async function createDependentPair(
   cleanup: Cleanup,
-  { account, project }: Awaited<ReturnType<typeof createOwner>>,
+  account: Awaited<ReturnType<typeof createOwner>>,
   first: Record<string, unknown> = {},
   second: Record<string, unknown> = {},
 ) {
-  const target = await createSession(cleanup, project.entityId, 'target', {
+  const target = await createSession(cleanup, account.projectId, 'target', {
     userId: account.userId,
     ...first,
   });
   const dependent = await createSession(
     cleanup,
-    project.entityId,
+    account.projectId,
     'dependent',
     {
       userId: account.userId,
@@ -57,10 +50,10 @@ async function createDependentPair(
 async function openSessions(
   page: Page,
   request: APIRequestContext,
-  { account, project }: Awaited<ReturnType<typeof createOwner>>,
+  account: Awaited<ReturnType<typeof createOwner>>,
 ) {
   await signIn(page, request, account);
-  await navigateTo(page, `project/${project.name}/session`);
+  await navigateTo(page, 'project/default/session');
 }
 
 const rowOf = (page: Page, name: string) =>
@@ -159,15 +152,15 @@ test.describe(
       );
     });
 
-    // Screen defect: opened from the list within 60s of the session's creation,
-    // the drawer keeps showing it after the URL moves to another session.
+    // Screen defect: a drawer opened from the list keeps showing that session
+    // after the URL moves to another, until its next refresh (every 10s).
     test.fixme(
       'The Depends on link opens that session in the drawer',
       {
         annotation: {
           type: 'fixme',
           description:
-            'The drawer reuses the list row data, so it does not change session.',
+            'The drawer keeps the list row data until its next refresh.',
         },
       },
       async ({ page, request, cleanup }) => {
