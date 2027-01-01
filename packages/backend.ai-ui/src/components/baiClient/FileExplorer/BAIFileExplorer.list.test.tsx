@@ -156,6 +156,24 @@ describe('BAIFileExplorer file list', () => {
     ).toHaveAttribute('aria-disabled', 'true');
   });
 
+  it('selects names that read the same one by one', async () => {
+    const user = userEvent.setup();
+    const broken = (size: number) => ({
+      ...mockVFolderFile('b\uFFFD', 'FILE', '2026-07-21T14:02:00'),
+      size,
+      invalid_name: true,
+    });
+    listFiles.mockResolvedValue({ items: [broken(1), broken(2)] });
+    renderExplorer();
+    await screen.findAllByText('b\uFFFD');
+    const [, first, second] = screen.getAllByRole('checkbox');
+
+    await user.click(first);
+
+    expect(first).toBeChecked();
+    expect(second).not.toBeChecked();
+  });
+
   it('turns "Create File" on with upload alone', async () => {
     listFiles.mockResolvedValue({ items: [] });
     renderExplorer({ enableWrite: false });

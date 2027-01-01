@@ -22,7 +22,7 @@ export const docs = {
       {
         guidance: true,
         description:
-          "Derive the `enable*` flags from the vfolder's `UPDATE` permission and the storage host permission for each operation (`create-vfolder`, `modify-vfolder`, `delete-vfolder`, `upload-file`, `download-file`), since all of them default to `false` and the explorer is read-only until they are set.",
+          "Derive the `enable*` flags as the server checks them, since all of them default to `false` and the explorer is read-only until they are set: create, rename and delete need the vfolder's `UPDATE` permission and `MODIFY` on the storage volume, upload needs `UPDATE` and `UPLOAD_FILE`, download needs `DOWNLOAD_FILE`, and editing needs both the download and the upload permission.",
       },
       {
         guidance: true,
@@ -139,7 +139,7 @@ export const docs = {
       name: 'enableCreate',
       type: 'boolean',
       description:
-        'Enables "Create Folder" and, together with `enableUpload`, "Create File" (which writes through the upload API).',
+        'Enables "Create Folder". "Create File" follows `enableUpload` alone, as it writes through the upload API.',
       default: 'enableWrite',
     },
     {
@@ -211,12 +211,12 @@ export const docs = {
   fetchKey={fetchKey}
   fileDropContainerRef={bodyRef}
   deletingFilePaths={deletingFilePaths}
-  enableCreate={canCreate}
+  enableCreate={canModify}
   enableRename={canModify}
   enableUpload={canUpload}
-  enableEdit={canModify && canUpload}
-  enableDelete={canDelete}
-  enableDownload
+  enableEdit={canDownload && canUpload}
+  enableDelete={canModify}
+  enableDownload={canDownload}
   onUpload={(files, currentPath) => {
     uploadFiles(files, vfolderID, currentPath);
   }}
@@ -230,9 +230,9 @@ export const docs = {
   targetVFolderName={vfolder_node?.name ?? undefined}
   defaultPath={defaultPath ?? '.'}
   onChangeCurrentPath={setCurrentPath}
-  enableCreate={hasHostPermission('CREATE_VFOLDER')}
-  enableRename={hasHostPermission('MODIFY_VFOLDER')}
-  enableDelete={hasHostPermission('DELETE_VFOLDER')}
+  enableCreate={canModify}
+  enableRename={canModify}
+  enableDelete={canModify}
 />`,
     },
   ],

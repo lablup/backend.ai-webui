@@ -147,6 +147,9 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   const listError = error as { type?: string; origin?: string } | null;
   const isProxyUnreachable = listError?.type === 'storage-proxy-unreachable';
   const isDirectoryPicker = mode === 'directoryPicker';
+  // Two names that are not UTF-8 can read the same. No name holds a `/`.
+  const getRowKey = (item: VFolderFile) =>
+    item.invalid_name ? `/${files?.items.indexOf(item)}` : item.name;
   // Owned here, not in the upload triggers: the drag overlay unmounts on drop,
   // which would discard a pending overwrite decision with it.
   const { requestUpload, overwriteConfirmModalProps } = useUploadVFolderFiles({
@@ -396,17 +399,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               if (success) {
                 modifiedItems &&
                   setSelectedItems((prev) =>
-                    _.filter(
-                      prev,
-                      (item: VFolderFile) =>
-                        !_.includes(
-                          _.map(
-                            modifiedItems,
-                            (modifiedItem) => modifiedItem.name,
-                          ),
-                          item.name,
-                        ),
-                    ),
+                    _.differenceBy(prev, modifiedItems, getRowKey),
                   );
                 refetch();
               }
@@ -439,7 +432,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           />
         ) : (
           <BAITable
-            rowKey="name"
+            rowKey={getRowKey}
             dataSource={files?.items}
             columns={tableColumns}
             // If no files have been loaded yet (including cache), show spinner loading
@@ -452,11 +445,11 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 ? undefined
                 : {
                     type: 'checkbox',
-                    selectedRowKeys: _.map(selectedItems, 'name'),
+                    selectedRowKeys: _.map(selectedItems, getRowKey),
                     onChange: (selectedRowKeys) => {
                       setSelectedItems(
                         files?.items?.filter((file) =>
-                          selectedRowKeys.includes(file.name),
+                          selectedRowKeys.includes(getRowKey(file)),
                         ) || [],
                       );
                     },
@@ -477,12 +470,12 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 : {
                     onClick: () => {
                       const isSelected = selectedItems.some(
-                        (item) => item.name === record.name,
+                        (item) => getRowKey(item) === getRowKey(record),
                       );
                       if (isSelected) {
                         setSelectedItems(
                           selectedItems?.filter(
-                            (item) => item.name !== record.name,
+                            (item) => getRowKey(item) !== getRowKey(record),
                           ),
                         );
                       } else {
@@ -503,7 +496,12 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           onRequestClose={(success: boolean) => {
             if (success) {
               setSelectedItems((prev) =>
-                prev.filter((item) => item.name !== selectedSingleItem?.name),
+                _.reject(
+                  prev,
+                  (item) =>
+                    !!selectedSingleItem &&
+                    getRowKey(item) === getRowKey(selectedSingleItem),
+                ),
               );
               refetch();
             }

@@ -233,6 +233,19 @@ describe('VFolderFiles', () => {
     });
   });
 
+  it("throws the error of the caller's own abort as it is", async () => {
+    const abort = new DOMException('aborted', 'AbortError');
+    proxyAnswers = [() => Promise.reject(abort)];
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      makeClient().vfolder.files.request(FOLDER, ['list'], '/v1/files', {
+        signal: controller.signal,
+      }),
+    ).rejects.toBe(abort);
+  });
+
   it('cleans the path notations of the screens', () => {
     expect(['.', '', './a', 'a/b/', '/a'].map(normalizeVFolderPath)).toEqual([
       '.',

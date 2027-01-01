@@ -491,7 +491,7 @@ export class VFolder {
    * @param {string} path - Directory path to list.
    * @param {string} name - Virtual folder id.
    */
-  async list_files(path, name = null): Promise<any> {
+  async list_files(path, name: string | null = null): Promise<any> {
     if (name == null) {
       name = this.name;
     }

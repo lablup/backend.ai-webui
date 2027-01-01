@@ -217,7 +217,9 @@ export class VFolderFiles {
         headers: { ...init.headers, Authorization: `Bearer ${token}` },
         credentials: 'omit',
       });
-    } catch {
+    } catch (error) {
+      // The caller's own cancel is not a connection failure.
+      if (init.signal?.aborted) throw error;
       // No answer at all, CORS included: the origin alone is safe to show.
       const { origin } = new URL(target);
       const message = `Cannot connect to the Storage Proxy at ${origin}`;
