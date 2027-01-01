@@ -228,7 +228,8 @@ export async function uploadVFolderFile({
           return error.originalRequest.getMethod() !== 'POST';
         }
         if (status === 423 || status >= 500) return true;
-        return status === 0 && navigator.onLine !== false;
+        // No answer. Offline too: the network may be back before the delays end.
+        return status === 0;
       },
       onSuccess: () => resolve(),
       onError: async (error) => {
