@@ -15,6 +15,7 @@ describe('planEntityLabelChanges', () => {
     const changes = planEntityLabelChanges({
       mode: 'edit',
       targets: [target],
+      baselineLabels: current,
       currentLabels: current,
       rows: [
         { key: 'env', value: 'prod' },
@@ -32,6 +33,7 @@ describe('planEntityLabelChanges', () => {
     const changes = planEntityLabelChanges({
       mode: 'edit',
       targets: [target],
+      baselineLabels: current,
       currentLabels: current,
       rows: [{ key: 'env', value: 'prod' }],
     });
@@ -46,11 +48,24 @@ describe('planEntityLabelChanges', () => {
     ]);
   });
 
+  it('edit: does not purge a label that is already gone', () => {
+    expect(
+      planEntityLabelChanges({
+        mode: 'edit',
+        targets: [target],
+        baselineLabels: current,
+        currentLabels: [current[0]],
+        rows: [{ key: 'env', value: 'prod' }],
+      }),
+    ).toEqual([]);
+  });
+
   it('edit: no change sends nothing', () => {
     expect(
       planEntityLabelChanges({
         mode: 'edit',
         targets: [target],
+        baselineLabels: current,
         currentLabels: current,
         rows: [
           { key: 'env', value: 'prod' },
@@ -64,6 +79,7 @@ describe('planEntityLabelChanges', () => {
     const changes = planEntityLabelChanges({
       mode: 'add',
       targets: [target, { entityId: 'b' }],
+      baselineLabels: current,
       currentLabels: current,
       rows: [
         { key: 'env', value: 'dev' },

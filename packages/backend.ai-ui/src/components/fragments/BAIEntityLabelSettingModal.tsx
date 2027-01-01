@@ -54,18 +54,26 @@ export type EntityLabelChange = {
 } & ({ kind: 'upsert' } | { kind: 'purge'; labelId: string });
 
 /**
- * The requests a save sends. `edit` skips unchanged keys and purges removed ones;
- * `add` upserts every row on every target and purges nothing.
+ * The requests a save sends. `edit` compares the rows with `baselineLabels`, the
+ * labels the form started from: it upserts only the rows that differ, and purges
+ * the removed ones that `currentLabels` still holds. `add` upserts every row on
+ * every target and purges nothing.
  */
 export const planEntityLabelChanges = ({
   mode,
   targets,
+  baselineLabels,
   currentLabels,
   rows,
 }: {
   mode: 'edit' | 'add';
   targets: ReadonlyArray<BAIEntityLabelSettingModalTarget>;
-  currentLabels: ReadonlyArray<{ fieldId: string; key: string; value: string }>;
+  baselineLabels: ReadonlyArray<{
+    fieldId: string;
+    key: string;
+    value: string;
+  }>;
+  currentLabels: ReadonlyArray<{ fieldId: string }>;
   rows: ReadonlyArray<{ key: string; value: string }>;
 }): EntityLabelChange[] => {
   if (mode === 'add') {
@@ -79,13 +87,17 @@ export const planEntityLabelChanges = ({
     ...rows
       .filter(
         (row) =>
-          !currentLabels.some(
+          !baselineLabels.some(
             (label) => label.key === row.key && label.value === row.value,
           ),
       )
       .map((row) => ({ kind: 'upsert' as const, target, ...row })),
-    ...currentLabels
-      .filter((label) => !rows.some((row) => row.key === label.key))
+    ...baselineLabels
+      .filter(
+        (label) =>
+          !rows.some((row) => row.key === label.key) &&
+          currentLabels.some((current) => current.fieldId === label.fieldId),
+      )
       .map((label) => ({
         kind: 'purge' as const,
         target,
@@ -172,6 +184,8 @@ const BAIEntityLabelSettingModalContent = ({
     isBulk ? null : entityLabelsFrgmt,
   );
   const currentLabels = entityLabels?.items ?? [];
+  // A refetch while the dialog is open must not change what the rows are compared with.
+  const [baselineLabels] = useState(() => currentLabels);
 
   const [commitSet] = useMutation<BAIEntityLabelSettingModalSetMutation>(
     graphql`
@@ -310,6 +324,7 @@ const BAIEntityLabelSettingModalContent = ({
     const changes = planEntityLabelChanges({
       mode,
       targets,
+      baselineLabels,
       currentLabels,
       rows: values.labels.flatMap((row) =>
         row?.key ? [{ key: row.key, value: row.value ?? '' }] : [],
@@ -371,9 +386,9 @@ const BAIEntityLabelSettingModalContent = ({
             initialValues={{
               // One empty row to start with, so adding the first label is one step.
               labels:
-                isBulk || currentLabels.length === 0
+                isBulk || baselineLabels.length === 0
                   ? [{}]
-                  : currentLabels.map(({ key, value }) => ({ key, value })),
+                  : baselineLabels.map(({ key, value }) => ({ key, value })),
             }}
           >
             <Form.List name="labels">
