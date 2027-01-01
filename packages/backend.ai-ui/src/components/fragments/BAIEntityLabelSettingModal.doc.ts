@@ -8,7 +8,7 @@ export const docs = {
   keywords: ['label', 'entity label', 'key value', 'bulk', 'modal', 'tag'],
   usage: {
     description:
-      'One form for the `key=value` labels of any labelable entity. In `edit` mode (the default) it edits one entity’s labels: it pre-fills from `entityLabelsFrgmt`, upserts the keys that are new or changed and purges the keys the user removed. In `add` mode it adds the entered labels to every target, replacing the value of a key a target already carries and leaving its other labels alone. Upserts go through `partialBulkSetEntityLabel` and purges through `partialBulkPurgeEntityLabel`, split into requests of at most 100 items with one target’s labels kept together; the `failed` items of every response are listed in a BAIBulkErrorModal. The content unmounts after the modal closes.',
+      'One form for the `key=value` labels of any labelable entity. In `edit` mode (the default) it edits one entity’s labels: it pre-fills from `entityLabelsFrgmt` as it was when the modal opened, upserts the keys that are new or changed from that and purges the keys the user removed; labels added elsewhere while it is open are left alone. In `add` mode it adds the entered labels to every target, replacing the value of a key a target already carries and leaving its other labels alone. Upserts go through `partialBulkSetEntityLabel` and purges through `partialBulkPurgeEntityLabel`, split into requests of at most 100 items with one target’s labels kept together; the `failed` items of every response are listed in a BAIBulkErrorModal. The content unmounts after the modal closes.',
     bestPractices: [
       {
         guidance: true,
