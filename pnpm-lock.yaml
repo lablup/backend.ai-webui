@@ -414,7 +414,7 @@ overrides:
   browserslist@^4: ^4.28.7
   compression@^1: ^1.8.2
   cross-spawn@^7: ^7.1.1
-  ws@^8: ^8.23.0
+  ws@^8: ^8.23.4
   happy-dom: '>=21.0.4'
   e2e>@modelcontextprotocol/server: ^2.3.0
   e2e>zod: ^4.6.6
@@ -616,8 +616,8 @@ importers:
         specifier: ^7.4.0
         version: 7.4.0
       ws:
-        specifier: ^8.23.0
-        version: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+        specifier: ^8.23.4
+        version: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
 
   packages/backend.ai-agent-cli:
     devDependencies:
@@ -11018,8 +11018,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@8.23.0:
-    resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -15364,7 +15364,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.1.1
       vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.4(@types/node@22.20.1)(esbuild@0.27.3)(jiti@2.7.0)(terser@5.49.2)(tsx@4.21.0)(yaml@2.9.0))
-      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -15382,7 +15382,7 @@ snapshots:
       sirv: 3.0.2
       tinyrainbow: 3.1.1
       vitest: 4.1.12(@opentelemetry/api@1.9.0)(@types/node@22.20.1)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@29.1.1)(vite@8.3.4(@types/node@22.20.1)(esbuild@0.28.1)(jiti@2.7.0)(terser@5.49.2)(tsx@4.21.0)(yaml@2.9.0))
-      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -21294,7 +21294,7 @@ snapshots:
       recast: 0.23.21
       semver: 7.8.5
       use-sync-external-store: 1.6.0(react@19.3.1)
-      ws: 8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
+      ws: 8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     optionalDependencies:
       '@types/react': 19.3.0
       prettier: 3.9.6
@@ -22675,7 +22675,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.23.0(bufferutil@4.1.0)(utf-8-validate@6.0.6):
+  ws@8.23.4(bufferutil@4.1.0)(utf-8-validate@6.0.6):
     optionalDependencies:
       bufferutil: 4.1.0
       utf-8-validate: 6.0.6
@@ -22936,6 +22936,6 @@ time:
   workbox-routing@7.4.0: '2025-11-19T17:46:27.837Z'
   workbox-strategies@7.4.0: '2025-11-19T17:46:27.913Z'
   workbox-sw@7.4.0: '2025-11-19T17:46:24.508Z'
-  ws@8.23.0: '2026-11-12T21:39:13.861Z'
+  ws@8.23.4: '2026-12-18T17:26:21.695Z'
   yaml@2.9.0: '2026-05-11T10:16:24.045Z'
   zod@4.6.6: '2026-10-11T16:18:23.878Z'
