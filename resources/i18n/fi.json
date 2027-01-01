@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Et voi avata tätä sovellusta täällä: siihen kirjauduttaisiin ylläpitäjätililläsi, ei tämän välilehden käyttäjänä.",
     "BannerDescription": "Kaikki tässä välilehdessä suoritetaan tämän käyttäjän nimissä ja kirjataan tarkastuslokiin. Muut välilehtesi pysyvät järjestelmänvalvojan näkymässä.",
     "BannerTitle": "Käytössä käyttäjänä {{name}} ({{email}})",
     "ConfirmDescription": "Työskentele käyttäjän {{email}} oikeuksilla ja näkymällä uudessa välilehdessä. Kaikki tuossa välilehdessä tehty suoritetaan tämän käyttäjän nimissä, ja tarkastuslokiin kirjataan myös järjestelmänvalvojan tilisi. Tämä välilehti pysyy järjestelmänvalvojan näkymässä.",

@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Bạn không thể mở ứng dụng này tại đây: ứng dụng sẽ đăng nhập bằng tài khoản quản trị của bạn, không phải với tư cách người dùng của tab này.",
     "BannerDescription": "Mọi thao tác trong tab này được thực hiện với tư cách người dùng này và được ghi vào nhật ký kiểm tra. Các tab khác của bạn vẫn giữ giao diện quản trị.",
     "BannerTitle": "Đang sử dụng với tư cách {{name}} ({{email}})",
     "ConfirmDescription": "Làm việc với quyền và giao diện của {{email}} trong một tab mới. Mọi thao tác trong tab đó được thực hiện với tư cách người dùng này, và nhật ký kiểm tra cũng ghi lại tài khoản quản trị của bạn. Tab này vẫn giữ giao diện quản trị.",

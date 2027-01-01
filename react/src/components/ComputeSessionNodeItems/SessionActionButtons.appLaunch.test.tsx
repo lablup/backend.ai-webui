@@ -25,6 +25,11 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
+const actAs = vi.hoisted(() => ({ target: null as object | null }));
+vi.mock('../../helper/actAs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../helper/actAs')>()),
+  getActAsTarget: () => actAs.target,
+}));
 vi.mock('../../hooks', () => ({ useWebUINavigate: () => vi.fn() }));
 vi.mock('../../hooks/useRouteScope', () => ({
   useProjectPath: () => () => '/session',
@@ -133,6 +138,7 @@ const ingress = (frontend: object) => ({
       state: 'APPLIED',
       url: 'https://app.example.com/',
       failureReason: null,
+      ingressGatewayGroupPurpose: 'AUTHENTICATED',
       previousAddress: null,
       ...frontend,
     },
@@ -144,6 +150,7 @@ describe('SessionActionButtons app launch', () => {
 
   beforeEach(() => {
     vi.useFakeTimers();
+    actAs.target = null;
     open = vi.spyOn(globalThis, 'open').mockImplementation(() => null);
   });
 
@@ -245,6 +252,61 @@ describe('SessionActionButtons app launch', () => {
     expect(description()).toBe('permission denied: ingress create');
     expect(open).not.toHaveBeenCalled();
   });
+
+  const replaced = (ingressGatewayGroupPurpose: string) => ({
+    port: 443,
+    ingressGatewayGroupPurpose,
+  });
+
+  it.each([
+    ['its address has a sign-in', {}],
+    [
+      'the open address being replaced has a sign-in',
+      {
+        state: 'PENDING',
+        ingressGatewayGroupPurpose: 'PUBLIC',
+        previousAddress: replaced('AUTHENTICATED'),
+      },
+    ],
+  ])(
+    'opens no tab in an act-as tab and says why when %s',
+    async (_name, frontend) => {
+      actAs.target = { userId: 'user' };
+      const { answerStart, answerRead, button, description } =
+        await renderButtons();
+      fireEvent.click(button('session.ExecuteTerminalApp'));
+      await advance();
+      await answerStart();
+      await answerRead({ status: 'SUCCEEDED', ingress: ingress(frontend) });
+
+      expect(description()).toBe('actAs.AppSignsInAsAdmin');
+      expect(open).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['public', { ingressGatewayGroupPurpose: 'PUBLIC' }],
+    [
+      'still public while it is replaced',
+      { state: 'PENDING', previousAddress: replaced('PUBLIC') },
+    ],
+  ])(
+    'opens the app in an act-as tab when its address is %s',
+    async (_name, frontend) => {
+      actAs.target = { userId: 'user' };
+      const { answerStart, answerRead, button } = await renderButtons();
+      fireEvent.click(button('session.ExecuteTerminalApp'));
+      await advance();
+      await answerStart();
+      await answerRead({ status: 'SUCCEEDED', ingress: ingress(frontend) });
+
+      expect(open).toHaveBeenCalledWith(
+        'https://app.example.com/',
+        '_blank',
+        'noopener,noreferrer',
+      );
+    },
+  );
 
   it('disables the app buttons on a session that is not running', async () => {
     const { button } = await renderButtons('PENDING');

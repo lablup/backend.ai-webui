@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Non è possibile aprire questa app qui: l'accesso avverrebbe con il tuo account amministratore, non come l'utente di questa scheda.",
     "BannerDescription": "Tutto in questa scheda viene eseguito come questo utente e registrato nel registro di audit. Le altre schede restano nella vista amministratore.",
     "BannerTitle": "In uso come {{name}} ({{email}})",
     "ConfirmDescription": "Lavora con i permessi e la vista di {{email}} in una nuova scheda. Tutto ciò che fai in quella scheda viene eseguito come questo utente e il registro di audit annota anche il tuo account amministratore. Questa scheda resta nella vista amministratore.",

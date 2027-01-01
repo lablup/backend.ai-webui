@@ -6,6 +6,7 @@ import { useWebUINavigate } from '.';
 import { useBackendAIAppLauncherFragment$key } from '../__generated__/useBackendAIAppLauncherFragment.graphql';
 import { useBackendAIAppLauncherRequestQuery } from '../__generated__/useBackendAIAppLauncherRequestQuery.graphql';
 import { useBackendAIAppLauncherStartMutation } from '../__generated__/useBackendAIAppLauncherStartMutation.graphql';
+import { isAppSignInAsAdmin } from '../helper/actAsAppSignIn';
 import { useSuspendedAppTemplateConfig } from './useAppTemplate';
 import { useSetBAINotification } from './useBAINotification';
 import { useProjectPath } from './useRouteScope';
@@ -100,8 +101,10 @@ export const useBackendAIAppLauncher = (
                 state
                 url
                 failureReason
+                ingressGatewayGroupPurpose
                 previousAddress {
                   port
+                  ingressGatewayGroupPurpose
                 }
               }
             }
@@ -147,7 +150,12 @@ export const useBackendAIAppLauncher = (
             frontend.url &&
             (frontend.state === 'APPLIED' || frontend.previousAddress),
         );
-        if (open?.url) return open.url;
+        if (open?.url) {
+          if (isAppSignInAsAdmin(open)) {
+            throw new Error(t('actAs.AppSignsInAsAdmin'));
+          }
+          return open.url;
+        }
         if (!_.some(frontends, { state: 'PENDING' })) {
           const failed = _.find(frontends, { state: 'FAILED' });
           throw new Error(

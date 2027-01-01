@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Nie można tutaj otworzyć tej aplikacji: logowanie nastąpiłoby na Twoje konto administratora, a nie jako użytkownik tej karty.",
     "BannerDescription": "Wszystko w tej karcie jest wykonywane jako ten użytkownik i zapisywane w dzienniku audytu. Pozostałe karty pozostają w widoku administratora.",
     "BannerTitle": "Używasz jako {{name}} ({{email}})",
     "ConfirmDescription": "Pracuj z uprawnieniami i widokiem {{email}} w nowej karcie. Wszystko, co zrobisz w tej karcie, zostanie wykonane jako ten użytkownik, a dziennik audytu odnotuje także Twoje konto administratora. Ta karta pozostaje w widoku administratora.",

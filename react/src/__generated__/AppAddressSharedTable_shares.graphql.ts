@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<854c7d82b7d3b235c8ed3de1d986c592>>
+ * @generated SignedSource<<6279bb4fa0ed850a980cb4fad9eefc8b>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ReaderFragment } from 'relay-runtime';
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type PermissionBit = "CREATE" | "HARD_DELETE" | "READ" | "SOFT_DELETE" | "UPDATE" | "%future added value";
 import { FragmentRefs } from "relay-runtime";
 export type AppAddressSharedTable_shares$data = ReadonlyArray<{
@@ -22,6 +23,10 @@ export type AppAddressSharedTable_shares$data = ReadonlyArray<{
     readonly __typename: "Ingress";
     readonly frontends: ReadonlyArray<{
       readonly fieldId: string;
+      readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+      readonly previousAddress: {
+        readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
+      } | null | undefined;
       readonly state: IngressFrontendState;
       readonly url: string | null | undefined;
     }>;
@@ -38,7 +43,15 @@ export type AppAddressSharedTable_shares$key = ReadonlyArray<{
   readonly " $fragmentSpreads": FragmentRefs<"AppAddressSharedTable_shares">;
 }>;
 
-const node: ReaderFragment = {
+const node: ReaderFragment = (function(){
+var v0 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+};
+return {
   "argumentDefinitions": [],
   "kind": "Fragment",
   "metadata": {
@@ -131,6 +144,19 @@ const node: ReaderFragment = {
                   "kind": "ScalarField",
                   "name": "state",
                   "storageKey": null
+                },
+                (v0/*: any*/),
+                {
+                  "alias": null,
+                  "args": null,
+                  "concreteType": "IngressFrontendPreviousAddress",
+                  "kind": "LinkedField",
+                  "name": "previousAddress",
+                  "plural": false,
+                  "selections": [
+                    (v0/*: any*/)
+                  ],
+                  "storageKey": null
                 }
               ],
               "storageKey": null
@@ -146,7 +172,8 @@ const node: ReaderFragment = {
   "type": "EntityShare",
   "abstractKey": null
 };
+})();
 
-(node as any).hash = "32ce9115186943bfb3fccae76d8861d6";
+(node as any).hash = "ffaeabec2c1b04c984140308455ea3b4";
 
 export default node;

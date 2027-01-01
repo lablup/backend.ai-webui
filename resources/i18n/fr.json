@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Vous ne pouvez pas ouvrir cette application ici : la connexion se ferait avec votre compte administrateur, et non en tant qu'utilisateur de cet onglet.",
     "BannerDescription": "Tout ce qui se passe dans cet onglet est exécuté en tant que cet utilisateur et enregistré dans le journal d'audit. Vos autres onglets restent dans la vue administrateur.",
     "BannerTitle": "Utilisation en tant que {{name}} ({{email}})",
     "ConfirmDescription": "Travaillez avec les autorisations et la vue de {{email}} dans un nouvel onglet. Tout ce que vous faites dans cet onglet est exécuté en tant que cet utilisateur, et le journal d'audit enregistre aussi votre compte administrateur. Cet onglet reste dans votre vue administrateur.",

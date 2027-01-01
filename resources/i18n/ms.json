@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Anda tidak boleh membuka aplikasi ini di sini: ia akan log masuk dengan akaun pentadbir anda, bukan sebagai pengguna tab ini.",
     "BannerDescription": "Semua dalam tab ini dijalankan sebagai pengguna ini dan direkodkan dalam log audit. Tab anda yang lain kekal dalam paparan pentadbir.",
     "BannerTitle": "Digunakan sebagai {{name}} ({{email}})",
     "ConfirmDescription": "Bekerja dengan kebenaran dan paparan {{email}} dalam tab baharu. Semua yang anda lakukan dalam tab itu dijalankan sebagai pengguna ini, dan log audit juga merekodkan akaun pentadbir anda. Tab ini kekal dalam paparan pentadbir anda.",

@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Diese App kann hier nicht geöffnet werden: Die Anmeldung erfolgt mit Ihrem Administratorkonto, nicht als der Benutzer dieses Tabs.",
     "BannerDescription": "Alles in diesem Tab wird als dieser Benutzer ausgeführt und im Audit-Log erfasst. Ihre anderen Tabs bleiben in der Administratoransicht.",
     "BannerTitle": "Verwendet als {{name}} ({{email}})",
     "ConfirmDescription": "Arbeiten Sie in einem neuen Tab mit den Berechtigungen und der Ansicht von {{email}}. Alles, was Sie in diesem Tab tun, wird als dieser Benutzer ausgeführt, und das Audit-Log vermerkt zusätzlich Ihr Administratorkonto. Dieser Tab bleibt in Ihrer Administratoransicht.",

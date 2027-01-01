@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2d744ab1fbe2ec96dee2c5338d83ecec>>
+ * @generated SignedSource<<75d955980f044c4099a970d23bcefd04>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -154,7 +154,14 @@ v12 = {
   "name": "id",
   "storageKey": null
 },
-v13 = [
+v13 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v14 = [
   (v9/*: any*/),
   {
     "alias": null,
@@ -250,6 +257,19 @@ v13 = [
                     "kind": "ScalarField",
                     "name": "state",
                     "storageKey": null
+                  },
+                  (v13/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "IngressFrontendPreviousAddress",
+                    "kind": "LinkedField",
+                    "name": "previousAddress",
+                    "plural": false,
+                    "selections": [
+                      (v13/*: any*/)
+                    ],
+                    "storageKey": null
                   }
                 ],
                 "storageKey": null
@@ -340,7 +360,7 @@ return {
             "kind": "LinkedField",
             "name": "myEntityShares",
             "plural": false,
-            "selections": (v13/*: any*/),
+            "selections": (v14/*: any*/),
             "storageKey": null
           }
         ]
@@ -357,7 +377,7 @@ return {
             "kind": "LinkedField",
             "name": "scopedEntityShares",
             "plural": false,
-            "selections": (v13/*: any*/),
+            "selections": (v14/*: any*/),
             "storageKey": null
           }
         ]
@@ -365,12 +385,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9c2be28ec9143d5add6e09220d60493a",
+    "cacheID": "568addd7440634f06c041ded2fda6bdf",
     "id": null,
     "metadata": {},
     "name": "AppAddressSharedTableQuery",
     "operationKind": "query",
-    "text": "query AppAddressSharedTableQuery(\n  $isPersonal: Boolean!\n  $scope: EntityShareScope!\n  $limit: Int!\n  $offset: Int!\n) {\n  myEntityShares(sides: [RECIPIENT], filter: {targetEntityType: {equals: \"ingress\"}, status: {equals: ACCEPTED}}, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) @include(if: $isPersonal) {\n    totalCount\n    items {\n      ...AppAddressSharedTable_shares\n      id\n    }\n  }\n  scopedEntityShares(scope: $scope, filter: {targetEntityType: {equals: \"ingress\"}, status: {equals: ACCEPTED}}, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) @skip(if: $isPersonal) {\n    totalCount\n    items {\n      ...AppAddressSharedTable_shares\n      id\n    }\n  }\n}\n\nfragment AppAddressSharedTable_shares on EntityShare {\n  entityId\n  targetName\n  permissions\n  sharer {\n    email\n    id\n  }\n  targetEntity {\n    __typename\n    ... on Ingress {\n      frontends {\n        fieldId\n        url\n        state\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query AppAddressSharedTableQuery(\n  $isPersonal: Boolean!\n  $scope: EntityShareScope!\n  $limit: Int!\n  $offset: Int!\n) {\n  myEntityShares(sides: [RECIPIENT], filter: {targetEntityType: {equals: \"ingress\"}, status: {equals: ACCEPTED}}, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) @include(if: $isPersonal) {\n    totalCount\n    items {\n      ...AppAddressSharedTable_shares\n      id\n    }\n  }\n  scopedEntityShares(scope: $scope, filter: {targetEntityType: {equals: \"ingress\"}, status: {equals: ACCEPTED}}, orderBy: [{createdAt: DESC}], limit: $limit, offset: $offset) @skip(if: $isPersonal) {\n    totalCount\n    items {\n      ...AppAddressSharedTable_shares\n      id\n    }\n  }\n}\n\nfragment AppAddressSharedTable_shares on EntityShare {\n  entityId\n  targetName\n  permissions\n  sharer {\n    email\n    id\n  }\n  targetEntity {\n    __typename\n    ... on Ingress {\n      frontends {\n        fieldId\n        url\n        state\n        ingressGatewayGroupPurpose\n        previousAddress {\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
