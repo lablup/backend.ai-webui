@@ -13,6 +13,10 @@ import type { EduAppLauncherReasonQuery } from '../../../__generated__/EduAppLau
 import type { EduAppLauncherSessionQuery } from '../../../__generated__/EduAppLauncherSessionQuery.graphql';
 import type { EduAppLauncherSessionsQuery } from '../../../__generated__/EduAppLauncherSessionsQuery.graphql';
 import type { EduAppLauncherStateQuery } from '../../../__generated__/EduAppLauncherStateQuery.graphql';
+import type {
+  EduAppLauncherTemplateFragment$data,
+  EduAppLauncherTemplateFragment$key,
+} from '../../../__generated__/EduAppLauncherTemplateFragment.graphql';
 import { toResourceSlotQuantityInput } from '../../../helper/resourceSlotFormValues';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useBackendAIAppLauncher } from '../../../hooks/useBackendAIAppLauncher';
@@ -25,6 +29,7 @@ import {
   BAICard,
   BAIFlex,
   generateRandomString,
+  thrownPermissionDeniedCode,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import * as _ from 'lodash-es';
@@ -35,6 +40,7 @@ import {
   commitMutation,
   fetchQuery,
   graphql,
+  readInlineData,
   useLazyLoadQuery,
   useRelayEnvironment,
 } from 'react-relay';
@@ -47,21 +53,14 @@ type LaunchStep = 'session' | 'launch';
 
 type LaunchStage =
   | { name: 'session' }
-  | { name: 'launching'; sessionId: string; requestedApp: string }
+  | {
+      name: 'launching';
+      sessionId: string;
+      requestedApp: string;
+      isReadFailed?: boolean;
+    }
   | { name: 'done'; appConnectUrl: string }
   | { name: 'error'; step: LaunchStep; title: string; detail?: string };
-
-const isForbidden = (error: unknown) => {
-  const errors = (
-    error as {
-      source?: { errors?: Array<{ extensions?: { code?: string } }> };
-    }
-  ).source?.errors;
-  return (
-    !!errors?.length &&
-    errors.every((e) => e.extensions?.code?.endsWith('_forbidden'))
-  );
-};
 
 /**
  * The resource list to send for the link's `cpu`, `mem`, `cuda-shares` and
@@ -102,6 +101,105 @@ const toRequestedResources = (
   ];
 };
 
+const templateFragment = graphql`
+  fragment EduAppLauncherTemplateFragment on SessionTemplate @inline {
+    entityId
+    kernelGroups {
+      role
+      replicaCount
+      bootstrapScript
+      environ {
+        key
+        value
+      }
+      resourceSlots {
+        slotName
+        quantity
+      }
+      shmem {
+        expr
+      }
+      vfolderMounts {
+        subpath
+        mountDestination
+        mountPermission
+        vfolder {
+          entityId
+        }
+      }
+      image {
+        entityId
+      }
+    }
+  }
+`;
+
+/**
+ * The template's groups to send with the link's values on `main` only, or `null`
+ * when an image or a mounted folder of the template is gone. Top level values
+ * would replace those of every group.
+ */
+const toKernelGroups = (
+  groups: EduAppLauncherTemplateFragment$data['kernelGroups'],
+  params: Record<string, string>,
+) => {
+  const isGone = groups.some(
+    (group) =>
+      !group.image || group.vfolderMounts.some((mount) => !mount.vfolder),
+  );
+  if (isGone) return null;
+  return groups.map((group) => {
+    const isMain = group.role === 'main';
+    const shmem = (isMain && params.shmem) || group.shmem?.expr;
+    return {
+      role: group.role,
+      replicaCount: group.replicaCount,
+      imageId: group.image?.entityId,
+      resources:
+        (isMain && toRequestedResources(group.resourceSlots, params)) ||
+        group.resourceSlots.map((slot) => _.pick(slot, 'slotName', 'quantity')),
+      shmem: shmem ? { expr: shmem } : undefined,
+      environ: group.environ.map((env) => _.pick(env, 'key', 'value')),
+      mounts: group.vfolderMounts.map((mount) => ({
+        vfolderId: mount.vfolder?.entityId as string,
+        subpath: mount.subpath,
+        mountDestination: mount.mountDestination,
+        mountPermission: mount.mountPermission,
+      })),
+      bootstrapScript: group.bootstrapScript,
+    };
+  });
+};
+
+const LaunchErrorBanner: React.FC<{ title: string; detail?: string }> = ({
+  title,
+  detail,
+}) => {
+  'use memo';
+  const { t } = useTranslation();
+  return (
+    <Banner
+      role="alert"
+      style={{ marginTop: 16 }}
+      status="error"
+      title={title}
+      description={
+        <span style={{ whiteSpace: 'pre-line' }}>
+          {_.compact([detail, t('eduapi.RefreshToRetry')]).join('\n')}
+        </span>
+      }
+      endContent={
+        <Button
+          size="sm"
+          variant="destructive"
+          onClick={() => window.location.reload()}
+          label={t('eduapi.RefreshPage')}
+        />
+      }
+    />
+  );
+};
+
 const EduAppLauncher: React.FC<{
   /** The link's query parameters, without the token. */
   extraParams: Record<string, string>;
@@ -117,8 +215,7 @@ const EduAppLauncher: React.FC<{
   const isMountedRef = useRef(false);
   const [stage, setStage] = useState<LaunchStage>({ name: 'session' });
 
-  const fail = (step: LaunchStep, title: string, detail?: string) => {
-    setStage({ name: 'error', step, title, detail });
+  const notifyFailure = (title: string, detail?: string) =>
     upsertNotification({
       open: true,
       type: 'error',
@@ -126,6 +223,12 @@ const EduAppLauncher: React.FC<{
       description: detail,
       duration: 0,
     });
+
+  const fail = (step: LaunchStep, title: string, detail?: string) => {
+    // The page may have been left while a read was in flight.
+    if (!isMountedRef.current) return;
+    setStage({ name: 'error', step, title, detail });
+    notifyFailure(title, detail);
   };
 
   const handleLaunchSuccess = (appConnectUrl: string) => {
@@ -144,17 +247,7 @@ const EduAppLauncher: React.FC<{
         ) {
           mySessionTemplates(filter: $filter, limit: 1) {
             items {
-              entityId
-              kernelGroups {
-                role
-                resourceSlots {
-                  slotName
-                  quantity
-                }
-                image {
-                  entityId
-                }
-              }
+              ...EduAppLauncherTemplateFragment
             }
           }
         }
@@ -178,17 +271,7 @@ const EduAppLauncher: React.FC<{
               limit: 1
             ) {
               items {
-                entityId
-                kernelGroups {
-                  role
-                  resourceSlots {
-                    slotName
-                    quantity
-                  }
-                  image {
-                    entityId
-                  }
-                }
+                ...EduAppLauncherTemplateFragment
               }
             }
           }
@@ -197,7 +280,7 @@ const EduAppLauncher: React.FC<{
       ).toPromise();
       return shared?.scopedSessionTemplates.items[0];
     } catch (error) {
-      if (isForbidden(error)) return undefined;
+      if (thrownPermissionDeniedCode(error)) return undefined;
       throw error;
     }
   };
@@ -235,11 +318,15 @@ const EduAppLauncher: React.FC<{
       extraParams.session_template ||
       extraParams.sessionTemplate ||
       requestedApp;
-    const template = await findTemplate(templateName);
-    if (!template) {
+    const templateRef = await findTemplate(templateName);
+    if (!templateRef) {
       fail('session', t('eduapi.NoSessionTemplate'));
       return;
     }
+    const template = readInlineData<EduAppLauncherTemplateFragment$key>(
+      templateFragment,
+      templateRef,
+    );
     const mainGroup =
       _.find(template.kernelGroups, { role: 'main' }) ??
       template.kernelGroups[0];
@@ -271,10 +358,11 @@ const EduAppLauncher: React.FC<{
       `,
       {},
     ).toPromise();
-    const sessions = found?.mySessions.items ?? [];
+    const imageId = mainGroup?.image?.entityId;
+    // A purged image compares with nothing: the server says why it refuses.
+    const sessions = imageId ? (found?.mySessions.items ?? []) : [];
     const sameImage = sessions.filter(
-      (session) =>
-        session.mainKernelGroup?.imageId === mainGroup?.image?.entityId,
+      (session) => session.mainKernelGroup?.imageId === imageId,
     );
     const isEnding = (state: string) =>
       state === 'STOPPING' || state === 'TERMINATING';
@@ -300,15 +388,28 @@ const EduAppLauncher: React.FC<{
       fail('session', t('eduapi.SessionCreationFailed'));
       return;
     }
+    const resources = toRequestedResources(
+      mainGroup?.resourceSlots ?? [],
+      extraParams,
+    );
+    const kernelGroups =
+      template.kernelGroups.length > 1 && (resources || extraParams.shmem)
+        ? toKernelGroups(template.kernelGroups, extraParams)
+        : undefined;
+    if (kernelGroups === null) {
+      fail('session', t('eduapi.SessionCreationFailed'));
+      return;
+    }
     return createSession({
       projectId: currentProject.id,
       sessionTemplateId: template.entityId,
       name: `${generateRandomString()}${generateRandomString()}-session`,
-      resources: toRequestedResources(
-        mainGroup?.resourceSlots ?? [],
-        extraParams,
-      ),
-      shmem: extraParams.shmem ? { expr: extraParams.shmem } : undefined,
+      ...(kernelGroups
+        ? { kernelGroups }
+        : {
+            resources,
+            shmem: extraParams.shmem ? { expr: extraParams.shmem } : undefined,
+          }),
     });
   };
 
@@ -337,7 +438,7 @@ const EduAppLauncher: React.FC<{
     throw new Error(rawErrorMessage);
   };
 
-  /** Why the session ended, when the server tells. */
+  /** Why the session failed, when the server tells. */
   const readReason = async (id: string) => {
     try {
       const data = await fetchQuery<EduAppLauncherReasonQuery>(
@@ -346,6 +447,7 @@ const EduAppLauncher: React.FC<{
           query EduAppLauncherReasonQuery($id: UUID!) {
             scopedTransitionHistories(
               target: { type: "session", id: $id }
+              filter: { result: { equals: FAILURE } }
               limit: 1
             ) {
               items {
@@ -387,14 +489,15 @@ const EduAppLauncher: React.FC<{
             'CANCELLED',
           ].includes(state)
         ) {
-          const reason =
-            state === 'TERMINATED' || state === 'CANCELLED'
-              ? await readReason(id)
-              : undefined;
+          // A failure while preparing is recorded on the way to `TERMINATING`.
+          const reason = ['TERMINATING', 'TERMINATED', 'CANCELLED'].includes(
+            state,
+          )
+            ? await readReason(id)
+            : undefined;
           fail(
             'session',
-            t('eduapi.SessionStatusIsWithReload', { status: state }),
-            reason,
+            reason ?? t('eduapi.SessionStatusIsWithReload', { status: state }),
           );
           return false;
         }
@@ -443,7 +546,12 @@ const EduAppLauncher: React.FC<{
 
   // `Stepper` derives completed/active/upcoming from `activeStep`, so only the
   // error state is passed as an explicit `Step.status`.
-  const errorStep = stage.name === 'error' ? stage.step : null;
+  const errorStep =
+    stage.name === 'error'
+      ? stage.step
+      : stage.name === 'launching' && stage.isReadFailed
+        ? 'launch'
+        : null;
   const currentStep =
     stage.name === 'session' || errorStep === 'session' ? 0 : 1;
 
@@ -478,27 +586,27 @@ const EduAppLauncher: React.FC<{
           />
         </Stepper>
         {stage.name === 'error' ? (
-          <Banner
-            role="alert"
-            style={{ marginTop: 16 }}
-            status="error"
-            title={stage.title}
-            description={
-              <span style={{ whiteSpace: 'pre-line' }}>
-                {_.compact([stage.detail, t('eduapi.RefreshToRetry')]).join(
-                  '\n',
-                )}
-              </span>
-            }
-            endContent={
-              <Button
-                size="sm"
-                variant="destructive"
-                onClick={() => window.location.reload()}
-                label={t('eduapi.RefreshPage')}
+          <LaunchErrorBanner title={stage.title} detail={stage.detail} />
+        ) : null}
+        {stage.name === 'launching' ? (
+          <ErrorBoundary
+            fallbackRender={({ error }) => (
+              <LaunchErrorBanner title={getErrorMessage(error)} />
+            )}
+            onError={(error) => {
+              setStage({ ...stage, isReadFailed: true });
+              notifyFailure(getErrorMessage(error));
+            }}
+          >
+            <React.Suspense fallback={null}>
+              <EduAppSessionLauncher
+                sessionId={stage.sessionId}
+                requestedApp={stage.requestedApp}
+                onLaunched={handleLaunchSuccess}
+                onError={(error) => fail('launch', getErrorMessage(error))}
               />
-            }
-          />
+            </React.Suspense>
+          </ErrorBoundary>
         ) : null}
         {stage.name === 'done' ? (
           <Banner
@@ -520,22 +628,6 @@ const EduAppLauncher: React.FC<{
           />
         ) : null}
       </BAICard>
-      {stage.name === 'launching' ? (
-        <ErrorBoundary
-          // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-          fallback={null}
-          onError={(error) => fail('launch', getErrorMessage(error))}
-        >
-          <React.Suspense fallback={null}>
-            <EduAppSessionLauncher
-              sessionId={stage.sessionId}
-              requestedApp={stage.requestedApp}
-              onLaunched={handleLaunchSuccess}
-              onError={(error) => fail('launch', getErrorMessage(error))}
-            />
-          </React.Suspense>
-        </ErrorBoundary>
-      ) : null}
     </BAIFlex>
   );
 };

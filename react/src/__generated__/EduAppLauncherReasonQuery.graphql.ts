@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<7173c5ad5aed7a266ccde380dc135219>>
+ * @generated SignedSource<<ab5409294d56a0595039f2893569cd5f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,6 +37,15 @@ v1 = [
   {
     "alias": null,
     "args": [
+      {
+        "kind": "Literal",
+        "name": "filter",
+        "value": {
+          "result": {
+            "equals": "FAILURE"
+          }
+        }
+      },
       {
         "kind": "Literal",
         "name": "limit",
@@ -111,16 +120,16 @@ return {
     "selections": (v1/*: any*/)
   },
   "params": {
-    "cacheID": "766b80908fc94a58cbed5b5c48a3982e",
+    "cacheID": "efa5a283e4432127c0b040925c92d4af",
     "id": null,
     "metadata": {},
     "name": "EduAppLauncherReasonQuery",
     "operationKind": "query",
-    "text": "query EduAppLauncherReasonQuery(\n  $id: UUID!\n) {\n  scopedTransitionHistories(target: {type: \"session\", id: $id}, limit: 1) {\n    items {\n      message\n      errorCode\n    }\n  }\n}\n"
+    "text": "query EduAppLauncherReasonQuery(\n  $id: UUID!\n) {\n  scopedTransitionHistories(target: {type: \"session\", id: $id}, filter: {result: {equals: FAILURE}}, limit: 1) {\n    items {\n      message\n      errorCode\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "819f365be8f67c8cffd1e5ad387cb1dc";
+(node as any).hash = "c649ea020b9845b72dc928bfa64bf1fe";
 
 export default node;

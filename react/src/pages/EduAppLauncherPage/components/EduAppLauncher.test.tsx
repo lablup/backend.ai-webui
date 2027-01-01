@@ -40,6 +40,11 @@ const template = {
     {
       id: 'template-group',
       role: 'main',
+      replicaCount: 1,
+      bootstrapScript: null,
+      environ: [],
+      shmem: null,
+      vfolderMounts: [],
       resourceSlots: [
         { slotName: 'cpu', quantity: '1' },
         { slotName: 'mem', quantity: '2147483648' },
@@ -89,6 +94,15 @@ const setup = ({
         session: {
           id: 'session-node',
           state: remainingStates.shift() ?? 'RUNNING',
+        },
+      },
+    }),
+    EduAppLauncherReasonQuery: () => ({
+      data: {
+        scopedTransitionHistories: {
+          items: [
+            { id: 'history', message: 'image pull failed', errorCode: null },
+          ],
         },
       },
     }),
@@ -217,6 +231,72 @@ describe('EduAppLauncher', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(
       'eduapi.NoSessionTemplate',
     );
+  });
+
+  it.each(['TERMINATING', 'TERMINATED'])(
+    'shows why a session failed once it is %s',
+    async (state) => {
+      const { open, advance } = setup({ states: ['PREPARING', state] });
+
+      await open({ session_id: 'session-1' });
+      await advance(2_000);
+
+      expect(screen.getByRole('alert')).toHaveTextContent('image pull failed');
+      expect(openWindow).not.toHaveBeenCalled();
+    },
+  );
+
+  it('creates without comparing sessions when the template image is purged', async () => {
+    const [group] = template.kernelGroups;
+    const { open, variablesOf } = setup({
+      sessions: [runningSession],
+      templates: [{ ...template, kernelGroups: [{ ...group, image: null }] }],
+    });
+
+    await open({ app: 'jupyter' });
+
+    expect(variablesOf('EduAppLauncherCreateMutation')).toHaveLength(1);
+  });
+
+  it('changes the main group alone when the template has two groups', async () => {
+    const [main] = template.kernelGroups;
+    const sub = {
+      ...main,
+      id: 'sub-group',
+      role: 'sub',
+      replicaCount: 2,
+      vfolderMounts: [
+        {
+          subpath: '.',
+          mountDestination: '/data',
+          mountPermission: null,
+          vfolder: { id: 'folder-node', entityId: 'folder-1' },
+        },
+      ],
+    };
+    const { open, variablesOf } = setup({
+      templates: [{ ...template, kernelGroups: [main, sub] }],
+    });
+
+    await open({ app: 'jupyter', cpu: '4' });
+
+    const [{ input }] = variablesOf('EduAppLauncherCreateMutation');
+    expect(input.resources).toBeUndefined();
+    expect(input.kernelGroups).toMatchObject([
+      {
+        role: 'main',
+        resources: [
+          { slotName: 'mem', quantity: '2147483648' },
+          { slotName: 'cpu', quantity: '4' },
+        ],
+      },
+      {
+        role: 'sub',
+        replicaCount: 2,
+        resources: main.resourceSlots,
+        mounts: [{ vfolderId: 'folder-1', mountDestination: '/data' }],
+      },
+    ]);
   });
 
   it("keeps the template's mem when the link gives cpu only", async () => {

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ab3172c24edcb94a844353fdf5d4a8be>>
+ * @generated SignedSource<<bb6218c5e076033350dd051faa6999e5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+import { FragmentRefs } from "relay-runtime";
 export type SessionTemplateState = "DELETED" | "READY" | "%future added value";
 export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 export type ScopedSessionTemplateFilter = {
@@ -104,17 +105,7 @@ export type EduAppLauncherProjectTemplateQuery$variables = {
 export type EduAppLauncherProjectTemplateQuery$data = {
   readonly scopedSessionTemplates: {
     readonly items: ReadonlyArray<{
-      readonly entityId: string;
-      readonly kernelGroups: ReadonlyArray<{
-        readonly image: {
-          readonly entityId: string;
-        } | null | undefined;
-        readonly resourceSlots: ReadonlyArray<{
-          readonly quantity: string;
-          readonly slotName: string;
-        }>;
-        readonly role: string;
-      }>;
+      readonly " $fragmentSpreads": FragmentRefs<"EduAppLauncherTemplateFragment">;
     }>;
   };
 };
@@ -174,6 +165,45 @@ v4 = {
 v5 = {
   "alias": null,
   "args": null,
+  "kind": "ScalarField",
+  "name": "replicaCount",
+  "storageKey": null
+},
+v6 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "bootstrapScript",
+  "storageKey": null
+},
+v7 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "SessionTemplateEnviron",
+  "kind": "LinkedField",
+  "name": "environ",
+  "plural": true,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "key",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "value",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v8 = {
+  "alias": null,
+  "args": null,
   "concreteType": "SessionTemplateResourceSlot",
   "kind": "LinkedField",
   "name": "resourceSlots",
@@ -196,13 +226,59 @@ v5 = {
   ],
   "storageKey": null
 },
-v6 = {
+v9 = {
+  "alias": null,
+  "args": null,
+  "concreteType": "BinarySizeInfo",
+  "kind": "LinkedField",
+  "name": "shmem",
+  "plural": false,
+  "selections": [
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "expr",
+      "storageKey": null
+    }
+  ],
+  "storageKey": null
+},
+v10 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "subpath",
+  "storageKey": null
+},
+v11 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountDestination",
+  "storageKey": null
+},
+v12 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "mountPermission",
+  "storageKey": null
+},
+v13 = [
+  (v3/*: any*/)
+],
+v14 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "id",
   "storageKey": null
-};
+},
+v15 = [
+  (v3/*: any*/),
+  (v14/*: any*/)
+];
 return {
   "fragment": {
     "argumentDefinitions": [
@@ -229,31 +305,65 @@ return {
             "name": "items",
             "plural": true,
             "selections": [
-              (v3/*: any*/),
               {
-                "alias": null,
-                "args": null,
-                "concreteType": "SessionTemplateKernelGroup",
-                "kind": "LinkedField",
-                "name": "kernelGroups",
-                "plural": true,
+                "kind": "InlineDataFragmentSpread",
+                "name": "EduAppLauncherTemplateFragment",
                 "selections": [
-                  (v4/*: any*/),
-                  (v5/*: any*/),
+                  (v3/*: any*/),
                   {
                     "alias": null,
                     "args": null,
-                    "concreteType": "Image",
+                    "concreteType": "SessionTemplateKernelGroup",
                     "kind": "LinkedField",
-                    "name": "image",
-                    "plural": false,
+                    "name": "kernelGroups",
+                    "plural": true,
                     "selections": [
-                      (v3/*: any*/)
+                      (v4/*: any*/),
+                      (v5/*: any*/),
+                      (v6/*: any*/),
+                      (v7/*: any*/),
+                      (v8/*: any*/),
+                      (v9/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "SessionTemplateVFolderMount",
+                        "kind": "LinkedField",
+                        "name": "vfolderMounts",
+                        "plural": true,
+                        "selections": [
+                          (v10/*: any*/),
+                          (v11/*: any*/),
+                          (v12/*: any*/),
+                          {
+                            "alias": null,
+                            "args": null,
+                            "concreteType": "VFolder",
+                            "kind": "LinkedField",
+                            "name": "vfolder",
+                            "plural": false,
+                            "selections": (v13/*: any*/),
+                            "storageKey": null
+                          }
+                        ],
+                        "storageKey": null
+                      },
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "Image",
+                        "kind": "LinkedField",
+                        "name": "image",
+                        "plural": false,
+                        "selections": (v13/*: any*/),
+                        "storageKey": null
+                      }
                     ],
                     "storageKey": null
                   }
                 ],
-                "storageKey": null
+                "args": null,
+                "argumentDefinitions": []
               }
             ],
             "storageKey": null
@@ -301,6 +411,34 @@ return {
                 "selections": [
                   (v4/*: any*/),
                   (v5/*: any*/),
+                  (v6/*: any*/),
+                  (v7/*: any*/),
+                  (v8/*: any*/),
+                  (v9/*: any*/),
+                  {
+                    "alias": null,
+                    "args": null,
+                    "concreteType": "SessionTemplateVFolderMount",
+                    "kind": "LinkedField",
+                    "name": "vfolderMounts",
+                    "plural": true,
+                    "selections": [
+                      (v10/*: any*/),
+                      (v11/*: any*/),
+                      (v12/*: any*/),
+                      {
+                        "alias": null,
+                        "args": null,
+                        "concreteType": "VFolder",
+                        "kind": "LinkedField",
+                        "name": "vfolder",
+                        "plural": false,
+                        "selections": (v15/*: any*/),
+                        "storageKey": null
+                      }
+                    ],
+                    "storageKey": null
+                  },
                   {
                     "alias": null,
                     "args": null,
@@ -308,17 +446,14 @@ return {
                     "kind": "LinkedField",
                     "name": "image",
                     "plural": false,
-                    "selections": [
-                      (v3/*: any*/),
-                      (v6/*: any*/)
-                    ],
+                    "selections": (v15/*: any*/),
                     "storageKey": null
                   },
-                  (v6/*: any*/)
+                  (v14/*: any*/)
                 ],
                 "storageKey": null
               },
-              (v6/*: any*/)
+              (v14/*: any*/)
             ],
             "storageKey": null
           }
@@ -328,16 +463,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c86ae3629537acdd51335602a520dd92",
+    "cacheID": "68bfd394ae00240ff99c9c26d05212c8",
     "id": null,
     "metadata": {},
     "name": "EduAppLauncherProjectTemplateQuery",
     "operationKind": "query",
-    "text": "query EduAppLauncherProjectTemplateQuery(\n  $projectIds: [UUID!]!\n  $filter: ScopedSessionTemplateFilter\n) {\n  scopedSessionTemplates(scope: {projectIds: $projectIds}, filter: $filter, limit: 1) {\n    items {\n      entityId\n      kernelGroups {\n        role\n        resourceSlots {\n          slotName\n          quantity\n        }\n        image {\n          entityId\n          id\n        }\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query EduAppLauncherProjectTemplateQuery(\n  $projectIds: [UUID!]!\n  $filter: ScopedSessionTemplateFilter\n) {\n  scopedSessionTemplates(scope: {projectIds: $projectIds}, filter: $filter, limit: 1) {\n    items {\n      ...EduAppLauncherTemplateFragment\n      id\n    }\n  }\n}\n\nfragment EduAppLauncherTemplateFragment on SessionTemplate {\n  entityId\n  kernelGroups {\n    role\n    replicaCount\n    bootstrapScript\n    environ {\n      key\n      value\n    }\n    resourceSlots {\n      slotName\n      quantity\n    }\n    shmem {\n      expr\n    }\n    vfolderMounts {\n      subpath\n      mountDestination\n      mountPermission\n      vfolder {\n        entityId\n        id\n      }\n    }\n    image {\n      entityId\n      id\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "dc341e4ad892f48d414e65f5a33012ef";
+(node as any).hash = "a053989b279e17e46bedcd7061e034ee";
 
 export default node;

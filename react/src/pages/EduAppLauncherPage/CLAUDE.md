@@ -6,3 +6,4 @@
 - The session template is looked up by exact name among the user's own, then the current project's; a refused project lookup counts as none.
 - An unfinished session of another image stops the launch; one of the same image that has the app is reused.
 - The link's resource values overwrite the template's slots and the whole list is sent, because the server replaces the list.
+- Top level `resources` and `shmem` replace those of every kernel group, so for a template of several groups the link's values go in `kernelGroups`, on `main` only.
