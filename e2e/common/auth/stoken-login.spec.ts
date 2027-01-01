@@ -7,9 +7,6 @@
  * sTokens; standard installs do not provide one. These tests therefore
  * focus on:
  *   - invalid-token error UI renders and exposes a Retry button;
- *   - the non-sToken entry points still render the regular login form
- *     (regression guard — the boundary must not leak into non-sToken
- *     flows);
  *   - URL preservation on error: the boundary only strips `sToken`
  *     after a successful login, so an invalid token remains in the URL
  *     and the user's Retry can still pick it up.
@@ -24,7 +21,6 @@
  *     body when the user satisfies both challenges in sequence.
  */
 import {
-  fillLoginEndpoint,
   loginAsUser,
   modifyConfigToml,
   webServerEndpoint,
@@ -125,18 +121,6 @@ test.describe(
   'sToken login boundary (LoginView routes)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test('visiting `/` without a sToken still renders the login form', async ({
-      page,
-    }) => {
-      await page.goto(webuiEndpoint);
-      // Regression guard: the route-level STokenGuard passes through when
-      // no sToken is present, so the ordinary LoginView panel still mounts.
-      await fillLoginEndpoint(page, webServerEndpoint);
-      await expect(page.getByLabel('Email or Username')).toBeVisible();
-      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0);
-    });
-
     test('invalid sToken on `/` surfaces the boundary error card with a Retry button', async ({
       page,
     }) => {

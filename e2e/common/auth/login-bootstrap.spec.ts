@@ -238,8 +238,7 @@ test.describe(
         .fill(userInfo.user.password);
       const loginResponse = page.waitForResponse(
         (response) =>
-          response.url() === LOGIN &&
-          response.request().method() === 'POST',
+          response.url() === LOGIN && response.request().method() === 'POST',
       );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
       expect((await loginResponse).status()).toBe(200);
