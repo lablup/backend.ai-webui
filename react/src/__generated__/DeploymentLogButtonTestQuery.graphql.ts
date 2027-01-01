@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b0b288ed5bb2654893fd852bb4f08751>>
+ * @generated SignedSource<<44410054eec999dbaea2f61adb89447a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -28,20 +28,7 @@ var v0 = [
     "name": "id",
     "value": "deployment"
   }
-],
-v1 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-},
-v2 = {
-  "enumValues": null,
-  "nullable": false,
-  "plural": false,
-  "type": "ID"
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": [],
@@ -84,86 +71,40 @@ return {
         "plural": false,
         "selections": [
           {
-            "alias": "logReplicas",
-            "args": [
-              {
-                "kind": "Literal",
-                "name": "filter",
-                "value": {
-                  "state": {
-                    "equals": "RUNNING"
-                  }
-                }
-              },
-              {
-                "kind": "Literal",
-                "name": "limit",
-                "value": 100
-              },
-              {
-                "kind": "Literal",
-                "name": "orderBy",
-                "value": [
-                  {
-                    "createdAt": "DESC"
-                  }
-                ]
-              }
-            ],
-            "concreteType": "ReplicaPage",
-            "kind": "LinkedField",
-            "name": "replicas",
-            "plural": false,
-            "selections": [
-              {
-                "alias": null,
-                "args": null,
-                "concreteType": "Replica",
-                "kind": "LinkedField",
-                "name": "items",
-                "plural": true,
-                "selections": [
-                  {
-                    "alias": null,
-                    "args": null,
-                    "concreteType": "Session",
-                    "kind": "LinkedField",
-                    "name": "session",
-                    "plural": false,
-                    "selections": [
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "entityId",
-                        "storageKey": null
-                      },
-                      {
-                        "alias": null,
-                        "args": null,
-                        "kind": "ScalarField",
-                        "name": "name",
-                        "storageKey": null
-                      },
-                      (v1/*: any*/)
-                    ],
-                    "storageKey": null
-                  },
-                  (v1/*: any*/)
-                ],
-                "storageKey": null
-              }
-            ],
-            "storageKey": "replicas(filter:{\"state\":{\"equals\":\"RUNNING\"}},limit:100,orderBy:[{\"createdAt\":\"DESC\"}])"
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "entityId",
+            "storageKey": null
           },
-          (v1/*: any*/)
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "name",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "terminatedAt",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
         ],
         "storageKey": "deployment(id:\"deployment\")"
       }
     ]
   },
   "params": {
-    "cacheID": "abac69c1098f888961d44486c6b08ba3",
+    "cacheID": "15926180332204a0a964c9fdf7f1244d",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -173,44 +114,35 @@ return {
           "plural": false,
           "type": "Deployment"
         },
-        "deployment.id": (v2/*: any*/),
-        "deployment.logReplicas": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": false,
-          "type": "ReplicaPage"
-        },
-        "deployment.logReplicas.items": {
-          "enumValues": null,
-          "nullable": false,
-          "plural": true,
-          "type": "Replica"
-        },
-        "deployment.logReplicas.items.id": (v2/*: any*/),
-        "deployment.logReplicas.items.session": {
-          "enumValues": null,
-          "nullable": true,
-          "plural": false,
-          "type": "Session"
-        },
-        "deployment.logReplicas.items.session.entityId": {
+        "deployment.entityId": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "UUID"
         },
-        "deployment.logReplicas.items.session.id": (v2/*: any*/),
-        "deployment.logReplicas.items.session.name": {
+        "deployment.id": {
+          "enumValues": null,
+          "nullable": false,
+          "plural": false,
+          "type": "ID"
+        },
+        "deployment.name": {
           "enumValues": null,
           "nullable": false,
           "plural": false,
           "type": "String"
+        },
+        "deployment.terminatedAt": {
+          "enumValues": null,
+          "nullable": true,
+          "plural": false,
+          "type": "DateTime"
         }
       }
     },
     "name": "DeploymentLogButtonTestQuery",
     "operationKind": "query",
-    "text": "query DeploymentLogButtonTestQuery {\n  deployment(id: \"deployment\") {\n    ...DeploymentLogButton_deployment\n    id\n  }\n}\n\nfragment DeploymentLogButton_deployment on Deployment {\n  logReplicas: replicas(filter: {state: {equals: RUNNING}}, orderBy: [{createdAt: DESC}], limit: 100) {\n    items {\n      session {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query DeploymentLogButtonTestQuery {\n  deployment(id: \"deployment\") {\n    ...DeploymentLogButton_deployment\n    id\n  }\n}\n\nfragment DeploymentLogButton_deployment on Deployment {\n  ...DeploymentLogModal_deployment\n}\n\nfragment DeploymentLogModal_deployment on Deployment {\n  entityId\n  name\n  terminatedAt\n}\n"
   }
 };
 })();

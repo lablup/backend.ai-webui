@@ -21,14 +21,10 @@ vi.mock('react-i18next', async (importOriginal) => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock(
-  '../../../components/ComputeSessionNodeItems/ContainerLogModalWithLazyQueryLoader',
-  () => ({
-    default: ({ sessionId }: { sessionId?: string }) => (
-      <div data-testid="log-modal">{sessionId}</div>
-    ),
-  }),
-);
+vi.mock('./DeploymentLogModal', () => ({
+  default: ({ open }: { open?: boolean }) =>
+    open ? <div data-testid="log-modal" /> : null,
+}));
 
 const Harness = () => {
   const data = useLazyLoadQuery<DeploymentLogButtonTestQuery>(
@@ -46,54 +42,27 @@ const Harness = () => {
   ) : null;
 };
 
-const renderWithSessions = (names: string[]) => {
-  const environment = createMockEnvironment();
-  environment.mock.queueOperationResolver((operation) =>
-    MockPayloadGenerator.generate(operation, {
-      ReplicaPage: () => ({
-        items: names.map((name) => ({
-          id: `replica-${name}`,
-          session: { id: `id-${name}`, entityId: `session-${name}`, name },
-        })),
-      }),
-    }),
-  );
-  render(
-    <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback={null}>
-        <Harness />
-      </Suspense>
-    </RelayEnvironmentProvider>,
-  );
-};
-
-const logButton = () =>
-  screen.findByRole('button', { name: /deployment\.ViewLogs/ });
-
 describe('DeploymentLogButton', () => {
-  it('is disabled, saying why, with no running replica', async () => {
-    renderWithSessions([]);
+  it('opens the log dialog, whatever the replicas are', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation),
+    );
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <Harness />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
 
-    expect(await logButton()).toHaveAttribute('aria-disabled', 'true');
-    expect(
-      screen.getByText('deployment.NoRunningReplicasForLogs'),
-    ).toBeInTheDocument();
-  });
+    const button = await screen.findByRole('button', {
+      name: /deployment\.ViewLogs/,
+    });
+    expect(screen.queryByTestId('log-modal')).not.toBeInTheDocument();
 
-  it('opens the log of the only running replica', async () => {
-    renderWithSessions(['one']);
+    fireEvent.click(button);
 
-    fireEvent.click(await logButton());
-
-    expect(await screen.findByText('session-one')).toBeInTheDocument();
-  });
-
-  it('asks which replica when there are several', async () => {
-    renderWithSessions(['one', 'two']);
-
-    fireEvent.click(await logButton());
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'two' }));
-
-    expect(await screen.findByText('session-two')).toBeInTheDocument();
+    expect(await screen.findByTestId('log-modal')).toBeInTheDocument();
   });
 });

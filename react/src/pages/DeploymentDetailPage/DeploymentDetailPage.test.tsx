@@ -375,7 +375,7 @@ describe('DeploymentDetailPage by deployment kind (ADR 0065)', () => {
     expect(await screen.findByTestId('mock-model-summary')).toBeInTheDocument();
     expect(chatButton()).toBeInTheDocument();
     expect(screen.queryByTestId('mock-general-summary')).toBeNull();
-    expect(screen.queryByTestId('mock-log-button')).toBeNull();
+    expect(screen.getByTestId('mock-log-button')).toBeInTheDocument();
   });
 
   it('offers no chat while a model deployment is not ready', async () => {
