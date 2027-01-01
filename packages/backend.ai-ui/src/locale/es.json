@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "No se pudo conectar con el storage proxy en {{origin}}. La descarga no se inició.",
     "DragAndDropDesc": "Arrastre y suelte archivos a esta área para cargar.",
     "DuplicatedFiles": "Confirmación de sobrescribencia",
-    "DuplicatedFilesDesc": "El archivo o carpeta con el mismo nombre ya existe. \n¿Quieres sobrescribir?",
     "EditFile": "Editar archivo",
     "ErrorMessage": "Mensaje de error",
     "ExistingItem": "Existente",

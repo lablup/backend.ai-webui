@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Storage proxy -palvelimeen osoitteessa {{origin}} ei saatu yhteyttä. Lataus ei käynnistynyt.",
     "DragAndDropDesc": "Vedä ja pudota tiedostoja tälle alueelle ladataksesi.",
     "DuplicatedFiles": "Korvata vahvistus",
-    "DuplicatedFilesDesc": "Tiedosto tai kansio, jolla on sama nimi, on jo olemassa. \nHaluatko korvata?",
     "EditFile": "Muokkaa tiedostoa",
     "ErrorMessage": "Virheilmoitus",
     "ExistingItem": "Nykyinen",

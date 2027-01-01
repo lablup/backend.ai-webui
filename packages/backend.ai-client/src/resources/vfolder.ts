@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { VFolderFiles, type VFolderDeleteResult } from './vfolder-files';
+import { saveVFolderContent } from './vfolder-uploads';
 
 export class VFolder {
   public client: any;
@@ -448,6 +449,33 @@ export class VFolder {
       name = this.name;
     }
     return this.files.list(name, path);
+  }
+
+  /**
+   * Content of a file in specific virtual folder.
+   *
+   * @param {string} path - File path.
+   * @param {string} name - Virtual folder id.
+   */
+  async read_file(path: string, name: string): Promise<Blob> {
+    return this.files.content(name, path);
+  }
+
+  /**
+   * Save a small content as a file in specific virtual folder.
+   *
+   * @param {string} path - File path.
+   * @param {Blob} content - Content of the file.
+   * @param {string} name - Virtual folder id.
+   * @param {boolean} overwrite - Replace the file that exists.
+   */
+  async save_file(
+    path: string,
+    content: Blob,
+    name: string,
+    overwrite: boolean = false,
+  ): Promise<void> {
+    return saveVFolderContent(this.files, name, path, content, overwrite);
   }
 
   /**

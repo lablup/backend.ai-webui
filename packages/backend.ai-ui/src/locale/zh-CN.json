@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "无法连接到 {{origin}} 上的存储代理，下载未开始。",
     "DragAndDropDesc": "将文件拖到此区域上传。",
     "DuplicatedFiles": "覆盖确认",
-    "DuplicatedFilesDesc": "具有相同名称的文件或文件夹已经存在。\n你想覆盖吗？",
     "EditFile": "编辑文件",
     "ErrorMessage": "错误信息",
     "ExistingItem": "现有",

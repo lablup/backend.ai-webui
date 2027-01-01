@@ -107,6 +107,13 @@ export type BackendAIClient = {
       name: string,
       filename?: string,
     ) => Promise<any>;
+    read_file: (path: string, name: string) => Promise<Blob>;
+    save_file: (
+      path: string,
+      content: Blob,
+      name: string,
+      overwrite?: boolean,
+    ) => Promise<void>;
     create_upload_session: (
       path: string,
       fs: object,

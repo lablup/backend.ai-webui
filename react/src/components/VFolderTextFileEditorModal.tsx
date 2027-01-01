@@ -17,9 +17,7 @@ import {
   type SchemaIssue,
 } from '../helper/schemaValidator';
 import { useTanQuery, useTanMutation } from '../hooks/reactQueryAlias';
-import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useTypingPauseValidation } from '../hooks/useTypingPauseValidation';
-import type { RcFile } from './FileUploadManager';
 import { ValidationIssueList } from './ValidationIssueAlert';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
@@ -43,21 +41,6 @@ import {
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-/**
- * The file shape `FileUploadManager.uploadFiles` accepts.
- *
- * This was a local restatement of `import { RcFile } from 'antd/es/upload'` —
- * a deep antd SUBPATH import that rendered nothing but kept this module in the
- * import graph (P15), and that a `from 'antd'` grep does not catch. It was
- * declared here rather than shared because `FileUploadManager` still owned the
- * antd type at the time, with a note that both sides should settle on one type
- * once it shed `antd/es/upload`. It has, so they do: `RcFile` is now imported
- * from the upload manager itself, which is where the producer of the contract
- * lives. The shape is unchanged (`File` + rc-upload's `uid` + the deprecated
- * `lastModifiedDate` it stamps on every file).
- */
-type UploadableFile = RcFile;
-
 interface VFolderTextFileEditorModalProps extends Omit<
   BAIModalProps,
   'children' | 'title' | 'isOpen' | 'onOpenChange' | 'onAction'
@@ -68,11 +51,6 @@ interface VFolderTextFileEditorModalProps extends Omit<
   currentPath: string;
   fileInfo: VFolderFile | null;
   onRequestClose: (success?: boolean) => void;
-  uploadFiles: (
-    files: UploadableFile[],
-    vfolderId: string,
-    currentPath: string,
-  ) => Promise<void>;
 }
 
 type SchemaMapping = {
@@ -105,7 +83,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   currentPath,
   fileInfo,
   onRequestClose,
-  uploadFiles,
   ...modalProps
 }) => {
   'use memo';
@@ -115,7 +92,6 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   const { logger } = useBAILogger();
   const baiClient = useConnectedBAIClient();
   const { getErrorMessage } = useErrorMessageResolver();
-  const { upsertNotification } = useSetBAINotification();
 
   const queryClient = useQueryClient();
   const formRef = useRef<FormInstance<TextFileFormValues>>(null);
@@ -141,20 +117,10 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
   } = useTanQuery({
     queryKey: ['textFileContent', targetVFolderId, filePath],
     queryFn: async () => {
-      const tokenResponse = await baiClient.vfolder.request_download_token(
+      const blob = await baiClient.vfolder.read_file(
         filePath!,
         targetVFolderId,
-        false,
       );
-
-      const downloadUrl = `${tokenResponse.url}?token=${tokenResponse.token}&archive=false`;
-      const response = await fetch(downloadUrl);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const blob = await response.blob();
       return blob.text();
     },
     enabled: !!modalProps.open && !!fileInfo && !!targetVFolderId,
@@ -166,65 +132,22 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
     mutationFn: async () => {
       if (!fileInfo) return;
 
-      const contentToSave =
+      const content =
         formRef.current?.getFieldValue('text') ?? fileContent ?? '';
-      const { mimeType } = detectCodeLanguage(fileInfo.name);
-      const blob = new Blob([contentToSave], { type: mimeType });
-      const file = new File([blob], fileInfo.name, {
-        type: mimeType,
-      }) as UploadableFile;
-
-      // Workaround: tus-js-client skips PATCH requests for 0-byte files,
-      // immediately calling onSuccess without uploading any data.
-      // (ref: https://github.com/tus/tus-js-client/blob/v4.3.1/lib/upload.js#L578-L582)
-      // To handle empty content saves, we manually create an upload session
-      // and send the PATCH request directly.
-      if (file.size === 0) {
-        const uploadPath = [currentPath, fileInfo.name]
-          .filter(Boolean)
-          .join('/');
-        const uploadUrl: string = await baiClient.vfolder.create_upload_session(
-          uploadPath,
-          file,
-          targetVFolderId,
-        );
-
-        const response = await fetch(uploadUrl, {
-          method: 'PATCH',
-          headers: {
-            'Upload-Offset': '0',
-            'Content-Type': 'application/offset+octet-stream',
-            'Tus-Resumable': '1.0.0',
-          },
-          body: blob,
-        });
-
-        if (!response.ok) {
-          throw new Error(
-            t('explorer.UploadFailed', { folderName: fileInfo.name }),
-          );
-        }
-
-        upsertNotification({
-          key: 'upload:' + targetVFolderId,
-          open: true,
-          backgroundTask: {
-            status: 'resolved',
-            percent: 100,
-            onChange: {
-              resolved: t('explorer.SuccessfullyUploadedToFolder'),
-            },
-          },
-          duration: 3,
-        });
-      } else {
-        await uploadFiles([file], targetVFolderId, currentPath);
-      }
+      await baiClient.vfolder.save_file(
+        filePath!,
+        new Blob([content], {
+          type: detectCodeLanguage(fileInfo.name).mimeType,
+        }),
+        targetVFolderId,
+        true,
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['textFileContent', targetVFolderId, filePath],
       });
+      message.success(t('explorer.SuccessfullyUploadedToFolder'));
       onRequestClose(true);
     },
     onError: (error) => {
@@ -413,7 +336,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                 <BAICodeEditor
                   label={fileInfo?.name ?? t('data.explorer.EditFile')}
                   language={detectCodeLanguage(fileInfo?.name ?? '').language}
-                  editable
+                  editable={!saveMutation.isPending}
                   height="100%"
                   style={{ flex: 1, minHeight: 0 }}
                 />

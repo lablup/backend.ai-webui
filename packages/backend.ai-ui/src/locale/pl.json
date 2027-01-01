@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Nie można połączyć się ze storage proxy pod adresem {{origin}}. Pobieranie nie zostało rozpoczęte.",
     "DragAndDropDesc": "Przeciągnij i upuść pliki do tego obszaru, aby przesłać.",
     "DuplicatedFiles": "Nadpisz potwierdzenie",
-    "DuplicatedFilesDesc": "Plik lub folder o tej samej nazwie już istnieje. \nChcesz zastąpić?",
     "EditFile": "Edytuj plik",
     "ErrorMessage": "Komunikat o błędzie",
     "ExistingItem": "Istniejący",

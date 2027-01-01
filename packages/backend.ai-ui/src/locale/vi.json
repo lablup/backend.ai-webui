@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Không thể kết nối tới storage proxy tại {{origin}}. Quá trình tải xuống chưa bắt đầu.",
     "DragAndDropDesc": "Kéo và thả các tập tin vào khu vực này để tải lên.",
     "DuplicatedFiles": "Ghi đè xác nhận",
-    "DuplicatedFilesDesc": "Tệp hoặc thư mục có cùng tên đã tồn tại. \nBạn có muốn ghi đè lên?",
     "EditFile": "Chỉnh sửa tệp",
     "ErrorMessage": "Thông báo lỗi",
     "ExistingItem": "Hiện có",
