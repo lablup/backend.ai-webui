@@ -871,9 +871,18 @@ test.describe(
 // #11089: "Use as this user" opens a confirm modal whose Debug mode checkbox
 // turns debug mode on for the act-as tab only. Each test creates its own
 // active user through the admin API and purges it in afterEach.
-test.describe(
+test.describe.fixme(
   'Use as this user - Superadmin',
-  { tag: ['@regression', '@user', '@functional', '@requires-manager-v26.9'] },
+  {
+    tag: ['@regression', '@user', '@functional', '@requires-manager-v26.9'],
+    annotation: [
+      {
+        type: 'fixme',
+        description:
+          'The menu is hidden: the v2 server does not read X-BackendAI-Act-As (BAI-3974).',
+      },
+    ],
+  },
   () => {
     let api: APIRequestContext | null = null;
     let actAsEmail: string | null = null;

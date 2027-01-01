@@ -7,7 +7,7 @@ import '../../../../__test__/resizeObserver.mock.js';
 import type { AdminUserManagementQuery as QueryType } from '../../../__generated__/AdminUserManagementQuery.graphql';
 import AdminUserManagement from './AdminUserManagement';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider, type PreloadedQuery } from 'react-relay';
@@ -17,6 +17,14 @@ const viewer = vi.hoisted(() => ({
   isSuperAdmin: false,
   isDomainAdmin: false,
 }));
+const actAs = vi.hoisted(() => ({ forceSupport: false }));
+vi.mock('../../../helper/actAsSupport', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('../../../helper/actAsSupport')>();
+  return {
+    isActAsSupported: () => actAs.forceSupport || actual.isActAsSupported(),
+  };
+});
 
 // The mock environment answers a lazy query, not a preloaded one.
 vi.mock('react-relay', async (importOriginal) => {
@@ -207,6 +215,35 @@ describe('AdminUserManagement', () => {
       ),
     );
   });
+
+  it.each([
+    ['offers no', false],
+    ['offers', true],
+  ])(
+    '%s "use as this user" to a superadmin (forced support: %s)',
+    async (_name, forceSupport) => {
+      viewer.isSuperAdmin = true;
+      viewer.isDomainAdmin = false;
+      actAs.forceSupport = forceSupport;
+      try {
+        await renderList();
+
+        const row = screen
+          .getAllByText('member@example.com')[0]
+          .closest('tr') as HTMLElement;
+        await userEvent.click(
+          within(row).getByRole('button', { name: /more/i }),
+        );
+        await screen.findByRole('menuitem', { name: /DeleteUser|Delete/i });
+
+        expect(
+          screen.queryAllByRole('menuitem', { name: 'actAs.UseAsThisUser' }),
+        ).toHaveLength(forceSupport ? 1 : 0);
+      } finally {
+        actAs.forceSupport = false;
+      }
+    },
+  );
 
   it('shows no write to anyone else', async () => {
     viewer.isSuperAdmin = false;
