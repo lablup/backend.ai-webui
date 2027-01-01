@@ -73,6 +73,18 @@ const isReadable = (file: File) =>
       () => false,
     );
 
+/** The first token of an upload, asked for again as its requests are. */
+const firstToken = async (files: UploadFiles, vfolderId: string) => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await files.token(vfolderId, ['upload']);
+    } catch (error) {
+      if (!isTransient(error) || attempt >= RETRY_DELAYS.length) throw error;
+      await new Promise((done) => setTimeout(done, RETRY_DELAYS[attempt]));
+    }
+  }
+};
+
 /**
  * What the caller may show. The error of tus names the request URL and the
  * whole answer, so none of its text is passed on.
@@ -153,7 +165,7 @@ export async function uploadVFolderFile({
   chunkSize: number;
   onProgress?: (bytesUploaded: number, bytesTotal: number) => void;
 }): Promise<void> {
-  const endpoint = uploadsURL((await files.token(vfolderId, ['upload'])).url);
+  const endpoint = uploadsURL((await firstToken(files, vfolderId)).url);
   let sent: ReturnType<UploadFiles['token']> | undefined;
   let wasUnauthorized = false;
   /** The HEAD after a refused append has no body to tell the reason. */

@@ -334,6 +334,23 @@ describe('uploadVFolderFile', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('asks again for the first token after a passing failure', async () => {
+    issueErrors = [{ statusCode: 502 }, { statusCode: 408 }];
+    answers = [created(), appended(4)];
+
+    expect(await settle(upload())).toBe('uploaded');
+    expect(issued).toHaveLength(1);
+  });
+
+  it('fails at once when the first token is refused', async () => {
+    const refused = { msg: 'not allowed', error_code: 'forbidden' };
+    issueErrors = [refused];
+
+    expect(await settle(upload())).toBe(refused);
+    expect(issued).toHaveLength(0);
+    expect(sent).toHaveLength(0);
+  });
+
   it('asks for a token again only when the issue failed for a while', async () => {
     const refused = { msg: 'not allowed', error_code: 'forbidden' };
     const files = makeFiles();
