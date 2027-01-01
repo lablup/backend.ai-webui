@@ -197,6 +197,17 @@ export class VFolderFiles {
     return { items };
   }
 
+  /** The content of a file. */
+  async content(vfolderId: string, path: string): Promise<Blob> {
+    const params = new URLSearchParams({ path: normalizeVFolderPath(path) });
+    const response = await this.request(
+      vfolderId,
+      ['download'],
+      `/v1/files/content?${params.toString()}`,
+    );
+    return response.blob();
+  }
+
   private cacheKey(
     vfolderId: string,
     operations: Array<VFolderFileOperation>,

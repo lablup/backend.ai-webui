@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "{{origin}} adresindeki storage proxy sunucusuna ulaşılamadı. İndirme başlatılmadı.",
     "DragAndDropDesc": "Yüklemek için dosyaları bu alana sürükleyin ve bırakın.",
     "DuplicatedFiles": "Üzerine Yazın Onay",
-    "DuplicatedFilesDesc": "Aynı ada sahip dosya veya klasör zaten mevcuttur. \nÜzerine yazmak ister misin?",
     "EditFile": "Dosyayı Düzenle",
     "ExistingItem": "Mevcut",
     "FailedToListFiles": "Dosyalar listelenemedi.",

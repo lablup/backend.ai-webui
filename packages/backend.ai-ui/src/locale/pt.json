@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Não foi possível contactar o storage proxy em {{origin}}. A transferência não foi iniciada.",
     "DragAndDropDesc": "Arraste e solte arquivos para esta área para fazer upload.",
     "DuplicatedFiles": "Substituição de substituição",
-    "DuplicatedFilesDesc": "O arquivo ou pasta com o mesmo nome já existe. \nVocê quer substituir?",
     "EditFile": "Editar ficheiro",
     "ExistingItem": "Existente",
     "FailedToListFiles": "Não foi possível listar os ficheiros.",

@@ -2,12 +2,12 @@ import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIModal, { type BAIModalProps } from '../../BAIModal';
 import BAITextInput from '../../BAITextInput';
 import { FolderInfoContext } from './FolderInfoContext';
 import { useMutation } from '@tanstack/react-query';
-import * as _ from 'lodash-es';
-import React, { use, useRef, useState } from 'react';
+import React, { use, useRef } from 'react';
 
 interface CreateFileModalProps extends BAIModalProps {
   onRequestClose: (success: boolean) => void;
@@ -19,93 +19,30 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
 }) => {
   'use memo';
   const { t } = useBAIi18n();
-  const { message, modal } = App.useApp();
+  const { message } = App.useApp();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
+  const { getErrorMessage } = useErrorMessageResolver();
   const formRef = useRef<FormInstance>(null);
-  const [isCheckingDuplicate, setIsCheckingDuplicate] = useState(false);
 
+  // An empty file; the server refuses a name that exists.
   const createFileMutation = useMutation({
-    mutationFn: async ({
-      filePath,
-      vfolderId,
-    }: {
-      filePath: string;
-      vfolderId: string;
-    }) => {
-      // Use a newline (1 byte) since tus servers may reject 0-byte uploads.
-      // A newline is preferred over a space as it makes the file show line numbers (up to 2),
-      // making it clearer that the file has initial content.
-      const blob = new Blob(['\n'], { type: 'application/octet-stream' });
-      const tusUrl: string = await baiClient.vfolder.create_upload_session(
-        filePath,
-        blob,
-        vfolderId,
-      );
-      // Complete the tus upload by sending the file content via PATCH
-      const res = await fetch(tusUrl, {
-        method: 'PATCH',
-        headers: {
-          'Tus-Resumable': '1.0.0',
-          'Upload-Offset': '0',
-          'Content-Type': 'application/offset+octet-stream',
-        },
-        body: blob,
-      });
-      if (!res.ok) {
-        throw new Error(`Failed to create file: ${res.statusText}`);
-      }
-      return res;
+    mutationFn: (filePath: string) =>
+      baiClient.vfolder.save_file(filePath, new Blob(), targetVFolderId),
+    onSuccess: () => {
+      onRequestClose(true);
+      message.success(t('comp:FileExplorer.FileCreatedSuccessfully'));
+    },
+    onError: (error) => {
+      message.error(getErrorMessage(error));
     },
   });
-
-  // Covers the duplicate-name pre-check too — `createFileMutation.isPending`
-  // alone leaves the button idle while `list_files` is in flight (FR-3674).
-  const isCreating = isCheckingDuplicate || createFileMutation.isPending;
 
   const createFile = () => {
     formRef.current
       ?.validateFields()
-      .then(async (values) => {
-        const filePath = [currentPath, values.fileName].join('/');
-
-        setIsCheckingDuplicate(true);
-        const isDuplicate = await baiClient.vfolder
-          .list_files(currentPath, targetVFolderId)
-          .then((res) => _.some(res.items, (f) => f.name === values.fileName))
-          .catch(() => false)
-          .finally(() => setIsCheckingDuplicate(false));
-
-        if (isDuplicate) {
-          modal.confirm({
-            title: t('comp:FileExplorer.DuplicatedFiles'),
-            content: t('comp:FileExplorer.DuplicatedFilesDesc'),
-            onOk: () => {
-              createFileMutation
-                .mutateAsync({ filePath, vfolderId: targetVFolderId })
-                .then(() => {
-                  onRequestClose(true);
-                  message.success(
-                    t('comp:FileExplorer.FileCreatedSuccessfully'),
-                  );
-                })
-                .catch((err) => {
-                  message.error(err?.message || err?.title);
-                });
-            },
-          });
-          return;
-        }
-
-        createFileMutation
-          .mutateAsync({ filePath, vfolderId: targetVFolderId })
-          .then(() => {
-            onRequestClose(true);
-            message.success(t('comp:FileExplorer.FileCreatedSuccessfully'));
-          })
-          .catch((err) => {
-            message.error(err?.message || err?.title);
-          });
+      .then((values) => {
+        createFileMutation.mutate(`${currentPath}/${values.fileName}`);
       })
       .catch(() => {});
   };
@@ -116,7 +53,7 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
       onCancel={() => onRequestClose(false)}
       okText={t('general.button.Create')}
       onOk={createFile}
-      confirmLoading={isCreating}
+      confirmLoading={createFileMutation.isPending}
       {...modalProps}
       width={400}
     >
@@ -148,7 +85,7 @@ const CreateFileModal: React.FC<CreateFileModalProps> = ({
           <BAITextInput
             aria-label={t('comp:FileExplorer.FileName')}
             placeholder={t('comp:FileExplorer.FileNamePlaceholder')}
-            disabled={isCreating}
+            disabled={createFileMutation.isPending}
           />
         </Form.Item>
       </Form>

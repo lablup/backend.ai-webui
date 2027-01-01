@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Tidak dapat menghubungi storage proxy di {{origin}}. Muat turun tidak bermula.",
     "DragAndDropDesc": "Seret dan lepaskan fail ke kawasan ini untuk dimuat naik.",
     "DuplicatedFiles": "Pengesahan Pengesahan",
-    "DuplicatedFilesDesc": "Fail atau folder dengan nama yang sama sudah ada. \nAdakah anda mahu menimpa?",
     "EditFile": "Edit Fail",
     "ExistingItem": "Sedia Ada",
     "FailedToListFiles": "Tidak dapat menyenaraikan fail.",
