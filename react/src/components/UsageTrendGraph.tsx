@@ -20,7 +20,7 @@ import {
 
 interface UsageTrendGraphProps {
   title: string;
-  points: ReadonlyArray<{ timestamp: number; value: number }>;
+  points: Array<{ timestamp: number; value: number }>;
   /** Unix seconds of the read's range. */
   range: { start: number; end: number };
   yDomain: [number, number | 'auto'];

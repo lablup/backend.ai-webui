@@ -218,7 +218,9 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
       // `current` of `cpu_util` is in millicores.
       points: toPoints('cpu_util', (point) => Number(point.value) / 1000),
       yDomain: [0, 'auto'] as [number, 'auto'],
-      formatValue: (value: number) => formatNumber(value),
+      // A few millicores would read as `<0.01` with the default places.
+      formatValue: (value: number) =>
+        formatNumber(value, { maxDecimalPlaces: 4 }),
     },
     {
       key: 'mem',

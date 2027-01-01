@@ -21,14 +21,19 @@ vi.mock('react-i18next', async (importOriginal) => ({
 // jsdom has no layout: the chart prints the points it was given.
 vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: any) => children,
-  LineChart: ({ data }: any) => (
-    <output data-testid="points">{JSON.stringify(data)}</output>
+  LineChart: ({ data, children }: any) => (
+    <>
+      <output data-testid="points">{JSON.stringify(data)}</output>
+      {children}
+    </>
   ),
   CartesianGrid: () => null,
   Line: () => null,
   Tooltip: () => null,
   XAxis: () => null,
-  YAxis: () => null,
+  YAxis: ({ tickFormatter }: any) => (
+    <span data-testid="tick">{tickFormatter(0.003)}</span>
+  ),
 }));
 
 const SCOPE = { deploymentId: '22222222-2222-4222-8222-222222222222' };
@@ -155,6 +160,10 @@ describe('ScopedUsageTrend', () => {
       [{ timestamp: 1000, value: 2.5 }],
       [{ timestamp: 1000, value: 25 }],
     ]);
+    // 3 millicores on the CPU axis; the memory axis keeps the default places.
+    expect(
+      screen.getAllByTestId('tick').map((node) => node.textContent),
+    ).toEqual(['0.003', '<0.01%']);
   });
 
   it('says there are no metrics when the store has none', async () => {
