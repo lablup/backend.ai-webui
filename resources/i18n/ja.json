@@ -2616,8 +2616,14 @@
     "Kernel": "カーネル",
     "KernelId": "カーネルID",
     "Kernels": "カーネル",
+    "LogStoreNotConfigured": "このサーバーにはログストアが設定されていません。",
+    "LogStoreNotResponding": "ログストアが応答していません。",
+    "NoContainerLogs": "ログはありません。",
+    "NoContainerLogsDescription": "ログストアが行を収集するまで約10秒かかるため、最新の行は遅れて表示されることがあります。",
+    "NoPermissionToReadLogs": "このセッションのログを表示する権限がありません。",
     "Role": "役割",
-    "Status": "状態"
+    "Status": "状態",
+    "TooManyLogRequests": "実行中のログ取得が多すぎます。しばらくしてからもう一度お試しください。"
   },
   "language": {
     "Brazilian": "brasileiro",

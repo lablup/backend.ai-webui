@@ -2617,8 +2617,14 @@
     "Kernel": "核心",
     "KernelId": "內核ID",
     "Kernels": "內核",
+    "LogStoreNotConfigured": "此伺服器未設定日誌儲存庫。",
+    "LogStoreNotResponding": "日誌儲存庫沒有回應。",
+    "NoContainerLogs": "目前沒有日誌。",
+    "NoContainerLogsDescription": "日誌儲存庫收集一行大約需要 10 秒，因此最新的行可能會延遲顯示。",
+    "NoPermissionToReadLogs": "您沒有權限檢視此工作階段的日誌。",
     "Role": "角色",
-    "Status": "地位"
+    "Status": "地位",
+    "TooManyLogRequests": "正在執行的日誌請求過多。請稍後再試。"
   },
   "language": {
     "Brazilian": "brasileiro",

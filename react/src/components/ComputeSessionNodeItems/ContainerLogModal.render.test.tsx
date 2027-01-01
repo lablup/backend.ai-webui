@@ -3,16 +3,13 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 /**
- * What the user sees when the container-log request fails.
- *
- * The manager returns a bare 500 for a kernel its agent no longer holds in
- * memory, and before this the viewer rendered an empty log body with nothing
- * said — indistinguishable from a session that genuinely logged nothing.
+ * What the log dialog shows: the lines it read, or why there are none.
  */
 import ContainerLogModal from './ContainerLogModal';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import dayjs from 'dayjs';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -40,12 +37,38 @@ vi.mock('react-relay', async (importOriginal) => ({
       ],
     },
   }),
+  useRelayEnvironment: () => 'relay-environment',
 }));
 
 const getLogs = vi.fn();
-vi.mock('./fetchContainerLogs', () => ({
-  fetchContainerLogs: (...args: Array<unknown>) => getLogs(...args),
+vi.mock('./fetchSessionLogs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./fetchSessionLogs')>()),
+  fetchSessionLogs: (...args: Array<unknown>) => getLogs(...args),
 }));
+
+const downloadBlob = vi.fn();
+vi.mock('../../helper/csv-util', () => ({
+  downloadBlob: (...args: Array<unknown>) => downloadBlob(...args),
+}));
+
+const line = (body: string, time: string | null) => ({
+  time,
+  sessionId: '11111111-2222-3333-4444-555555555555',
+  kernelId: '01a08403-eacd-704d-9b18-068bc0fc7642',
+  stream: 'STDOUT',
+  body,
+  cursor: null,
+});
+const page = (...lines: Array<ReturnType<typeof line>>) => ({
+  lines,
+  hasNextPage: false,
+});
+
+/** What Relay throws for a resolver error, which answers with null data. */
+const resolverError = (code: string) =>
+  Object.assign(new Error('No data returned for operation'), {
+    source: { errors: [{ message: 'server said', extensions: { code } }] },
+  });
 
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
@@ -148,7 +171,7 @@ describe('ContainerLogModal', () => {
   });
 
   it('shows no alert once logs arrive', async () => {
-    getLogs.mockResolvedValue('hello from the container');
+    getLogs.mockResolvedValue(page(line('hello from the container', null)));
     renderModal();
 
     await waitFor(() => {
@@ -159,5 +182,86 @@ describe('ContainerLogModal', () => {
     expect(
       screen.queryByText('kernel.FailedToLoadContainerLogs'),
     ).not.toBeInTheDocument();
+  });
+
+  it('reads the newest lines of the selected kernel', async () => {
+    getLogs.mockResolvedValue(page());
+    renderModal();
+
+    await waitFor(() => {
+      expect(getLogs).toHaveBeenCalledWith('relay-environment', {
+        scope: { sessionId: '11111111-2222-3333-4444-555555555555' },
+        kernelIds: ['01a08403-eacd-704d-9b18-068bc0fc7642'],
+        order: 'NEWEST_FIRST',
+        first: 500,
+      });
+    });
+  });
+
+  it('shows the oldest line on top, and no time for a line without one', async () => {
+    const time = '2027-01-02T03:04:05.123456789Z';
+    getLogs.mockResolvedValue(
+      page(line('newest', time), line('stored line', null)),
+    );
+    renderModal();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('log-body').textContent).toBe(
+        `stored line\n${dayjs(time).format('YYYY-MM-DD HH:mm:ss.SSS')} newest`,
+      );
+    });
+  });
+
+  it('downloads the loaded lines with the time the server gave', async () => {
+    getLogs.mockResolvedValue(
+      page(
+        line('second', '2027-01-02T03:04:05.123456789Z'),
+        line('first', null),
+      ),
+    );
+    renderModal();
+    await screen.findByTestId('log-body');
+
+    await userEvent.click(
+      screen.getByRole('button', { name: 'button.Download' }),
+    );
+
+    const blob: Blob = downloadBlob.mock.calls[0][0];
+    await expect(blob.text()).resolves.toBe(
+      'first\n2027-01-02T03:04:05.123456789Z second',
+    );
+  });
+
+  it('says there are no logs instead of showing an empty viewer', async () => {
+    getLogs.mockResolvedValue(page());
+    renderModal();
+
+    expect(
+      await screen.findByText('kernel.NoContainerLogs'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('kernel.NoContainerLogsDescription'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('log-body')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('kernel.FailedToLoadContainerLogs'),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['session_read_forbidden', 'kernel.NoPermissionToReadLogs'],
+    ['log-store_read_unavailable', 'kernel.LogStoreNotConfigured'],
+    ['log-store_read_bad-gateway', 'kernel.LogStoreNotResponding'],
+    ['session-log_read_too-many-requests', 'kernel.TooManyLogRequests'],
+    ['session-log_read_bad-request', 'server said'],
+  ])('explains %s', async (code, description) => {
+    getLogs.mockRejectedValue(resolverError(code));
+    renderModal();
+
+    expect(await screen.findByText(description)).toBeInTheDocument();
+    expect(
+      screen.getByText('kernel.FailedToLoadContainerLogs'),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId('log-body')).not.toBeInTheDocument();
   });
 });

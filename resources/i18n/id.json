@@ -2617,8 +2617,14 @@
     "Kernel": "Inti",
     "KernelId": "ID kernel",
     "Kernels": "Kernel",
+    "LogStoreNotConfigured": "Penyimpanan log belum disiapkan di server ini.",
+    "LogStoreNotResponding": "Penyimpanan log tidak merespons.",
+    "NoContainerLogs": "Tidak ada log.",
+    "NoContainerLogsDescription": "Penyimpanan log memerlukan sekitar 10 detik untuk mengumpulkan satu baris, sehingga baris terbaru bisa muncul terlambat.",
+    "NoPermissionToReadLogs": "Anda tidak memiliki izin untuk membaca log sesi ini.",
     "Role": "Peran",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Terlalu banyak permintaan log yang berjalan. Coba lagi sebentar lagi."
   },
   "language": {
     "Brazilian": "brasileiro",

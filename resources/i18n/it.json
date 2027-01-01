@@ -2614,8 +2614,14 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel ID",
     "Kernels": "Kernels",
+    "LogStoreNotConfigured": "Su questo server non è configurato alcun archivio dei log.",
+    "LogStoreNotResponding": "L'archivio dei log non risponde.",
+    "NoContainerLogs": "Non ci sono log.",
+    "NoContainerLogsDescription": "L'archivio dei log impiega circa 10 secondi per raccogliere una riga, quindi le righe più recenti possono comparire in ritardo.",
+    "NoPermissionToReadLogs": "Non si dispone dell’autorizzazione per leggere i log di questa sessione.",
     "Role": "Ruolo",
-    "Status": "Stato"
+    "Status": "Stato",
+    "TooManyLogRequests": "Sono in corso troppe richieste di log. Riprovare tra poco."
   },
   "language": {
     "Brazilian": "brasileiro",

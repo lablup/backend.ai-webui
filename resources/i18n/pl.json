@@ -2615,8 +2615,14 @@
     "Kernel": "Jądro",
     "KernelId": "ID jądra",
     "Kernels": "Jądra",
+    "LogStoreNotConfigured": "Na tym serwerze nie skonfigurowano magazynu logów.",
+    "LogStoreNotResponding": "Magazyn logów nie odpowiada.",
+    "NoContainerLogs": "Brak logów.",
+    "NoContainerLogsDescription": "Magazyn logów potrzebuje około 10 sekund na zebranie wiersza, więc najnowsze wiersze mogą pojawiać się z opóźnieniem.",
+    "NoPermissionToReadLogs": "Nie masz uprawnień do odczytu logów tej sesji.",
     "Role": "Rola",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Trwa zbyt wiele zapytań o logi. Spróbuj ponownie za chwilę."
   },
   "language": {
     "Brazilian": "brasileiro",

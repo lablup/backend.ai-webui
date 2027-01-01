@@ -2616,8 +2616,14 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel ID",
     "Kernels": "Kerne",
+    "LogStoreNotConfigured": "Auf diesem Server ist kein Protokollspeicher eingerichtet.",
+    "LogStoreNotResponding": "Der Protokollspeicher antwortet nicht.",
+    "NoContainerLogs": "Es sind keine Protokolle vorhanden.",
+    "NoContainerLogsDescription": "Der Protokollspeicher benötigt etwa 10 Sekunden, um eine Zeile zu erfassen. Die neuesten Zeilen können daher verzögert erscheinen.",
+    "NoPermissionToReadLogs": "Sie sind nicht berechtigt, die Protokolle dieser Sitzung zu lesen.",
     "Role": "Rolle",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Es laufen zu viele Protokollabfragen. Versuchen Sie es gleich noch einmal."
   },
   "language": {
     "Brazilian": "brasileiro",

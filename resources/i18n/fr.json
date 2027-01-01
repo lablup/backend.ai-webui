@@ -2615,8 +2615,14 @@
     "Kernel": "Noyau",
     "KernelId": "ID du noyau",
     "Kernels": "Graines",
+    "LogStoreNotConfigured": "Aucun stockage de journaux n'est configuré sur ce serveur.",
+    "LogStoreNotResponding": "Le stockage de journaux ne répond pas.",
+    "NoContainerLogs": "Il n'y a aucun journal.",
+    "NoContainerLogsDescription": "Le stockage de journaux met environ 10 secondes à collecter une ligne, les lignes les plus récentes peuvent donc apparaître avec un délai.",
+    "NoPermissionToReadLogs": "Vous n'avez pas l'autorisation de lire les journaux de cette session.",
     "Role": "Rôle",
-    "Status": "Statut"
+    "Status": "Statut",
+    "TooManyLogRequests": "Trop de requêtes de journaux sont en cours. Réessayez dans un instant."
   },
   "language": {
     "Brazilian": "brasileiro",

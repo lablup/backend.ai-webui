@@ -2615,8 +2615,14 @@
     "Kernel": "Цөм",
     "KernelId": "Цөмийн ID",
     "Kernels": "Кернел",
+    "LogStoreNotConfigured": "Энэ сервер дээр логийн сан тохируулаагүй байна.",
+    "LogStoreNotResponding": "Логийн сан хариу өгөхгүй байна.",
+    "NoContainerLogs": "Лог алга.",
+    "NoContainerLogsDescription": "Логийн сан нэг мөрийг цуглуулахад 10 орчим секунд зарцуулдаг тул хамгийн сүүлийн мөрүүд хожимдож харагдаж болно.",
+    "NoPermissionToReadLogs": "Танд энэ session-ий логийг үзэх эрх алга.",
     "Role": "Дүрэм",
-    "Status": "Байдал"
+    "Status": "Байдал",
+    "TooManyLogRequests": "Хэт олон логийн хүсэлт ажиллаж байна. Түр хүлээгээд дахин оролдоно уу."
   },
   "language": {
     "Brazilian": "brasileiro",

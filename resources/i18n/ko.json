@@ -2616,8 +2616,14 @@
     "Kernel": "커널",
     "KernelId": "커널 ID",
     "Kernels": "커널",
+    "LogStoreNotConfigured": "이 서버에는 로그 저장소가 설정되지 않았습니다.",
+    "LogStoreNotResponding": "로그 저장소가 응답하지 않습니다.",
+    "NoContainerLogs": "로그가 없습니다.",
+    "NoContainerLogsDescription": "로그 저장소가 수집하는 데 10초쯤 걸리므로 방금 쓴 줄은 늦게 보일 수 있습니다.",
+    "NoPermissionToReadLogs": "이 세션의 로그를 볼 권한이 없습니다.",
     "Role": "역할",
-    "Status": "상태"
+    "Status": "상태",
+    "TooManyLogRequests": "실행 중인 로그 조회가 너무 많습니다. 잠시 후 다시 시도하세요."
   },
   "language": {
     "Brazilian": "brasileiro",
