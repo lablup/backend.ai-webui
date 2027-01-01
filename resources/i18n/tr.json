@@ -2614,8 +2614,14 @@
     "Kernel": "Çekirdek",
     "KernelId": "Çekirdek kimliği",
     "Kernels": "Çekirdek",
+    "LogStoreNotConfigured": "Bu sunucuda günlük deposu ayarlanmamış.",
+    "LogStoreNotResponding": "Günlük deposu yanıt vermiyor.",
+    "NoContainerLogs": "Günlük yok.",
+    "NoContainerLogsDescription": "Günlük deposunun bir satırı toplaması yaklaşık 10 saniye sürer, bu nedenle en yeni satırlar gecikmeli görünebilir.",
+    "NoPermissionToReadLogs": "Bu oturumun günlüklerini okuma izniniz yok.",
     "Role": "rol",
-    "Status": "Durum"
+    "Status": "Durum",
+    "TooManyLogRequests": "Çok fazla günlük isteği çalışıyor. Birazdan yeniden deneyin."
   },
   "language": {
     "Brazilian": "brasileiro",

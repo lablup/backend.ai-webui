@@ -2614,8 +2614,14 @@
     "Kernel": "Kernel",
     "KernelId": "ID do kernel",
     "Kernels": "Kernels",
+    "LogStoreNotConfigured": "Nenhum armazenamento de logs está configurado neste servidor.",
+    "LogStoreNotResponding": "O armazenamento de logs não está respondendo.",
+    "NoContainerLogs": "Não há logs.",
+    "NoContainerLogsDescription": "O armazenamento de logs leva cerca de 10 segundos para coletar uma linha, por isso as linhas mais recentes podem aparecer com atraso.",
+    "NoPermissionToReadLogs": "Você não tem permissão para ler os logs desta sessão.",
     "Role": "Papel",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Há muitas consultas de logs em andamento. Tente novamente em instantes."
   },
   "language": {
     "Brazilian": "brasileiro",

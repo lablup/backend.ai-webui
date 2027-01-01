@@ -2616,8 +2616,14 @@
     "Kernel": "核心",
     "KernelId": "内核ID",
     "Kernels": "内核",
+    "LogStoreNotConfigured": "此服务器未配置日志存储。",
+    "LogStoreNotResponding": "日志存储没有响应。",
+    "NoContainerLogs": "暂无日志。",
+    "NoContainerLogsDescription": "日志存储采集一行大约需要 10 秒，因此最新的行可能延迟显示。",
+    "NoPermissionToReadLogs": "您没有权限查看此会话的日志。",
     "Role": "角色",
-    "Status": "地位"
+    "Status": "地位",
+    "TooManyLogRequests": "正在执行的日志请求过多。请稍后重试。"
   },
   "language": {
     "Brazilian": "brasileiro",

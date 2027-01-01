@@ -4,10 +4,15 @@
  */
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
 import { downloadBlob } from '../../helper/csv-util';
+import { getErrorCode } from '../../helper/forbiddenError';
 import { useTanQuery } from '../../hooks/reactQueryAlias';
 import { useMemoWithPrevious } from '../../hooks/useMemoWithPrevious';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
-import { fetchContainerLogs } from './fetchContainerLogs';
+import {
+  fetchSessionLogs,
+  sessionLogText,
+  type SessionLogPage,
+} from './fetchSessionLogs';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -19,14 +24,16 @@ import {
   BAIModal,
   BAIModalProps,
   BAISelect,
+  thrownPermissionDeniedCode,
   useBAIBreakpoint,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
+import dayjs from 'dayjs';
 import * as _ from 'lodash-es';
 import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment } from 'react-relay';
+import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
 
 export interface ContainerLogModalProps extends BAIModalProps {
   sessionFrgmt: ContainerLogModalFragment$key | null;
@@ -48,6 +55,9 @@ const LOG_MODAL_MAX_HEIGHT = '95vh';
 const LOG_MODAL_HEADER_HEIGHT = '57px';
 const LOG_BODY_HEIGHT = `calc(${LOG_MODAL_MAX_HEIGHT} - ${LOG_MODAL_HEADER_HEIGHT} - var(--astryx-dialog-padding-block-start) - var(--astryx-dialog-padding-block-end))`;
 
+const LOG_LINE_LIMIT = 500;
+const LOG_TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss.SSS';
+
 const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   sessionFrgmt,
   defaultKernelId,
@@ -55,6 +65,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
 }) => {
   'use memo';
   const [copiedSessionId, setCopiedSessionId] = useState(false);
+  const relayEnvironment = useRelayEnvironment();
 
   const session = useFragment(
     graphql`
@@ -93,7 +104,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
     isFetching,
     error,
     dataUpdatedAt,
-  } = useTanQuery<string>({
+  } = useTanQuery<SessionLogPage>({
     queryKey: [
       'containerLog',
       session?.entityId,
@@ -102,9 +113,16 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
     ],
     queryFn: async () => {
       if (!modalProps.open || !session?.entityId || !selectedKernelId) {
-        return '';
+        return { lines: [], hasNextPage: false };
       }
-      return await fetchContainerLogs(session.entityId, selectedKernelId);
+      const page = await fetchSessionLogs(relayEnvironment, {
+        scope: { sessionId: session.entityId },
+        kernelIds: [selectedKernelId],
+        order: 'NEWEST_FIRST',
+        first: LOG_LINE_LIMIT,
+      });
+      // The newest lines are read, and shown with the oldest on top.
+      return { ...page, lines: page.lines.toReversed() };
     },
   });
 
@@ -119,11 +137,23 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   const displayedError = isError ? error : heldError;
 
   const [lastLineNumbers, { resetPrevious: resetPreviousLineNumber }] =
-    useMemoWithPrevious(() => logs?.split('\n').length || 0, [logs]);
+    useMemoWithPrevious(() => logs?.lines.length || 0, [logs]);
 
   const { md } = useBAIBreakpoint();
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();
+  const errorCode = getErrorCode(displayedError);
+  const errorDescription = thrownPermissionDeniedCode(displayedError)
+    ? t('kernel.NoPermissionToReadLogs')
+    : errorCode === 'log-store_read_unavailable'
+      ? t('kernel.LogStoreNotConfigured')
+      : errorCode === 'log-store_read_bad-gateway'
+        ? t('kernel.LogStoreNotResponding')
+        : errorCode === 'session-log_read_too-many-requests'
+          ? t('kernel.TooManyLogRequests')
+          : getErrorMessage(displayedError);
+  const hasNoLines = logs?.lines.length === 0;
+  const isViewerShown = logs ? !hasNoLines : !displayedError;
 
   return (
     <BAIModal
@@ -218,7 +248,9 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             tooltip={t('button.Download')}
             isDisabled={isPending || isRefetching}
             onClick={() => {
-              const blob = new Blob([logs || ''], { type: 'text/plain' });
+              const blob = new Blob([sessionLogText(logs?.lines ?? [])], {
+                type: 'text/plain',
+              });
               downloadBlob(
                 blob,
                 `${session?.name || 'session'}-logs-${selectedKernelId}-${new Date().toISOString()}.txt`,
@@ -245,47 +277,58 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             type="error"
             style={{ alignSelf: 'stretch' }}
             title={t('kernel.FailedToLoadContainerLogs')}
-            description={getErrorMessage(displayedError)}
+            description={errorDescription}
+          />
+        ) : hasNoLines ? (
+          <BAIAlert
+            type="info"
+            style={{ alignSelf: 'stretch' }}
+            title={t('kernel.NoContainerLogs')}
+            description={t('kernel.NoContainerLogsDescription')}
           />
         ) : null}
 
-        <div
-          style={{
-            // Sized by what is left over rather than a fixed subtraction, so
-            // the error alert above can take the room it needs.
-            flex: 1,
-            minHeight: 0,
-            alignSelf: 'stretch',
+        {isViewerShown ? (
+          <div
+            style={{
+              // Sized by what is left over rather than a fixed subtraction, so
+              // the error alert above can take the room it needs.
+              flex: 1,
+              minHeight: 0,
+              alignSelf: 'stretch',
 
-            border: `1px solid var(--color-border)`,
-            overflow: 'hidden',
-          }}
-        >
-          <ScrollFollow
-            key={dataUpdatedAt} // to scroll to bottom on new data
-            startFollowing={true}
-            render={({ follow, onScroll }) => (
-              <LazyLog
-                caseInsensitive
-                enableSearch
-                enableSearchNavigation
-                selectableLines
-                text={logs || ''}
-                highlight={lastLineNumbers.previous}
-                extraLines={1}
-                // url={signed.uri}
-                // fetchOptions={
-                //   {
-                //     headers: signed.headers
-                //   }
-                // }
-                // stream
-                follow={follow}
-                onScroll={onScroll}
-              />
-            )}
-          />
-        </div>
+              border: `1px solid var(--color-border)`,
+              overflow: 'hidden',
+            }}
+          >
+            <ScrollFollow
+              key={dataUpdatedAt} // to scroll to bottom on new data
+              startFollowing={true}
+              render={({ follow, onScroll }) => (
+                <LazyLog
+                  caseInsensitive
+                  enableSearch
+                  enableSearchNavigation
+                  selectableLines
+                  text={sessionLogText(logs?.lines ?? [], (time) =>
+                    dayjs(time).format(LOG_TIME_FORMAT),
+                  )}
+                  highlight={lastLineNumbers.previous}
+                  extraLines={1}
+                  // url={signed.uri}
+                  // fetchOptions={
+                  //   {
+                  //     headers: signed.headers
+                  //   }
+                  // }
+                  // stream
+                  follow={follow}
+                  onScroll={onScroll}
+                />
+              )}
+            />
+          </div>
+        ) : null}
       </BAIFlex>
     </BAIModal>
   );

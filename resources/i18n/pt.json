@@ -2616,8 +2616,14 @@
     "Kernel": "Kernel",
     "KernelId": "ID do kernel",
     "Kernels": "Kernels",
+    "LogStoreNotConfigured": "Não está configurado nenhum armazenamento de registos neste servidor.",
+    "LogStoreNotResponding": "O armazenamento de registos não está a responder.",
+    "NoContainerLogs": "Não há registos.",
+    "NoContainerLogsDescription": "O armazenamento de registos demora cerca de 10 segundos a recolher uma linha, pelo que as linhas mais recentes podem aparecer com atraso.",
+    "NoPermissionToReadLogs": "Não tem permissão para ler os registos desta sessão.",
     "Role": "Papel",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Há demasiados pedidos de registos em curso. Tente novamente dentro de momentos."
   },
   "language": {
     "Brazilian": "brasileiro",

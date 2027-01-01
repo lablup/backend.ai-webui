@@ -2614,8 +2614,14 @@
     "Kernel": "Kernel",
     "KernelId": "ID Kernel",
     "Kernels": "Biji",
+    "LogStoreNotConfigured": "Storan log tidak disediakan pada pelayan ini.",
+    "LogStoreNotResponding": "Storan log tidak bertindak balas.",
+    "NoContainerLogs": "Tiada log.",
+    "NoContainerLogsDescription": "Storan log mengambil masa kira-kira 10 saat untuk mengumpul satu baris, jadi baris terkini mungkin muncul lewat.",
+    "NoPermissionToReadLogs": "Anda tidak mempunyai kebenaran untuk membaca log sesi ini.",
     "Role": "Peranan",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Terlalu banyak permintaan log sedang berjalan. Cuba lagi sebentar lagi."
   },
   "language": {
     "Brazilian": "brasileiro",

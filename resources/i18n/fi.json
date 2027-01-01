@@ -2614,8 +2614,14 @@
     "Kernel": "Ytimen",
     "KernelId": "Ytimen tunnus",
     "Kernels": "Ytimet",
+    "LogStoreNotConfigured": "Tälle palvelimelle ei ole määritetty lokisäilöä.",
+    "LogStoreNotResponding": "Lokisäilö ei vastaa.",
+    "NoContainerLogs": "Lokeja ei ole.",
+    "NoContainerLogsDescription": "Lokisäilöltä kuluu noin 10 sekuntia rivin keräämiseen, joten uusimmat rivit voivat näkyä viiveellä.",
+    "NoPermissionToReadLogs": "Sinulla ei ole oikeutta lukea tämän istunnon lokeja.",
     "Role": "Rooli",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Käynnissä on liian monta lokipyyntöä. Yritä hetken kuluttua uudelleen."
   },
   "language": {
     "Brazilian": "brasileiro",

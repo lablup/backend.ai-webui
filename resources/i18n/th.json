@@ -2607,8 +2607,14 @@
     "Kernel": "เคอร์เนล",
     "KernelId": "ID เคอร์เนล",
     "Kernels": "เมล็ด",
+    "LogStoreNotConfigured": "เซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าที่เก็บบันทึก",
+    "LogStoreNotResponding": "ที่เก็บบันทึกไม่ตอบสนอง",
+    "NoContainerLogs": "ไม่มีบันทึก",
+    "NoContainerLogsDescription": "ที่เก็บบันทึกใช้เวลาประมาณ 10 วินาทีในการเก็บแต่ละบรรทัด บรรทัดล่าสุดจึงอาจแสดงช้า",
+    "NoPermissionToReadLogs": "คุณไม่มีสิทธิ์อ่านบันทึกของเซสชันนี้",
     "Role": "บทบาท",
-    "Status": "สถานะ"
+    "Status": "สถานะ",
+    "TooManyLogRequests": "มีคำขอบันทึกที่กำลังทำงานมากเกินไป โปรดลองอีกครั้งในอีกสักครู่"
   },
   "language": {
     "Brazilian": "brasileiro",

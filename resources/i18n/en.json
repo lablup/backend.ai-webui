@@ -2601,8 +2601,14 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel ID",
     "Kernels": "Kernels",
+    "LogStoreNotConfigured": "The log store is not set up on this server.",
+    "LogStoreNotResponding": "The log store is not responding.",
+    "NoContainerLogs": "There are no logs.",
+    "NoContainerLogsDescription": "The log store takes about 10 seconds to collect a line, so the latest lines can appear late.",
+    "NoPermissionToReadLogs": "You do not have permission to read the logs of this session.",
     "Role": "Role",
-    "Status": "Status"
+    "Status": "Status",
+    "TooManyLogRequests": "Too many log requests are running. Try again in a moment."
   },
   "language": {
     "Brazilian": "brasileiro",

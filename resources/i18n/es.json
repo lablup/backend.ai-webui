@@ -2614,8 +2614,14 @@
     "Kernel": "Núcleo",
     "KernelId": "ID de núcleo",
     "Kernels": "Núcleo",
+    "LogStoreNotConfigured": "No hay ningún almacén de registros configurado en este servidor.",
+    "LogStoreNotResponding": "El almacén de registros no responde.",
+    "NoContainerLogs": "No hay registros.",
+    "NoContainerLogsDescription": "El almacén de registros tarda unos 10 segundos en recopilar una línea, por lo que las líneas más recientes pueden aparecer con retraso.",
+    "NoPermissionToReadLogs": "No tiene permiso para leer los registros de esta sesión.",
     "Role": "Role",
-    "Status": "Estado"
+    "Status": "Estado",
+    "TooManyLogRequests": "Hay demasiadas consultas de registros en curso. Vuelva a intentarlo en un momento."
   },
   "language": {
     "Brazilian": "brasileiro",
