@@ -41,6 +41,8 @@ export const useDeploymentLogReplicas = (
     Record<string, FoundReplica>
   > | null>(null);
   const askedRef = useRef(new Set<string>());
+  // Ids whose look-up failed; the next refresh asks for them again.
+  const failedRef = useRef<Array<string>>([]);
 
   const read = async (sessionIds?: ReadonlyArray<string>) => {
     try {
@@ -83,7 +85,8 @@ export const useDeploymentLogReplicas = (
                           ]
                         }
                       }
-                      limit: 100
+                      orderBy: [{ createdAt: DESC }]
+                      limit: 1000
                     ) {
                       items {
                         fieldId
@@ -125,10 +128,21 @@ export const useDeploymentLogReplicas = (
     if (replicas) setFound((previous) => ({ ...previous, ...replicas }));
   };
 
+  const lookUp = (sessionIds: ReadonlyArray<string>) => {
+    for (const chunk of _.chunk(sessionIds, PAGE_SIZE)) {
+      void read(chunk).then((replicas) => {
+        keep(replicas);
+        if (!replicas) failedRef.current.push(...chunk);
+      });
+    }
+  };
+
   /** `selected` is read too when it is not among the newest replicas. */
   const reload = async (selected?: string) => {
+    const failed = failedRef.current.splice(0);
     const newest = await read();
     keep(newest);
+    lookUp(failed.filter((id) => !newest?.[id]));
     if (newest && selected && !newest[selected]) keep(await read([selected]));
   };
 
@@ -142,15 +156,15 @@ export const useDeploymentLogReplicas = (
   const missing = found
     ? _.uniq(lineSessionIds).filter((id) => !found[id])
     : [];
-  // Each id is looked up once, found or not.
-  const lookUp = useEffectEvent(() => {
+  // An id is looked up here once; only a failed look-up is repeated.
+  const lookUpMissing = useEffectEvent(() => {
     const ids = missing.filter((id) => !askedRef.current.has(id));
     ids.forEach((id) => askedRef.current.add(id));
-    _.chunk(ids, PAGE_SIZE).forEach((chunk) => void read(chunk).then(keep));
+    lookUp(ids);
   });
   const missingKey = missing.join();
   useEffect(() => {
-    lookUp();
+    lookUpMissing();
   }, [missingKey]);
 
   const shortName = ({ name, sessionId }: FoundReplica) =>

@@ -114,6 +114,7 @@ const page = (...lines: Array<SessionLogLine>) => ({
 let newest: Array<ReplicaRow> = [];
 let older: Array<ReplicaRow> = [];
 const replicaReads: Array<{ sessionIds: Array<string> | null }> = [];
+let failedLookUps = 0;
 
 const network = Network.create((request, variables) => {
   if (request.name === 'DeploymentLogModalTestQuery') {
@@ -131,6 +132,10 @@ const network = Network.create((request, variables) => {
   const sessionIds: Array<string> | null =
     variables.filter?.sessionId.in ?? null;
   replicaReads.push({ sessionIds });
+  if (sessionIds && failedLookUps > 0) {
+    failedLookUps -= 1;
+    throw new Error('unavailable');
+  }
   return {
     data: {
       deployment: {
@@ -189,6 +194,7 @@ afterEach(() => {
   newest = [];
   older = [];
   replicaReads.length = 0;
+  failedLookUps = 0;
 });
 
 describe('DeploymentLogModal', () => {
@@ -314,6 +320,24 @@ describe('DeploymentLogModal', () => {
     expect(replicaReads.filter((read) => read.sessionIds)).toEqual([
       { sessionIds: [SESSION_OLD, SESSION_B].toSorted() },
     ]);
+  });
+
+  it('looks up a failed session again on the next refresh only', async () => {
+    newest = [replica(SESSION_A, NAME_A, ['kernel-a'])];
+    older = [replica(SESSION_B, NAME_B, ['kernel-b'])];
+    failedLookUps = 1;
+    getLogs.mockResolvedValueOnce(page(line(SESSION_B, 'older', 1)));
+    getLogs.mockResolvedValue(page());
+    renderModal();
+
+    await waitFor(() => expect(replicaReads).toHaveLength(2));
+    await waitFor(() => expect(body().textContent).toContain('[bbbbbbbb]'));
+    expect(replicaReads).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+    await waitFor(() => expect(body().textContent).toContain(`[${LABEL_B}]`));
+    expect(replicaReads.filter((read) => read.sessionIds)).toHaveLength(2);
   });
 
   it('tells apart replicas whose shortened names are the same', async () => {

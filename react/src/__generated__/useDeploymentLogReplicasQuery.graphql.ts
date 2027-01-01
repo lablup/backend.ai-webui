@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<26f61b68ea9f6e20451717339af7a4c3>>
+ * @generated SignedSource<<4ab26ae6d874f7e58abde17818bc88b8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -140,7 +140,16 @@ v3 = {
   "name": "terminatedAt",
   "storageKey": null
 },
-v4 = [
+v4 = {
+  "kind": "Literal",
+  "name": "orderBy",
+  "value": [
+    {
+      "createdAt": "DESC"
+    }
+  ]
+},
+v5 = [
   {
     "kind": "Variable",
     "name": "filter",
@@ -151,38 +160,30 @@ v4 = [
     "name": "limit",
     "variableName": "limit"
   },
-  {
-    "kind": "Literal",
-    "name": "orderBy",
-    "value": [
-      {
-        "createdAt": "DESC"
-      }
-    ]
-  }
+  (v4/*: any*/)
 ],
-v5 = {
+v6 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "sessionId",
   "storageKey": null
 },
-v6 = {
+v7 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "createdAt",
   "storageKey": null
 },
-v7 = {
+v8 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "name",
   "storageKey": null
 },
-v8 = [
+v9 = [
   {
     "kind": "Literal",
     "name": "filter",
@@ -204,10 +205,11 @@ v8 = [
   {
     "kind": "Literal",
     "name": "limit",
-    "value": 100
-  }
+    "value": 1000
+  },
+  (v4/*: any*/)
 ],
-v9 = {
+v10 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
@@ -233,7 +235,7 @@ return {
           (v3/*: any*/),
           {
             "alias": null,
-            "args": (v4/*: any*/),
+            "args": (v5/*: any*/),
             "concreteType": "ReplicaPage",
             "kind": "LinkedField",
             "name": "replicas",
@@ -248,8 +250,8 @@ return {
                 "plural": true,
                 "selections": [
                   (v2/*: any*/),
-                  (v5/*: any*/),
                   (v6/*: any*/),
+                  (v7/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -259,10 +261,10 @@ return {
                     "plural": false,
                     "selections": [
                       (v2/*: any*/),
-                      (v7/*: any*/),
+                      (v8/*: any*/),
                       {
                         "alias": null,
-                        "args": (v8/*: any*/),
+                        "args": (v9/*: any*/),
                         "concreteType": "KernelPage",
                         "kind": "LinkedField",
                         "name": "kernels",
@@ -276,12 +278,12 @@ return {
                             "name": "items",
                             "plural": true,
                             "selections": [
-                              (v9/*: any*/)
+                              (v10/*: any*/)
                             ],
                             "storageKey": null
                           }
                         ],
-                        "storageKey": "kernels(filter:{\"state\":{\"in\":[\"PENDING\",\"PREPARING\",\"PREPARED\",\"CREATING\",\"RUNNING\",\"TERMINATING\",\"TERMINATED\",\"CANCELLED\"]}},limit:100)"
+                        "storageKey": "kernels(filter:{\"state\":{\"in\":[\"PENDING\",\"PREPARING\",\"PREPARED\",\"CREATING\",\"RUNNING\",\"TERMINATING\",\"TERMINATED\",\"CANCELLED\"]}},limit:1000,orderBy:[{\"createdAt\":\"DESC\"}])"
                       }
                     ],
                     "storageKey": null
@@ -317,7 +319,7 @@ return {
           (v3/*: any*/),
           {
             "alias": null,
-            "args": (v4/*: any*/),
+            "args": (v5/*: any*/),
             "concreteType": "ReplicaPage",
             "kind": "LinkedField",
             "name": "replicas",
@@ -332,8 +334,8 @@ return {
                 "plural": true,
                 "selections": [
                   (v2/*: any*/),
-                  (v5/*: any*/),
                   (v6/*: any*/),
+                  (v7/*: any*/),
                   {
                     "alias": null,
                     "args": null,
@@ -343,10 +345,10 @@ return {
                     "plural": false,
                     "selections": [
                       (v2/*: any*/),
-                      (v7/*: any*/),
+                      (v8/*: any*/),
                       {
                         "alias": null,
-                        "args": (v8/*: any*/),
+                        "args": (v9/*: any*/),
                         "concreteType": "KernelPage",
                         "kind": "LinkedField",
                         "name": "kernels",
@@ -360,13 +362,13 @@ return {
                             "name": "items",
                             "plural": true,
                             "selections": [
-                              (v9/*: any*/),
+                              (v10/*: any*/),
                               (v2/*: any*/)
                             ],
                             "storageKey": null
                           }
                         ],
-                        "storageKey": "kernels(filter:{\"state\":{\"in\":[\"PENDING\",\"PREPARING\",\"PREPARED\",\"CREATING\",\"RUNNING\",\"TERMINATING\",\"TERMINATED\",\"CANCELLED\"]}},limit:100)"
+                        "storageKey": "kernels(filter:{\"state\":{\"in\":[\"PENDING\",\"PREPARING\",\"PREPARED\",\"CREATING\",\"RUNNING\",\"TERMINATING\",\"TERMINATED\",\"CANCELLED\"]}},limit:1000,orderBy:[{\"createdAt\":\"DESC\"}])"
                       }
                     ],
                     "storageKey": null
@@ -383,16 +385,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9ffe3f46067f3ab11788133cfa4521c0",
+    "cacheID": "ce0c6cec7acc5b158f62a770d9cde042",
     "id": null,
     "metadata": {},
     "name": "useDeploymentLogReplicasQuery",
     "operationKind": "query",
-    "text": "query useDeploymentLogReplicasQuery(\n  $deploymentId: UUID!\n  $filter: ReplicaFilter\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    id\n    terminatedAt\n    replicas(filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit) {\n      items {\n        id\n        sessionId\n        createdAt\n        session {\n          id\n          name\n          kernels(filter: {state: {in: [PENDING, PREPARING, PREPARED, CREATING, RUNNING, TERMINATING, TERMINATED, CANCELLED]}}, limit: 100) {\n            items {\n              fieldId\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query useDeploymentLogReplicasQuery(\n  $deploymentId: UUID!\n  $filter: ReplicaFilter\n  $limit: Int!\n) {\n  deployment(id: $deploymentId) {\n    id\n    terminatedAt\n    replicas(filter: $filter, orderBy: [{createdAt: DESC}], limit: $limit) {\n      items {\n        id\n        sessionId\n        createdAt\n        session {\n          id\n          name\n          kernels(filter: {state: {in: [PENDING, PREPARING, PREPARED, CREATING, RUNNING, TERMINATING, TERMINATED, CANCELLED]}}, orderBy: [{createdAt: DESC}], limit: 1000) {\n            items {\n              fieldId\n              id\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "b38c8ff3bde5cc00db0251d730036288";
+(node as any).hash = "e12badf6f10eda3873d64739cba19240";
 
 export default node;
