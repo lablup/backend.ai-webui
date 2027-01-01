@@ -83,7 +83,8 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 
 ## Important Notes
 
-- Husky hooks: pre-commit runs lint-staged (linting and formatting of the staged files, no type check); pre-push uploads Git LFS objects and refuses LFS-tracked files committed as raw bytes (`scripts/git-hooks/lfs-pre-push.sh`)
+- Husky hooks: pre-commit runs lint-staged (`prettier --write` on the staged files only, no ESLint or type check); pre-push uploads Git LFS objects and refuses LFS-tracked files committed as raw bytes (`scripts/git-hooks/lfs-pre-push.sh`)
+- Before a PR, commit and run `devflow verify`: ESLint and the changed tests on what the branch changed against `v2` (`.devflow.yaml`). Install it with `go install github.com/lablup/devflow/cmd/devflow@main`. It runs only the ESLint of changed files and the changed tests; `scripts/verify.sh` covers Relay, types, format and the other gates.
 - Use `make clean` before building if encountering issues
 - Electron app requires special build process with `make dep`
 - React components use Relay; ensure GraphQL schema in `/data/` is up to date
