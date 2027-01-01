@@ -76,18 +76,28 @@ describe('SessionActionButtons terminate', () => {
     expect(await renderButtons('RUNNING', 'RUNNING')).toBeEnabled();
   });
 
-  it('is disabled once termination is requested', async () => {
-    expect(await renderButtons('RUNNING', 'TERMINATED')).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-  });
+  it.each([
+    ['RUNNING', 'INTERACTIVE'],
+    ['TERMINATING', 'INTERACTIVE'],
+    ['RUNNING', 'SYSTEM'],
+  ])(
+    'is enabled on a %s %s session once termination is requested',
+    async (state, sessionType) => {
+      expect(
+        await renderButtons(state, 'TERMINATED', sessionType),
+      ).toBeEnabled();
+    },
+  );
 
-  it('is disabled on a system session once termination is requested', async () => {
-    expect(
-      await renderButtons('RUNNING', 'TERMINATED', 'SYSTEM'),
-    ).toHaveAttribute('aria-disabled', 'true');
-  });
+  it.each(['TERMINATED', 'CANCELLED'])(
+    'is disabled on a %s session',
+    async (state) => {
+      expect(await renderButtons(state, 'TERMINATED')).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    },
+  );
 
   it('is enabled on a pending system session', async () => {
     expect(await renderButtons('PENDING', 'RUNNING', 'SYSTEM')).toBeEnabled();

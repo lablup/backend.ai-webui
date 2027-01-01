@@ -8,6 +8,7 @@ import {
 } from '../../__generated__/TerminateSessionModalFragment.graphql';
 import { TerminateSessionModalMutation } from '../../__generated__/TerminateSessionModalMutation.graphql';
 import { App } from '../../app-shim';
+import { isForceTerminateOnly } from '../../helper/sessionStatus';
 import { useCurrentUserRole } from '../../hooks/backendai';
 import { Card } from '@lablup/ui-common/Card';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -102,6 +103,8 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
             id
             entityId
             name
+            state
+            desiredState
             kernels(limit: 100) {
               items {
                 fieldId
@@ -117,6 +120,26 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
         sessionFrgmts,
       ) ?? [],
     );
+
+  // Decided when the modal opens, so a status update cannot turn a plain
+  // terminate into a force one under the user's pointer.
+  const isOpen = !!modalProps.open;
+  const [forceLock, setForceLock] = useState({
+    isOpen: false,
+    isForced: false,
+  });
+  if (forceLock.isOpen !== isOpen) {
+    setForceLock({
+      isOpen,
+      isForced: isOpen
+        ? sessions.length > 0 &&
+          sessions.every((session) =>
+            isForceTerminateOnly(session.state, session.desiredState),
+          )
+        : forceLock.isForced,
+    });
+  }
+  const isForced = forceLock.isForced || isForce;
 
   const [commitTerminate, isInFlight] =
     useMutation<TerminateSessionModalMutation>(graphql`
@@ -226,7 +249,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
               sendChunk(index + 1);
             };
             commitTerminate({
-              variables: { input: { ids, force: isForce } },
+              variables: { input: { ids, force: isForced } },
               onCompleted: (response, errors) => {
                 if (errors && errors.length > 0) {
                   failChunk(errors[0]?.message ?? t('general.ErrorOccurred'));
@@ -249,10 +272,12 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
           };
           sendChunk(0);
         }}
-        okText={isForce ? t('button.ForceTerminate') : t('session.Terminate')}
+        okText={
+          isForced ? t('button.ForceTerminate') : t('session.Terminate')
+        }
         okType="danger"
         okButtonProps={{
-          type: isForce ? 'primary' : 'default',
+          type: isForced ? 'primary' : 'default',
         }}
         onCancel={() => handleClose(false)}
         {...modalProps}
@@ -268,14 +293,15 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
               : `${sessions.length} sessions`}
           </Text>
           <BAICheckboxInput
-            value={isForce}
+            value={isForced}
+            isDisabled={forceLock.isForced}
             onChange={(checked) => {
               setIsForce(checked);
             }}
           >
             {t('button.ForceTerminate')}
           </BAICheckboxInput>
-          {isForce && (
+          {isForced && (
             <Card variant="muted">
               <Text as="p" display="block" xstyle={styles.dangerText}>
                 {t('session.ForceTerminateWarningMsg')}

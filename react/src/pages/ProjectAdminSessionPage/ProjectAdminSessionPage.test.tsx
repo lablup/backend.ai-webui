@@ -6,7 +6,7 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import ProjectAdminSessionPage from './ProjectAdminSessionPage';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { BAIColumnType, BAISessionNodesV2 } from 'backend.ai-ui';
 import {
@@ -16,7 +16,10 @@ import {
 import { type ComponentProps, useSyncExternalStore } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { createMockEnvironment } from 'relay-test-utils';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+// Only the termination cases need the stub's rows and their actions.
+const stubRows = vi.hoisted(() => ({ shown: false }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -100,6 +103,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
     rowSelection,
     onLabelClick,
     pagination,
+    sessionsFrgmt,
   }: {
     customizeColumns: (
       columns: BAIColumnType<object>[],
@@ -107,8 +111,23 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
     rowSelection: ComponentProps<typeof BAISessionNodesV2>['rowSelection'];
     onLabelClick: ComponentProps<typeof BAISessionNodesV2>['onLabelClick'];
     pagination: { onChange: (current: number, pageSize: number) => void };
+    sessionsFrgmt?: ReadonlyArray<{ id: string; state?: string }>;
   }) => (
     <>
+      {(stubRows.shown ? sessionsFrgmt : undefined)?.map((session) => (
+        <div key={session.id} data-testid={session.id}>
+          <input
+            type="checkbox"
+            disabled={rowSelection?.getCheckboxProps?.(session).disabled}
+            readOnly
+          />
+          {customizeColumns([{ key: 'name' }])[0].render?.(
+            undefined,
+            session,
+            0,
+          )}
+        </div>
+      ))}
       <div data-testid="columns">
         {customizeColumns(
           ['name', 'sessionId', 'state', 'cpu', 'owner'].map((key) => ({
@@ -309,4 +328,55 @@ describe('ProjectAdminSessionPage selection', () => {
 
     expect(terminateButton()).toBeInTheDocument();
   });
+});
+
+describe('ProjectAdminSessionPage termination', () => {
+  beforeEach(() => {
+    stubRows.shown = true;
+  });
+  afterEach(() => {
+    stubRows.shown = false;
+  });
+
+  it.each([
+    // state, desiredState, can be terminated
+    ['RUNNING', 'TERMINATED', true],
+    ['TERMINATING', 'TERMINATED', true],
+    ['TERMINATED', 'TERMINATED', false],
+    ['CANCELLED', 'TERMINATED', false],
+  ])(
+    'reads a %s session with desired %s as terminable: %s',
+    async (state, desiredState, terminable) => {
+      const { environment } = renderPage();
+      await act(async () => {
+        environment.mock.resolveMostRecentOperation((operation) =>
+          MockPayloadGenerator.generate(operation, {
+            SessionPage: () => ({
+              totalCount: 1,
+              items: [
+                {
+                  id: 'session-1',
+                  entityId: 'session-1',
+                  name: 'session-1',
+                  state,
+                  desiredState,
+                },
+              ],
+            }),
+          }),
+        );
+      });
+      const row = within(screen.getByTestId('session-1'));
+
+      expect(row.getByRole<HTMLInputElement>('checkbox').disabled).toBe(
+        !terminable,
+      );
+      const action = row.getByRole('button', {
+        name: 'session.TerminateSession',
+      });
+      expect(
+        action.matches(':disabled, [aria-disabled="true"]'),
+      ).toBe(!terminable);
+    },
+  );
 });

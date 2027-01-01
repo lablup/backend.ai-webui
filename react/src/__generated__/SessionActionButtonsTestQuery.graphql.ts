@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1420491cfc58e73cb5dfd95f2d5d3b51>>
+ * @generated SignedSource<<53fe7a1d0c40402031453a1535717998>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -256,7 +256,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "e32af56ec81f8d7677d0d87e174e4b92",
+    "cacheID": "791a32691fc53e6794f9bea6ee948632",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -378,7 +378,7 @@ return {
     },
     "name": "SessionActionButtonsTestQuery",
     "operationKind": "query",
-    "text": "query SessionActionButtonsTestQuery {\n  session(id: \"session\") {\n    ...SessionActionButtonsFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  terminatedAt\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  apps {\n    name\n    protocol\n  }\n  ...useBackendAIAppLauncherFragment\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n}\n"
+    "text": "query SessionActionButtonsTestQuery {\n  session(id: \"session\") {\n    ...SessionActionButtonsFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  terminatedAt\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n\nfragment SessionActionButtonsFragment on Session {\n  id\n  entityId\n  name\n  sessionType\n  state\n  desiredState\n  apps {\n    name\n    protocol\n  }\n  ...useBackendAIAppLauncherFragment\n  user {\n    entityId\n    id\n  }\n  ...TerminateSessionModalFragment\n  ...ContainerLogModalFragment\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  desiredState\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n}\n"
   }
 };
 })();
