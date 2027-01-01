@@ -30,16 +30,14 @@ vi.mock('../hooks/useCurrentProject', async (importOriginal) => ({
 vi.mock('../hooks', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../hooks')>()),
   useSuspendedBackendaiClient: () => ({ user_uuid: 'u-1' }),
-  useCurrentDomain: () => ({ name: 'default', id: 'd-1' }),
 }));
 vi.mock('../helper/launcherImages', () => ({
   launcherImagesQueryOptions: (
     _env: unknown,
-    domainId: string,
     projectId: string | undefined,
   ) => ({
-    queryKey: ['launcherImages', domainId, projectId],
-    queryFn: () => mocks.fetchLauncherImages(domainId, projectId),
+    queryKey: ['launcherImages', projectId],
+    queryFn: () => mocks.fetchLauncherImages(projectId),
   }),
 }));
 
@@ -218,7 +216,7 @@ describe('WebMCPImageListTool', () => {
     delete (document as { modelContext?: unknown }).modelContext;
   });
 
-  it('registers bai_list_images and reads the launcher images of the current domain and project when called', async () => {
+  it('registers bai_list_images and reads the launcher images of the current project when called', async () => {
     mocks.fetchLauncherImages.mockResolvedValue([
       node('stable/python', '3.11'),
     ]);
@@ -240,7 +238,7 @@ describe('WebMCPImageListTool', () => {
     const result = (await tool.execute({ keyword: 'python' })) as {
       images: Array<{ image: string; apps: Array<string> }>;
     };
-    expect(mocks.fetchLauncherImages).toHaveBeenCalledWith('d-1', 'p-1');
+    expect(mocks.fetchLauncherImages).toHaveBeenCalledWith('p-1');
     expect(result).toMatchObject({
       images: [
         {

@@ -16,6 +16,7 @@ import TerminateSessionModal from '../../components/ComputeSessionNodeItems/Term
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { handleRowSelectionChange } from '../../helper';
 import { getRowOpenProps } from '../../helper/rowOpenProps';
+import { isSessionTerminable } from '../../helper/sessionStatus';
 import {
   SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,
@@ -273,6 +274,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                 statusCategory: value as typeof queryParams.statusCategory,
               });
               setTablePaginationOption({ current: 1 });
+              setSelectedSessionList([]);
             }}
           >
             <BAISegmentedControlItem
@@ -339,6 +341,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             value={filter}
             onChange={(value) => {
               setFilter(value);
+              setSelectedSessionList([]);
             }}
           />
         </BAIFlex>
@@ -379,6 +382,7 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
         showLabelsByDefault
         onLabelClick={(label) => {
           setFilter(toEntityLabelFilter(label));
+          setSelectedSessionList([]);
         }}
         sessionsFrgmt={sessionNodes}
         onRow={(session) =>
@@ -404,11 +408,11 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           type: 'checkbox',
           preserveSelectedRowKeys: true,
           getCheckboxProps(record) {
-            const status = record.state;
             return {
+              // A row picked before it ended stays uncheckable.
               disabled:
-                !!status &&
-                ['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(status),
+                !isSessionTerminable(record.state) &&
+                !selectedSessionList.some(({ id }) => id === record.id),
             };
           },
           onChange: (selectedRowKeys) => {
@@ -428,10 +432,6 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             const nameColumn: typeof col = {
               ...col,
               render: (_value, session) => {
-                const status = session.state;
-                const isTerminated =
-                  !!status &&
-                  ['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(status);
                 // Recover the query-level node (which carries the terminate
                 // modal's fragment ref) from the masked table row by id.
                 const targetNode = sessionNodes.find(
@@ -448,7 +448,8 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                         title: t('session.TerminateSession'),
                         icon: <PowerOffIcon />,
                         type: 'danger' as const,
-                        disabled: isTerminated || !targetNode,
+                        disabled:
+                          !isSessionTerminable(session.state) || !targetNode,
                         onClick: () =>
                           targetNode && openTerminateModal([targetNode]),
                       },
@@ -546,7 +547,10 @@ const ProjectAdminSessionPage: React.FC = () => {
         <BAIErrorBoundary>
           <Suspense fallback={<BAISkeleton />}>
             {currentProject.id ? (
-              <ProjectAdminSessionContent projectId={currentProject.id} />
+              <ProjectAdminSessionContent
+                key={currentProject.id}
+                projectId={currentProject.id}
+              />
             ) : (
               <BAISkeleton />
             )}

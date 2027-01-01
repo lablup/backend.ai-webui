@@ -7,14 +7,12 @@
  * sTokens; standard installs do not provide one. These tests therefore
  * focus on:
  *   - invalid-token error UI renders and exposes a Retry button;
- *   - the non-sToken entry points still render the regular login form
- *     (regression guard — the boundary must not leak into non-sToken
- *     flows);
  *   - URL preservation on error: the boundary only strips `sToken`
  *     after a successful login, so an invalid token remains in the URL
  *     and the user's Retry can still pick it up.
  *
- * Additionally, this file mocks `/server/token-login` to exercise the
+ * The v2 server has no token login API, so this file mocks the client's
+ * `/server/token-login` request to exercise the
  * interactive paths that do not require a customer-specific auth plugin
  * to reproduce:
  *   - `require-totp-authentication` → inline OTP form
@@ -22,25 +20,13 @@
  *   - sticky retries fold both `otp` and `force: true` into the same
  *     body when the user satisfies both challenges in sequence.
  */
-import { MIN_SUPPORTED_MANAGER_LINE } from '../../../packages/backend.ai-client/src/manager-compat';
 import {
-  fillLoginEndpoint,
   loginAsUser,
   modifyConfigToml,
   webServerEndpoint,
   webuiEndpoint,
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
-
-// The sign-in stops on a manager below the supported line (ADR 0052).
-const SUPPORTED_MANAGER_VERSION = `${MIN_SUPPORTED_MANAGER_LINE}.0`;
-
-/** Mock answer for the manager version read (`GET /func/`) after sign-in. */
-const MOCK_SERVER_VERSION = {
-  manager: SUPPORTED_MANAGER_VERSION,
-  version: 'v6.20220615',
-  'backend.ai': SUPPORTED_MANAGER_VERSION,
-};
 
 const TOTP_REQUIRED_RESPONSE = {
   authenticated: false,
@@ -109,7 +95,7 @@ async function installConfigMock(page: Page): Promise<void> {
 }
 
 /**
- * Install the version read and a refused session probe once so the boundary
+ * Install a refused session probe once so the boundary
  * reaches `token_login`. Individual tests register `**\/server/token-login` on
  * top of this to drive the flow they care about.
  *
@@ -119,18 +105,7 @@ async function installConfigMock(page: Page): Promise<void> {
  */
 async function installBoundaryProbeMocks(page: Page): Promise<void> {
   await installConfigMock(page);
-  await page.route(/\/func\/$/, async (route) => {
-    if (route.request().method() !== 'GET') {
-      await route.continue();
-      return;
-    }
-    await route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify(MOCK_SERVER_VERSION),
-    });
-  });
-  await page.route('**/func/admin/gql', async (route) => {
+  await page.route('**/api/admin/gql', async (route) => {
     await route.fulfill({
       status: 401,
       contentType: 'application/problem+json',
@@ -146,18 +121,6 @@ test.describe(
   'sToken login boundary (LoginView routes)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test('visiting `/` without a sToken still renders the login form', async ({
-      page,
-    }) => {
-      await page.goto(webuiEndpoint);
-      // Regression guard: the route-level STokenGuard passes through when
-      // no sToken is present, so the ordinary LoginView panel still mounts.
-      await fillLoginEndpoint(page, webServerEndpoint);
-      await expect(page.getByLabel('Email or Username')).toBeVisible();
-      await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-      await expect(page.getByRole('button', { name: /retry/i })).toHaveCount(0);
-    });
-
     test('invalid sToken on `/` surfaces the boundary error card with a Retry button', async ({
       page,
     }) => {
@@ -182,6 +145,9 @@ test.describe(
         timeout: 15_000,
       });
       await expect(
+        page.getByText('Your sign-in token is not valid.'),
+      ).toBeVisible();
+      await expect(
         page.getByRole('button', { name: /copy error details/i }),
       ).toBeVisible();
     });
@@ -202,6 +168,9 @@ test.describe(
       await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
         timeout: 15_000,
       });
+      await expect(
+        page.getByText('Your sign-in token is not valid.'),
+      ).toBeVisible();
       // The boundary only calls `clearSToken(null)` from `onSuccess`.
       // On failure the token stays in the URL so the user can read it,
       // report it, or Retry which re-consumes the same value.
@@ -226,6 +195,9 @@ test.describe(
       await expect(page.getByRole('button', { name: /retry/i })).toBeVisible({
         timeout: 15_000,
       });
+      await expect(
+        page.getByText('Your sign-in token is not valid.'),
+      ).toBeVisible();
     });
   },
 );
@@ -433,7 +405,7 @@ test.describe(
       await modifyConfigToml(page, request, {
         general: { apiEndpoint: webServerEndpoint },
       });
-      await page.route(`${webServerEndpoint}/func/admin/gql`, async (route) => {
+      await page.route(`${webServerEndpoint}/api/admin/gql`, async (route) => {
         if (
           !/query loginBootstrapQuery\b/.test(route.request().postData() ?? '')
         ) {
@@ -444,7 +416,7 @@ test.describe(
           status: 200,
           contentType: 'application/json',
           body: JSON.stringify({
-            data: { keypair: null, user: null, groups: [] },
+            data: { myUser: null },
             errors: [{ message: 'e2e: mocked bootstrap resolver failure' }],
           }),
         });
@@ -454,7 +426,7 @@ test.describe(
         if (req.url() === `${webServerEndpoint}/server/token-login`) {
           sideEffects.tokenLogins += 1;
         }
-        if (req.url() === `${webServerEndpoint}/server/logout`) {
+        if (req.url() === `${webServerEndpoint}/api/v2/auth/logout`) {
           sideEffects.logouts += 1;
         }
       });

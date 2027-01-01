@@ -53,6 +53,11 @@ vi.mock('react-i18next', async (importOriginal) => ({
     i18n: { language: 'en' },
   }),
 }));
+const actAs = vi.hoisted(() => ({ target: null as object | null }));
+vi.mock('../../helper/actAs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../helper/actAs')>()),
+  getActAsTarget: () => actAs.target,
+}));
 vi.mock('../../hooks/backendai', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/backendai')>()),
   useCurrentUserInfo: () => [{ uuid: MY_ID, email: 'myself@example.com' }],
@@ -354,6 +359,7 @@ describe('AppAddressDetailPage', () => {
   beforeEach(() => {
     // jsdom has no scrollIntoView; the group select scrolls its highlighted row.
     Element.prototype.scrollIntoView = vi.fn();
+    actAs.target = null;
   });
 
   it('shows the address and its target', async () => {
@@ -378,6 +384,51 @@ describe('AppAddressDetailPage', () => {
     expect(
       screen.getByRole('link', { name: 'appAddress.AppAddresses' }),
     ).toHaveAttribute('href', '/project/default/app-addresses');
+  });
+
+  it.each([
+    ['an address with a sign-in', {}],
+    [
+      'an address with a sign-in still open while it is replaced',
+      {
+        purpose: 'PUBLIC' as const,
+        previousAddress: {
+          ...PREVIOUS,
+          ingressGatewayGroupPurpose: 'AUTHENTICATED' as const,
+        },
+      },
+    ],
+  ])('does not link %s in an act-as tab, and says why', async (_, state) => {
+    actAs.target = { userId: OTHER_ID };
+    await renderPage(state);
+
+    expect(
+      await screen.findByText('actAs.AppSignsInAsAdmin'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('https://qwen3-chat.apps.example.com'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('link', { name: /qwen3-chat\.apps/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['a public address', { purpose: 'PUBLIC' as const }],
+    [
+      'a public address still open while it is replaced',
+      { previousAddress: PREVIOUS },
+    ],
+  ])('links %s in an act-as tab', async (_, state) => {
+    actAs.target = { userId: OTHER_ID };
+    await renderPage(state);
+
+    expect(
+      await screen.findByRole('link', { name: /qwen3-chat\.apps/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('actAs.AppSignsInAsAdmin'),
+    ).not.toBeInTheDocument();
   });
 
   it('links a session address to the session', async () => {

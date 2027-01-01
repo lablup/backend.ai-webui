@@ -41,6 +41,20 @@ const search = async (page: Page, query: string) => {
   await searchInput(page).fill(query);
 };
 
+// The app reads `mod` from the page's platform, which an emulated device can
+// set apart from the host's, so `ControlOrMeta` may press the other key.
+const pressModK = async (page: Page) => {
+  const isApple = await page.evaluate(() => {
+    const { userAgentData } = navigator as Navigator & {
+      userAgentData?: { platform?: string };
+    };
+    return /Mac|iPhone|iPad|iPod/i.test(
+      userAgentData?.platform || navigator.platform,
+    );
+  });
+  await page.keyboard.press(isApple ? 'Meta+k' : 'Control+k');
+};
+
 test.describe(
   'Global Search Palette - Navigation',
   { tag: ['@regression', '@global-search', '@functional'] },
@@ -70,7 +84,7 @@ test.describe(
       // its presence is the readiness signal the bare press otherwise races.
       await expect(page.getByTestId('button-global-search')).toBeVisible();
 
-      await page.keyboard.press('ControlOrMeta+k');
+      await pressModK(page);
 
       await expect(palette(page)).toBeVisible();
     });
@@ -161,7 +175,7 @@ test.describe(
       await resultRow(page, 'Statistics').click();
       await expect(page).toHaveURL(/\/statistics/);
 
-      await page.keyboard.press('ControlOrMeta+k');
+      await pressModK(page);
 
       await expect(
         palette(page)

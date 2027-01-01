@@ -220,10 +220,7 @@ const SessionNodes: React.FC<SessionNodesProps> = ({
                   title: t('session.TerminateSession'),
                   icon: <PowerOffIcon />,
                   type: 'danger' as const,
-                  disabled: !isSessionTerminable(
-                    session.state,
-                    session.desiredState,
-                  ),
+                  disabled: !isSessionTerminable(session.state),
                   onClick: () => setTerminateTarget(session),
                 },
               ])}

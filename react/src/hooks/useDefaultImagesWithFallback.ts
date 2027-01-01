@@ -9,7 +9,6 @@ import {
 } from '../helper';
 import { launcherImagesQueryOptions } from '../helper/launcherImages';
 import type { Image } from '../types/image';
-import { useCurrentDomain } from './index';
 import { useCurrentProjectValue } from './useCurrentProject';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import { useQueryClient } from '@tanstack/react-query';
@@ -19,22 +18,16 @@ import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 
-/**
- * The launcher's image list: the public images and those of the registry
- * namespaces of the domain and the current project.
- */
+/** The launcher's image list of the current project. */
 // TODO(needs-backend): the image filters have no "installed on an agent"
 // condition, so every image is a candidate.
 const useFetchLauncherImages = () => {
   'use memo';
   const relayEnv = useRelayEnvironment();
   const queryClient = useQueryClient();
-  const { id: domainId } = useCurrentDomain();
   const { id: projectId } = useCurrentProjectValue();
   return () =>
-    queryClient.fetchQuery(
-      launcherImagesQueryOptions(relayEnv, domainId, projectId ?? undefined),
-    );
+    queryClient.fetchQuery(launcherImagesQueryOptions(relayEnv, projectId));
 };
 
 // The image found in the image list while the setting is empty; a set value always wins.

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c986cdb9c2915a0557b2595d180d7f01>>
+ * @generated SignedSource<<59ba91a537efc801966989421b58784d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,7 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
+export type IngressGatewayGroupPurpose = "AUTHENTICATED" | "PUBLIC" | "%future added value";
 export type SessionAppRequestStatus = "FAILED" | "PENDING" | "RUNNING" | "SUCCEEDED" | "SUPERSEDED" | "%future added value";
 export type useBackendAIAppLauncherRequestQuery$variables = {
   id: string;
@@ -20,7 +21,9 @@ export type useBackendAIAppLauncherRequestQuery$data = {
     readonly ingress: {
       readonly frontends: ReadonlyArray<{
         readonly failureReason: string | null | undefined;
+        readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
         readonly previousAddress: {
+          readonly ingressGatewayGroupPurpose: IngressGatewayGroupPurpose;
           readonly port: number;
         } | null | undefined;
         readonly state: IngressFrontendState;
@@ -44,7 +47,14 @@ var v0 = [
     "name": "id"
   }
 ],
-v1 = [
+v1 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "ingressGatewayGroupPurpose",
+  "storageKey": null
+},
+v2 = [
   {
     "alias": null,
     "args": [
@@ -117,6 +127,7 @@ v1 = [
                 "name": "failureReason",
                 "storageKey": null
               },
+              (v1/*: any*/),
               {
                 "alias": null,
                 "args": null,
@@ -131,7 +142,8 @@ v1 = [
                     "kind": "ScalarField",
                     "name": "port",
                     "storageKey": null
-                  }
+                  },
+                  (v1/*: any*/)
                 ],
                 "storageKey": null
               }
@@ -151,7 +163,7 @@ return {
     "kind": "Fragment",
     "metadata": null,
     "name": "useBackendAIAppLauncherRequestQuery",
-    "selections": (v1/*: any*/),
+    "selections": (v2/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
@@ -160,19 +172,19 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
     "name": "useBackendAIAppLauncherRequestQuery",
-    "selections": (v1/*: any*/)
+    "selections": (v2/*: any*/)
   },
   "params": {
-    "cacheID": "d63a9ea8b381c46515a3e4a84af64b14",
+    "cacheID": "2291b82acf4261f79e43aaa97cf93f99",
     "id": null,
     "metadata": {},
     "name": "useBackendAIAppLauncherRequestQuery",
     "operationKind": "query",
-    "text": "query useBackendAIAppLauncherRequestQuery(\n  $id: UUID!\n) {\n  sessionAppRequest(id: $id) {\n    status\n    errorMessage\n    ingress {\n      id\n      frontends {\n        state\n        url\n        failureReason\n        previousAddress {\n          port\n        }\n      }\n    }\n  }\n}\n"
+    "text": "query useBackendAIAppLauncherRequestQuery(\n  $id: UUID!\n) {\n  sessionAppRequest(id: $id) {\n    status\n    errorMessage\n    ingress {\n      id\n      frontends {\n        state\n        url\n        failureReason\n        ingressGatewayGroupPurpose\n        previousAddress {\n          port\n          ingressGatewayGroupPurpose\n        }\n      }\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "f7687a31d326549edfacf7659794af8b";
+(node as any).hash = "9e47d978faf4a826ef3b1f53657f698d";
 
 export default node;

@@ -6,16 +6,24 @@ import '../../../__test__/matchMedia.mock.js';
 import '../../../__test__/resizeObserver.mock.js';
 import ProjectAdminSessionPage from './ProjectAdminSessionPage';
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { BAIColumnType } from 'backend.ai-ui';
+import type {
+  BAIColumnType,
+  BAISessionNodesV2,
+  SessionV2InList,
+} from 'backend.ai-ui';
 import {
   NuqsTestingAdapter,
   type OnUrlUpdateFunction,
 } from 'nuqs/adapters/testing';
+import { type ComponentProps, useSyncExternalStore } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { createMockEnvironment } from 'relay-test-utils';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+
+// Only the termination cases need the stub's rows and their actions.
+const stubRows = vi.hoisted(() => ({ shown: false }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -27,9 +35,31 @@ vi.mock('../../hooks', async (importOriginal) => ({
   useWebUINavigate: () => vi.fn(),
 }));
 
+const currentProjectStore = vi.hoisted(() => {
+  let id = 'project-1';
+  const listeners = new Set<() => void>();
+  return {
+    get: () => id,
+    set: (next: string) => {
+      id = next;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe: (listener: () => void) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+});
+
 vi.mock('../../hooks/useCurrentProject', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../hooks/useCurrentProject')>()),
-  useCurrentProjectValue: () => ({ id: 'project-1', name: 'default' }),
+  useCurrentProjectValue: () => {
+    const id = useSyncExternalStore(
+      currentProjectStore.subscribe,
+      currentProjectStore.get,
+    );
+    return { id, name: id };
+  },
 }));
 
 vi.mock('../../hooks/useBAISetting', async (importOriginal) => ({
@@ -56,25 +86,71 @@ vi.mock('../../components/SessionDetailAndContainerLogOpenerLegacy', () => ({
   default: () => null,
 }));
 
-// The table stub shows the column order the page asks the shared table for.
+// The table stub shows the column order the page asks the shared table for, and
+// stands in for its row selection, label click and page change.
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   useIsLabelableEntityType: () => false,
   BAIEntityLabelSettingModal: () => null,
+  BAIEntityLabelBulkEditButton: () => null,
+  BAIGraphQLPropertyFilter: ({
+    onChange,
+  }: {
+    onChange: (value: object) => void;
+  }) => (
+    <button onClick={() => onChange({ name: { contains: 'train' } })}>
+      add condition
+    </button>
+  ),
   BAISessionNodesV2: ({
     customizeColumns,
+    rowSelection,
+    onLabelClick,
+    pagination,
+    sessionsFrgmt,
   }: {
     customizeColumns: (
       columns: BAIColumnType<object>[],
     ) => BAIColumnType<object>[];
+    rowSelection: ComponentProps<typeof BAISessionNodesV2>['rowSelection'];
+    onLabelClick: ComponentProps<typeof BAISessionNodesV2>['onLabelClick'];
+    pagination: { onChange: (current: number, pageSize: number) => void };
+    sessionsFrgmt?: ReadonlyArray<SessionV2InList>;
   }) => (
-    <div data-testid="columns">
-      {customizeColumns(
-        ['name', 'sessionId', 'state', 'cpu', 'owner'].map((key) => ({ key })),
-      )
-        .map((column) => column.key)
-        .join(',')}
-    </div>
+    <>
+      {(stubRows.shown ? sessionsFrgmt : undefined)?.map((session) => (
+        <div key={session.id} data-testid={session.id}>
+          <input
+            type="checkbox"
+            disabled={rowSelection?.getCheckboxProps?.(session).disabled}
+            readOnly
+          />
+          {customizeColumns([{ key: 'name' }])[0].render?.(
+            undefined,
+            session,
+            0,
+          )}
+        </div>
+      ))}
+      <div data-testid="columns">
+        {customizeColumns(
+          ['name', 'sessionId', 'state', 'cpu', 'owner'].map((key) => ({
+            key,
+          })),
+        )
+          .map((column) => column.key)
+          .join(',')}
+      </div>
+      <button
+        onClick={() => rowSelection?.onChange?.(['session-1', 'session-2'], [])}
+      >
+        select two
+      </button>
+      <button onClick={() => onLabelClick?.({ key: 'team', value: 'a' })}>
+        click label
+      </button>
+      <button onClick={() => pagination.onChange(2, 10)}>next page</button>
+    </>
   ),
 }));
 
@@ -183,4 +259,128 @@ describe('ProjectAdminSessionPage type tabs', () => {
       'name,owner,sessionId,state,cpu',
     );
   });
+});
+
+const resolveSessions = (
+  environment: ReturnType<typeof createMockEnvironment>,
+  ids: string[],
+) =>
+  act(async () => {
+    environment.mock.resolveMostRecentOperation({
+      data: {
+        scopedSessions: {
+          totalCount: 20,
+          items: ids.map((id) => ({
+            id,
+            entityId: id,
+            name: id,
+            state: 'RUNNING',
+            desiredState: 'RUNNING',
+          })),
+        },
+        counts: [],
+      },
+    });
+  });
+
+const terminateButton = () =>
+  screen.queryByRole('button', { name: 'session.TerminateSession' });
+
+const selectTwoSessions = async () => {
+  const page = renderPage();
+  await resolveSessions(page.environment, ['session-1', 'session-2']);
+  await userEvent.click(screen.getByRole('button', { name: 'select two' }));
+  expect(terminateButton()).toBeInTheDocument();
+  return page;
+};
+
+describe('ProjectAdminSessionPage selection', () => {
+  afterEach(() => currentProjectStore.set('project-1'));
+
+  it.each([
+    ['a search condition is added', 'add condition'],
+    ['the status switches to finished', 'session.Finished'],
+    ['a label of a row is clicked', 'click label'],
+  ])('is cleared when %s', async (_case, name) => {
+    await selectTwoSessions();
+
+    await userEvent.click(screen.getByText(name));
+
+    await waitFor(() => expect(terminateButton()).not.toBeInTheDocument());
+  });
+
+  it('is cleared when the project changes', async () => {
+    const { environment } = await selectTwoSessions();
+
+    act(() => currentProjectStore.set('project-2'));
+    await resolveSessions(environment, ['session-3']);
+
+    expect(
+      screen.getByRole('button', { name: 'select two' }),
+    ).toBeInTheDocument();
+    expect(terminateButton()).not.toBeInTheDocument();
+  });
+
+  it('is kept on the next page', async () => {
+    const { environment } = await selectTwoSessions();
+
+    await userEvent.click(screen.getByRole('button', { name: 'next page' }));
+    await waitFor(() =>
+      expect(latestVariables(environment)).toMatchObject({ offset: 10 }),
+    );
+    await resolveSessions(environment, ['session-3']);
+
+    expect(terminateButton()).toBeInTheDocument();
+  });
+});
+
+describe('ProjectAdminSessionPage termination', () => {
+  beforeEach(() => {
+    stubRows.shown = true;
+  });
+  afterEach(() => {
+    stubRows.shown = false;
+  });
+
+  it.each([
+    // state, desiredState, can be terminated
+    ['RUNNING', 'TERMINATED', true],
+    ['TERMINATING', 'TERMINATED', true],
+    ['TERMINATED', 'TERMINATED', false],
+    ['CANCELLED', 'TERMINATED', false],
+  ])(
+    'reads a %s session with desired %s as terminable: %s',
+    async (state, desiredState, terminable) => {
+      const { environment } = renderPage();
+      await act(async () => {
+        environment.mock.resolveMostRecentOperation((operation) =>
+          MockPayloadGenerator.generate(operation, {
+            SessionPage: () => ({
+              totalCount: 1,
+              items: [
+                {
+                  id: 'session-1',
+                  entityId: 'session-1',
+                  name: 'session-1',
+                  state,
+                  desiredState,
+                },
+              ],
+            }),
+          }),
+        );
+      });
+      const row = within(screen.getByTestId('session-1'));
+
+      expect(row.getByRole<HTMLInputElement>('checkbox').disabled).toBe(
+        !terminable,
+      );
+      const action = row.getByRole('button', {
+        name: 'session.TerminateSession',
+      });
+      expect(action.matches(':disabled, [aria-disabled="true"]')).toBe(
+        !terminable,
+      );
+    },
+  );
 });

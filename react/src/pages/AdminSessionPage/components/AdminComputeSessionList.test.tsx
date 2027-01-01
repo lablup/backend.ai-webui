@@ -92,11 +92,12 @@ const renderList = async () => {
     environment.mock.resolveMostRecentOperation((operation) =>
       MockPayloadGenerator.generate(operation, {
         SessionPage: () => ({
-          totalCount: 3,
+          totalCount: 4,
           items: [
             session('running', 'RUNNING', 'RUNNING'),
             session('requested', 'RUNNING', 'TERMINATED'),
             session('terminating', 'TERMINATING', 'TERMINATED'),
+            session('ended', 'TERMINATED', 'TERMINATED'),
           ],
         }),
       }),
@@ -118,25 +119,27 @@ const terminateAction = async (name: string) => {
 };
 
 describe('AdminComputeSessionList termination', () => {
-  it('selects only a session that can be terminated', async () => {
+  it('selects every session that has not ended', async () => {
     await renderList();
 
     const checkbox = (name: string) => within(row(name)).getByRole('checkbox');
     expect(checkbox('running')).not.toHaveAttribute('aria-disabled', 'true');
-    expect(checkbox('requested')).toHaveAttribute('aria-disabled', 'true');
-    expect(checkbox('terminating')).toHaveAttribute('aria-disabled', 'true');
+    expect(checkbox('requested')).not.toHaveAttribute('aria-disabled', 'true');
+    expect(checkbox('terminating')).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(checkbox('ended')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('lets a picked row be unchecked once its termination is requested', async () => {
+  it('lets a picked row be unchecked once it ends', async () => {
     const environment = await renderList();
     const checkbox = (name: string) => within(row(name)).getByRole('checkbox');
 
     await userEvent.click(checkbox('running'));
     act(() => {
       environment.commitUpdate((store) => {
-        store
-          .get(btoa('Session:running'))
-          ?.setValue('TERMINATED', 'desiredState');
+        store.get(btoa('Session:running'))?.setValue('TERMINATED', 'state');
       });
     });
 
@@ -147,15 +150,16 @@ describe('AdminComputeSessionList termination', () => {
     expect(checkbox('running')).toHaveAttribute('aria-disabled', 'true');
   });
 
-  it('selects no terminating row with select all', async () => {
+  it('selects no ended row with select all', async () => {
     await renderList();
     const checkbox = (name: string) => within(row(name)).getByRole('checkbox');
 
     await userEvent.click(screen.getAllByRole('checkbox')[0]);
 
     expect(checkbox('running')).toBeChecked();
-    expect(checkbox('requested')).not.toBeChecked();
-    expect(checkbox('terminating')).not.toBeChecked();
+    expect(checkbox('requested')).toBeChecked();
+    expect(checkbox('terminating')).toBeChecked();
+    expect(checkbox('ended')).not.toBeChecked();
   });
 
   it('offers the row action on a running session', async () => {
@@ -167,10 +171,22 @@ describe('AdminComputeSessionList termination', () => {
     );
   });
 
-  it('disables the row action once termination is requested', async () => {
+  it.each(['requested', 'terminating'])(
+    'offers the row action on a %s session',
+    async (name) => {
+      await renderList();
+
+      expect(await terminateAction(name)).not.toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    },
+  );
+
+  it('disables the row action on an ended session', async () => {
     await renderList();
 
-    expect(await terminateAction('requested')).toHaveAttribute(
+    expect(await terminateAction('ended')).toHaveAttribute(
       'aria-disabled',
       'true',
     );

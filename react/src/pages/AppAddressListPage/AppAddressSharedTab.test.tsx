@@ -32,6 +32,11 @@ vi.mock('react-i18next', async (importOriginal) => ({
     i18n: { language: 'en' },
   }),
 }));
+const actAs = vi.hoisted(() => ({ target: null as object | null }));
+vi.mock('../../helper/actAs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../helper/actAs')>()),
+  getActAsTarget: () => actAs.target,
+}));
 // Its reads are covered by AppAddressInvitationAlert.test.tsx.
 vi.mock('./components/AppAddressInvitationAlert', () => ({
   default: () => null,
@@ -64,6 +69,8 @@ const share = (entityId: string, overrides: object = {}) => ({
         fieldId: `${entityId}-1`,
         url: `https://${entityId}.example.com`,
         state: 'APPLIED',
+        ingressGatewayGroupPurpose: 'AUTHENTICATED',
+        previousAddress: null,
       },
     ],
   },
@@ -153,6 +160,59 @@ const renderTab = async (server: ServerState = {}, projectName = 'mine') => {
 };
 
 describe('AppAddressListPage, apps shared to you', () => {
+  beforeEach(() => {
+    actAs.target = null;
+  });
+
+  it('links only the public addresses in an act-as tab, and says why', async () => {
+    actAs.target = { userId: 'user' };
+    const address = (
+      name: string,
+      ingressGatewayGroupPurpose: string,
+      previousPurpose?: string,
+    ) => ({
+      fieldId: name,
+      url: `https://${name}.example.com`,
+      state: 'APPLIED',
+      ingressGatewayGroupPurpose,
+      previousAddress: previousPurpose
+        ? { ingressGatewayGroupPurpose: previousPurpose }
+        : null,
+    });
+    await renderTab({
+      own: [
+        share('many', {
+          targetEntity: {
+            __typename: 'Ingress',
+            id: 'ingress-many',
+            frontends: [
+              address('signin', 'AUTHENTICATED'),
+              address('open', 'PUBLIC'),
+              address('replacing-signin', 'PUBLIC', 'AUTHENTICATED'),
+              address('replacing-open', 'AUTHENTICATED', 'PUBLIC'),
+              address('unknown', 'SOMETHING_NEW'),
+            ],
+          },
+        }),
+      ],
+    });
+
+    expect(
+      await screen.findByRole('link', { name: /\/\/open\.example/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /\/\/replacing-open\./ }),
+    ).toBeInTheDocument();
+    for (const name of ['signin', 'replacing-signin', 'unknown']) {
+      const url = `https://${name}.example.com`;
+      expect(screen.getByText(url)).toBeInTheDocument();
+      expect(
+        screen.queryByRole('link', { name: new RegExp(url) }),
+      ).not.toBeInTheDocument();
+    }
+    expect(screen.getAllByText('actAs.AppSignsInAsAdmin')).toHaveLength(3);
+  });
+
   it("lists the viewer's own accepted app shares on the personal project", async () => {
     const { listReads, reads } = await renderTab();
 

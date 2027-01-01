@@ -38,6 +38,7 @@
 - Lists the accepted app shares: the viewer's own (`myEntityShares`) on the personal project, else those of the URL project (`scopedEntityShares`). A shared app is in no `Project.ingresses` or `Project.ingressFrontends`, so only this tab finds it.
 - Another project needs `READ` of `entity_share` there (`myHeldPermissions`); without it a notice stands in and nothing is listed.
 - Every address of an app (`targetEntity.frontends`) is listed with its state; its URL opens in a new window. Each also links to its page (`AppAddressDetailPage`) in the URL project: the server reads an address with the READ of its ingress.
+- In an act-as tab an address whose open group is not public is text with the reason, not a link (`helper/actAsAppSignIn`).
 - An app that cannot be read (`targetEntity` null), one with no address and one with no `targetName` (deleted) each say so. The permissions read as in the invitation modal.
 - Newest share first; there is no date column, as a share carries no accept time (`updatedAt` also moves on a new invitation).
 - An invitation accepted (`acceptedAppShareCountAtom`) reads the list again, and its notification links here.

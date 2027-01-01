@@ -16,6 +16,11 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
   initReactI18next: { type: '3rdParty', init: () => {} },
 }));
+const actAs = vi.hoisted(() => ({ target: null as object | null }));
+vi.mock('../../../helper/actAs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../helper/actAs')>()),
+  getActAsTarget: () => actAs.target,
+}));
 vi.mock('../../../hooks', () => ({ useWebUINavigate: () => vi.fn() }));
 vi.mock('../../../hooks/useRouteScope', () => ({
   useProjectPath: () => () => '/session',
@@ -126,6 +131,7 @@ const setup = ({
                 state: 'APPLIED',
                 url: 'https://app.test/',
                 failureReason: null,
+                ingressGatewayGroupPurpose: 'AUTHENTICATED',
                 previousAddress: null,
               },
             ],
@@ -179,6 +185,7 @@ describe('EduAppLauncher', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     openWindow = vi.spyOn(window, 'open').mockReturnValue(null);
+    actAs.target = null;
   });
 
   afterEach(() => {
@@ -219,6 +226,21 @@ describe('EduAppLauncher', () => {
       { sessionId: 'running-1', input: { name: 'jupyter' } },
     ]);
     expect(openWindow).toHaveBeenCalled();
+  });
+
+  it('opens no app with a sign-in in an act-as tab, and says why', async () => {
+    actAs.target = { userId: 'user' };
+    const { open } = setup({ sessions: [runningSession] });
+
+    await open({ app: 'jupyter' });
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'actAs.AppSignsInAsAdmin',
+    );
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(
+      screen.queryByText('eduapi.OpenAppInNewWindow'),
+    ).not.toBeInTheDocument();
   });
 
   it('says why and creates nothing without a template', async () => {
