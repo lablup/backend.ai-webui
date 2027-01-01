@@ -13,10 +13,10 @@ import AutoUpdateFetchKeyButton from '../../components/AutoUpdateFetchKeyButton'
 import BAIErrorBoundary from '../../components/BAIErrorBoundary';
 import BAITabs from '../../components/BAITabs';
 import TerminateSessionModal from '../../components/ComputeSessionNodeItems/TerminateSessionModal';
-import { isSessionTerminable } from '../../helper/sessionStatus';
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { handleRowSelectionChange } from '../../helper';
 import { getRowOpenProps } from '../../helper/rowOpenProps';
+import { isSessionTerminable } from '../../helper/sessionStatus';
 import {
   SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,

@@ -8,7 +8,11 @@ import ProjectAdminSessionPage from './ProjectAdminSessionPage';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { BAIColumnType, BAISessionNodesV2 } from 'backend.ai-ui';
+import type {
+  BAIColumnType,
+  BAISessionNodesV2,
+  SessionV2InList,
+} from 'backend.ai-ui';
 import {
   NuqsTestingAdapter,
   type OnUrlUpdateFunction,
@@ -111,7 +115,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
     rowSelection: ComponentProps<typeof BAISessionNodesV2>['rowSelection'];
     onLabelClick: ComponentProps<typeof BAISessionNodesV2>['onLabelClick'];
     pagination: { onChange: (current: number, pageSize: number) => void };
-    sessionsFrgmt?: ReadonlyArray<{ id: string; state?: string }>;
+    sessionsFrgmt?: ReadonlyArray<SessionV2InList>;
   }) => (
     <>
       {(stubRows.shown ? sessionsFrgmt : undefined)?.map((session) => (
@@ -374,9 +378,9 @@ describe('ProjectAdminSessionPage termination', () => {
       const action = row.getByRole('button', {
         name: 'session.TerminateSession',
       });
-      expect(
-        action.matches(':disabled, [aria-disabled="true"]'),
-      ).toBe(!terminable);
+      expect(action.matches(':disabled, [aria-disabled="true"]')).toBe(
+        !terminable,
+      );
     },
   );
 });

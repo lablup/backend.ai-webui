@@ -184,7 +184,8 @@ describe('TerminateSessionModal force', () => {
 
     const checkbox = await forceCheckbox();
     expect(checkbox).toBeChecked();
-    expect(checkbox).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(checkbox);
+    expect(checkbox).toBeChecked();
     await userEvent.click(
       screen.getByRole('button', { name: 'button.ForceTerminate' }),
     );

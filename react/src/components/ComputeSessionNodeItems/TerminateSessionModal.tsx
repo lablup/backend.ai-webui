@@ -272,9 +272,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
           };
           sendChunk(0);
         }}
-        okText={
-          isForced ? t('button.ForceTerminate') : t('session.Terminate')
-        }
+        okText={isForced ? t('button.ForceTerminate') : t('session.Terminate')}
         okType="danger"
         okButtonProps={{
           type: isForced ? 'primary' : 'default',
@@ -294,7 +292,7 @@ const TerminateSessionModal: React.FC<TerminateSessionModalProps> = ({
           </Text>
           <BAICheckboxInput
             value={isForced}
-            isDisabled={forceLock.isForced}
+            disabled={forceLock.isForced}
             onChange={(checked) => {
               setIsForce(checked);
             }}
