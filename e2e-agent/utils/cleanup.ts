@@ -174,6 +174,7 @@ export const test = base.extend<{
     }
   },
   // Depends on projectsToCleanup so folders (and their shares) go first.
+  // @ts-expect-error -- `extend` does not type a fixture of the same call
   vfoldersToCleanup: async ({ app, browser, projectsToCleanup: _ }, use) => {
     const names: string[] = [];
     await use(names);
@@ -195,6 +196,7 @@ export const test = base.extend<{
   },
   // Depends on vfoldersToCleanup so deployments (whose revisions mount the
   // folders) go first.
+  // @ts-expect-error -- `extend` does not type a fixture of the same call
   deploymentsToCleanup: async ({ app, browser, vfoldersToCleanup: _ }, use) => {
     const names: string[] = [];
     await use(names);

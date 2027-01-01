@@ -13,7 +13,11 @@ const GONE = ["STOPPING", "STOPPED"];
 
 // Finds the signed-in user's live deployment named `name` and, with `remove`,
 // deletes it. `deleteModelDeployment` takes the raw UUID, not the global id.
-function deploymentOp(browser: Browser, name: string, remove: boolean) {
+function deploymentOp(
+  browser: Browser,
+  name: string,
+  remove: boolean,
+): Promise<{ info?: DeploymentInfo | null; result: string }> {
   return browser.evaluate(
     async ({
       deploymentName,
@@ -23,7 +27,7 @@ function deploymentOp(browser: Browser, name: string, remove: boolean) {
       deploymentName: string;
       remove: boolean;
       gone: string[];
-    }) => {
+    }): Promise<any> => {
       const client = (globalThis as any).backendaiclient;
       if (client?.ready !== true) {
         return { info: undefined, result: "not ready" };

@@ -102,6 +102,7 @@ async function reloadFromDocuments(app: App, screen: Screen, browser: Browser) {
 const markPage = (browser: Browser) =>
   browser.evaluate(() => {
     (window as any).__e2eNoReload = true;
+    return null;
   });
 const pageWasKept = (browser: Browser) =>
   browser.evaluate(() => (window as any).__e2eNoReload === true);
@@ -139,11 +140,11 @@ test(
     ).toHaveCount(WEBUI_SETTING_DEFINITIONS.length);
     for (const definition of WEBUI_SETTING_DEFINITIONS) {
       const row = settingRow(screen, definition.key);
-      await expect(row, definition.key).toBeVisible();
+      await expect(row).toBeVisible();
       if (definition.key in stored) continue;
-      await expect(changedMarker(row), definition.key).toHaveCount(0);
+      await expect(changedMarker(row)).toHaveCount(0);
       if (definition.type === "boolean") {
-        await expect(row.getByRole("checkbox"), definition.key).toBeChecked({
+        await expect(row.getByRole("checkbox")).toBeChecked({
           checked: defaultOf(definition.key) === true,
         });
       }
@@ -557,7 +558,7 @@ test(
       "enableModelFolders",
       "ssoRealmName",
     ]) {
-      await expect(changedMarker(settingRow(screen, key)), key).toHaveCount(0);
+      await expect(changedMarker(settingRow(screen, key))).toHaveCount(0);
     }
     await expect(
       settingRow(screen, "hideAgents").getByRole("checkbox"),
