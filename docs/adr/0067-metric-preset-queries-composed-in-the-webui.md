@@ -46,11 +46,12 @@ The node GPU utilization card skips a preset with no target type.
 
 Only `react/src/helper/metricQuery.ts` changes the text of a template.
 
-| Function            | Change                                                                                                           |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Function            | Change                                                                                                                  |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `addLabelMatchers`  | adds matchers to every series selector of one metric, or returns `null` for a `__name__` selector or none of the metric |
-| `groupByLabels`     | adds a `by` clause, or returns `null` when the labels cannot be kept                                             |
-| `replaceTimeWindow` | replaces the preset's `timeWindow` in range selectors                                                            |
+| `groupByLabels`     | adds a `by` clause, or returns `null` when the labels cannot be kept                                                    |
+| `replaceTimeWindow` | replaces the preset's `timeWindow` in range selectors                                                                   |
+| `averageSeries`     | wraps the whole query in `avg(...)`, which averages its series into one                                                 |
 
 A screen shows no value for a template `addLabelMatchers` returns `null` for, such as one that names the metric by `__name__`.
 
@@ -65,7 +66,7 @@ Session utilization selects every metric of the list with one `container_metric_
 ## Rejected alternatives
 
 - **PromQL written in each screen**: A screen would not depend on a preset. It is rejected because an administrator's preset would no longer decide what the screen shows.
-- **A PromQL parser dependency**: A parser would rewrite any template. It is rejected because the screens need only the three changes of decision 2.
+- **A PromQL parser dependency**: A parser would rewrite any template. It is rejected because the screens need only the changes of decision 2.
 - **A run API on the manager again**: The WebUI would not rewrite PromQL. It is rejected because the v2 manager removed that API.
 
 ## Consequences

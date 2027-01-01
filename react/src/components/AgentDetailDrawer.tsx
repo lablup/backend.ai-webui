@@ -58,6 +58,7 @@ const AgentDetailDrawerBody: React.FC<{
   return data.agent ? (
     <AgentDetailDrawerContent
       agentFrgmt={data.agent}
+      fetchKey={fetchKey}
       statusChangedAt={data.statusHistories.items[0]?.createdAt}
     />
   ) : null;

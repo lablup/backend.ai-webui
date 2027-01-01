@@ -14,6 +14,9 @@ import AgentSessions, {
 } from './AgentNodeItems/AgentSessions';
 import AgentStatusBadge from './AgentNodeItems/AgentStatusBadge';
 import BAIErrorBoundary from './BAIErrorBoundary';
+import ScopedNodeUsageTrend from './ScopedNodeUsageTrend';
+import ScopedUsageTrend from './ScopedUsageTrend';
+import { Heading } from '@lablup/ui-common/Heading';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
 import { Tab, TabList } from '@lablup/ui-common/TabList';
 import { Text } from '@lablup/ui-common/Text';
@@ -39,6 +42,8 @@ interface AgentDetailDrawerContentProps {
   agentFrgmt?: AgentDetailDrawerContentFragment$key | null;
   /** Time of the latest observed status change. */
   statusChangedAt?: string | null;
+  /** Reads the usage trends again when it changes. */
+  fetchKey: string;
 }
 
 type TabKey = 'resources' | 'sessions';
@@ -46,6 +51,7 @@ type TabKey = 'resources' | 'sessions';
 const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
   agentFrgmt,
   statusChangedAt,
+  fetchKey,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -171,6 +177,43 @@ const AgentDetailDrawerContent: React.FC<AgentDetailDrawerContentProps> = ({
           </MetadataListItem>
         </BAIMetadataList>
       </BAICard>
+
+      {agent?.entityId && (
+        <>
+          <BAIFlex direction="column" gap="sm" align="stretch">
+            <BAIFlex gap="sm" align="baseline">
+              <Heading level={4}>{t('session.launcher.Node')}</Heading>
+              <BAIText type="secondary">
+                {t('session.usageTrend.LastHour')}
+              </BAIText>
+            </BAIFlex>
+            <BAIErrorBoundary resetKeys={[fetchKey]}>
+              <Suspense fallback={<BAISkeleton />}>
+                <ScopedNodeUsageTrend
+                  scope={{ agentId: agent.entityId }}
+                  fetchKey={fetchKey}
+                />
+              </Suspense>
+            </BAIErrorBoundary>
+          </BAIFlex>
+          <BAIFlex direction="column" gap="sm" align="stretch">
+            <BAIFlex gap="sm" align="baseline">
+              <Heading level={4}>{t('webui.menu.Sessions')}</Heading>
+              <BAIText type="secondary">
+                {t('session.usageTrend.LastHour')}
+              </BAIText>
+            </BAIFlex>
+            <BAIErrorBoundary resetKeys={[fetchKey]}>
+              <Suspense fallback={<BAISkeleton />}>
+                <ScopedUsageTrend
+                  scope={{ agentId: agent.entityId }}
+                  fetchKey={fetchKey}
+                />
+              </Suspense>
+            </BAIErrorBoundary>
+          </BAIFlex>
+        </>
+      )}
 
       {/* antd Tabs → TabList + Tab (MAPPING §4): navigation only, panel is
           self-rendered below. */}

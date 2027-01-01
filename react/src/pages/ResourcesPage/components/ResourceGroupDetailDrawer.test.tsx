@@ -38,7 +38,22 @@ vi.mock('../../../hooks/backendai', async (importOriginal) => ({
   }),
 }));
 
+// The usage sections have their own tests; here they print the scope they get.
+const usage = vi.hoisted(() => ({ isNodeBroken: false }));
+vi.mock('../../../components/ScopedNodeUsageTrend', () => ({
+  default: ({ scope }: { scope: object }) => {
+    if (usage.isNodeBroken) throw new Error('node metrics');
+    return <div data-testid="node-usage">{JSON.stringify(scope)}</div>;
+  },
+}));
+vi.mock('../../../components/ScopedUsageTrend', () => ({
+  default: ({ scope }: { scope: object }) => (
+    <div data-testid="session-usage">{JSON.stringify(scope)}</div>
+  ),
+}));
+
 const PROFILE_ID = '00000000-0000-0000-0000-0000000000a1';
+const GROUP_ID = '00000000-0000-0000-0000-0000000000b1';
 
 const Host = () => {
   const data = useLazyLoadQuery<ResourceGroupDetailDrawerTestQuery>(
@@ -67,7 +82,11 @@ const renderDrawer = () => {
     environment.mock.queueOperationResolver((operation) => {
       resolve();
       return MockPayloadGenerator.generate(operation, {
-        ResourceGroup: () => ({ name: 'rg-a', allowedSessionTypes: [] }),
+        ResourceGroup: () => ({
+          entityId: GROUP_ID,
+          name: 'rg-a',
+          allowedSessionTypes: [],
+        }),
         SchedulingProfile: () => ({
           entityId: PROFILE_ID,
           name: 'gpu-share',
@@ -139,5 +158,29 @@ describe('ResourceGroupDetailDrawer scheduling profile', () => {
     expect(screen.getByTestId('location')).toHaveTextContent(
       `/admin/scheduler/profiles/${PROFILE_ID}?tab=session`,
     );
+  });
+});
+
+describe('ResourceGroupDetailDrawer usage', () => {
+  afterEach(() => {
+    usage.isNodeBroken = false;
+  });
+
+  it('reads both usage sections over the group only', async () => {
+    renderDrawer();
+
+    const scope = JSON.stringify({ resourceGroupId: GROUP_ID });
+    expect(await screen.findByTestId('node-usage')).toHaveTextContent(scope);
+    expect(screen.getByTestId('session-usage')).toHaveTextContent(scope);
+  });
+
+  it('keeps the rest of the drawer when one section fails', async () => {
+    usage.isNodeBroken = true;
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderDrawer();
+
+    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(screen.getByTestId('session-usage')).toBeInTheDocument();
+    expect(screen.getByText('gpu-share (FAIR-SHARE)')).toBeInTheDocument();
   });
 });
