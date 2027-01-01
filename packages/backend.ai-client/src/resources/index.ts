@@ -1,5 +1,11 @@
 export { ResourcePreset } from './resource-preset';
 export { VFolder } from './vfolder';
+export { VFolderFiles, normalizeVFolderPath } from './vfolder-files';
+export type {
+  VFolderFileEntry,
+  VFolderFileOperation,
+  VFolderFileToken,
+} from './vfolder-files';
 export { Agent } from './agent';
 export { AgentSummary } from './agent';
 export { StorageProxy } from './storage-proxy';

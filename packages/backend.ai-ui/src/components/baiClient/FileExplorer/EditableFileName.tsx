@@ -244,7 +244,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
               });
             };
 
-            if (fileInfo?.type === 'FILE') {
+            if (fileInfo?.type !== 'DIRECTORY') {
               const originExtension = getFileExtension(fileInfo.name);
               const newExtension = getFileExtension(values.newName);
               if (!newExtension && originExtension) {
@@ -264,7 +264,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
               } else {
                 executeRename();
               }
-            } else if (fileInfo?.type === 'DIRECTORY') {
+            } else {
               if (_.includes(existingFileNames, values.newName)) {
                 message.error(t('comp:FileExplorer.error.DuplicatedName'));
                 setOptimisticName(fileInfo.name);

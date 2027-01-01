@@ -83,8 +83,8 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
     toExplorerPath(defaultPath ?? ''),
   );
 
-  // Folder CRUD needs the folder's `UPDATE` bit plus the matching storage host
-  // permission. `myStorageVolumePermissions` is the union across the user's
+  // Every folder change needs the folder's `UPDATE` bit plus the storage host's
+  // `MODIFY`. `myStorageVolumePermissions` is the union across the user's
   // projects; the manager still checks the folder's own scope.
   const { vfolder, myStorageVolumePermissions } =
     usePreloadedQuery<BAIDirectoryPickerModalQuery>(
@@ -96,8 +96,8 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
     myStorageVolumePermissions,
     (volume) => volume.storageVolumeId === vfolder?.storageVolumeId,
   )?.permissions;
-  const hasVolumePermission = (permission: 'CREATE' | 'MODIFY' | 'DELETE') =>
-    canUpdateContent && _.includes(volumePermissions, permission);
+  const canModifyContent =
+    canUpdateContent && _.includes(volumePermissions, 'MODIFY');
   const folderName = vfolder?.name;
 
   return (
@@ -133,9 +133,9 @@ const BAIDirectoryPickerModal: React.FC<BAIDirectoryPickerModalProps> = ({
         targetVFolderName={folderName ?? undefined}
         defaultPath={toExplorerPath(defaultPath ?? '')}
         onChangeCurrentPath={setCurrentPath}
-        enableCreate={hasVolumePermission('CREATE')}
-        enableRename={hasVolumePermission('MODIFY')}
-        enableDelete={hasVolumePermission('DELETE')}
+        enableCreate={canModifyContent}
+        enableRename={canModifyContent}
+        enableDelete={canModifyContent}
       />
     </BAIModal>
   );

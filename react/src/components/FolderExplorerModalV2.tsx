@@ -376,31 +376,18 @@ const FolderExplorerBody: React.FC<{
     }
   }, [uploadStatus, updateFetchKey]);
 
-  // Each content action needs the folder permission bit the manager checks
-  // for it (upload and mkdir are CREATE, rename is UPDATE, delete is
-  // SOFT_DELETE) plus the storage host permission matching the operation
-  // (FR-4140, #10647).
+  // A file token that changes files needs the folder's `UPDATE` bit; each
+  // action also needs its storage host permission.
   const volumePermissions = permissionsOf(vfolderNode?.storageVolumeId);
-  const hasContentPermission = (
-    permissionBit: 'CREATE' | 'UPDATE' | 'SOFT_DELETE',
-    volumePermission: (typeof volumePermissions)[number],
-  ) =>
-    _.includes(vfolderNode?.permissions, permissionBit) &&
-    _.includes(volumePermissions, volumePermission);
+  const canUpdateContent = _.includes(vfolderNode?.permissions, 'UPDATE');
   const hasDownloadContentPermission = _.includes(
     volumePermissions,
     'DOWNLOAD_FILE',
   );
-  const hasUploadContentPermission = hasContentPermission(
-    'CREATE',
-    'UPLOAD_FILE',
-  );
-  const hasCreateContentPermission = hasContentPermission('CREATE', 'CREATE');
-  const hasDeleteContentPermission = hasContentPermission(
-    'SOFT_DELETE',
-    'DELETE',
-  );
-  const hasModifyContentPermission = hasContentPermission('UPDATE', 'MODIFY');
+  const hasUploadContentPermission =
+    canUpdateContent && _.includes(volumePermissions, 'UPLOAD_FILE');
+  const hasModifyContentPermission =
+    canUpdateContent && _.includes(volumePermissions, 'MODIFY');
   // TODO: Skip permission check due to inaccurate API response. Update when API is fixed.
   const hasNoPermissions = false;
 
@@ -466,12 +453,12 @@ const FolderExplorerBody: React.FC<{
         });
       }}
       enableDownload={hasDownloadContentPermission}
-      enableDelete={hasDeleteContentPermission}
-      enableCreate={hasCreateContentPermission}
+      enableDelete={hasModifyContentPermission}
+      enableCreate={hasModifyContentPermission}
       enableRename={hasModifyContentPermission}
       enableUpload={hasUploadContentPermission}
-      // The editor saves through the upload API.
-      enableEdit={hasModifyContentPermission && hasUploadContentPermission}
+      // The editor downloads the file and saves it through the upload API.
+      enableEdit={hasDownloadContentPermission && hasUploadContentPermission}
       // NOTE: the legacy `tableProps.scroll` ({x:'max-content'} at `xl`,
       // plus a `y: calc(100vh - 400px)` body cap below it) is gone on purpose:
       // `BAITable` accepts and ignores `scroll` (Astryx's own scroll

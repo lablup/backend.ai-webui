@@ -1,0 +1,284 @@
+import { Client, ClientConfig, normalizeVFolderPath } from '../index';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const FOLDER = '11111111222233334444555555555555';
+const PROXY = 'https://proxy.example.com:6021';
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      'Content-Type':
+        status < 400 ? 'application/json' : 'application/problem+json',
+    },
+  });
+
+const entry = (name: string, type = 'file') => ({
+  name,
+  invalid_name: false,
+  type,
+  size: 5,
+  modified_at: '2026-01-02T03:04:05Z',
+  mode: '0644',
+});
+
+let issuedCount = 0;
+let lifetimeMs = 300_000;
+const fetchMock = vi.fn();
+const dispatchEvent = vi.fn();
+let proxyAnswers: Array<() => Promise<Response>> = [];
+
+const issueAnswer = () => {
+  issuedCount += 1;
+  return json({
+    data: {
+      issueVFolderFileToken: {
+        token: `secret-token-${issuedCount}`,
+        url: PROXY,
+        expiresAt: new Date(Date.now() + lifetimeMs).toISOString(),
+      },
+    },
+  });
+};
+
+const proxyCalls = () =>
+  fetchMock.mock.calls.filter(([url]) => String(url).startsWith(PROXY));
+
+const makeClient = () => {
+  const client = new Client(
+    new ClientConfig('u@example.com', 'pw', 'https://example.com', 'SESSION'),
+    'vfolder-files-test',
+  );
+  client.ready = true;
+  return client;
+};
+
+describe('VFolderFiles', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    issuedCount = 0;
+    lifetimeMs = 300_000;
+    proxyAnswers = [];
+    fetchMock.mockReset();
+    fetchMock.mockImplementation(async (url: string) => {
+      if (!url.startsWith(PROXY)) {
+        return url.endsWith('/auth/logout') ? json({}) : issueAnswer();
+      }
+      const answer = proxyAnswers.shift();
+      return answer ? answer() : json({ entries: [entry('a.txt')] });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    dispatchEvent.mockReset();
+    vi.stubGlobal('document', { dispatchEvent });
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('asks for a list token and sends it in the header only', async () => {
+    const client = makeClient();
+
+    const result = await client.vfolder.list_files('./sub//dir', FOLDER);
+
+    const [, mutation] = fetchMock.mock.calls[0];
+    expect(JSON.parse(mutation.body).variables).toEqual({
+      id: '11111111-2222-3333-4444-555555555555',
+      input: { operations: ['list'] },
+    });
+    const [url, init] = proxyCalls()[0];
+    expect(url).toBe(`${PROXY}/v1/files?path=sub%2Fdir`);
+    expect([...init.headers]).toEqual([
+      ['authorization', 'Bearer secret-token-1'],
+    ]);
+    expect(init.credentials).toBe('omit');
+    expect(result.items).toEqual([
+      {
+        name: 'a.txt',
+        type: 'FILE',
+        size: 5,
+        mode: 0o644,
+        modified: '2026-01-02T03:04:05Z',
+        invalid_name: false,
+      },
+    ]);
+  });
+
+  it('reads every page and converts the entry types', async () => {
+    proxyAnswers = [
+      async () =>
+        json({
+          entries: [entry('d', 'directory'), entry('l', 'symlink')],
+          next_cursor: 'l',
+        }),
+      async () => json({ entries: [entry('s', 'other')] }),
+    ];
+
+    const { items } = await makeClient().vfolder.list_files('.', FOLDER);
+
+    expect(items.map((item: any) => [item.name, item.type])).toEqual([
+      ['d', 'DIRECTORY'],
+      ['l', 'OTHER'],
+      ['s', 'OTHER'],
+    ]);
+    expect(proxyCalls()[1][0]).toBe(`${PROXY}/v1/files?path=.&cursor=l`);
+  });
+
+  it('shares one issue among concurrent requests and reuses the token', async () => {
+    const client = makeClient();
+
+    await Promise.all([
+      client.vfolder.list_files('.', FOLDER),
+      client.vfolder.list_files('a', FOLDER),
+    ]);
+    await client.vfolder.list_files('b', FOLDER);
+
+    expect(issuedCount).toBe(1);
+  });
+
+  it('issues a new token from 30 seconds before the expiry', async () => {
+    const client = makeClient();
+    await client.vfolder.list_files('.', FOLDER);
+
+    vi.advanceTimersByTime(271_000);
+    await client.vfolder.list_files('a', FOLDER);
+
+    expect(issuedCount).toBe(2);
+  });
+
+  it('retries a 401 once with a new token and keeps the login session', async () => {
+    const refuse = async () =>
+      json(
+        { title: 'Unauthorized', error_code: 'auth_authenticate_unauthorized' },
+        401,
+      );
+    proxyAnswers = [refuse];
+    const client = makeClient();
+
+    await client.vfolder.list_files('.', FOLDER);
+    expect(issuedCount).toBe(2);
+    expect(proxyCalls()[1][1].headers.get('Authorization')).toBe(
+      'Bearer secret-token-2',
+    );
+
+    proxyAnswers = [refuse, refuse];
+    await expect(client.vfolder.list_files('.', FOLDER)).rejects.toMatchObject({
+      statusCode: 401,
+    });
+    expect(proxyCalls()).toHaveLength(4);
+    expect(dispatchEvent.mock.calls.map(([event]) => event.type)).not.toContain(
+      'backend-ai-login-session-expired',
+    );
+  });
+
+  it('forgets the tokens on logout', async () => {
+    const client = makeClient();
+    await client.vfolder.list_files('.', FOLDER);
+
+    await client.logout();
+    await client.vfolder.list_files('.', FOLDER);
+
+    expect(issuedCount).toBe(2);
+  });
+
+  it('forgets the tokens on a token login', async () => {
+    const client = makeClient();
+    await client.vfolder.list_files('.', FOLDER);
+
+    fetchMock.mockResolvedValueOnce(json({ authenticated: false }));
+    await client.token_login('stoken');
+    await client.vfolder.list_files('.', FOLDER);
+
+    expect(issuedCount).toBe(2);
+  });
+
+  it.each([
+    ['a Headers instance', new Headers({ 'Tus-Resumable': '1.0.0' })],
+    ['name and value pairs', [['Tus-Resumable', '1.0.0']] as HeadersInit],
+  ])('keeps the headers given as %s', async (_form, headers) => {
+    await makeClient().vfolder.files.request(FOLDER, ['list'], '/v1/files', {
+      headers,
+    });
+
+    const sent = proxyCalls()[0][1].headers;
+    expect(sent.get('Tus-Resumable')).toBe('1.0.0');
+    expect(sent.get('Authorization')).toBe('Bearer secret-token-1');
+  });
+
+  it('throws the problem of the Storage Proxy without the token', async () => {
+    proxyAnswers = [
+      async () =>
+        json(
+          {
+            title: 'Forbidden',
+            msg: 'permission_denied',
+            error_code: 'storage-proxy-file_read_forbidden',
+          },
+          403,
+        ),
+    ];
+
+    const error = await makeClient()
+      .vfolder.list_files('.', FOLDER)
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 403,
+      title: 'Forbidden',
+      msg: 'permission_denied',
+      message: 'permission_denied',
+      error_code: 'storage-proxy-file_read_forbidden',
+    });
+    expect(JSON.stringify(error)).not.toContain('secret-token');
+  });
+
+  it('names only the origin when the Storage Proxy cannot be reached', async () => {
+    const consoleSpies = (['log', 'warn', 'error'] as const).map((level) =>
+      vi.spyOn(console, level),
+    );
+    proxyAnswers = [() => Promise.reject(new TypeError('Failed to fetch'))];
+
+    const error = await makeClient()
+      .vfolder.list_files('private', FOLDER)
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      type: 'storage-proxy-unreachable',
+      origin: PROXY,
+    });
+    expect(JSON.stringify(error)).not.toMatch(/secret-token|private/);
+    consoleSpies.forEach((spy) => {
+      expect(JSON.stringify(spy.mock.calls)).not.toContain('secret-token');
+      spy.mockRestore();
+    });
+  });
+
+  it("throws the error of the caller's own abort as it is", async () => {
+    const abort = new DOMException('aborted', 'AbortError');
+    proxyAnswers = [() => Promise.reject(abort)];
+    const controller = new AbortController();
+    controller.abort();
+
+    await expect(
+      makeClient().vfolder.files.request(FOLDER, ['list'], '/v1/files', {
+        signal: controller.signal,
+      }),
+    ).rejects.toBe(abort);
+  });
+
+  it('cleans the path notations of the screens', () => {
+    expect(['.', '', './a', 'a/b/', '/a'].map(normalizeVFolderPath)).toEqual([
+      '.',
+      '.',
+      'a',
+      'a/b',
+      'a',
+    ]);
+  });
+});

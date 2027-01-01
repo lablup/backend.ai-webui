@@ -563,9 +563,9 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
     };
   };
 
-  const ALL_CONTENT_BITS = ['READ', 'CREATE', 'UPDATE', 'SOFT_DELETE'];
+  const ALL_CONTENT_BITS = ['READ', 'UPDATE'];
 
-  it('CREATE, UPDATE and SOFT_DELETE plus every volume permission enable every action', async () => {
+  it('UPDATE plus every volume permission enable every action', async () => {
     renderModal({ ownershipProjectId: null, permissionBits: ALL_CONTENT_BITS });
 
     await screen.findByTestId('mock-file-explorer');
@@ -582,11 +582,9 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
     );
   });
 
-  it('with READ alone only download stays enabled', async () => {
-    renderModal({
-      ownershipProjectId: null,
-      permissionBits: ['READ'],
-    });
+  // Every file operation that changes files needs the folder's UPDATE bit.
+  it('a folder without the UPDATE bit keeps only download', async () => {
+    renderModal({ ownershipProjectId: null, permissionBits: ['READ'] });
 
     await screen.findByTestId('mock-file-explorer');
 
@@ -602,40 +600,10 @@ describe('FolderExplorerModalV2 permission gating (FR-4140)', () => {
     );
   });
 
-  // The bit each action needs is the one the manager checks for the
-  // matching file operation (#10647).
-  it.each([
-    ['CREATE', ['upload', 'create', 'edit']],
-    ['UPDATE', ['rename', 'edit']],
-    ['SOFT_DELETE', ['delete']],
-  ])(
-    'a folder without the %s bit disables only %j',
-    async (missingBit, disabledActions) => {
-      renderModal({
-        ownershipProjectId: null,
-        permissionBits: _.without(ALL_CONTENT_BITS, missingBit),
-      });
-
-      await screen.findByTestId('mock-file-explorer');
-
-      await waitFor(() => {
-        const props = latestPermissionProps();
-        expect(props).toEqual(
-          _.mapValues(
-            props,
-            (_enabled, action) => !disabledActions.includes(action),
-          ),
-        );
-      });
-    },
-  );
-
   it.each([
     ['UPLOAD_FILE', ['upload', 'edit']],
-    ['CREATE', ['create']],
-    ['DELETE', ['delete']],
-    ['MODIFY', ['rename', 'edit']],
-    ['DOWNLOAD_FILE', ['download']],
+    ['MODIFY', ['create', 'rename', 'delete']],
+    ['DOWNLOAD_FILE', ['download', 'edit']],
   ])(
     'a volume without %s disables only %j',
     async (missingPermission, disabledActions) => {

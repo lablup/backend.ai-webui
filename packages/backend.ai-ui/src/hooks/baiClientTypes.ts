@@ -67,11 +67,13 @@ export type BackendAIConfig = {
 
 export type VFolderFile = {
   name: string;
-  type: 'FILE' | 'DIRECTORY';
+  // `OTHER` is a symbolic link or a special file: not to enter or read.
+  type: 'FILE' | 'DIRECTORY' | 'OTHER';
   size: number;
   mode: number;
-  created: string;
   modified: string;
+  // The name is not UTF-8, so no request can name the entry.
+  invalid_name?: boolean;
 };
 
 export type vfolderInfo = {
