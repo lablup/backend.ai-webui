@@ -26,7 +26,7 @@ const node = (body: string, time: string | null) => ({
   time,
   sessionId: SESSION_ID,
   kernelId: KERNEL_ID,
-  stream: time ? 'STDOUT' : null,
+  stream: time ? ('STDOUT' as const) : null,
   body,
 });
 
