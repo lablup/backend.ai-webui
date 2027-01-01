@@ -87,6 +87,10 @@ describe('useUploadVFolderFiles', () => {
     });
 
     expect(uploadedNames(onUpload)).toEqual(['b.txt', 'c.txt']);
+    // Only the file chosen to be replaced, not the new one.
+    expect(onUpload.mock.calls[0][2].map((file: RcFile) => file.name)).toEqual([
+      'c.txt',
+    ]);
     expect(result.current.overwriteConfirmModalProps.open).toBe(false);
   });
 
@@ -137,6 +141,26 @@ describe('useUploadVFolderFiles', () => {
       modalProps.onRequestClose(true, []);
     });
     expect(uploadedNames(onUpload)).toEqual(['loose.txt']);
+  });
+
+  it('marks every file of an overwritten folder and none of the others', async () => {
+    listFiles.mockResolvedValue({ items: [existing('docs', 'DIRECTORY')] });
+    const { result, onUpload, request } = renderUploadHook();
+
+    await request([
+      makeFile('a.txt', 'docs/a.txt'),
+      makeFile('b.txt', 'docs/nested/b.txt'),
+      makeFile('loose.txt'),
+    ]);
+    act(() => {
+      result.current.overwriteConfirmModalProps.onRequestClose(true, ['docs']);
+    });
+
+    expect(uploadedNames(onUpload)).toEqual(['a.txt', 'b.txt', 'loose.txt']);
+    expect(onUpload.mock.calls[0][2].map((file: RcFile) => file.name)).toEqual([
+      'a.txt',
+      'b.txt',
+    ]);
   });
 
   it('uploads as-is when the target directory cannot be listed', async () => {

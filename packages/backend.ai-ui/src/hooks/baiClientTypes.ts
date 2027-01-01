@@ -37,11 +37,25 @@ export interface BAIClient {
       name: string,
       overwrite?: boolean,
     ) => Promise<void>;
-    create_upload_session: (
-      path: string,
-      fs: object,
-      name: string,
-    ) => Promise<any>;
+    /** The parts of the folder file API that an upload uses. */
+    files: {
+      token: (
+        vfolderId: string,
+        operations: Array<'upload'>,
+      ) => Promise<{ token: string; url: string; expiresAt: string }>;
+      discardToken: (
+        vfolderId: string,
+        operations: Array<'upload'>,
+        issued: Promise<{ token: string; url: string; expiresAt: string }>,
+      ) => void;
+      request: (
+        vfolderId: string,
+        operations: Array<'upload'>,
+        route: string,
+        init?: RequestInit,
+      ) => Promise<Response>;
+      mkdir: (vfolderId: string, path: string) => Promise<void>;
+    };
     rename_file: (
       target_path: string,
       new_name: string,

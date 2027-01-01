@@ -7,13 +7,16 @@
  a transport: it hands the `File[]` to `uploadFiles` (tus) through `onChange`.
 
  PILOT-DECISION — antd's `directory` is DROPPED; `FileInput` has no equivalent.
- Multi-FILE drag-and-drop and dropping a folder still work (both go through
- `DataTransfer`); picking a folder from the file dialog does not.
+ It reads `dataTransfer.files` only, where a folder is one nameless-content file,
+ so a drop that holds a folder is read here instead. Picking a folder is the
+ "Upload Folder" action's.
 
  The overlay's z-index is a context-local literal, not a rung on `BAI_Z_INDEX`
  (`src/styles/zIndexLadder.ts`): it stacks over the explorer body, not the window.
 */
+import { App } from '../../../app-shim';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIFileInput from '../../BAIFileInput';
 import './DragAndDrop.css';
 import type { RcFile } from './hooks';
@@ -29,6 +32,34 @@ interface DragAndDropProps {
   onDragEnd?: () => void;
 }
 
+/** Every file below a dropped entry, with the path a folder pick gives it. */
+const readEntry = async (entry: FileSystemEntry): Promise<Array<RcFile>> => {
+  if (entry.isFile) {
+    const file = await new Promise<File>((resolve, reject) =>
+      (entry as FileSystemFileEntry).file(resolve, reject),
+    );
+    const relativePath = entry.fullPath.replace(/^\//, '');
+    // A file dropped on its own has no relative path, as a picked one.
+    if (relativePath.includes('/')) {
+      Object.defineProperty(file, 'webkitRelativePath', {
+        value: relativePath,
+      });
+    }
+    return [file as RcFile];
+  }
+  const reader = (entry as FileSystemDirectoryEntry).createReader();
+  const children: Array<FileSystemEntry> = [];
+  // One call gives a part of the directory; the empty one ends it.
+  let batch: Array<FileSystemEntry>;
+  do {
+    batch = await new Promise<Array<FileSystemEntry>>((resolve, reject) =>
+      reader.readEntries(resolve, reject),
+    );
+    children.push(...batch);
+  } while (batch.length > 0);
+  return (await Promise.all(children.map(readEntry))).flat();
+};
+
 const DragAndDrop: React.FC<DragAndDropProps> = ({
   onUpload,
   portalContainer,
@@ -36,6 +67,8 @@ const DragAndDrop: React.FC<DragAndDropProps> = ({
 }) => {
   'use memo';
   const { t } = useBAIi18n();
+  const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const lastFileListRef = useRef<Array<RcFile>>([]);
 
   const overlay = (
@@ -46,7 +79,22 @@ const DragAndDrop: React.FC<DragAndDropProps> = ({
       // React reaches `FileInput`'s own handler — the file is then silently
       // lost. Waiting for the event to finish is what makes the upload run
       // (FR-3575).
-      onDropCapture={() => {
+      onDropCapture={(e) => {
+        // Taken now: the items of a drop are gone after its event.
+        const entries = Array.from(e.dataTransfer?.items ?? [])
+          .map((item) => item.webkitGetAsEntry?.())
+          .filter((entry): entry is FileSystemEntry => !!entry);
+        if (entries.some((entry) => entry.isDirectory)) {
+          // Keeps the drop from `FileInput`, and the browser from opening it.
+          e.preventDefault();
+          e.stopPropagation();
+          Promise.all(entries.map(readEntry)).then(
+            (files) => onUpload(files.flat()),
+            (error: unknown) => {
+              message.error(getErrorMessage(error));
+            },
+          );
+        }
         setTimeout(() => onDragEnd?.(), 0);
       }}
       style={{

@@ -273,33 +273,6 @@ export class VFolder {
   }
 
   /**
-   * Create an upload session for a file to Virtual folder.
-   *
-   * @param {string} path - Path to upload.
-   * @param {string} fs - File object to upload.
-   * @param {string} name - Virtual folder name.
-   */
-  async create_upload_session(path, fs, name = null): Promise<any> {
-    if (name == null) {
-      name = this.name;
-    }
-    let body = {
-      path: path,
-      size: fs.size,
-    };
-    let rqstUrl;
-    if (this.client._apiVersionMajor < 6) {
-      rqstUrl = `${this.urlPrefix}/${name}/create_upload_session`;
-    } else {
-      rqstUrl = `${this.urlPrefix}/${name}/request-upload`;
-    }
-    const rqst = this.client.newSignedRequest('POST', rqstUrl, body);
-    const res = await this.client._wrapWithPromise(rqst);
-    const token = res['token'];
-    return `${res.url}?${new URLSearchParams({ token }).toString()}`;
-  }
-
-  /**
    * Create directory in specific Virtual folder.
    *
    * @param {string} path - Directory path to create.
