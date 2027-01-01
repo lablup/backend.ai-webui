@@ -4,7 +4,7 @@
  */
 import { compareImageVersions, isPrivateImage } from '../helper';
 import { launcherImagesQueryOptions } from '../helper/launcherImages';
-import { useCurrentDomain, useSuspendedBackendaiClient } from '../hooks';
+import { useSuspendedBackendaiClient } from '../hooks';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import type { Image as ImageNode } from '../types/image';
 import { useQueryClient } from '@tanstack/react-query';
@@ -100,8 +100,8 @@ const CUSTOMIZED_OWNER_LABEL = 'ai.backend.customized-image.owner';
 const CUSTOMIZED_NAME_LABEL = 'ai.backend.customized-image.name';
 
 /**
- * A session-committed image is the user's own or the project's; the project
- * scope also reaches other members' ones, which the launcher never offers.
+ * A session-committed image is the user's own or the project's; a superadmin or
+ * a monitor also reads other users' ones, which are not listed.
  */
 export const isOwnOrSharedImage = (
   node: ImageNode,
@@ -219,11 +219,10 @@ const WebMCPImageListToolRegistrar: React.FC = () => {
   // Sanctioned global reader (ADR 0001): the images the current project reaches.
   const currentProject = useCurrentProjectValue();
   const baiClient = useSuspendedBackendaiClient();
-  const { id: currentDomainId } = useCurrentDomain();
 
   const fetchImages = (projectId: string) =>
     queryClient.fetchQuery(
-      launcherImagesQueryOptions(relayEnvironment, currentDomainId, projectId),
+      launcherImagesQueryOptions(relayEnvironment, projectId),
     );
 
   useWebMCPTool(

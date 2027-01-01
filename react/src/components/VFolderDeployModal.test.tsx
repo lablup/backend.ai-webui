@@ -687,11 +687,9 @@ describe('VFolderDeployModal preset values at submit', () => {
     expect(sent()).toBe(false);
   });
 
-  const NO_NAMESPACES = {
-    launcherImagesNamespacesQuery: {
-      data: {
-        scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
-      },
+  const NO_IMAGES = {
+    launcherImagesQuery: {
+      data: { project: { images: { totalCount: 0, items: [] } } },
     },
   };
   const withPreset = (values: object) => ({
@@ -715,9 +713,8 @@ describe('VFolderDeployModal preset values at submit', () => {
       resourceLimits: [],
     });
     const { change, deploy, revision } = await start({
-      ...NO_NAMESPACES,
       ...withPreset({ imageId: IMAGE_ID }),
-      launcherImagesPublicQuery: (operation: any) =>
+      launcherImagesQuery: (operation: any) =>
         MockPayloadGenerator.generate(operation, {
           ImagePage: () => ({
             totalCount: 2,
@@ -745,8 +742,7 @@ describe('VFolderDeployModal preset values at submit', () => {
   it('sends the image already filled in once it is ticked to be used', async () => {
     isManualImageAllowed = false;
     const { user, change, deploy, revision } = await start({
-      ...NO_NAMESPACES,
-      launcherImagesPublicQuery: (operation: any) =>
+      launcherImagesQuery: (operation: any) =>
         MockPayloadGenerator.generate(operation, {
           ImagePage: () => ({
             totalCount: 1,
@@ -782,8 +778,7 @@ describe('VFolderDeployModal preset values at submit', () => {
     ['typed', 'cr.example/other:2@x86_64'],
   ])('sends no image after the name %s is emptied', async (_case, typed) => {
     const { user, change, deploy, revision } = await start({
-      ...NO_NAMESPACES,
-      launcherImagesPublicQuery: (operation: any) =>
+      launcherImagesQuery: (operation: any) =>
         MockPayloadGenerator.generate(operation, {
           ImagePage: () => ({
             totalCount: 1,
@@ -831,9 +826,8 @@ describe('VFolderDeployModal preset values at submit', () => {
     async (_case, values) => {
       isManualImageAllowed = false;
       const { change, deploy, revision } = await start({
-        ...NO_NAMESPACES,
         ...withPreset(values),
-        launcherImagesPublicQuery: (operation: any) =>
+        launcherImagesQuery: (operation: any) =>
           MockPayloadGenerator.generate(operation, {
             ImagePage: () => ({ totalCount: 1 }),
           }),
@@ -943,10 +937,7 @@ describe('VFolderDeployModal preset values at submit', () => {
 
   it('sends nothing once the window is gone while an image name is read', async () => {
     const view = await start({
-      ...NO_NAMESPACES,
-      launcherImagesPublicQuery: {
-        data: { publicImages: { totalCount: 0, items: [] } },
-      },
+      ...NO_IMAGES,
     });
     await view.change('deployment.Image');
     const manual = await screen.findByRole('textbox', {
@@ -1039,14 +1030,7 @@ describe('VFolderDeployModal preset values at submit', () => {
 
   const typeImageName = async (found: boolean) => {
     const view = await start({
-      launcherImagesPublicQuery: {
-        data: { publicImages: { totalCount: 0, items: [] } },
-      },
-      launcherImagesNamespacesQuery: {
-        data: {
-          scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
-        },
-      },
+      ...NO_IMAGES,
       PresetValueFieldsImageQuery: {
         data: {
           project: { images: { items: found ? [{ entityId: IMAGE_ID }] : [] } },
@@ -1071,14 +1055,7 @@ describe('VFolderDeployModal preset values at submit', () => {
 
   it('takes no second press while a typed image name is read', async () => {
     const view = await start({
-      launcherImagesPublicQuery: {
-        data: { publicImages: { totalCount: 0, items: [] } },
-      },
-      launcherImagesNamespacesQuery: {
-        data: {
-          scopedContainerRegistryNamespaces: { totalCount: 0, items: [] },
-        },
-      },
+      ...NO_IMAGES,
     });
     await view.change('deployment.Image');
     const manual = await screen.findByRole('textbox', {

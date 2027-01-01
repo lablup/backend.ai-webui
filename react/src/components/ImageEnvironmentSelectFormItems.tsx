@@ -12,7 +12,7 @@ import {
   removeArchitectureFromImageFullName,
 } from '../helper';
 import { launcherImagesQueryOptions } from '../helper/launcherImages';
-import { useBackendAIImageMetaData, useCurrentDomain } from '../hooks';
+import { useBackendAIImageMetaData } from '../hooks';
 import { useSuspenseTanQuery } from '../hooks/reactQueryAlias';
 import { useBAISettingUserState } from '../hooks/useBAISetting';
 import { useThemeMode } from '../hooks/useThemeMode';
@@ -74,7 +74,7 @@ const getDedicatedAccelerators = (image: Image | undefined): string[] => {
 };
 
 interface ImageEnvironmentSelectFormItemsProps {
-  /** The project whose registry namespaces list the images. */
+  /** The project whose images are listed. */
   projectId?: string;
   filter?: (image: Image) => boolean;
   showPrivate?: boolean;
@@ -99,9 +99,8 @@ const ImageEnvironmentSelectFormItems: React.FC<
   const showDedicatedFirst = showDedicatedFirstSetting ?? true;
 
   const relayEnv = useRelayEnvironment();
-  const { id: domainId } = useCurrentDomain();
   const { data: images } = useSuspenseTanQuery(
-    launcherImagesQueryOptions(relayEnv, domainId, projectId),
+    launcherImagesQueryOptions(relayEnv, projectId),
   );
 
   const imageGroups: ImageGroup[] = _.sortBy(

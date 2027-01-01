@@ -3,17 +3,18 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { launcherImagesImageFragment$key } from '../__generated__/launcherImagesImageFragment.graphql';
-import type { launcherImagesNamespacesQuery } from '../__generated__/launcherImagesNamespacesQuery.graphql';
-import type { launcherImagesPublicQuery } from '../__generated__/launcherImagesPublicQuery.graphql';
-import type { launcherImagesScopedQuery } from '../__generated__/launcherImagesScopedQuery.graphql';
+import type { launcherImagesQuery } from '../__generated__/launcherImagesQuery.graphql';
 import type { Image } from '../types/image';
-import { parseImageTag, thrownPermissionDeniedCode } from 'backend.ai-ui';
+import {
+  parseImageTag,
+  permissionDeniedCode,
+  thrownPermissionDeniedCode,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { fetchQuery, graphql, readInlineData } from 'react-relay';
 import type { Environment } from 'relay-runtime';
 
 const IMAGE_PAGE_LIMIT = 100;
-const NAMESPACE_LIMIT = 100;
 
 /** A refused read counts as empty; a network error, a 5xx or a lost session is rethrown. */
 const absorbPermissionDenied = (error: unknown): undefined => {
@@ -68,142 +69,53 @@ const toLauncherImage = (
   };
 };
 
-type NamespaceScope = {
-  domainId?: string;
-  projectId?: string;
-};
-
 /**
- * The ids of the non-global registry namespaces of a scope, every page. A scope
- * the caller may not read counts as empty: the server answers with `data: null`,
- * which Relay throws.
- */
-const fetchNamespaceIds = async (
-  env: Environment,
-  { domainId, projectId }: NamespaceScope,
-): Promise<string[]> => {
-  const namespaceIds: string[] = [];
-  for (let offset = 0; ; offset += NAMESPACE_LIMIT) {
-    const page = await fetchQuery<launcherImagesNamespacesQuery>(
-      env,
-      graphql`
-        query launcherImagesNamespacesQuery(
-          $domainIds: [UUID!]
-          $projectIds: [UUID!]
-          $offset: Int!
-          $limit: Int!
-        ) {
-          scopedContainerRegistryNamespaces(
-            orderBy: [{ namespace: ASC }]
-            scope: { domainIds: $domainIds, projectIds: $projectIds }
-            filter: { isGlobal: false }
-            offset: $offset
-            limit: $limit
-          ) {
-            totalCount
-            items {
-              entityId
-            }
-          }
-        }
-      `,
-      {
-        domainIds: domainId ? [domainId] : null,
-        projectIds: projectId ? [projectId] : null,
-        offset,
-        limit: NAMESPACE_LIMIT,
-      },
-      { fetchPolicy: 'network-only' },
-    )
-      .toPromise()
-      .catch(absorbPermissionDenied);
-    const namespaces = page?.scopedContainerRegistryNamespaces;
-    namespaceIds.push(..._.map(namespaces?.items, (item) => item.entityId));
-    if (offset + NAMESPACE_LIMIT >= (namespaces?.totalCount ?? 0)) {
-      break;
-    }
-  }
-  return namespaceIds;
-};
-
-/**
- * The images the user can pick for a session: the public ones and those of the
- * registry namespaces of the domain and the project, every page.
+ * The images the user can pick for a session in the project, every page. The
+ * server decides which ones the project and the user reach.
  */
 // TODO(needs-backend): the image filters have no "installed on an agent" condition, so
 // `showNonInstalledImages` has no effect and every image is listed.
 export const fetchLauncherImages = async (
   env: Environment,
-  domainId: string,
-  projectId: string | undefined,
+  projectId: string | null | undefined,
 ): Promise<Image[]> => {
+  if (!projectId) return [];
   const images: Image[] = [];
   for (let offset = 0; ; offset += IMAGE_PAGE_LIMIT) {
-    // A user the public image search refuses still launches from the images
-    // of the scope's namespaces.
-    const page = await fetchQuery<launcherImagesPublicQuery>(
+    // `@catch`: a field error nulls `project` without failing the request.
+    const data = await fetchQuery<launcherImagesQuery>(
       env,
       graphql`
-        query launcherImagesPublicQuery($offset: Int!, $limit: Int!) {
-          publicImages(
-            orderBy: [{ name: ASC }]
-            offset: $offset
-            limit: $limit
-          ) {
-            totalCount
-            items {
-              ...launcherImagesImageFragment
+        query launcherImagesQuery(
+          $projectId: UUID!
+          $offset: Int!
+          $limit: Int!
+        ) {
+          project(id: $projectId) @catch(to: RESULT) {
+            images(orderBy: [{ name: ASC }], offset: $offset, limit: $limit) {
+              totalCount
+              items {
+                ...launcherImagesImageFragment
+              }
             }
           }
         }
       `,
-      { offset, limit: IMAGE_PAGE_LIMIT },
+      { projectId, offset, limit: IMAGE_PAGE_LIMIT },
       { fetchPolicy: 'network-only' },
     )
       .toPromise()
       .catch(absorbPermissionDenied);
-    const publicImages = page?.publicImages;
-    images.push(..._.map(publicImages?.items, (item) => toLauncherImage(item)));
-    if (offset + IMAGE_PAGE_LIMIT >= (publicImages?.totalCount ?? 0)) {
-      break;
+    const project = data?.project;
+    if (project && !project.ok) {
+      if (permissionDeniedCode(project.errors)) return [];
+      throw new Error('Failed to read the project images', {
+        cause: project.errors,
+      });
     }
-  }
-
-  // The domain scope is refused to a regular user, the project scope is not.
-  const [domainNamespaceIds, projectNamespaceIds] = await Promise.all([
-    fetchNamespaceIds(env, { domainId }),
-    projectId ? fetchNamespaceIds(env, { projectId }) : [],
-  ]);
-  const namespaceIds = _.uniq([...domainNamespaceIds, ...projectNamespaceIds]);
-  for (let offset = 0; !_.isEmpty(namespaceIds); offset += IMAGE_PAGE_LIMIT) {
-    const page = await fetchQuery<launcherImagesScopedQuery>(
-      env,
-      graphql`
-        query launcherImagesScopedQuery(
-          $namespaceIds: [UUID!]!
-          $offset: Int!
-          $limit: Int!
-        ) {
-          scopedImages(
-            scope: { containerRegistryNamespaceIds: $namespaceIds }
-            orderBy: [{ name: ASC }]
-            offset: $offset
-            limit: $limit
-          ) {
-            totalCount
-            items {
-              ...launcherImagesImageFragment
-            }
-          }
-        }
-      `,
-      { namespaceIds, offset, limit: IMAGE_PAGE_LIMIT },
-      { fetchPolicy: 'network-only' },
-    ).toPromise();
-    images.push(
-      ..._.map(page?.scopedImages.items, (item) => toLauncherImage(item)),
-    );
-    if (offset + IMAGE_PAGE_LIMIT >= (page?.scopedImages.totalCount ?? 0)) {
+    const page = project?.value?.images;
+    images.push(..._.map(page?.items, (item) => toLauncherImage(item)));
+    if (offset + IMAGE_PAGE_LIMIT >= (page?.totalCount ?? 0)) {
       break;
     }
   }
@@ -212,13 +124,12 @@ export const fetchLauncherImages = async (
 
 const LAUNCHER_IMAGES_STALE_TIME_MS = 5 * 60 * 1000;
 
-/** The TanStack query that caches the launcher's image list per domain and project. */
+/** The TanStack query that caches the launcher's image list per project. */
 export const launcherImagesQueryOptions = (
   env: Environment,
-  domainId: string,
-  projectId: string | undefined,
+  projectId: string | null | undefined,
 ) => ({
-  queryKey: ['launcherImages', domainId, projectId ?? null],
-  queryFn: () => fetchLauncherImages(env, domainId, projectId),
+  queryKey: ['launcherImages', projectId ?? null],
+  queryFn: () => fetchLauncherImages(env, projectId),
   staleTime: LAUNCHER_IMAGES_STALE_TIME_MS,
 });
