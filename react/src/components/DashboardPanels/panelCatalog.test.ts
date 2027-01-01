@@ -100,6 +100,7 @@ describe('PANEL_CATALOG', () => {
       [
         'projectSessionStatus',
         'projectResourceAllocation',
+        'projectUsageTrend',
         'pendingSessions',
         'resourceGroupCapacity',
         'longRunningSessions',
@@ -286,6 +287,23 @@ describe('catalogFor on the real catalog', () => {
     expect(
       seedBoard(PANEL_CATALOG, 'projectAdmin').panels.map((panel) => panel.id),
     ).toContain('resourceGroupCapacity');
+  });
+
+  it('offers the project usage trend on the project admin page only', () => {
+    const offeredOn = (page: PanelPage) =>
+      keysFor({ page, role: 'superadmin', config: {} }).includes(
+        'projectUsageTrend',
+      );
+    expect(offeredOn('projectAdmin')).toBe(true);
+    expect(offeredOn('project')).toBe(false);
+    expect(offeredOn('admin')).toBe(false);
+    for (const page of ['project', 'admin'] as const) {
+      const board = seedBoard(PANEL_CATALOG, page);
+      expect(board.knownKeys).not.toContain('projectUsageTrend');
+      expect(board.panels.map((panel) => panel.id)).not.toContain(
+        'projectUsageTrend',
+      );
+    }
   });
 
   it('offers the catalog-only superadmin cards without placing them', () => {

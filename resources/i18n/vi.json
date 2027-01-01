@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Nhật ký kiểm tra của dự án và các phiên, thư mục, triển khai trong đó, trong khoảng thời gian của thẻ.",
       "ProjectFolders": "Thư mục dự án",
       "ProjectFoldersTooltip": "Thư mục của dự án, không tính thùng rác, so với giới hạn thư mục của dự án.",
+      "ProjectUsageTrendTooltip": "Mức sử dụng CPU và bộ nhớ trong 1 giờ qua của các phiên đã chạy trong dự án.",
       "ProjectUsers": "Người dùng dự án",
       "ProjectUsersTooltip": "Thành viên của dự án theo trạng thái tài khoản, và thành viên vai trò quản trị của dự án.",
       "QueueWaitSampled": "Thời gian chờ tính từ {{sampled}} phiên đã khởi động mới nhất trong {{total}} phiên.",

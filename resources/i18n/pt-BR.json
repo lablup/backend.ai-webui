@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Log de auditoria do projeto e das sessões, pastas e implantações nele, no intervalo do cartão.",
       "ProjectFolders": "Pastas do projeto",
       "ProjectFoldersTooltip": "As pastas do projeto, sem a lixeira, em relação ao limite de pastas do projeto.",
+      "ProjectUsageTrendTooltip": "Uso de CPU e memória na última hora pelas sessões executadas no projeto.",
       "ProjectUsers": "Usuários do projeto",
       "ProjectUsersTooltip": "Os membros do projeto por status da conta e os membros da sua função de administrador.",
       "QueueWaitSampled": "Tempos de espera das {{sampled}} sessões iniciadas mais recentes de {{total}}.",

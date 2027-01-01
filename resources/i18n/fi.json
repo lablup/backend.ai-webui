@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Projektin ja sen istuntojen, kansioiden ja käyttöönottojen tarkastusloki kortin aikavälillä.",
       "ProjectFolders": "Projektin kansiot",
       "ProjectFoldersTooltip": "Projektin kansiot ilman roskakoria suhteessa projektin kansiorajaan.",
+      "ProjectUsageTrendTooltip": "Projektissa ajettujen istuntojen suorittimen ja muistin käyttö viimeisen tunnin ajalta.",
       "ProjectUsers": "Projektin käyttäjät",
       "ProjectUsersTooltip": "Projektin jäsenet tilin tilan mukaan sekä sen ylläpitäjäroolin jäsenet.",
       "QueueWaitSampled": "Odotusajat {{total}} käynnistetyn istunnon uusimmista {{sampled}} istunnosta.",

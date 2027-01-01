@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Registro di audit del progetto e delle sessioni, cartelle e deployment al suo interno, nell'intervallo della scheda.",
       "ProjectFolders": "Cartelle del progetto",
       "ProjectFoldersTooltip": "Le cartelle del progetto, cestino escluso, rispetto al limite di cartelle del progetto.",
+      "ProjectUsageTrendTooltip": "Utilizzo di CPU e memoria nell'ultima ora delle sessioni eseguite nel progetto.",
       "ProjectUsers": "Utenti del progetto",
       "ProjectUsersTooltip": "I membri del progetto per stato dell'account e i membri del suo ruolo di amministratore.",
       "QueueWaitSampled": "Tempi di attesa dalle {{sampled}} sessioni avviate più recenti su {{total}}.",

@@ -97,7 +97,12 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
   // Not `useLazyLoadQuery`: the field is non-null, so a refusal answers with no
   // data at all, which Relay throws and `@catch` cannot take. Not suspense
   // either: a refresh must not hold the page's transition on a slow store.
-  const { data: metric, refetch } = useTanQuery({
+  const {
+    data: metric,
+    error,
+    isFetching,
+    refetch,
+  } = useTanQuery({
     queryKey: ['ScopedUsageTrend', scope, query],
     queryFn: async () => {
       const end = dayjs();
@@ -152,7 +157,6 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
       }
     },
     retry: false,
-    throwOnError: true,
   });
   // A new key reads again, unless the last read is still running: a user runs a
   // few metric queries at a time.
@@ -160,6 +164,8 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
     void refetch({ cancelRefetch: false });
   }, [fetchKey, refetch]);
 
+  // Not `throwOnError`: with it a remount does not send a failed first read again.
+  if (error && !isFetching) throw error;
   if (query !== null && !metric) return <BAISkeleton />;
 
   const code = metric?.code ?? '';

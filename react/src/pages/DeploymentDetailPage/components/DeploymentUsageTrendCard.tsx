@@ -4,7 +4,7 @@
  */
 import BAIErrorBoundary from '../../../components/BAIErrorBoundary';
 import ScopedUsageTrend from '../../../components/ScopedUsageTrend';
-import { useIsFetching, useQueryClient } from '@tanstack/react-query';
+import { useIsFetching } from '@tanstack/react-query';
 import {
   BAICard,
   BAIFetchKeyButton,
@@ -22,12 +22,11 @@ const DeploymentUsageTrendCard: React.FC<{ deploymentId: string }> = ({
 }) => {
   'use memo';
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   // Not the page's key: it changes every few seconds during a rollout.
   const [fetchKey, updateFetchKey] = useFetchKey();
   const scope = { deploymentId };
-  const queryKey = ['ScopedUsageTrend', scope];
-  const isFetching = useIsFetching({ queryKey }) > 0;
+  const isFetching =
+    useIsFetching({ queryKey: ['ScopedUsageTrend', scope] }) > 0;
 
   return (
     <BAICard
@@ -43,17 +42,7 @@ const DeploymentUsageTrendCard: React.FC<{ deploymentId: string }> = ({
         </BAIFlex>
       }
     >
-      <BAIErrorBoundary
-        resetKeys={[fetchKey]}
-        // A failed first read would be thrown again, by a refresh or a later
-        // visit, without being sent.
-        onError={() =>
-          queryClient.removeQueries({
-            queryKey,
-            predicate: (query) => query.state.data === undefined,
-          })
-        }
-      >
+      <BAIErrorBoundary resetKeys={[fetchKey]}>
         <Suspense fallback={<BAISkeleton />}>
           <ScopedUsageTrend scope={scope} fetchKey={fetchKey} />
         </Suspense>

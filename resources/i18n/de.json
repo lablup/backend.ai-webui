@@ -1112,6 +1112,7 @@
       "ProjectAuditLogTooltip": "Audit-Log des Projekts und der Sitzungen, Ordner und Bereitstellungen darin im Zeitraum der Karte.",
       "ProjectFolders": "Projektordner",
       "ProjectFoldersTooltip": "Die Ordner des Projekts ohne Papierkorb, verglichen mit dem Ordnerlimit des Projekts.",
+      "ProjectUsageTrendTooltip": "CPU- und Speichernutzung der in diesem Projekt ausgeführten Sitzungen in der letzten Stunde.",
       "ProjectUsers": "Projektbenutzer",
       "ProjectUsersTooltip": "Die Mitglieder des Projekts nach Kontostatus und die Mitglieder seiner Admin-Rolle.",
       "QueueWaitSampled": "Wartezeiten aus den neuesten {{sampled}} von {{total}} gestarteten Sitzungen.",
