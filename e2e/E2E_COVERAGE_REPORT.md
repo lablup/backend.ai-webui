@@ -14,7 +14,7 @@
 
 **Scope:** Coverage metrics apply only to the routes listed below and do **not** include all entries from `react/src/routes.tsx`. Routes such as `/admin-dashboard` (not yet exposed in menu) and `/ai-agent` (experimental) are currently out of scope.
 
-**Overall (in-scope routes): 418 / 579 features covered (72%)**
+**Overall (in-scope routes): 416 / 570 features covered (73%)**
 
 | Page                     | Route                                            | Features | Covered | Status  |
 | ------------------------ | ------------------------------------------------ | :------: | :-----: | :-----: |
@@ -45,7 +45,7 @@
 | Information              | `/information`                                   |    2     |    2    | ✅ 100% |
 | Reservoir                | `/reservoir`, `/reservoir/:artifactId`           |    18    |    0    |  ❌ 0%  |
 | Branding                 | `/branding`                                      |    14    |    0    |  ❌ 0%  |
-| App Launcher             | (modal)                                          |    15    |    0    |  ❌ 0%  |
+| App Launcher             | (modal)                                          |    9     |    0    |  ❌ 0%  |
 | Edu App Launcher         | `/applauncher`, `/edu-applauncher`               |    8     |    5    | 🔶 63%  |
 | Chat                     | `/chat/:id?`                                     |    7     |    7    | ✅ 100% |
 | Plugin System            | (config-based)                                   |    12    |   12    | ✅ 100% |
@@ -57,7 +57,7 @@
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
 | System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
-| **Total**                |                                                  | **576**  | **416** | **72%** |
+| **Total**                |                                                  | **570**  | **416** | **73%** |
 
 ---
 
@@ -998,8 +998,6 @@ No e2e tests.
 
 **Test files:** [`e2e-agent/project/session/app-launcher-basic.e2e.ts`](../e2e-agent/project/session/app-launcher-basic.e2e.ts), [`e2e-agent/project/session/app-launcher-launch.e2e.ts`](../e2e-agent/project/session/app-launcher-launch.e2e.ts) (skipped drafts)
 
-**Sub-modals:** `SFTPConnectionInfoModal`, `VSCodeDesktopConnectionModal`, `TensorboardPathModal`, `AppLaunchConfirmationModal`
-
 | Feature                                            | Status | Test                                                             |
 | -------------------------------------------------- | ------ | ---------------------------------------------------------------- |
 | Open modal from session actions                    | 🚧     | `User can open app launcher modal from session action buttons`   |
@@ -1010,15 +1008,9 @@ No e2e tests.
 | Launch Jupyter Notebook                            | 🚧     | `User can launch Jupyter Notebook app in new browser tab`        |
 | Launch JupyterLab                                  | 🚧     | `User can launch JupyterLab app in new browser tab`              |
 | Launch VS Code (web)                               | 🚧     | `User can launch Visual Studio Code app in new browser tab`      |
-| SSH/SFTP → SFTPConnectionInfoModal                 | ❌     | -                                                                |
-| VS Code Desktop → VSCodeDesktopConnectionModal     | ❌     | -                                                                |
-| Tensorboard → TensorboardPathModal                 | ❌     | -                                                                |
-| NNI Board / MLflow UI → AppLaunchConfirmationModal | ❌     | -                                                                |
 | Pre-open port apps launch                          | ❌     | -                                                                |
-| "Open to Public" option with client IPs            | ❌     | -                                                                |
-| "Preferred Port" option                            | ❌     | -                                                                |
 
-**Coverage: ❌ 0/15 features**
+**Coverage: ❌ 0/9 features**
 
 ---
 

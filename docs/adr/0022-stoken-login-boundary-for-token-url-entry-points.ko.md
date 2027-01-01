@@ -9,7 +9,7 @@
 - URL로 [sToken](#용어)을 받는 route는 모두 component 하나, `STokenLoginBoundary`(`react/src/components/STokenLoginBoundary.tsx`)를 거쳐 인증한다. page, route, helper 어느 것도 URL token으로 `client.token_login`을 직접 부르지 않는다.
 - boundary는 login이 성공하고 `backend-ai-connected`를 dispatch한 뒤에만 `children`을 그린다. 그래서 children의 Relay query는 `globalThis.backendaiclient`가 생기기 전에 시작하지 않는다.
 - boundary는 token을 `sToken` prop으로 받고 URL을 읽지도 쓰지도 않는다. caller는 `useSToken()`(`react/src/hooks/useSToken.ts`)으로 token을 읽는다. 이 hook은 nuqs를 쓰고, 소문자 `stoken` key를 deprecated alias로 받는다.
-- 일반 login route는 login이 성공하면 URL에서 token을 지운다. EduApp launcher route 두 곳은 token을 남긴다. 이후 launch 단계가 token을 다시 보내기 때문이다.
+- 일반 login route는 login이 성공하면 URL에서 token을 지운다. EduApp launcher route 두 곳은 token을 남긴다.
 - 실패는 닫힌 union `STokenLoginError`로 caller에게 전달된다. 기본 error card가 모든 kind를 처리하고, caller는 `errorFallback`으로 이 card를 바꿀 수 있다.
 
 ## Context
@@ -113,7 +113,7 @@ sequenceDiagram
 ### 4. token이 URL을 떠나는 시점
 
 - **Generic routes**: `STokenGuard`의 `onSuccess`는 `persistPostLoginState(client)`를 부르고, `client._config.endpoint`가 비어 있지 않은 string이면 `pluginApiEndpointState`를 설정한 뒤 `clearSToken(null)`을 부른다. token은 login이 성공한 뒤에만 지워진다. boundary가 대기 중이거나 error를 보여 주는 동안 token은 URL에 남고, Retry는 같은 token으로 다시 시도한다.
-- **Launcher routes**: `/edu-applauncher`와 `/applauncher`는 `onSuccess`로 `persistPostLoginState`만 넘기고 token을 지우지 않는다. `EduAppLauncherPage`는 `sToken`을 prop으로 받아 이후 launch 단계에서 다시 보낸다. 그래서 이 route에서는 token이 browser history에 남는다.
+- **Launcher routes**: `/edu-applauncher`와 `/applauncher`는 `onSuccess`로 `persistPostLoginState`만 넘기고 token을 지우지 않는다. launch 자체는 token을 읽지 않는다. 그래서 이 route에서는 token이 browser history에 남는다.
 
 ### 5. cookie 형식
 
@@ -160,7 +160,7 @@ sequenceDiagram
 
 - **A token login per route**: 진입점마다 자기 `token_login` 호출을 유지하는 안이다. route가 흐름을 자유롭게 조정할 수 있다는 장점이 있다. 이 구조가 바로 `LoginView`와 `EduAppLauncher`를 서로 어긋나게 만들었으므로 기각한다.
 - **The boundary parses the URL itself**: boundary가 `window.location`에서 `sToken`을 읽고 정리하는 안이다. call site가 작아진다는 장점이 있다. 그러면 URL 처리가 boundary와 route의 nuqs state 두 곳에 놓이고, boundary의 test에 mock URL이 필요해지므로 기각한다. caller마다 정리 규칙도 다르고, 그 규칙은 caller만 안다.
-- **Strip the token on every route**: boundary나 모든 caller가 성공 뒤 token을 지우는 안이다. 어느 route도 history에 credential을 남기지 않는다는 장점이 있다. EduApp launch 단계가 login 뒤 token을 다시 보내므로 launcher route에 대해서는 기각한다.
+- **Strip the token on every route**: boundary나 모든 caller가 성공 뒤 token을 지우는 안이다. 어느 route도 history에 credential을 남기지 않는다는 장점이 있다. launcher route는 이전 동작 그대로 token을 남긴다.
 
 ## Consequences
 

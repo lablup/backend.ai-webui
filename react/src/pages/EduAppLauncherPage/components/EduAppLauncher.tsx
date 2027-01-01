@@ -3,858 +3,450 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 /**
- * Backend.AI Education App Launcher - React Migration
- *
- * Handles token-based authentication, session management, and app launching
- * for education-specific use cases.
+ * Finds or creates the session a launcher link asks for, waits until it runs and
+ * opens the app.
  */
-import { EduAppLauncherSessionQuery } from '../../../__generated__/EduAppLauncherSessionQuery.graphql';
-import { useBackendAIAppLauncherFragment$key } from '../../../__generated__/useBackendAIAppLauncherFragment.graphql';
-import { fetchAndParseConfig } from '../../../helper/webuiConfig';
+import type { EduAppLauncherCreateMutation } from '../../../__generated__/EduAppLauncherCreateMutation.graphql';
+import type { EduAppLauncherMyTemplateQuery } from '../../../__generated__/EduAppLauncherMyTemplateQuery.graphql';
+import type { EduAppLauncherProjectTemplateQuery } from '../../../__generated__/EduAppLauncherProjectTemplateQuery.graphql';
+import type { EduAppLauncherReasonQuery } from '../../../__generated__/EduAppLauncherReasonQuery.graphql';
+import type { EduAppLauncherSessionQuery } from '../../../__generated__/EduAppLauncherSessionQuery.graphql';
+import type { EduAppLauncherSessionsQuery } from '../../../__generated__/EduAppLauncherSessionsQuery.graphql';
+import type { EduAppLauncherStateQuery } from '../../../__generated__/EduAppLauncherStateQuery.graphql';
+import { toResourceSlotQuantityInput } from '../../../helper/resourceSlotFormValues';
 import { useSetBAINotification } from '../../../hooks/useBAINotification';
 import { useBackendAIAppLauncher } from '../../../hooks/useBackendAIAppLauncher';
+import { useCurrentProjectValue } from '../../../hooks/useCurrentProject';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Button } from '@lablup/ui-common/Button';
 import { Link } from '@lablup/ui-common/Link';
 import { Step, Stepper } from '@lablup/ui-common/Stepper';
-import { BAICard, BAIFlex, useBAILogger } from 'backend.ai-ui';
+import {
+  BAICard,
+  BAIFlex,
+  generateRandomString,
+  useErrorMessageResolver,
+} from 'backend.ai-ui';
+import * as _ from 'lodash-es';
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
-import { graphql, useLazyLoadQuery } from 'react-relay';
+import {
+  commitMutation,
+  fetchQuery,
+  graphql,
+  useLazyLoadQuery,
+  useRelayEnvironment,
+} from 'react-relay';
 
-interface EduAppLauncherProps {
-  apiEndpoint: string;
-  active: boolean;
-  /**
-   * sToken captured by the route-level `STokenLoginBoundary` wrapper before
-   * the URL was cleaned. The boundary already authenticated with this token;
-   * the value is only plumbed through so customer-specific code paths that
-   * still reference the token (e.g. `eduApp.get_user_credential` inside
-   * `_createEduSession`) can continue to function after the URL cleanup.
-   * `null` when the page is opened without an sToken URL.
-   */
-  sToken?: string | null;
-  /**
-   * Remaining URL query parameters (all keys except `sToken` / `stoken`)
-   * captured at route mount. Carries app / session_id / resource hints that
-   * drive the launch sequence without re-parsing `window.location`.
-   */
-  extraParams?: Record<string, string>;
-}
+const POLL_INTERVAL_MS = 2_000;
+const WAIT_TIMEOUT_MS = 30 * 60_000;
+const MAX_CONSECUTIVE_READ_FAILURES = 5;
 
-/**
- * Classified session-creation error categories, mapped to the per-step Card
- * UI Alert (see the errorTitle/errorDetail switch and the <Alert> rendered
- * in this component's error branch).
- */
-export type EduAppSessionErrorCategory =
-  | 'resource-exhausted'
-  | 'template-missing'
-  | 'timeout'
-  | 'duplicate-image'
-  | 'other';
+type LaunchStep = 'session' | 'launch';
 
-/**
- * Staged state machine for the EduAppLauncher flow.
- *
- * Stages progress:
- *   idle -> session -> launching -> done
- * Any stage may transition to `error` with a step label. This state drives
- * the Steps/Alert Card UI rendered below.
- *
- * Authentication is owned by the route-level `STokenLoginBoundary` wrapper —
- * by the time this component mounts, `globalThis.backendaiclient` is already
- * authenticated via sToken (or an existing session) and `connectViaGQL` has
- * resolved `groups` / `groupIds` / `current_group`. The legacy `auth`
- * stage is therefore removed; the launcher only visualizes session and
- * launch work.
- */
-export type EduAppLaunchStage =
-  | { name: 'idle' }
-  | {
-      name: 'session';
-      sessionRowId: string;
-      requestedApp: string;
-    }
-  | {
-      name: 'launching';
-      sessionRowId: string;
-      requestedApp: string;
-      sessionFrgmt: useBackendAIAppLauncherFragment$key;
-    }
+type LaunchStage =
+  | { name: 'session' }
+  | { name: 'launching'; sessionId: string; requestedApp: string }
   | { name: 'done'; appConnectUrl: string }
-  | {
-      name: 'error';
-      step: 'session' | 'launch';
-      category?: EduAppSessionErrorCategory;
-      message: string;
-    };
+  | { name: 'error'; step: LaunchStep; title: string; detail?: string };
 
-/**
- * Fallback classification of session-creation errors. Only keys off
- * structured fields on the error object — never on message substrings,
- * which are unreliable across locales and wording changes.
- *
- * Categories that can be determined from control flow (e.g.
- * `template-missing` when no template matches, `duplicate-image` when a
- * RUNNING session uses a different image) are set directly at those call
- * sites. This helper is only used as a catch-all when an API call
- * rejects with an unknown error:
- *   - timeout : HTTP 408 (caller kept session creation waiting too long)
- *   - other   : anything else
- */
-const classifySessionError = (err: any): EduAppSessionErrorCategory => {
-  if (err && typeof err === 'object' && (err as any).statusCode === 408) {
-    return 'timeout';
-  }
-  return 'other';
+const isForbidden = (error: unknown) => {
+  const errors = (
+    error as {
+      source?: { errors?: Array<{ extensions?: { code?: string } }> };
+    }
+  ).source?.errors;
+  return (
+    !!errors?.length &&
+    errors.every((e) => e.extensions?.code?.endsWith('_forbidden'))
+  );
 };
 
-const g = globalThis as any;
+/**
+ * The resource list to send for the link's `cpu`, `mem`, `cuda-shares` and
+ * `cuda-device`, or `undefined` to keep the template's. The server replaces the
+ * whole list, so the template's other slots are sent along.
+ */
+const toRequestedResources = (
+  templateSlots: ReadonlyArray<{ slotName: string; quantity: string }>,
+  params: Record<string, string>,
+) => {
+  const requested = _.compact([
+    params.cpu ? { slotName: 'cpu', quantity: params.cpu } : null,
+    params.mem
+      ? // Text that is not a size goes as typed, for the server to reject.
+        (toResourceSlotQuantityInput('mem', params.mem, {}) ?? {
+          slotName: 'mem',
+          quantity: params.mem,
+        })
+      : null,
+    params['cuda-shares']
+      ? { slotName: 'cuda.shares', quantity: params['cuda-shares'] }
+      : null,
+    params['cuda-device']
+      ? { slotName: 'cuda.device', quantity: params['cuda-device'] }
+      : null,
+  ]);
+  if (requested.length === 0) return undefined;
+  // The server takes one kind of GPU request only.
+  const asksGpu = requested.some((slot) => slot.slotName.startsWith('cuda.'));
+  const kept = templateSlots.filter(
+    (slot) =>
+      !(asksGpu && slot.slotName.startsWith('cuda.')) &&
+      !_.some(requested, { slotName: slot.slotName }),
+  );
+  return [
+    ...kept.map((slot) => _.pick(slot, 'slotName', 'quantity')),
+    ...requested,
+  ];
+};
 
-const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
-  apiEndpoint,
-  active,
-  sToken = null,
-  extraParams = {},
-}) => {
+const EduAppLauncher: React.FC<{
+  /** The link's query parameters, without the token. */
+  extraParams: Record<string, string>;
+}> = ({ extraParams }) => {
   'use memo';
 
   const { t } = useTranslation();
-  const { logger } = useBAILogger();
   const { upsertNotification } = useSetBAINotification();
+  const { getErrorMessage } = useErrorMessageResolver();
+  const relayEnvironment = useRelayEnvironment();
+  const currentProject = useCurrentProjectValue();
   const hasLaunchedRef = useRef(false);
-  const [stage, setStage] = useState<EduAppLaunchStage>({ name: 'idle' });
+  const isMountedRef = useRef(false);
+  const [stage, setStage] = useState<LaunchStage>({ name: 'session' });
 
-  /**
-   * Surface a user-facing notification via the React notification system
-   * using `useSetBAINotification` on the EduAppLauncher page.
-   *
-   * No `useCallback`: `'use memo'` directive at the top lets the React
-   * Compiler memoize this callback automatically.
-   */
-  const notify = (
-    message: string,
-    detail?: string,
-    persistent = false,
-    log?: Record<string, unknown>,
-  ) => {
-    const shouldSaveLog =
-      log && (log instanceof Error || Object.keys(log).length !== 0);
+  const fail = (step: LaunchStep, title: string, detail?: string) => {
+    setStage({ name: 'error', step, title, detail });
     upsertNotification({
       open: true,
-      type: shouldSaveLog ? 'error' : undefined,
-      message,
-      description: message === detail ? undefined : detail,
-      duration: persistent ? 0 : undefined,
+      type: 'error',
+      message: title,
+      description: detail,
+      duration: 0,
     });
   };
 
-  /**
-   * Transition helper for the internal state machine. Debug logs trace
-   * transitions so the lifecycle is observable from the console.
-   */
-  const transition = (next: EduAppLaunchStage) => {
-    logger.info('[EduAppLauncher] stage transition:', next.name);
-    setStage(next);
-  };
-
-  /**
-   * Called by EduAppSessionRelayLoader once the Relay query for the
-   * resolved session resolves. Hands the `Session` fragment
-   * ref to the state machine so the launching child can feed it into
-   * `useBackendAIAppLauncher`.
-   */
-  const handleSessionFragmentLoaded = (
-    sessionFrgmt: useBackendAIAppLauncherFragment$key,
-  ) => {
-    setStage((prev) => {
-      if (prev.name !== 'session') {
-        // Defensive guard: a stale Relay load resolved after the parent
-        // already transitioned away from the 'session' stage.
-        logger.info(
-          '[EduAppLauncher] dropping stale session fragment; current stage:',
-          prev.name,
-        );
-        return prev;
-      }
-      return {
-        name: 'launching',
-        sessionRowId: prev.sessionRowId,
-        requestedApp: prev.requestedApp,
-        sessionFrgmt,
-      };
-    });
-  };
-
-  /**
-   * Attach the wsproxy URL from `config.toml` to the already-authenticated
-   * Backend.AI client set up by `STokenLoginBoundary` (route-level). The
-   * boundary owns client creation and authentication (sToken login,
-   * `get_manager_version`, `client.ready`); EduAppLauncher only layers on
-   * the proxyURL needed for the app-launch step, which is not part of the
-   * boundary's narrow scope.
-   */
-  const _attachProxyURL = async () => {
-    const configPath = g.isElectron ? './config.toml' : '../../config.toml';
-    const { config: tomlConfig } = await fetchAndParseConfig(configPath);
-    if (tomlConfig?.wsproxy?.proxyURL && g.backendaiclient?._config) {
-      g.backendaiclient._config._proxyURL = tomlConfig.wsproxy.proxyURL;
-    }
-  };
-
-  /**
-   * Handle API errors and show notification messages.
-   * No `useCallback` — `'use memo'` directive memoizes automatically.
-   */
-  const _handleError = (err: any) => {
-    if (err?.message) {
-      const message = err.description ?? err.message;
-      notify(message, err.message, true, err);
-    } else if (err?.title) {
-      notify(err.title, undefined, true, err);
-    }
-  };
-
-  /**
-   * Transition the state machine to the launch error state and surface
-   * the error via the React notification system. FR-2487 renders this
-   * state in the Card UI.
-   *
-   * Not wrapped in `useCallback`: the outer component uses `'use memo'`
-   * so the React Compiler handles memoization. This avoids the stale-dep
-   * hazard flagged by reviewers (closes over `_handleError`, which is
-   * declared lower in the body and would otherwise be TDZ-unsafe in a
-   * useCallback deps array).
-   */
-  const handleLaunchError = (err: unknown) => {
-    logger.error('Failed to launch app:', err);
-    const message = (err as any)?.message ?? String(err);
-    transition({
-      name: 'error',
-      step: 'launch',
-      message,
-    });
-    _handleError(err);
-  };
-
-  /**
-   * Called by the launching child once `useBackendAIAppLauncher` has
-   * resolved the app address. Opens the app URL in a new window
-   * (per spec) and moves the state machine to `done`. If a popup blocker
-   * prevents `window.open` (the launch is not user-gesture driven), fall
-   * back to same-tab navigation so the user still reaches the app.
-   * `noopener,noreferrer` is passed to prevent reverse-tabnabbing via the
-   * opened document (it cannot navigate `window.opener`).
-   */
   const handleLaunchSuccess = (appConnectUrl: string) => {
-    // Best-effort auto-open. Browsers block `window.open` when the call
-    // is too far removed from a user gesture, which is exactly our case
-    // (the call originates from an async chain following a useEffect).
-    // The success card below renders a clickable link as a fallback so
-    // a single user click guarantees the new tab. `noopener,noreferrer`
-    // prevents reverse-tabnabbing via the opened document.
-    const popup = window.open(appConnectUrl, '_blank', 'noopener,noreferrer');
-    if (!popup) {
-      logger.warn(
-        '[EduAppLauncher] window.open returned null — likely blocked by popup blocker; user must click the link in the success card',
-      );
-    }
-    transition({ name: 'done', appConnectUrl });
+    // A popup blocker can stop this tab: the card keeps a link.
+    window.open(appConnectUrl, '_blank', 'noopener,noreferrer');
+    setStage({ name: 'done', appConnectUrl });
   };
 
-  /**
-   * Create or reuse a compute session using the session template,
-   * then launch the app.
-   */
-  const _createEduSession = async (
-    resources: Record<string, string | null>,
-  ) => {
-    logger.info('[_createEduSession] start', { resources });
-
-    const statusList = [
-      'RUNNING',
-      'RESTARTING',
-      'TERMINATING',
-      'PENDING',
-      'SCHEDULED',
-      'PREPARED',
-      'CREATING',
-      'PREPARING',
-      'PULLING',
-    ].join(',');
-
-    const sessionFields = [
-      'session_id',
-      'name',
-      'access_key',
-      'image',
-      'status',
-      'status_info',
-      'service_ports',
-      'mounts',
-    ];
-    const accessKey = g.backendaiclient._config.accessKey;
-
-    logger.info('[_createEduSession] step 1: computeSession.list', {
-      statusList,
-    });
-    let sessions: any;
+  const findTemplate = async (name: string) => {
+    const filter = { name: { equals: name } };
+    const mine = await fetchQuery<EduAppLauncherMyTemplateQuery>(
+      relayEnvironment,
+      graphql`
+        query EduAppLauncherMyTemplateQuery(
+          $filter: ScopedSessionTemplateFilter
+        ) {
+          mySessionTemplates(filter: $filter, limit: 1) {
+            items {
+              entityId
+              kernelGroups {
+                role
+                resourceSlots {
+                  slotName
+                  quantity
+                }
+                image {
+                  entityId
+                }
+              }
+            }
+          }
+        }
+      `,
+      { filter },
+    ).toPromise();
+    const myTemplate = mine?.mySessionTemplates.items[0];
+    if (myTemplate || !currentProject.id) return myTemplate;
     try {
-      sessions = await g.backendaiclient.computeSession.list(
-        sessionFields,
-        statusList,
-        accessKey,
-        30,
-        0,
-      );
-      logger.info('[_createEduSession] step 1 result', {
-        total_count: sessions?.compute_session_list?.total_count,
-        items_len: sessions?.compute_session_list?.items?.length,
-      });
-    } catch (err) {
-      logger.error('[_createEduSession] step 1 FAILED', err);
-      transition({
-        name: 'error',
-        step: 'session',
-        category: classifySessionError(err),
-        message: (err as any)?.message ?? String(err),
-      });
-      _handleError(err);
-      return;
+      // A document of its own: a refusal answers with no data at all.
+      const shared = await fetchQuery<EduAppLauncherProjectTemplateQuery>(
+        relayEnvironment,
+        graphql`
+          query EduAppLauncherProjectTemplateQuery(
+            $projectIds: [UUID!]!
+            $filter: ScopedSessionTemplateFilter
+          ) {
+            scopedSessionTemplates(
+              scope: { projectIds: $projectIds }
+              filter: $filter
+              limit: 1
+            ) {
+              items {
+                entityId
+                kernelGroups {
+                  role
+                  resourceSlots {
+                    slotName
+                    quantity
+                  }
+                  image {
+                    entityId
+                  }
+                }
+              }
+            }
+          }
+        `,
+        { projectIds: [currentProject.id], filter },
+      ).toPromise();
+      return shared?.scopedSessionTemplates.items[0];
+    } catch (error) {
+      if (isForbidden(error)) return undefined;
+      throw error;
     }
+  };
 
-    const requestedApp = extraParams.app || 'jupyter';
-    const parsedAppName = requestedApp;
-    const sessionTemplateName =
+  const createSession = (
+    input: EduAppLauncherCreateMutation['variables']['input'],
+  ) =>
+    new Promise<string>((resolve, reject) => {
+      commitMutation<EduAppLauncherCreateMutation>(relayEnvironment, {
+        mutation: graphql`
+          mutation EduAppLauncherCreateMutation($input: CreateSessionInput!) {
+            createSession(input: $input) {
+              entityId
+            }
+          }
+        `,
+        variables: { input },
+        onCompleted: (response, errors) => {
+          if (errors?.length) {
+            reject(new Error(_.map(errors, 'message').join('\n')));
+          } else {
+            resolve(response.createSession.entityId);
+          }
+        },
+        onError: reject,
+      });
+    });
+
+  /**
+   * The session of the link: a running or starting one of the same image that
+   * has the app, else a new one. `undefined` once `fail` has said why not.
+   */
+  const findOrCreateSession = async (requestedApp: string) => {
+    const templateName =
       extraParams.session_template ||
       extraParams.sessionTemplate ||
       requestedApp;
-
-    logger.info('[_createEduSession] parsed url params', {
-      requestedApp,
-      parsedAppName,
-      sessionTemplateName,
-    });
-
-    logger.info('[_createEduSession] step 2: sessionTemplate.list');
-    let sessionTemplates: any[];
-    try {
-      const allTemplates = await g.backendaiclient.sessionTemplate.list(false);
-      sessionTemplates = allTemplates.filter(
-        (tmpl: any) => tmpl.name === sessionTemplateName,
-      );
-      logger.info('[_createEduSession] step 2 result', {
-        all_templates_count: allTemplates.length,
-        looking_for: sessionTemplateName,
-        matched_templates_count: sessionTemplates.length,
-        matched_template_names: sessionTemplates.map((tmpl: any) => tmpl.name),
-      });
-      logger.debug('[_createEduSession] step 2 templates', {
-        templates: allTemplates.map((t: any) => ({
-          id: t.id,
-          name: t.name,
-          kernel_image: t?.template?.spec?.kernel?.image,
-        })),
-      });
-    } catch (err) {
-      logger.error('[_createEduSession] step 2 FAILED', err);
-      transition({
-        name: 'error',
-        step: 'session',
-        category: classifySessionError(err),
-        message: (err as any)?.message ?? String(err),
-      });
-      _handleError(err);
+    const template = await findTemplate(templateName);
+    if (!template) {
+      fail('session', t('eduapi.NoSessionTemplate'));
       return;
     }
+    const mainGroup =
+      _.find(template.kernelGroups, { role: 'main' }) ??
+      template.kernelGroups[0];
 
-    if (sessionTemplates.length < 1) {
-      logger.warn(
-        '[_createEduSession] no template matched name:',
-        sessionTemplateName,
-      );
-      transition({
-        name: 'error',
-        step: 'session',
-        category: 'template-missing',
-        message: t('eduapi.NoSessionTemplate'),
-      });
-      notify(t('eduapi.NoSessionTemplate'), undefined, true);
-      return;
-    }
-
-    const requestedSessionTemplate = sessionTemplates[0];
-    logger.info('[_createEduSession] selected template', {
-      id: requestedSessionTemplate?.id,
-      name: requestedSessionTemplate?.name,
-      kernel_image: requestedSessionTemplate?.template?.spec?.kernel?.image,
-    });
-    let launchNewSession = true;
-    let sessionId: string | null = null;
-
-    logger.info('[_createEduSession] step 3: try matching existing session', {
-      existing_count: sessions.compute_session_list.total_count,
-    });
-    if (sessions.compute_session_list.total_count > 0) {
-      let matchedSession: Record<string, unknown> | null = null;
-
-      // Strip the `@<arch>` suffix (Backend.AI convention) from both sides
-      // before comparing. The compute_session list returns the base image
-      // name (e.g. `cr.backend.ai/stable/python:3.9-ubuntu20.04`) while
-      // session templates store the fully qualified form including the
-      // architecture (e.g. `...ubuntu20.04@x86_64`). Comparing them as-is
-      // would always classify a same-image session as duplicate-image.
-      const normalizeImageName = (img: string | undefined | null): string =>
-        (img ?? '').split('@')[0];
-      const templateImageRaw =
-        requestedSessionTemplate?.template?.spec?.kernel?.image;
-      const templateImageNorm = normalizeImageName(templateImageRaw);
-
-      for (let i = 0; i < sessions.compute_session_list.items.length; i++) {
-        const sess = sessions.compute_session_list.items[i];
-        const sessionImage = sess.image;
-        const sessionImageNorm = normalizeImageName(sessionImage);
-        const servicePorts = JSON.parse(sess.service_ports || '{}');
-        const services: string[] =
-          Object.keys(servicePorts).map((s: string) => servicePorts[s].name) ||
-          [];
-        const sessionStatus = sess.status;
-        logger.info(`[_createEduSession] step 3: inspecting session #${i}`, {
-          session_id: sess.session_id,
-          name: sess.name,
-          status: sessionStatus,
-          image_raw: sessionImage,
-          image_normalized: sessionImageNorm,
-          template_kernel_image_raw: templateImageRaw,
-          template_kernel_image_normalized: templateImageNorm,
-          services_joined: services.join(' | '),
-          services,
-          looking_for_app: parsedAppName,
-          image_match: sessionImageNorm === templateImageNorm,
-          app_in_services: services.includes(parsedAppName),
-        });
-
-        if (sessionImageNorm !== templateImageNorm) {
-          transition({
-            name: 'error',
-            step: 'session',
-            category: 'duplicate-image',
-            message: t('eduapi.CannotCreateSessionWithDifferentImage'),
-          });
-          notify(
-            t('eduapi.CannotCreateSessionWithDifferentImage'),
-            undefined,
-            true,
-          );
-          return;
-        }
-
-        if (sessionStatus !== 'RUNNING') {
-          transition({
-            name: 'error',
-            step: 'session',
-            category: 'other',
-            message: t('eduapi.SessionStatusIsWithReload', {
-              status: sessionStatus,
-            }),
-          });
-          notify(
-            t('eduapi.SessionStatusIsWithReload', { status: sessionStatus }),
-            undefined,
-            true,
-          );
-          return;
-        }
-
-        if (services.includes(parsedAppName)) {
-          matchedSession = sess;
-          break;
-        }
-      }
-
-      if (matchedSession) {
-        launchNewSession = false;
-        sessionId =
-          'session_id' in matchedSession
-            ? (matchedSession.session_id as string)
-            : null;
-        logger.info('[_createEduSession] step 3: REUSING existing session', {
-          sessionId,
-        });
-      } else {
-        launchNewSession = true;
-        logger.info(
-          '[_createEduSession] step 3: no existing session matched the requested app — will create new',
-        );
-      }
-    } else {
-      logger.info(
-        '[_createEduSession] step 3: no existing sessions at all — will create new',
-      );
-    }
-
-    if (launchNewSession) {
-      const templateId = requestedSessionTemplate.id;
-      logger.info('[_createEduSession] step 4: creating new session', {
-        templateId,
-      });
-
-      try {
-        // The `eduApp.*` API surface is only implemented by specific
-        // customer deployments. In environments that do not ship it each
-        // call rejects (typically 404 or similar). Treat each as optional
-        // and fall back to sensible defaults so the generic session
-        // creation still proceeds.
-
-        // 4a. mounts: fall back to no additional mounts
-        let mounts: Record<string, unknown> | undefined;
-        try {
-          mounts = await g.backendaiclient.eduApp.get_mount_folders();
-          logger.info('[_createEduSession] step 4a result', { mounts });
-        } catch (err) {
-          logger.warn(
-            '[_createEduSession] step 4a: eduApp.get_mount_folders not available, using default (no extra mounts)',
-            err,
-          );
-          mounts = undefined;
-        }
-
-        // 4b. projects: fall back to `current_group` that
-        // `_prepareProjectInformation` already set on the backend client.
-        let projects: Array<{ name: string }> | undefined;
-        try {
-          projects = await g.backendaiclient.eduApp.get_user_projects();
-          logger.info('[_createEduSession] step 4b result', { projects });
-        } catch (err) {
-          logger.warn(
-            '[_createEduSession] step 4b: eduApp.get_user_projects not available, using default (current_group)',
-            err,
-          );
-          projects = undefined;
-        }
-
-        const groupName: string | undefined =
-          projects?.[0]?.name ?? g.backendaiclient.current_group;
-        logger.info('[_createEduSession] step 4b resolved group_name', {
-          groupName,
-          from_eduapp: !!projects?.[0]?.name,
-        });
-
-        // 4c. credential bootstrap script (only when an sToken is present
-        // AND the customer-specific endpoint is available). The sToken
-        // prop comes from the route-level `STokenLoginBoundary` wrapper
-        // and is captured before the URL is cleaned on successful auth,
-        // so this call still receives the original token.
-        logger.info('[_createEduSession] step 4c: get_user_credential', {
-          has_sToken: !!sToken,
-        });
-        let credentialScript: string | undefined;
-        if (sToken) {
-          try {
-            const credResponse =
-              await g.backendaiclient.eduApp.get_user_credential(sToken);
-            credentialScript = credResponse?.['script'];
-            logger.info('[_createEduSession] step 4c result', {
-              has_credential_script: !!credentialScript,
-              credential_script_length: credentialScript?.length,
-            });
-          } catch (err) {
-            logger.warn(
-              '[_createEduSession] step 4c: eduApp.get_user_credential not available, using default (no bootstrap script)',
-              err,
-            );
-            credentialScript = undefined;
+    const found = await fetchQuery<EduAppLauncherSessionsQuery>(
+      relayEnvironment,
+      graphql`
+        query EduAppLauncherSessionsQuery {
+          mySessions(
+            filter: {
+              state: { notIn: [TERMINATED, CANCELLED, STOPPED] }
+              sessionType: { in: [INTERACTIVE, BATCH] }
+            }
+            orderBy: [{ createdAt: DESC }]
+            limit: 100
+          ) {
+            items {
+              entityId
+              state
+              mainKernelGroup {
+                imageId
+              }
+              apps {
+                name
+              }
+            }
           }
         }
-
-        const sessionResources = {
-          ...resources,
-          ...(groupName ? { group_name: groupName } : {}),
-          ...(mounts && Object.keys(mounts).length > 0 ? { mounts } : {}),
-          ...(credentialScript ? { bootstrap_script: credentialScript } : {}),
-        };
-        logger.info('[_createEduSession] step 4d: createSessionFromTemplate', {
-          templateId,
-          sessionResources: {
-            ...sessionResources,
-            // Avoid logging the full bootstrap script body
-            bootstrap_script: sessionResources.bootstrap_script
-              ? `<${(sessionResources.bootstrap_script as string).length} chars>`
-              : undefined,
-          },
-        });
-
-        try {
-          const response = await g.backendaiclient.createSessionFromTemplate(
-            templateId,
-            null,
-            null,
-            sessionResources,
-            20000,
-          );
-          sessionId = response.sessionId;
-          logger.info('[_createEduSession] step 4d result', {
-            sessionId,
-            response,
-          });
-        } catch (err: any) {
-          logger.error(
-            '[_createEduSession] step 4d FAILED createSessionFromTemplate',
-            err,
-          );
-          transition({
-            name: 'error',
-            step: 'session',
-            category: classifySessionError(err),
-            message: err?.message ?? String(err),
-          });
-          _handleError(err);
-          return;
-        }
-      } catch (err: any) {
-        logger.error(
-          '[_createEduSession] step 4 outer FAILED (mounts/projects/credential)',
-          err,
-        );
-        if (err?.message && 'statusCode' in err && err.statusCode === 408) {
-          transition({
-            name: 'error',
-            step: 'session',
-            category: 'timeout',
-            message: err.message ?? t('eduapi.SessionStillPreparing'),
-          });
-          notify(t('eduapi.SessionStillPreparing'), err.message, true, err);
-        } else {
-          transition({
-            name: 'error',
-            step: 'session',
-            category: classifySessionError(err),
-            message: err?.message ?? String(err),
-          });
-          _handleError(err);
-        }
-        return;
-      }
-    }
-
-    if (sessionId) {
-      logger.info(
-        '[_createEduSession] step 5: transitioning to session stage',
-        { sessionId, parsedAppName, launchNewSession },
-      );
-      // Move the state machine to the 'session' stage so the Relay loader
-      // child mounts and fetches the Session fragment.
-      transition({
-        name: 'session',
-        sessionRowId: sessionId,
-        requestedApp: parsedAppName,
-      });
-      // The Relay loader child mounts on the 'session' stage, fetches
-      // the Session fragment, and transitions to 'launching'.
-      // EduAppSessionLauncher then drives useBackendAIAppLauncher.
-    } else {
-      logger.warn(
-        '[_createEduSession] reached end without sessionId — flow stalled',
-        { launchNewSession },
-      );
-    }
-  };
-
-  /**
-   * Main launch sequence: attach proxy URL, then start or reuse a session
-   * and launch the app. sToken authentication and project/group bootstrap
-   * are handled upstream by `STokenLoginBoundary` (route wrapper in
-   * `EduAppLauncherPage`); by the time this function runs
-   * `globalThis.backendaiclient` is already authenticated, `ready`, and
-   * has `groups` / `current_group` populated by `connectViaGQL`. URL
-   * parameters are passed via `extraParams` / `sToken` props rather than
-   * re-parsing `window.location` (spec "URL 파라미터 파싱 규약 (nuqs)").
-   */
-  const _launch = async () => {
-    logger.info('[EduAppLauncher] _launch() start');
-    try {
-      await _attachProxyURL();
-    } catch (err) {
-      logger.error('Failed to attach wsproxy URL:', err);
-      transition({
-        name: 'error',
-        step: 'session',
-        message: t('eduapi.CannotInitializeClient'),
-      });
-      notify(t('eduapi.CannotInitializeClient'), undefined, true);
+      `,
+      {},
+    ).toPromise();
+    const sessions = found?.mySessions.items ?? [];
+    const sameImage = sessions.filter(
+      (session) =>
+        session.mainKernelGroup?.imageId === mainGroup?.image?.entityId,
+    );
+    const isEnding = (state: string) =>
+      state === 'STOPPING' || state === 'TERMINATING';
+    const reusable = sameImage.find(
+      (session) =>
+        !isEnding(session.state) &&
+        _.some(session.apps, { name: requestedApp }),
+    );
+    if (reusable) return reusable.entityId;
+    if (sameImage.length < sessions.length) {
+      fail('session', t('eduapi.CannotCreateSessionWithDifferentImage'));
       return;
     }
-
-    const resources: Record<string, string | null> = {
-      cpu: extraParams.cpu ?? null,
-      mem: extraParams.mem ?? null,
-      shmem: extraParams.shmem ?? null,
-      'cuda.shares': extraParams['cuda-shares'] ?? null,
-      'cuda.device': extraParams['cuda-device'] ?? null,
-    };
-
-    const sessionId = extraParams.session_id || null;
-    if (sessionId) {
-      logger.info('[EduAppLauncher] _launch: Path A (session_id provided)', {
-        sessionId,
-      });
-      const requestedApp = extraParams.app || 'jupyter';
-      transition({
-        name: 'session',
-        sessionRowId: sessionId,
-        requestedApp,
-      });
-      // The Relay loader child mounts on the 'session' stage, fetches
-      // the Session fragment, and transitions to 'launching'.
-      // EduAppSessionLauncher then drives useBackendAIAppLauncher.
-    } else {
-      logger.info(
-        '[EduAppLauncher] _launch: Path B (no session_id, will create or reuse)',
-        { resources },
+    const ending = sameImage.find((session) => isEnding(session.state));
+    if (ending) {
+      fail(
+        'session',
+        t('eduapi.SessionStatusIsWithReload', { status: ending.state }),
       );
-      await _createEduSession(resources);
+      return;
+    }
+    if (!currentProject.id) {
+      fail('session', t('eduapi.SessionCreationFailed'));
+      return;
+    }
+    return createSession({
+      projectId: currentProject.id,
+      sessionTemplateId: template.entityId,
+      name: `${generateRandomString()}${generateRandomString()}-session`,
+      resources: toRequestedResources(
+        mainGroup?.resourceSlots ?? [],
+        extraParams,
+      ),
+      shmem: extraParams.shmem ? { expr: extraParams.shmem } : undefined,
+    });
+  };
+
+  const readState = async (id: string) => {
+    const data = await fetchQuery<EduAppLauncherStateQuery>(
+      relayEnvironment,
+      graphql`
+        query EduAppLauncherStateQuery($id: UUID!) {
+          session(id: $id) @catch(to: RESULT) {
+            state
+          }
+        }
+      `,
+      { id },
+    ).toPromise();
+    const result = data?.session;
+    if (result?.ok) return { session: result.value };
+    const [error] = (result?.errors ?? []) as Array<{
+      extensions?: { code?: string; rawErrorMessage?: string };
+    }>;
+    const { code, rawErrorMessage } = error?.extensions ?? {};
+    // A refusal stays one however often it is read.
+    if (code?.endsWith('_not-found') || code?.endsWith('_forbidden')) {
+      return { session: null, refusal: rawErrorMessage };
+    }
+    throw new Error(rawErrorMessage);
+  };
+
+  /** Why the session ended, when the server tells. */
+  const readReason = async (id: string) => {
+    try {
+      const data = await fetchQuery<EduAppLauncherReasonQuery>(
+        relayEnvironment,
+        graphql`
+          query EduAppLauncherReasonQuery($id: UUID!) {
+            scopedTransitionHistories(
+              target: { type: "session", id: $id }
+              limit: 1
+            ) {
+              items {
+                message
+                errorCode
+              }
+            }
+          }
+        `,
+        { id },
+      ).toPromise();
+      const latest = data?.scopedTransitionHistories.items[0];
+      return latest?.message || latest?.errorCode || undefined;
+    } catch {
+      return undefined;
     }
   };
 
-  // The launch sequence is the meaningful side effect tied to
-  // `(active, apiEndpoint)`. We wrap the body in a `useEffectEvent` so
-  // the effect's reactive deps stay precisely `[active, apiEndpoint]`
-  // and any other identity (logger, _launch closure, etc.) does not
-  // re-trigger the launch flow.
-  //
-  // Placed after `_launch` is declared so the reference lives in the
-  // temporal-safe zone (see `.claude/rules/use-effect-event.md`).
-  const onLaunchEffect = useEffectEvent(() => {
-    logger.info('[EduAppLauncher] launch effect', {
-      active,
-      hasLaunchedRef: hasLaunchedRef.current,
-      apiEndpoint,
-    });
-    if (!active || hasLaunchedRef.current) return;
+  /** `true` once the session runs. */
+  const waitUntilRunning = async (id: string) => {
+    const deadline = Date.now() + WAIT_TIMEOUT_MS;
+    let readFailures = 0;
+    while (isMountedRef.current && Date.now() < deadline) {
+      try {
+        const { session, refusal } = await readState(id);
+        readFailures = 0;
+        if (!session) {
+          fail('session', t('eduapi.SessionNotFound'), refusal);
+          return false;
+        }
+        const { state } = session;
+        if (state === 'RUNNING') return true;
+        if (
+          [
+            'STOPPING',
+            'STOPPED',
+            'TERMINATING',
+            'TERMINATED',
+            'CANCELLED',
+          ].includes(state)
+        ) {
+          const reason =
+            state === 'TERMINATED' || state === 'CANCELLED'
+              ? await readReason(id)
+              : undefined;
+          fail(
+            'session',
+            t('eduapi.SessionStatusIsWithReload', { status: state }),
+            reason,
+          );
+          return false;
+        }
+      } catch (error) {
+        readFailures += 1;
+        if (readFailures >= MAX_CONSECUTIVE_READ_FAILURES) throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
+    }
+    if (isMountedRef.current) {
+      fail('session', t('eduapi.SessionStillPreparing'));
+    }
+    return false;
+  };
+
+  const launch = async () => {
+    const requestedApp = extraParams.app || 'jupyter';
+    try {
+      const sessionId =
+        extraParams.session_id || (await findOrCreateSession(requestedApp));
+      if (sessionId && (await waitUntilRunning(sessionId))) {
+        setStage({ name: 'launching', sessionId, requestedApp });
+      }
+    } catch (error) {
+      fail(
+        'session',
+        t('eduapi.SessionCreationFailed'),
+        getErrorMessage(error),
+      );
+    }
+  };
+
+  const onMount = useEffectEvent(() => {
+    // StrictMode runs the effect twice; a second run would create a session.
+    if (hasLaunchedRef.current) return;
     hasLaunchedRef.current = true;
-    _launch();
+    launch();
   });
   useEffect(() => {
-    onLaunchEffect();
-  }, [active, apiEndpoint]);
+    isMountedRef.current = true;
+    onMount();
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-  // Map the state machine stage to the visual Steps component:
-  //   step 0 = Session (lookup or create)
-  //   step 1 = Launch (proxy + window.open)
-  // - Authentication is handled upstream by `STokenLoginBoundary` and is
-  //   not represented in this stepper at all.
-  // - Stages strictly before the current step are 'finish'.
-  // - The current step is 'process', or 'error' when stage.name === 'error'
-  //   and the error step matches.
-  // - Stages after the current step are 'wait'.
-  // - On 'done', both steps are 'finish'.
-  // No `useMemo` needed: `'use memo'` directive at the top of this
-  // component lets the React Compiler memoize derived values automatically.
-  const STEP_SESSION = 0;
-  const STEP_LAUNCH = 1;
-  let currentStep = STEP_SESSION;
   // `Stepper` derives completed/active/upcoming from `activeStep`, so only the
   // error state is passed as an explicit `Step.status`.
-  let stepStatuses: Array<'wait' | 'process' | 'finish' | 'error'> = [
-    'wait',
-    'wait',
-  ];
-  switch (stage.name) {
-    case 'idle':
-    case 'session':
-      currentStep = STEP_SESSION;
-      stepStatuses = ['process', 'wait'];
-      break;
-    case 'launching':
-      currentStep = STEP_LAUNCH;
-      stepStatuses = ['finish', 'process'];
-      break;
-    case 'done':
-      currentStep = STEP_LAUNCH;
-      stepStatuses = ['finish', 'finish'];
-      break;
-    case 'error': {
-      if (stage.step === 'session') {
-        currentStep = STEP_SESSION;
-        stepStatuses = ['error', 'wait'];
-      } else {
-        currentStep = STEP_LAUNCH;
-        stepStatuses = ['finish', 'error'];
-      }
-      break;
-    }
-  }
+  const errorStep = stage.name === 'error' ? stage.step : null;
+  const currentStep =
+    stage.name === 'session' || errorStep === 'session' ? 0 : 1;
 
-  // Compute the user-facing Alert title and description for the error
-  // stage. For the `session` step, switch on `stage.category` so the five
-  // classified error kinds (resource-exhausted, template-missing, timeout,
-  // duplicate-image, other) each surface a distinct, translated message —
-  // this is the contract from the spec's 인수 조건. For the `launch` step,
-  // specialize the "Service port not found" case thrown by
-  // `useBackendAIAppLauncher`. In all other cases, fall through to the
-  // raw `stage.message`.
-  //
-  // The Alert description shows the underlying technical `stage.message`
-  // (when it adds information) plus the `RefreshToRetry` hint so power
-  // users can still see the raw API error detail.
-  // No `useMemo`: `'use memo'` directive at the top lets React Compiler
-  // memoize this derived value automatically.
-  let errorTitle: string | null = null;
-  let errorDetail: string | null = null;
-  if (stage.name === 'error') {
-    let title: string;
-    if (stage.step === 'session') {
-      switch (stage.category) {
-        case 'resource-exhausted':
-          title = t('eduapi.ResourceExhausted');
-          break;
-        case 'template-missing':
-          title = t('eduapi.NoSessionTemplate');
-          break;
-        case 'timeout':
-          title = t('eduapi.SessionStillPreparing');
-          break;
-        case 'duplicate-image':
-          title = t('eduapi.CannotCreateSessionWithDifferentImage');
-          break;
-        case 'other':
-        default:
-          title = t('eduapi.SessionCreationFailed');
-          break;
-      }
-    } else if (
-      stage.step === 'launch' &&
-      typeof stage.message === 'string' &&
-      stage.message.toLowerCase().includes('service port')
-    ) {
-      title = t('eduapi.ServicePortNotAvailable');
-    } else {
-      title = stage.message;
-    }
-
-    // Only include the raw technical message in the description when it
-    // adds information beyond the user-facing title, to avoid duplication.
-    const rawMessage =
-      typeof stage.message === 'string' &&
-      stage.message &&
-      stage.message !== title
-        ? stage.message
-        : null;
-    const refreshHint = t('eduapi.RefreshToRetry');
-    errorTitle = title;
-    errorDetail = rawMessage ? `${rawMessage}\n${refreshHint}` : refreshHint;
-  }
-
-  if (!active) {
-    return null;
-  }
-
-  // Render the Step-based card UI. The headless Relay loader and
-  // launcher children mount alongside the card when their respective
-  // stages are active — the card visualizes progress; the children drive
-  // the data flow.
   return (
     <BAIFlex
       direction="column"
@@ -874,25 +466,29 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
           <Step
             step={0}
             // Only `auto` draws the error glyph on a step not yet reached.
-            indicator={stepStatuses[0] === 'error' ? 'auto' : 'number'}
+            indicator={errorStep === 'session' ? 'auto' : 'number'}
             label={t('eduapi.PreparingSession')}
-            status={stepStatuses[0] === 'error' ? 'error' : undefined}
+            status={errorStep === 'session' ? 'error' : undefined}
           />
           <Step
             step={1}
-            indicator={stepStatuses[1] === 'error' ? 'auto' : 'number'}
+            indicator={errorStep === 'launch' ? 'auto' : 'number'}
             label={t('eduapi.LaunchingAppStep')}
-            status={stepStatuses[1] === 'error' ? 'error' : undefined}
+            status={errorStep === 'launch' ? 'error' : undefined}
           />
         </Stepper>
-        {stage.name === 'error' && errorTitle ? (
+        {stage.name === 'error' ? (
           <Banner
             role="alert"
             style={{ marginTop: 16 }}
             status="error"
-            title={errorTitle}
+            title={stage.title}
             description={
-              <span style={{ whiteSpace: 'pre-line' }}>{errorDetail}</span>
+              <span style={{ whiteSpace: 'pre-line' }}>
+                {_.compact([stage.detail, t('eduapi.RefreshToRetry')]).join(
+                  '\n',
+                )}
+              </span>
             }
             endContent={
               <Button
@@ -910,15 +506,8 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
             style={{ marginTop: 16 }}
             status="success"
             title={t('eduapi.LaunchCompleted')}
-            // Always render a clickable link to the app URL. The best-effort
-            // `window.open` in `handleLaunchSuccess` may have been blocked by
-            // the browser's popup blocker (the call is not directly tied to a
-            // user gesture); a single click on this link is a fresh user
-            // gesture and is guaranteed to open the new tab.
-            //
-            // POLISH-3 item 1: it is the banner's ACTION, so it belongs in
-            // `endContent` (Banner's "Action button" anatomy slot) rather
-            // than in the description column.
+            // `window.open` runs long after any click and may be blocked; this
+            // link is a fresh user gesture.
             endContent={
               <Link
                 href={stage.appConnectUrl}
@@ -931,73 +520,37 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
           />
         ) : null}
       </BAICard>
-      {stage.name === 'session' ? (
-        // `useLazyLoadQuery` throws network/GraphQL errors to the nearest
-        // ErrorBoundary instead of surfacing them via the `onError` prop
-        // below, so an ErrorBoundary is required here to route Relay
-        // failures back into the launcher state machine. `resetKeys` on
-        // `sessionRowId` lets a subsequent transition recover. The
-        // `onError` prop on EduAppSessionRelayLoader still handles the
-        // "data resolved but null" case, which does not throw.
+      {stage.name === 'launching' ? (
         <ErrorBoundary
           // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
           fallback={null}
-          resetKeys={[stage.sessionRowId]}
-          onError={(err) =>
-            transition({
-              name: 'error',
-              step: 'session',
-              category: classifySessionError(err),
-              message: (err as Error)?.message ?? String(err),
-            })
-          }
+          onError={(error) => fail('launch', getErrorMessage(error))}
         >
           <React.Suspense fallback={null}>
-            <EduAppSessionRelayLoader
-              sessionRowId={stage.sessionRowId}
-              onLoaded={handleSessionFragmentLoaded}
-              onError={(err) =>
-                transition({
-                  name: 'error',
-                  step: 'session',
-                  category: classifySessionError(err),
-                  message: (err as any)?.message ?? String(err),
-                })
-              }
+            <EduAppSessionLauncher
+              sessionId={stage.sessionId}
+              requestedApp={stage.requestedApp}
+              onLaunched={handleLaunchSuccess}
+              onError={(error) => fail('launch', getErrorMessage(error))}
             />
           </React.Suspense>
         </ErrorBoundary>
-      ) : null}
-      {stage.name === 'launching' ? (
-        <React.Suspense fallback={null}>
-          <EduAppSessionLauncher
-            key={`${stage.requestedApp}:${stage.sessionRowId}`}
-            sessionFrgmt={stage.sessionFrgmt}
-            requestedApp={stage.requestedApp}
-            onLaunched={handleLaunchSuccess}
-            onError={handleLaunchError}
-          />
-        </React.Suspense>
       ) : null}
     </BAIFlex>
   );
 };
 
 /**
- * Headless child that loads the `Session` fragment via Relay
- * for the session resolved by the parent's session-creation / lookup
- * flow. Rendering is intentionally empty (FR-2487 will wire this into
- * the Card UI); it only exists so `useLazyLoadQuery` can suspend outside
- * of the parent's async launch pipeline.
+ * Reads the running session and starts the app once. `launchApp` is not
+ * idempotent, so a ref guards StrictMode's second effect run.
  */
-const EduAppSessionRelayLoader: React.FC<{
-  sessionRowId: string;
-  onLoaded: (sessionFrgmt: useBackendAIAppLauncherFragment$key) => void;
-  onError: (err: unknown) => void;
-}> = ({ sessionRowId, onLoaded, onError }) => {
+const EduAppSessionLauncher: React.FC<{
+  sessionId: string;
+  requestedApp: string;
+  onLaunched: (appConnectUrl: string) => void;
+  onError: (error: unknown) => void;
+}> = ({ sessionId, requestedApp, onLaunched, onError }) => {
   'use memo';
-
-  const { logger } = useBAILogger();
 
   const data = useLazyLoadQuery<EduAppLauncherSessionQuery>(
     graphql`
@@ -1007,83 +560,19 @@ const EduAppSessionRelayLoader: React.FC<{
         }
       }
     `,
-    {
-      id: sessionRowId,
-    },
-    // `store-or-network` reuses any Session already in the Relay
-    // store (e.g., after session creation) and only hits the network when it
-    // is absent. `network-only` forced an unconditional extra request on
-    // every launcher run, which is wasteful since this PR does not yet
-    // consume the fragment data along the launch path.
-    { fetchPolicy: 'store-or-network' },
+    { id: sessionId },
+    // The stored record predates `RUNNING`.
+    { fetchPolicy: 'network-only' },
   );
-
-  // The effect only reacts to the query result. `useEffectEvent` reads
-  // the latest parent callbacks (`onLoaded`/`onError`) without forcing
-  // them into the dep array — so identity churn from parent re-renders
-  // does not re-invoke the effect.
-  const onResolved = useEffectEvent(() => {
-    if (data?.session) {
-      onLoaded(data.session);
-    } else {
-      const err = new Error(`Session not found for id: ${sessionRowId}`);
-      logger.error('[EduAppLauncher] Relay session lookup returned null', err);
-      onError(err);
-    }
-  });
-  useEffect(() => {
-    onResolved();
-  }, [data, sessionRowId]);
-
-  return null;
-};
-
-/**
- * Headless child that drives `useBackendAIAppLauncher` against the
- * resolved `Session` fragment. Mounted only when the parent
- * state machine reaches the `launching` stage so that the hook (which
- * suspends on `useSuspendedBackendaiClient` and reads a `useFragment`)
- * can be called unconditionally per the Rules of Hooks.
- *
- * Calls `launchApp` directly (not `launchAppWithNotification`) because
- * the card UI already shows per-step progress, so a toast driven by the
- * app-wide `NotificationHost` would only duplicate that progress
- * display. The resolved `url` is forwarded to `onLaunched` and a rejection to
- * `onError`.
- */
-const EduAppSessionLauncher: React.FC<{
-  sessionFrgmt: useBackendAIAppLauncherFragment$key;
-  requestedApp: string;
-  onLaunched: (appConnectUrl: string) => void;
-  onError: (err: unknown) => void;
-}> = ({ sessionFrgmt, requestedApp, onLaunched, onError }) => {
-  'use memo';
-
-  const { logger } = useBAILogger();
-  const { launchApp } = useBackendAIAppLauncher(sessionFrgmt);
-  // React.StrictMode in development invokes the empty-dep effect below
-  // twice on mount. `launchApp` is not idempotent — a duplicate call
-  // would send a second start request and open a second
-  // window — so this ref guards against the second invocation.
+  const { launchApp } = useBackendAIAppLauncher(data.session);
   const hasLaunchedRef = useRef(false);
 
-  // The effect should fire once per mount (the parent re-mounts this
-  // child whenever `requestedApp:sessionRowId` changes via the `key`
-  // prop on the JSX). `useEffectEvent` reads the latest closures for
-  // `launchApp`, `onLaunched`, `onError`, and `requestedApp` without
-  // forcing them into the dep array.
   const onMount = useEffectEvent(() => {
     if (hasLaunchedRef.current) return;
     hasLaunchedRef.current = true;
-    logger.info('[EduAppSessionLauncher] effect: calling launchApp', {
-      requestedApp,
-    });
     launchApp({ app: requestedApp })
       .then(({ url }) => onLaunched(url))
-      .catch((err) => {
-        logger.error('[EduAppSessionLauncher] launchApp rejected');
-        onError(err);
-      });
+      .catch(onError);
   });
   useEffect(() => {
     onMount();

@@ -2017,7 +2017,6 @@
     "AppLaunch": "Peluncuran App",
     "CannotAuthorizeSessionByToken": "Tidak dapat mengotorisasi sesi Anda. Login ke portal terlebih dahulu.",
     "CannotCreateSessionWithDifferentImage": "Tidak dapat membuat sesi dengan image yang berbeda dari sesi yang sedang berjalan.",
-    "CannotInitializeClient": "Gagal menginisialisasi koneksi klien.",
     "CheckingAuthentication": "Memeriksa autentikasi",
     "ComputeSessionPrepared": "Sesi komputasi tersiapkan",
     "CreatingComputeSession": "Membuat sesi komputasi...",
@@ -2032,9 +2031,8 @@
     "QueryingExistingComputeSession": "Mengkueri sesi komputasi yang ada ...",
     "RefreshPage": "Muat ulang halaman",
     "RefreshToRetry": "Segarkan halaman untuk mencoba lagi.",
-    "ResourceExhausted": "Sumber daya tidak cukup untuk membuat sesi.",
-    "ServicePortNotAvailable": "Aplikasi yang diminta tidak dapat diluncurkan di sesi ini.",
     "SessionCreationFailed": "Gagal membuat sesi.",
+    "SessionNotFound": "Sesi tidak ditemukan.",
     "SessionStatusIs": "Status sesi adalah",
     "SessionStatusIsWithReload": "Status sesi adalah {{status}}. Silakan muat ulang setelah beberapa saat.",
     "SessionStillPreparing": "Sesi masih dalam persiapan. Harap muat ulang setelah beberapa saat"

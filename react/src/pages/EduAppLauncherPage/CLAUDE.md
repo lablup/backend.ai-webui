@@ -1,5 +1,8 @@
 # EduAppLauncherPage
 
 - Routes: `/edu-applauncher` and `/applauncher`, outside the main layout; anyone with a valid `sToken` in the URL or an existing login session.
-- Logs in with an `sToken` from the URL and launches an app session directly (`components/EduAppLauncher`), for education deployments that link users straight into an app.
-- `EduAppLauncher` reads `config.toml` by a path relative to the served page, not to the source file; do not change that path when moving the file.
+- Links a user straight into an app: `components/EduAppLauncher` finds or creates a session, waits until it runs and opens the app.
+- Link parameters: `app` (default `jupyter`), `session_id`, `session_template` or `sessionTemplate` (default: the app name), `cpu`, `mem`, `shmem`, `cuda-shares`, `cuda-device`.
+- The session template is looked up by exact name among the user's own, then the current project's; a refused project lookup counts as none.
+- An unfinished session of another image stops the launch; one of the same image that has the app is reused.
+- The link's resource values overwrite the template's slots and the whole list is sent, because the server replaces the list.

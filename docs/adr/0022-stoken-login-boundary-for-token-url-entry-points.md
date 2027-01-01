@@ -9,7 +9,7 @@
 - Every route that accepts an [sToken](#glossary) in its URL authenticates through one component, `STokenLoginBoundary` (`react/src/components/STokenLoginBoundary.tsx`). No page, route, or helper calls `client.token_login` for a URL token on its own.
 - The boundary renders its `children` only after the login has succeeded and it has dispatched `backend-ai-connected`. Relay queries in the children therefore never start before `globalThis.backendaiclient` exists.
 - The boundary takes the token as the `sToken` prop and never reads or writes the URL. Callers read the token with `useSToken()` (`react/src/hooks/useSToken.ts`), which uses nuqs and accepts the lowercase `stoken` key as a deprecated alias.
-- The generic login routes strip the token from the URL after a successful login. The two EduApp launcher routes keep it, because a later launch step sends it again.
+- The generic login routes strip the token from the URL after a successful login. The two EduApp launcher routes keep it.
 - Failures reach the caller as the closed union `STokenLoginError`. A default error card handles every kind, and the caller can replace it with `errorFallback`.
 
 ## Context
@@ -113,7 +113,7 @@ sequenceDiagram
 ### 4. When the token leaves the URL
 
 - **Generic routes**: `STokenGuard`'s `onSuccess` calls `persistPostLoginState(client)`, sets `pluginApiEndpointState` when `client._config.endpoint` is a non-empty string, and then calls `clearSToken(null)`. The token is removed only after a successful login. While the boundary is pending or shows an error, the token stays in the URL, and Retry runs with the same token.
-- **Launcher routes**: `/edu-applauncher` and `/applauncher` pass only `persistPostLoginState` as `onSuccess` and never clear the token. `EduAppLauncherPage` receives `sToken` as a prop and passes it again in a later launch step. The token therefore stays in the browser history on these routes.
+- **Launcher routes**: `/edu-applauncher` and `/applauncher` pass only `persistPostLoginState` as `onSuccess` and never clear the token. The launch itself does not read the token. The token therefore stays in the browser history on these routes.
 
 ### 5. Cookie format
 
@@ -160,7 +160,7 @@ sequenceDiagram
 
 - **A token login per route**: Each entry point keeps its own `token_login` call. Its advantage is that a route can tune its flow freely. It is rejected because this is the arrangement that let `LoginView` and `EduAppLauncher` drift apart.
 - **The boundary parses the URL itself**: The boundary reads `sToken` from `window.location` and cleans it up. Its advantage is a smaller call site. It is rejected because URL handling then lives in two places, the boundary and the route's nuqs state, and the boundary's tests would need a mocked URL. The callers also need different cleanup rules, which only they know.
-- **Strip the token on every route**: The boundary or every caller removes the token after success. Its advantage is that no route leaves the credential in the history. It is rejected for the launcher routes because the EduApp launch step sends the token again after login.
+- **Strip the token on every route**: The boundary or every caller removes the token after success. Its advantage is that no route leaves the credential in the history. The launcher routes are left as they were and keep the token.
 
 ## Consequences
 

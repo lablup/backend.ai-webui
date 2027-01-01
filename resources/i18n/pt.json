@@ -2017,7 +2017,6 @@
     "AppLaunch": "Lançamento da aplicação",
     "CannotAuthorizeSessionByToken": "Incapaz de autorizar sua sessão. Faça login no portal primeiro.",
     "CannotCreateSessionWithDifferentImage": "Não é possível criar uma sessão com uma imagem diferente da de uma sessão em execução.",
-    "CannotInitializeClient": "Falha ao inicializar a ligação do cliente.",
     "CheckingAuthentication": "A verificar autenticação",
     "ComputeSessionPrepared": "Sessão de computação preparada",
     "CreatingComputeSession": "Criando sessão de computação ...",
@@ -2032,9 +2031,8 @@
     "QueryingExistingComputeSession": "Consultando sessão de computação existente ...",
     "RefreshPage": "Atualizar página",
     "RefreshToRetry": "Atualize a página para tentar novamente.",
-    "ResourceExhausted": "Recursos insuficientes para criar a sessão.",
-    "ServicePortNotAvailable": "A aplicação solicitada não pode ser lançada nesta sessão.",
     "SessionCreationFailed": "Falha ao criar a sessão.",
+    "SessionNotFound": "Sessão não encontrada.",
     "SessionStatusIs": "O status da sessão é",
     "SessionStatusIsWithReload": "O estado da sessão é {{status}}. Recarregue a página após algum tempo.",
     "SessionStillPreparing": "A sessão ainda está em preparação. Recarregue depois de um tempo"

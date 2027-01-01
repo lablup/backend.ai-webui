@@ -2017,7 +2017,6 @@
     "AppLaunch": "Avvio dell'app",
     "CannotAuthorizeSessionByToken": "Impossibile autorizzare la tua sessione. Accedi prima al portale.",
     "CannotCreateSessionWithDifferentImage": "Impossibile creare una sessione con un'immagine diversa da quella di una sessione in esecuzione.",
-    "CannotInitializeClient": "Impossibile inizializzare la connessione del client.",
     "CheckingAuthentication": "Verifica dell'autenticazione",
     "ComputeSessionPrepared": "Sessione di calcolo preparata",
     "CreatingComputeSession": "Creazione della sessione di calcolo in corso...",
@@ -2032,9 +2031,8 @@
     "QueryingExistingComputeSession": "Interrogazione della sessione di calcolo esistente in corso...",
     "RefreshPage": "Aggiorna pagina",
     "RefreshToRetry": "Aggiorna la pagina per riprovare.",
-    "ResourceExhausted": "Risorse insufficienti per creare la sessione.",
-    "ServicePortNotAvailable": "L'app richiesta non può essere avviata in questa sessione.",
     "SessionCreationFailed": "Creazione della sessione non riuscita.",
+    "SessionNotFound": "Sessione non trovata.",
     "SessionStatusIs": "Lo stato della sessione è",
     "SessionStatusIsWithReload": "Lo stato della sessione è {{status}}. Ricarica la pagina tra qualche istante.",
     "SessionStillPreparing": "La sessione è ancora in preparazione. Ricarica dopo un po'"
