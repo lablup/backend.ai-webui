@@ -76,6 +76,11 @@ const CreateDirectoryModal: React.FC<CreateDirectoryModalProps> = ({
               max: 255,
               message: t('comp:FileExplorer.MaxFolderNameLength'),
             },
+            {
+              // A `/` would create the folder inside another one.
+              pattern: /^[^/]*$/,
+              message: t('comp:FileExplorer.InvalidFileNameCharacters'),
+            },
           ]}
         >
           <BAITextInput aria-label={t('comp:FileExplorer.FolderName')} />

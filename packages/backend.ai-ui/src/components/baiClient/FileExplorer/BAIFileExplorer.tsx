@@ -1,3 +1,4 @@
+import { App } from '../../../app-shim';
 import {
   convertToDecimalUnit,
   filterOutEmpty,
@@ -41,6 +42,7 @@ import {
   useEffectEvent,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -160,6 +162,22 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     invalidRowKeys.get(item) ?? item.name;
   const selectedItems =
     files?.items.filter((item) => selectedKeys.includes(getRowKey(item))) ?? [];
+  // A deletion goes on after the explorer is closed, say by the back button.
+  const { message } = App.useApp();
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  const reportDeleteFailures = (failures: Array<DeleteFailure>) => {
+    if (isMountedRef.current) {
+      deleteFailures.report(failures);
+      return;
+    }
+    message.error(failures.map((f) => `${f.name}: ${f.message}`).join(', '));
+  };
   // Owned here, not in the upload triggers: the drag overlay unmounts on drop,
   // which would discard a pending overwrite decision with it.
   const { requestUpload, overwriteConfirmModalProps } = useUploadVFolderFiles({
@@ -389,7 +407,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             enableCreate={enableCreate}
             enableUpload={enableUpload}
             onUpload={requestUpload}
-            onDeleteFailed={deleteFailures.report}
+            onDeleteFailed={reportDeleteFailures}
             onClearSelection={() => setSelectedKeys([])}
             onRequestClose={(
               success: boolean,
@@ -482,7 +500,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         <DeleteSelectedItemsModal
           open={!!selectedSingleItem}
           selectedFiles={selectedSingleItem ? [selectedSingleItem] : []}
-          onDeleteFailed={deleteFailures.report}
+          onDeleteFailed={reportDeleteFailures}
           onRequestClose={(success, deletedItems) => {
             if (success) {
               setSelectedKeys((prev) =>

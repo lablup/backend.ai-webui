@@ -95,10 +95,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   const [openCreateModal, { toggle: toggleCreateModal }] = useToggle(false);
   const [openCreateFileModal, { toggle: toggleCreateFileModal }] =
     useToggle(false);
-  const [
-    openDeleteModal,
-    { toggle: toggleDeleteModal, set: setOpenDeleteModal },
-  ] = useToggle(false);
+  const [openDeleteModal, { toggle: toggleDeleteModal }] = useToggle(false);
   const lastFileListRef = useRef<Array<RcFile>>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const directoryInputRef = useRef<HTMLInputElement>(null);
@@ -327,8 +324,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
           if (success) {
             onRequestClose(true, deletedItems);
           }
-          // Not a toggle: a deletion may end after the modal was cancelled.
-          setOpenDeleteModal(false);
+          toggleDeleteModal();
         }}
       />
       <CreateDirectoryModal
