@@ -15,6 +15,9 @@ on:
       - react/eslint-suppressions.json
       - react/vitest.config.ts
       - packages/backend.ai-ui/package.json
+      # A catalog-only bump changes just these two files (#11785).
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
       - .github/workflows/vitest-react.yml
 
 permissions:
