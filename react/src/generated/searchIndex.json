@@ -26,6 +26,7 @@
       ],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "adminDeploymentPreset.AddResourceSlot",
         "adminDeploymentPreset.BootstrapScript",
         "adminDeploymentPreset.BootstrapScriptPlaceholder",
@@ -307,6 +308,7 @@
       "tabs": [],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "auditLog.ActorSearchPlaceholder",
         "auditLog.Description",
         "auditLog.Detail",
@@ -2964,6 +2966,7 @@
       ],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "button.ClickForMoreDetails",
         "button.Clone",
         "button.CopySomething",
@@ -3889,6 +3892,7 @@
       "tabs": [],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "auditLog.ActorSearchPlaceholder",
         "auditLog.Description",
         "auditLog.Detail",
@@ -5063,6 +5067,7 @@
       ],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "appAddress.Access",
         "appAddress.App",
         "appAddress.AppAddresses",
@@ -6963,6 +6968,7 @@
       ],
       "settings": [],
       "keys": [
+        "actAs.AppSignsInAsAdmin",
         "button.ClickForMoreDetails",
         "button.CopySomething",
         "button.Download",

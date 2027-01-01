@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "You cannot open this app here: it would sign you in with your admin account, not as the user of this tab.",
     "BannerDescription": "Everything in this tab runs as this user and is recorded in the audit log. Your other tabs stay in your admin view.",
     "BannerTitle": "Using as {{name}} ({{email}})",
     "ConfirmDescription": "Work with {{email}}'s permissions and view in a new tab. Everything you do in that tab runs as this user, and the audit log also records that your admin account did it. This tab stays in your admin view.",

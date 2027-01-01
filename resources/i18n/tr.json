@@ -1,6 +1,7 @@
 {
   "$schema": "../i18n.schema.json",
   "actAs": {
+    "AppSignsInAsAdmin": "Bu uygulamayı burada açamazsınız: bu sekmenin kullanıcısı olarak değil, yönetici hesabınızla oturum açılır.",
     "BannerDescription": "Bu sekmedeki her şey bu kullanıcı olarak çalıştırılır ve denetim günlüğüne kaydedilir. Diğer sekmeleriniz yönetici görünümünde kalır.",
     "BannerTitle": "{{name}} ({{email}}) olarak kullanılıyor",
     "ConfirmDescription": "Yeni bir sekmede {{email}} kullanıcısının izinleri ve görünümüyle çalışın. O sekmede yaptığınız her şey bu kullanıcı olarak çalıştırılır ve denetim günlüğü yönetici hesabınızı da kaydeder. Bu sekme yönetici görünümünüzde kalır.",

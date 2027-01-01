@@ -4,6 +4,7 @@
  */
 import type { AppAddressSharedTableQuery } from '../../../__generated__/AppAddressSharedTableQuery.graphql';
 import type { AppAddressSharedTable_shares$key } from '../../../__generated__/AppAddressSharedTable_shares.graphql';
+import { isAppSignInAsAdmin } from '../../../helper/actAsAppSignIn';
 import { FRONTEND_STATE_COLORS } from '../../../helper/frontendStateColors';
 import type { BAIOffsetPageState } from '../../../hooks/reactPaginationQueryOptions';
 import { useLastPageFallback } from '../../../hooks/useLastPageFallback';
@@ -113,6 +114,10 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
               fieldId
               url
               state
+              ingressGatewayGroupPurpose
+              previousAddress {
+                ingressGatewayGroupPurpose
+              }
             }
           }
         }
@@ -168,28 +173,52 @@ const AppAddressSharedTable: React.FC<AppAddressSharedTableProps> = ({
             }
             return (
               <BAIFlex direction="column" align="start">
-                {frontends.map(({ fieldId, url, state }) => (
-                  <BAIFlex key={fieldId} gap="xs">
-                    {url ? (
-                      <BAIText copyable={{ text: url }}>
-                        <Link href={url} isExternalLink>
-                          {url}
-                        </Link>
-                      </BAIText>
-                    ) : (
-                      <BAIText type="secondary">
-                        {t('ingressGatewayGroup.NoAddress')}
-                      </BAIText>
-                    )}
-                    <BAIBadge
-                      color={FRONTEND_STATE_COLORS[state]}
-                      text={t(`ingressGatewayGroup.State_${state}`)}
-                    />
-                    <BAILink to={buildProjectPath(`app-addresses/${fieldId}`)}>
-                      {t('appAddress.Details')}
-                    </BAILink>
-                  </BAIFlex>
-                ))}
+                {frontends.map((frontend) => {
+                  const { fieldId, url, state } = frontend;
+                  const isAsAdmin = isAppSignInAsAdmin(frontend);
+                  return (
+                    <BAIFlex key={fieldId} gap="xs">
+                      {url ? (
+                        <BAIFlex direction="column" align="start">
+                          <BAIText copyable={{ text: url }}>
+                            {isAsAdmin ? (
+                              url
+                            ) : (
+                              <Link href={url} isExternalLink>
+                                {url}
+                              </Link>
+                            )}
+                          </BAIText>
+                          {isAsAdmin ? (
+                            <BAIText
+                              type="secondary"
+                              style={{
+                                display: 'block',
+                                maxWidth: 320,
+                                whiteSpace: 'normal',
+                              }}
+                            >
+                              {t('actAs.AppSignsInAsAdmin')}
+                            </BAIText>
+                          ) : null}
+                        </BAIFlex>
+                      ) : (
+                        <BAIText type="secondary">
+                          {t('ingressGatewayGroup.NoAddress')}
+                        </BAIText>
+                      )}
+                      <BAIBadge
+                        color={FRONTEND_STATE_COLORS[state]}
+                        text={t(`ingressGatewayGroup.State_${state}`)}
+                      />
+                      <BAILink
+                        to={buildProjectPath(`app-addresses/${fieldId}`)}
+                      >
+                        {t('appAddress.Details')}
+                      </BAILink>
+                    </BAIFlex>
+                  );
+                })}
               </BAIFlex>
             );
           },

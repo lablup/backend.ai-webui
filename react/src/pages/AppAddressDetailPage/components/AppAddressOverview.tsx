@@ -4,6 +4,7 @@
  */
 import type { AppAddressOverviewQuery } from '../../../__generated__/AppAddressOverviewQuery.graphql';
 import type { AppAddressOverview_frontend$key } from '../../../__generated__/AppAddressOverview_frontend.graphql';
+import { isAppSignInAsAdmin } from '../../../helper/actAsAppSignIn';
 import { useProjectPath } from '../../../hooks/useRouteScope';
 import { Link } from '@lablup/ui-common/Link';
 import { MetadataListItem } from '@lablup/ui-common/MetadataList';
@@ -56,6 +57,7 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
   const { previousAddress } = frontend;
   // The group of the address that is open.
   const openPurpose = (previousAddress ?? frontend).ingressGatewayGroupPurpose;
+  const isAsAdmin = isAppSignInAsAdmin(frontend);
   // The values below are the new address's, unless a release dropped it.
   const isReleasing = frontend.state === 'RELEASING';
   const shown = isReleasing ? (previousAddress ?? frontend) : frontend;
@@ -114,11 +116,20 @@ const AppAddressOverview: React.FC<AppAddressOverviewProps> = ({
         />
       ) : null}
       {frontend.url ? (
-        <BAIText copyable={{ text: frontend.url }}>
-          <Link href={frontend.url} isExternalLink>
-            {frontend.url}
-          </Link>
-        </BAIText>
+        <BAIFlex direction="column" align="start">
+          <BAIText copyable={{ text: frontend.url }}>
+            {isAsAdmin ? (
+              frontend.url
+            ) : (
+              <Link href={frontend.url} isExternalLink>
+                {frontend.url}
+              </Link>
+            )}
+          </BAIText>
+          {isAsAdmin ? (
+            <BAIText type="secondary">{t('actAs.AppSignsInAsAdmin')}</BAIText>
+          ) : null}
+        </BAIFlex>
       ) : (
         <BAIText type="secondary">{t('ingressGatewayGroup.NoAddress')}</BAIText>
       )}

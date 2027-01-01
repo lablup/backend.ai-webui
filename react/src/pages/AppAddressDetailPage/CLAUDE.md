@@ -11,6 +11,7 @@
 - Edit (name and port, only changed values), move and release show only for a deployment's address, to a caller holding `UPDATE` on its ingress (`myHeldPermissions`), not on the deployment; all are off while releasing or while a readable deployment stops.
 - Move (`moveIngressFrontend`) picks a group usable by the deployment's project, so it is also off when the deployment cannot be read. It always sends the name and port, so that a value in use names its field. Its previous-address notice needs a URL.
 - `previousAddress` is the address still open while it is being replaced (a move, or a new name or port), a failed one included, and `url` is it. It, not the state, decides the previous-address notice of the overview and which group asks for a sign-in: the previous one while there is one, in the overview, the move and edit dialogs and `helper/ingressTokenFetch`. The values under the URL are the new address's; a releasing one shows the open address's group, access and port.
+- In an act-as tab an open address whose group is not public is shown as text with the reason (`helper/actAsAppSignIn`): the app login is a page navigation, so it would sign the app in as the admin.
 - A move to the previous group, name and port drops the replacement, so the move and edit dialogs say the open address stays. The move dialog names the open group as the current one.
 - The token tab says the address needs no token only when the open and the new address are both public.
 - While the group of a moved address is read, the edit dialog gets no group.
