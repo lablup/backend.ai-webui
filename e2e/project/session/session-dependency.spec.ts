@@ -87,41 +87,30 @@ test.describe(
   'Session Dependency via API',
   { tag: ['@critical', '@session', '@functional', '@requires-session'] },
   () => {
-    // The v2 server does not hold a dependent session back yet (BAI-3999);
-    // remove fixme when that fix is merged. Needs an agent that runs sessions.
-    test.fixme(
-      'A dependent session starts after the session it depends on ends',
-      {
-        annotation: {
-          type: 'fixme',
-          description:
-            'The v2 server does not wait for dependencies (BAI-3999).',
-        },
-      },
-      async ({ page, request, cleanup }) => {
-        test.setTimeout(600_000);
-        const owner = await createOwner(cleanup);
-        const { target, dependent } = await createDependentPair(
-          cleanup,
-          owner,
-          {
-            sessionType: 'BATCH',
-            batch: { startupCommand: 'sleep 10' },
-          },
-        );
-        const waitFor = (id: string, state: string, timeout: number) =>
-          expect.poll(() => sessionState(id), { timeout }).toBe(state);
+    // Needs an agent that can run sessions.
+    test('A dependent session starts after the session it depends on ends', async ({
+      page,
+      request,
+      cleanup,
+    }) => {
+      test.setTimeout(600_000);
+      const owner = await createOwner(cleanup);
+      const { target, dependent } = await createDependentPair(cleanup, owner, {
+        sessionType: 'BATCH',
+        batch: { startupCommand: 'sleep 10' },
+      });
+      const waitFor = (id: string, state: string, timeout: number) =>
+        expect.poll(() => sessionState(id), { timeout }).toBe(state);
 
-        await waitFor(target.entityId, 'RUNNING', 180_000);
-        expect(await sessionState(dependent.entityId)).toBe('PENDING');
-        await waitFor(target.entityId, 'TERMINATED', 120_000);
-        await waitFor(dependent.entityId, 'RUNNING', 180_000);
+      await waitFor(target.entityId, 'RUNNING', 180_000);
+      expect(await sessionState(dependent.entityId)).toBe('PENDING');
+      await waitFor(target.entityId, 'TERMINATED', 120_000);
+      await waitFor(dependent.entityId, 'RUNNING', 180_000);
 
-        await openSessions(page, request, owner);
-        const detail = await detailOf(page, dependent.name);
-        await expect(dependsOnLink(detail, target.name)).toBeVisible();
-      },
-    );
+      await openSessions(page, request, owner);
+      const detail = await detailOf(page, dependent.name);
+      await expect(dependsOnLink(detail, target.name)).toBeVisible();
+    });
   },
 );
 
