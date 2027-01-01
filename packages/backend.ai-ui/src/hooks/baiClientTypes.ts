@@ -20,16 +20,11 @@ export interface BAIClient {
       failed: Array<{ path: string; error: unknown }>;
     }>;
     mkdir: (path: string, name: string | null) => Promise<void>;
-    request_download_token: (
-      file: string,
+    download_url: (
+      paths: Array<string>,
       name: string,
-      archive?: boolean,
-    ) => Promise<VFolderDownloadToken>;
-    request_download_archive: (
-      files: Array<string>,
-      name: string,
-      filename?: string,
-    ) => Promise<VFolderDownloadToken>;
+      isArchive?: boolean,
+    ) => Promise<string>;
     read_file: (path: string, name: string) => Promise<Blob>;
     save_file: (
       path: string,
@@ -110,9 +105,4 @@ export type vfolderInfo = {
   usage_mode: string;
   used_bytes: number;
   user: string;
-};
-
-export type VFolderDownloadToken = {
-  token: string;
-  url: string;
 };

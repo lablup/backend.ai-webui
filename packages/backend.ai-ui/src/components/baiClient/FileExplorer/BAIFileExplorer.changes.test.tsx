@@ -48,7 +48,6 @@ const renderExplorer = () => {
           <BAIFileExplorer
             ref={ref}
             targetVFolderId={VFOLDER_ID}
-            targetVFolderName="my-workspace"
             enableDelete
             enableWrite
           />

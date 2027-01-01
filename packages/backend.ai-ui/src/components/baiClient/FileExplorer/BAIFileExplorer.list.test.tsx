@@ -33,7 +33,6 @@ const renderExplorer = (
     <QueryClientProvider client={queryClient}>
       <BAIFileExplorer
         targetVFolderId={VFOLDER_ID}
-        targetVFolderName="my-workspace"
         enableDownload
         enableDelete
         enableWrite

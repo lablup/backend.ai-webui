@@ -186,7 +186,7 @@ export const createMockVFolderFileClient = (
       }
       return { deleted: files, failed: [] };
     },
-    request_download_token: async () => {
+    download_url: async () => {
       throw new Error('Download is not available in Storybook');
     },
   };

@@ -217,11 +217,11 @@ It must cover **every** backend service the app talks to, which is more than jus
 
 - **Manager API** — user-entered origin (`packages/backend.ai-client/src/client.ts`,
   `RelayEnvironment.ts` `/admin/gql`).
-- **Storage-proxy** — vfolder download/upload. The manager returns a download URL on the
-  storage-proxy's **own host:port** at runtime, e.g.
-  `VFolderTextFileEditorModal.tsx` reads `http://HOST:6021/v1/files/content` with an
-  `Authorization` header — a *different port* from the manager's `:8090`, which a
-  manager-only `connect-src` blocks.
+- **Storage-proxy** — vfolder download/upload. The manager's file token names the
+  storage-proxy's **own host:port** at runtime. Reading a file and the check before a
+  download (`/v1/files/content`, `/v1/archives`) are `fetch` calls to it, e.g.
+  `http://HOST:6021/v1/files/content` — a *different port* from the manager's `:8090`,
+  which a manager-only `connect-src` blocks.
 - **App-proxy / per-RG wsproxy** — `config.toml [wsproxy] proxyURL` plus manager-issued
   dynamic `wsproxy_addr` hosts (`react/src/hooks/useBackendAIAppLauncher.tsx:251`).
 

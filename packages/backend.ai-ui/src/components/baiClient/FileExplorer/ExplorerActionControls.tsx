@@ -77,8 +77,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   const { token } = useTheme();
   const { message } = App.useApp();
   const getDownloadErrorMessage = useDownloadErrorMessage();
-  const { targetVFolderId, targetVFolderName, currentPath } =
-    use(FolderInfoContext);
+  const { targetVFolderId, currentPath } = use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
   // QA-FINDINGS Q-28: the upload menu is driven by `set`, not `toggle`.
   // `useToggle`'s `toggle` takes no argument — it flips whatever the current
@@ -127,21 +126,16 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
     enableDelete && selectedFiles.every((file) => !file.invalid_name);
 
   const downloadArchiveMutation = useTanMutation({
-    mutationFn: async (filePaths: Array<string>) => {
-      const timestamp = new Date()
-        .toISOString()
-        .replace(/[-:]/g, '')
-        .replace(/\.\d{3}/, '');
-      const fileName = `vfolder-${targetVFolderName}-${timestamp}.zip`;
-
-      const tokenResponse = await baiClient.vfolder.request_download_archive(
-        filePaths,
-        targetVFolderId,
-        fileName,
+    mutationFn: async (files: Array<VFolderFile>) => {
+      initiateDownload(
+        await baiClient.vfolder.download_url(
+          files.map((file) =>
+            currentPath === '.' ? file.name : `${currentPath}/${file.name}`,
+          ),
+          targetVFolderId,
+          files.some((file) => file.type === 'DIRECTORY'),
+        ),
       );
-      const downloadURL = `${tokenResponse.url}?token=${encodeURIComponent(tokenResponse.token)}`;
-
-      await initiateDownload(downloadURL, fileName);
     },
     onSuccess: () => {
       message.success(
@@ -151,10 +145,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
       );
     },
     onError: (err: unknown) => {
-      const text = getDownloadErrorMessage(err);
-      if (text) {
-        message.error(text);
-      }
+      message.error(getDownloadErrorMessage(err));
     },
   });
 
@@ -208,15 +199,10 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
                   />
                 }
                 action={async () => {
-                  const filePaths = selectedFiles.map((file) =>
-                    currentPath === '.'
-                      ? file.name
-                      : `${currentPath}/${file.name}`,
-                  );
                   // onError already toasted; an escaping rejection would
                   // hit the page's error boundary and unmount the modal.
                   await downloadArchiveMutation
-                    .mutateAsync(filePaths)
+                    .mutateAsync(selectedFiles)
                     .catch(() => {});
                 }}
               />

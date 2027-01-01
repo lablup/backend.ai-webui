@@ -59,38 +59,27 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
     mutationFn: async ({
       filePath,
       fileName,
-      currentFolder,
-      archive = false,
+      isDirectory,
     }: {
-      // Path inside the vfolder, which the token request needs; `fileName` is
-      // the bare name the user sees in the toast and the saved file.
       filePath: string;
+      // The name the server saves the download as.
       fileName: string;
-      currentFolder: string;
-      archive?: boolean;
-    }): Promise<{ success: boolean; fileName: string }> => {
-      const tokenResponse = await baiClient.vfolder.request_download_token(
-        filePath,
-        currentFolder,
-        archive,
+      isDirectory: boolean;
+    }): Promise<{ fileName: string }> => {
+      initiateDownload(
+        await baiClient.vfolder.download_url(
+          [filePath],
+          targetVFolderId,
+          isDirectory,
+        ),
       );
-      const downloadParams = new URLSearchParams({
-        token: tokenResponse.token,
-        archive: archive ? 'true' : 'false',
-      });
-      const downloadURL = `${tokenResponse.url}?${downloadParams.toString()}`;
-
-      await initiateDownload(downloadURL, fileName);
-      return { success: true, fileName };
+      return { fileName };
     },
     onSuccess: ({ fileName }) => {
       message.success(t('comp:FileExplorer.DownloadStarted', { fileName }));
     },
     onError: (err: unknown) => {
-      const text = getDownloadErrorMessage(err);
-      if (text) {
-        message.error(text);
-      }
+      message.error(getDownloadErrorMessage(err));
     },
   });
 
@@ -113,9 +102,10 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
         await downloadFileMutation
           .mutateAsync({
             filePath: `${currentPath}/${selectedItem.name}`,
-            fileName: selectedItem.name,
-            currentFolder: targetVFolderId,
-            archive: isDirectory,
+            fileName: isDirectory
+              ? `${selectedItem.name}.zip`
+              : selectedItem.name,
+            isDirectory,
           })
           .catch(() => {});
       },

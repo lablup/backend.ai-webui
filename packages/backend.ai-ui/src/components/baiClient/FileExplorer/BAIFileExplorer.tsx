@@ -52,7 +52,6 @@ export interface BAIFileExplorerRef {
 
 export interface BAIFileExplorerProps {
   targetVFolderId: string;
-  targetVFolderName?: string;
   fetchKey?: string;
   // 'explorer' (default): full file manager — multi-select, upload, file
   // editing. 'directoryPicker': directory-selection UI — files are visible
@@ -97,7 +96,6 @@ const isEnterable = (item: VFolderFile) =>
 
 const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   targetVFolderId,
-  targetVFolderName,
   fetchKey,
   mode = 'explorer',
   defaultPath,
@@ -366,7 +364,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     <FolderInfoContext.Provider
       value={{
         targetVFolderId,
-        targetVFolderName: targetVFolderName ?? '',
         currentPath,
       }}
     >

@@ -312,88 +312,6 @@ export class VFolder {
   }
 
   /**
-   * Download file from a Virtual folder.
-   *
-   * @param {string} file - File to download. Should contain full path.
-   * @param {string} name - Virtual folder name that files are in.
-   * @param {boolean} archive - Download target directory as an archive.
-   * @param {boolean} noCache - If true, do not store the file response in any cache. New in API v6.
-   */
-  async download(
-    file,
-    name = false,
-    archive = false,
-    noCache = false,
-  ): Promise<any> {
-    const params = { file: file, archive: archive ? 'true' : 'false' };
-    const q = new URLSearchParams(params).toString();
-    if (this.client._apiVersionMajor < 6) {
-      const rqst = this.client.newSignedRequest(
-        'GET',
-        `${this.urlPrefix}/${name}/download_single?${q}`,
-        null,
-      );
-      return this.client._wrapWithPromise(rqst, true);
-    } else {
-      const res = await this.request_download_token(file, name);
-      const downloadUrl = `${res.url}?${new URLSearchParams({
-        token: res.token,
-        archive: archive ? 'true' : 'false',
-        no_cache: noCache ? 'true' : 'false',
-      })}`;
-      return fetch(downloadUrl);
-    }
-  }
-
-  /**
-   * Request a download archive token for multiple files/directories.
-   *
-   * @param {Array<string>} files - List of relative file paths from vfolder root to archive.
-   * @param {string} name - Virtual folder name.
-   * @param {string} [filename] - Custom filename for the downloaded ZIP archive.
-   * @returns {Promise<{token: string, url: string}>} Token and URL for downloading the archive.
-   */
-  async request_download_archive(
-    files: Array<string>,
-    name: string,
-    filename?: string,
-  ): Promise<any> {
-    const body: Record<string, any> = { files };
-    if (filename) {
-      body.filename = filename;
-    }
-    const rqstUrl = `${this.urlPrefix}/${name}/request-download-archive`;
-    const rqst = this.client.newSignedRequest('POST', rqstUrl, body);
-    return this.client._wrapWithPromise(rqst);
-  }
-
-  /**
-   * Request a download and get the token for direct download.
-   *
-   * @param {string} file - File to download. Should contain full path.
-   * @param {string} name - Virtual folder name that files are in.
-   * @param {boolean} archive - Download target directory as an archive.
-   */
-  async request_download_token(
-    file,
-    name = false,
-    archive = false,
-  ): Promise<any> {
-    let body = {
-      file,
-      archive,
-    };
-    let rqstUrl;
-    if (this.client._apiVersionMajor < 6) {
-      rqstUrl = `${this.urlPrefix}/${name}/request_download`;
-    } else {
-      rqstUrl = `${this.urlPrefix}/${name}/request-download`;
-    }
-    const rqst = this.client.newSignedRequest('POST', rqstUrl, body);
-    return this.client._wrapWithPromise(rqst);
-  }
-
-  /**
    * Download file in a Virtual folder with token.
    *
    * @param {string} token - Temporary token to download specific file.
@@ -432,6 +350,21 @@ export class VFolder {
    */
   async read_file(path: string, name: string): Promise<Blob> {
     return this.files.content(name, path);
+  }
+
+  /**
+   * An address the browser downloads from: one file, or a zip of the paths.
+   *
+   * @param {Array<string>} paths - Paths of the files and directories.
+   * @param {string} name - Virtual folder id.
+   * @param {boolean} isArchive - Zip the paths, as a directory needs.
+   */
+  async download_url(
+    paths: Array<string>,
+    name: string,
+    isArchive: boolean = false,
+  ): Promise<string> {
+    return this.files.downloadURL(name, paths, isArchive);
   }
 
   /**

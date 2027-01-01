@@ -394,7 +394,6 @@ const FolderExplorerBody: React.FC<{
     <BAIFileExplorer
       ref={fileExplorerRef}
       targetVFolderId={vfolderID}
-      targetVFolderName={folderName ?? 'folder'}
       isDirectorySizeVisible={loginConfig.isDirectorySizeVisible}
       fetchKey={fetchKey}
       onUpload={(files: RcFile[], currentPath, overwritingFiles) => {

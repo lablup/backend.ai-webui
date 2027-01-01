@@ -60,12 +60,6 @@ export const docs = {
       required: true,
     },
     {
-      name: 'targetVFolderName',
-      type: 'string',
-      description:
-        'Display name of the folder, forwarded on the folder-info context so child dialogs can name it. Falls back to an empty string.',
-    },
-    {
       name: 'fetchKey',
       type: 'string',
       description:
@@ -195,7 +189,6 @@ export const docs = {
       code: `<BAIFileExplorer
   ref={fileExplorerRef}
   targetVFolderId={vfolderID}
-  targetVFolderName={vfolderNode?.metadata?.name ?? 'folder'}
   fetchKey={fetchKey}
   fileDropContainerRef={bodyRef}
   enableCreate={canModify}
@@ -214,7 +207,6 @@ export const docs = {
       code: `<BAIFileExplorer
   mode="directoryPicker"
   targetVFolderId={vfolderUuid}
-  targetVFolderName={vfolder_node?.name ?? undefined}
   defaultPath={defaultPath ?? '.'}
   onChangeCurrentPath={setCurrentPath}
   enableCreate={canModify}

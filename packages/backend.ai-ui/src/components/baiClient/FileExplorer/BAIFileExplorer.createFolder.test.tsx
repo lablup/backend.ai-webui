@@ -35,7 +35,6 @@ const renderDirectoryPicker = () => {
       <BAIFileExplorer
         mode="directoryPicker"
         targetVFolderId={VFOLDER_ID}
-        targetVFolderName="my-workspace"
         onChangeCurrentPath={onChangeCurrentPath}
         enableWrite
       />

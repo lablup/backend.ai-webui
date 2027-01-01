@@ -41,7 +41,7 @@ flowchart LR
 
 ### 2. The token stays in memory
 
-`VFolderFiles`는 token 원문을 Web Storage, log, error, query key에 쓰지 않는다. 호출하는 코드는 browser가 header를 보낼 수 없는 곳에서만 token을 URL에 넣는다.
+`VFolderFiles`는 token 원문을 Web Storage, log, error, query key에 쓰지 않는다. token은 browser가 header를 보낼 수 없는 곳에서만 URL에 들어간다. `downloadURL`이 파일과 archive download 주소에 넣는다.
 
 ### 3. A refusal is not a session expiry
 

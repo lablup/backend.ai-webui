@@ -50,6 +50,8 @@ export interface VFolderDeleteResult {
 
 const EXPIRY_MARGIN_MS = 30_000;
 const DELETE_CONCURRENCY = 4;
+// Below the 1 MiB of headers a Go server reads: above it the 431 has no CORS.
+const MAX_DOWNLOAD_ROUTE_LENGTH = 900_000;
 
 const ISSUE_MUTATION = `mutation ($id: UUID!, $input: IssueVFolderFileTokenInput!) {
   issueVFolderFileToken(id: $id, input: $input) { token url expiresAt }
@@ -297,6 +299,47 @@ export class VFolderFiles {
       `/v1/files/content?${params.toString()}`,
     );
     return response.blob();
+  }
+
+  /**
+   * An address the browser downloads from with no header: the content of one
+   * file, or a zip. The token is in the address, so do not keep or log it.
+   *
+   * @param isArchive - zip the paths; always so for more than one
+   */
+  async downloadURL(
+    vfolderId: string,
+    paths: Array<string>,
+    isArchive: boolean = false,
+  ): Promise<string> {
+    const params = new URLSearchParams(
+      paths.map((path) => ['path', normalizeVFolderPath(path)]),
+    );
+    const route = `${
+      isArchive || paths.length > 1 ? '/v1/archives' : '/v1/files/content'
+    }?${params.toString()}`;
+    if (route.length > MAX_DOWNLOAD_ROUTE_LENGTH) {
+      const message =
+        'Too many items are selected to download at once. Select fewer.';
+      throw {
+        isError: true,
+        type: 'download-selection-too-large',
+        statusCode: 431,
+        statusText: 'Request Header Fields Too Large',
+        title: message,
+        msg: message,
+        message,
+        description: message,
+        error_code: '',
+      };
+    }
+    // Asked first: a browser download does not tell why it was refused, and a
+    // HEAD answer has no body to tell it either.
+    const response = await this.request(vfolderId, ['download'], route);
+    void response.body?.cancel().catch(() => {});
+    // The cached token is the one just accepted, a renewed one after a 401.
+    const { token, url } = await this.token(vfolderId, ['download']);
+    return `${url.replace(/\/+$/, '')}${route}&${new URLSearchParams({ token })}`;
   }
 
   private cacheKey(
