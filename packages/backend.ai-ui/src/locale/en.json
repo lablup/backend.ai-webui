@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Overwrite Confirmation",
     "DuplicatedFilesDesc": "The file or folder with the same name already exists. Do you want to overwrite?",
     "EditFile": "Edit File",
+    "ErrorMessage": "Error Message",
     "ExistingItem": "Existing",
     "FailedToListFiles": "Could not list the files.",
     "FileCreatedSuccessfully": "File created successfully.",

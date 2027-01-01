@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "確認の上書き",
     "DuplicatedFilesDesc": "同じ名前のファイルまたはフォルダーはすでに存在しています。\n上書きしますか？",
     "EditFile": "ファイルを編集",
+    "ErrorMessage": "エラーメッセージ",
     "ExistingItem": "既存",
     "FailedToListFiles": "ファイル一覧を取得できませんでした。",
     "FileCreatedSuccessfully": "ファイルは正常に作成されました。",

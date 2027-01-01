@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Überschreibung der Bestätigung",
     "DuplicatedFilesDesc": "Die Datei oder der Ordner mit demselben Namen existieren bereits. \nMöchten Sie überschreiben?",
     "EditFile": "Datei bearbeiten",
+    "ErrorMessage": "Fehlermeldung",
     "ExistingItem": "Vorhanden",
     "FailedToListFiles": "Die Dateien konnten nicht aufgelistet werden.",
     "FileCreatedSuccessfully": "Datei erfolgreich erstellt.",

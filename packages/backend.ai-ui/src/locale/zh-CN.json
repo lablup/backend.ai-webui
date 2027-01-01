@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "覆盖确认",
     "DuplicatedFilesDesc": "具有相同名称的文件或文件夹已经存在。\n你想覆盖吗？",
     "EditFile": "编辑文件",
+    "ErrorMessage": "错误信息",
     "ExistingItem": "现有",
     "FailedToListFiles": "无法列出文件。",
     "FileCreatedSuccessfully": "文件创建成功。",

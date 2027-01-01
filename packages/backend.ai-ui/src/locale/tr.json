@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Üzerine Yazın Onay",
     "DuplicatedFilesDesc": "Aynı ada sahip dosya veya klasör zaten mevcuttur. \nÜzerine yazmak ister misin?",
     "EditFile": "Dosyayı Düzenle",
+    "ErrorMessage": "Hata mesajı",
     "ExistingItem": "Mevcut",
     "FailedToListFiles": "Dosyalar listelenemedi.",
     "FileCreatedSuccessfully": "Dosya başarıyla oluşturuldu.",

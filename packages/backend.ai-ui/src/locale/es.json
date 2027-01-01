@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Confirmación de sobrescribencia",
     "DuplicatedFilesDesc": "El archivo o carpeta con el mismo nombre ya existe. \n¿Quieres sobrescribir?",
     "EditFile": "Editar archivo",
+    "ErrorMessage": "Mensaje de error",
     "ExistingItem": "Existente",
     "FailedToListFiles": "No se pudieron listar los archivos.",
     "FileCreatedSuccessfully": "Archivo creado correctamente.",

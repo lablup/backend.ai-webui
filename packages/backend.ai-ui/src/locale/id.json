@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Timpa konfirmasi",
     "DuplicatedFilesDesc": "File atau folder dengan nama yang sama sudah ada. \nApakah Anda ingin menimpa?",
     "EditFile": "Edit File",
+    "ErrorMessage": "Pesan Galat",
     "ExistingItem": "Yang Ada",
     "FailedToListFiles": "Tidak dapat menampilkan daftar file.",
     "FileCreatedSuccessfully": "File berhasil dibuat.",

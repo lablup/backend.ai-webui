@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { VFolderFiles } from './vfolder-files';
+import { VFolderFiles, type VFolderDeleteResult } from './vfolder-files';
 
 export class VFolder {
   public client: any;
@@ -302,87 +302,39 @@ export class VFolder {
    * Create directory in specific Virtual folder.
    *
    * @param {string} path - Directory path to create.
-   * @param {string} name - Virtual folder name.
-   * @param {string} parents - create parent folders when not exists (>=APIv6).
-   * @param {string} exist_ok - Do not raise error when the folder already exists (>=APIv6).
+   * @param {string} name - Virtual folder id.
    */
-  async mkdir(
-    path,
-    name = null,
-    parents = null,
-    exist_ok = null,
-  ): Promise<any> {
-    if (name == null) {
-      name = this.name;
-    }
-    const body = {
-      path: path,
-    };
-    if (parents) {
-      body['parents'] = parents;
-    }
-    if (exist_ok) {
-      body['exist_ok'] = exist_ok;
-    }
-    const rqst = this.client.newSignedRequest(
-      'POST',
-      `${this.urlPrefix}/${name}/mkdir`,
-      body,
-    );
-    return this.client._wrapWithPromise(rqst);
+  async mkdir(path: string, name: string | null = null): Promise<void> {
+    return this.files.mkdir(name ?? this.name, path);
   }
 
   /**
-   * Rename a file inside a virtual folder.
+   * Rename a file or directory inside a virtual folder.
    *
    * @param {string} target_path - path to the target file or directory (with old name).
-   * @param {string} new_name - new name of the target.
-   * @param {string} name - Virtual folder name that target file exists.
-   * @param {string} is_dir - True when the object is directory, false when the object is file.
+   * @param {string} new_name - new name of the target, in the same directory.
+   * @param {string} name - Virtual folder id.
    */
   async rename_file(
-    target_path,
-    new_name,
-    name = null,
-    is_dir = false,
-  ): Promise<any> {
-    if (name == null) {
-      name = this.name;
-    }
-    const body = { target_path, new_name, is_dir };
-    const rqst = this.client.newSignedRequest(
-      'POST',
-      `${this.urlPrefix}/${name}/rename_file`,
-      body,
-    );
-    return this.client._wrapWithPromise(rqst);
+    target_path: string,
+    new_name: string,
+    name: string | null = null,
+  ): Promise<void> {
+    return this.files.rename(name ?? this.name, target_path, new_name);
   }
 
   /**
-   * Delete multiple files in a Virtual folder.
+   * Delete files and directories of a Virtual folder, directories with their
+   * content.
    *
-   * @param {string} files - Files to delete.
-   * @param {boolean} recursive - delete files recursively.
-   * @param {string} name - Virtual folder name that files are in.
+   * @param {Array<string>} files - Paths to delete.
+   * @param {string} name - Virtual folder id.
    */
-  async delete_files(files, recursive = false, name = null): Promise<any> {
-    if (name == null) {
-      name = this.name;
-    }
-    if (recursive == null) {
-      recursive = false;
-    }
-    let body = {
-      files: files,
-      recursive: recursive,
-    };
-
-    let rqst = this.client.newSignedRequest(
-      'POST',
-      `${this.urlPrefix}/${name}/delete-files-async`,
-      body,
-    );
-    return this.client._wrapWithPromise(rqst);
+  async delete_files(
+    files: Array<string>,
+    name: string | null = null,
+  ): Promise<VFolderDeleteResult> {
+    return this.files.delete(name ?? this.name, files);
   }
 
   /**

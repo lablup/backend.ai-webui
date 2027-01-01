@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "การยืนยันการเขียนทับ",
     "DuplicatedFilesDesc": "ไฟล์หรือโฟลเดอร์ที่มีชื่อเดียวกันมีอยู่แล้ว \nคุณต้องการเขียนทับ?",
     "EditFile": "แก้ไขไฟล์",
+    "ErrorMessage": "ข้อความแสดงข้อผิดพลาด",
     "ExistingItem": "ที่มีอยู่",
     "FailedToListFiles": "ไม่สามารถแสดงรายการไฟล์ได้",
     "FileCreatedSuccessfully": "ไฟล์สร้างสำเร็จ",

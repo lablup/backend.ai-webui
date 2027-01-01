@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "覆蓋確認",
     "DuplicatedFilesDesc": "具有相同名稱的文件或文件夾已經存在。你想覆蓋嗎？",
     "EditFile": "編輯檔案",
+    "ErrorMessage": "錯誤信息",
     "ExistingItem": "現有",
     "FailedToListFiles": "無法列出檔案。",
     "FileCreatedSuccessfully": "檔案建立成功。",

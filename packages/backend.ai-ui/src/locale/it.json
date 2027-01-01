@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Sovrascrivere la conferma",
     "DuplicatedFilesDesc": "Il file o la cartella con lo stesso nome esiste già. \nVuoi sovrascrivere?",
     "EditFile": "Modifica file",
+    "ErrorMessage": "Messaggio di errore",
     "ExistingItem": "Esistente",
     "FailedToListFiles": "Impossibile elencare i file.",
     "FileCreatedSuccessfully": "File creato correttamente.",

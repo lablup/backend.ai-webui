@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Перезаписать подтверждение",
     "DuplicatedFilesDesc": "Файл или папка с тем же именем уже существует. \nВы хотите перезаписать?",
     "EditFile": "Редактировать файл",
+    "ErrorMessage": "Сообщение об ошибке",
     "ExistingItem": "Существующий",
     "FailedToListFiles": "Не удалось получить список файлов.",
     "FileCreatedSuccessfully": "Файл успешно создан.",

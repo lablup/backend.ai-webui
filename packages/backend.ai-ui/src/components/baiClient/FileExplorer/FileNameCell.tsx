@@ -33,7 +33,6 @@ interface FileNameCellProps {
   enableDownload?: boolean;
   enableDelete?: boolean;
   enableEdit?: boolean;
-  isPendingDelete?: boolean;
 }
 
 const FileNameCell: React.FC<FileNameCellProps> = ({
@@ -47,7 +46,6 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
   enableDownload = false,
   enableDelete = false,
   enableEdit = false,
-  isPendingDelete = false,
 }) => {
   'use memo';
 
@@ -128,7 +126,6 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       icon: <Trash2 size="1em" />,
       type: 'danger',
       disabled: !enableDelete || !isNameable,
-      loading: isPendingDelete,
       onClick: onClickDelete,
     },
     // Only offered for files where editing is permitted at all — a permanently

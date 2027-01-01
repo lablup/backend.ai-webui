@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Écran de confirmation",
     "DuplicatedFilesDesc": "Le fichier ou le dossier avec le même nom existe déjà. \nVoulez-vous écraser?",
     "EditFile": "Modifier le fichier",
+    "ErrorMessage": "Message d'erreur",
     "ExistingItem": "Existant",
     "FailedToListFiles": "Impossible de lister les fichiers.",
     "FileCreatedSuccessfully": "Fichier créé avec succès.",

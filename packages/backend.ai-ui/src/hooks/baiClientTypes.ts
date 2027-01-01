@@ -14,15 +14,12 @@ export interface BAIClient {
     ) => Promise<{ items: Array<VFolderFile> }>;
     delete_files: (
       files: Array<string>,
-      recursive: boolean,
       name: string,
-    ) => Promise<any>;
-    mkdir: (
-      path: string,
-      name: string | null,
-      parents: string | null,
-      exist_ok: string | null,
-    ) => Promise<any>;
+    ) => Promise<{
+      deleted: Array<string>;
+      failed: Array<{ path: string; error: unknown }>;
+    }>;
+    mkdir: (path: string, name: string | null) => Promise<void>;
     request_download_token: (
       file: string,
       name: string,
@@ -42,8 +39,7 @@ export interface BAIClient {
       target_path: string,
       new_name: string,
       targetFolder: string,
-      is_dir: boolean,
-    ) => Promise<any>;
+    ) => Promise<void>;
   };
   current_group_id: () => string;
   current_group: string;

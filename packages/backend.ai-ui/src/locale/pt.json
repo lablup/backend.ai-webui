@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Substituição de substituição",
     "DuplicatedFilesDesc": "O arquivo ou pasta com o mesmo nome já existe. \nVocê quer substituir?",
     "EditFile": "Editar ficheiro",
+    "ErrorMessage": "Mensagem de erro",
     "ExistingItem": "Existente",
     "FailedToListFiles": "Não foi possível listar os ficheiros.",
     "FileCreatedSuccessfully": "Ficheiro criado com sucesso.",

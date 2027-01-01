@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Ghi đè xác nhận",
     "DuplicatedFilesDesc": "Tệp hoặc thư mục có cùng tên đã tồn tại. \nBạn có muốn ghi đè lên?",
     "EditFile": "Chỉnh sửa tệp",
+    "ErrorMessage": "Thông báo lỗi",
     "ExistingItem": "Hiện có",
     "FailedToListFiles": "Không thể liệt kê tệp.",
     "FileCreatedSuccessfully": "Đã tạo tệp thành công.",

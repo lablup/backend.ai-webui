@@ -1878,6 +1878,7 @@
     "DuplicatedFiles": "Korvata vahvistus",
     "DuplicatedFilesDesc": "Tiedosto tai kansio, jolla on sama nimi, on jo olemassa. \nHaluatko korvata?",
     "EditFile": "Muokkaa tiedostoa",
+    "ErrorMessage": "Virheilmoitus",
     "ExistingItem": "Nykyinen",
     "FailedToListFiles": "Tiedostojen luettelointi epäonnistui.",
     "FileCreatedSuccessfully": "Tiedosto luotiin onnistuneesti.",
