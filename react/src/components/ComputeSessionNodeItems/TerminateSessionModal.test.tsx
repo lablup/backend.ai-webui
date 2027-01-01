@@ -98,7 +98,9 @@ describe('TerminateSessionModal failed request', () => {
     await user.click(
       await screen.findByRole('button', { name: 'session.Terminate' }),
     );
-    act(() => {
+    // A sync `act` can meet the click's async action still pending, suspend,
+    // and drop the rest of its queue: the failure list then never renders.
+    await act(async () => {
       environment.mock.rejectMostRecentOperation(error);
     });
 
