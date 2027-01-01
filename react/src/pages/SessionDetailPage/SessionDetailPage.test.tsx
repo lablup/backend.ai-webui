@@ -426,8 +426,8 @@ describe('SessionDetailPage', () => {
   });
 
   it.each([
-    ['metric-store_read_unavailable', 'StoreUnavailable'],
-    ['metric-store_read_bad-gateway', 'StoreUnavailable'],
+    ['metric-store_read_unavailable', 'StoreNotConfigured'],
+    ['metric-store_read_bad-gateway', 'QueryFailed'],
     ['session-metric_read_bad-request', 'QueryRefused'],
     ['session_read_forbidden', 'Forbidden'],
     ['session_read_too-many-requests', 'TooManyRequests'],

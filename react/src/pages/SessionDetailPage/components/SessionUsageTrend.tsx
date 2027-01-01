@@ -5,7 +5,9 @@
 import type { SessionUsageTrendFragment$key } from '../../../__generated__/SessionUsageTrendFragment.graphql';
 import type { SessionUsageTrendPresetQuery } from '../../../__generated__/SessionUsageTrendPresetQuery.graphql';
 import type { SessionUsageTrendQuery } from '../../../__generated__/SessionUsageTrendQuery.graphql';
+import MetricStoreErrorBanner from '../../../components/MetricStoreErrorBanner';
 import { ResourceNumbersOfSession } from '../../../components/ResourceNumbersOfSession';
+import UsageTrendGraph from '../../../components/UsageTrendGraph';
 import { getErrorCode } from '../../../helper/forbiddenError';
 import { isMetricStoreError } from '../../../helper/metricQuery';
 import { selectAllocatedResource } from '../../../helper/sessionAllocatedResource';
@@ -16,11 +18,8 @@ import {
   getUtilizationMetricName,
   toSessionUtilizationQuery,
 } from '../../../hooks/useSessionUtilization';
-import './SessionUsageTrend.css';
-import { ChartTooltipContent } from '@lablup/ui-common';
 import { Banner } from '@lablup/ui-common/Banner';
 import { Grid } from '@lablup/ui-common/Grid';
-import { useTheme } from '@lablup/ui-common/theme';
 import {
   BAIFlex,
   BAISkeleton,
@@ -40,15 +39,6 @@ import {
   useLazyLoadQuery,
   useRelayEnvironment,
 } from 'react-relay';
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip as ChartTooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
 
 // The refusals the card explains; any other failure is its error boundary's.
 const REFUSAL = /_(bad-request|too-many-requests)$/;
@@ -67,7 +57,6 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   const { t } = useTranslation();
   const { md } = useBAIBreakpoint();
   const environment = useRelayEnvironment();
-  const { token } = useTheme();
   const session = useFragment(
     graphql`
       fragment SessionUsageTrendFragment on Session {
@@ -262,20 +251,28 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   const unreadableReason =
     query === null
       ? t('session.usageTrend.NoPreset')
-      : isMetricStoreError(code)
-        ? t('session.usageTrend.StoreUnavailable')
-        : isPermissionDeniedCode(code)
-          ? t('session.usageTrend.Forbidden')
-          : code.endsWith('_too-many-requests')
-            ? t('session.usageTrend.TooManyRequests')
-            : code.endsWith('_bad-request')
-              ? t('session.usageTrend.QueryRefused')
-              : null;
+      : isPermissionDeniedCode(code)
+        ? t('session.usageTrend.Forbidden')
+        : code.endsWith('_too-many-requests')
+          ? t('session.usageTrend.TooManyRequests')
+          : code.endsWith('_bad-request')
+            ? t('session.usageTrend.QueryRefused')
+            : null;
+  const notice = isMetricStoreError(code) ? (
+    <MetricStoreErrorBanner
+      code={code}
+      onRetry={async () => {
+        await refetch();
+      }}
+    />
+  ) : unreadableReason ? (
+    <Banner status="info" title={unreadableReason} />
+  ) : null;
 
-  if (unreadableReason) {
+  if (notice) {
     return (
       <BAIFlex direction="column" align="stretch" gap="sm">
-        <Banner status="info" title={unreadableReason} />
+        {notice}
         <BAIFlex gap="sm" wrap="wrap" align="center">
           <BAIText type="secondary">
             {t('session.launcher.ResourceAllocation')}
@@ -330,53 +327,14 @@ const SessionUsageTrend: React.FC<SessionUsageTrendProps> = ({
   return (
     <Grid columns={md ? 2 : 1} gap={4}>
       {drawn.map((graph) => (
-        <BAIFlex
+        <UsageTrendGraph
           key={graph.metricName}
-          direction="column"
-          align="stretch"
-          gap="xs"
-        >
-          <BAIText strong>{graph.title}</BAIText>
-          <ResponsiveContainer width="100%" height={160}>
-            <LineChart
-              data={graph.points}
-              className="session-usage-trend-chart"
-              margin={{ top: 5, right: 16, bottom: 5, left: 0 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis
-                type="number"
-                dataKey="timestamp"
-                domain={[range.start, range.end]}
-                tickFormatter={(value) => dayjs.unix(value).format('HH:mm')}
-              />
-              <YAxis
-                width={48}
-                domain={[0, 100]}
-                tickFormatter={(value) => `${formatNumber(value)}%`}
-              />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    formatLabel={(value) =>
-                      dayjs.unix(Number(value)).format('lll')
-                    }
-                    formatValue={(value) => `${formatNumber(Number(value))}%`}
-                  />
-                }
-              />
-              <Line
-                type="monotone"
-                name={graph.title}
-                dataKey="value"
-                stroke={token('--color-accent')}
-                strokeWidth={2}
-                dot={false}
-                isAnimationActive={false}
-              />
-            </LineChart>
-          </ResponsiveContainer>
-        </BAIFlex>
+          title={graph.title}
+          points={graph.points}
+          range={range}
+          yDomain={[0, 100]}
+          formatValue={(value) => `${formatNumber(value)}%`}
+        />
       ))}
     </Grid>
   );

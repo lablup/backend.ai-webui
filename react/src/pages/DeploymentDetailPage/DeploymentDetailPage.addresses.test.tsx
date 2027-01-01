@@ -45,6 +45,9 @@ vi.mock('../../hooks/useWebUIMenuItems', () => ({
   useWebUIMenuItems: () => ({ firstAvailableMenuItem: null }),
 }));
 vi.mock('./components/DeploymentLogButton', () => ({ default: () => null }));
+vi.mock('./components/DeploymentUsageTrendCard', () => ({
+  default: () => null,
+}));
 
 interface Address {
   fieldId: string;
