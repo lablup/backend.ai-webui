@@ -225,7 +225,9 @@ describe('ScopedNodeUsageTrend', () => {
     const { environment, refresh } = renderTrend();
     await resolvePresets(environment);
     await failMetrics(environment, 'api_generic_internal-error');
-    expect(screen.getByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
 
     await refresh('second');
     // The presets come from the store, so the metrics are read again at once.

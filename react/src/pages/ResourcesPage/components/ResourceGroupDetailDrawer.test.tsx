@@ -188,7 +188,9 @@ describe('ResourceGroupDetailDrawer usage', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     renderDrawer();
 
-    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('session-usage')).toBeInTheDocument();
     expect(screen.getByText('gpu-share (FAIR-SHARE)')).toBeInTheDocument();
   });
@@ -197,9 +199,9 @@ describe('ResourceGroupDetailDrawer usage', () => {
     usage.brokenGroupId = GROUP_ID;
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const { showGroup } = renderDrawer();
-    expect(await screen.findAllByText('errorBoundary.Title')).not.toHaveLength(
-      0,
-    );
+    expect(
+      await screen.findAllByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toHaveLength(2);
     expect(screen.queryByTestId('node-usage')).not.toBeInTheDocument();
     expect(screen.queryByTestId('session-usage')).not.toBeInTheDocument();
 

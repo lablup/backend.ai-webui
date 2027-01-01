@@ -79,7 +79,9 @@ describe('AgentDetailDrawer usage', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     renderDrawer();
 
-    expect(await screen.findByText('errorBoundary.Title')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'errorBoundary.Title' }),
+    ).toBeInTheDocument();
     expect(screen.getByTestId('node-usage')).toBeInTheDocument();
     expect(screen.getByText('agent resources')).toBeInTheDocument();
   });
