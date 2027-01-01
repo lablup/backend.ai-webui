@@ -1,0 +1,51 @@
+# Prettier on the files a PR changes, and ESLint for the paths no package CI
+# covers (`e2e/`, `resources/i18n/`). No `paths:` filter: both jobs are cheap,
+# and the format job takes its globs from `lint-staged` in package.json.
+name: Format and lint
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keyed by PR number, not branch name — see vitest-react.yml for why.
+  group: format-lint-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its first parent, the base of the PR diff.
+          fetch-depth: 2
+      - uses: ./.github/actions/setup-node-pnpm
+      # lint-staged runs `prettier --write` on the PR's files; anything it
+      # rewrote was not formatted.
+      - name: Check the changed files with Prettier
+        run: |
+          status=0
+          pnpm exec lint-staged --diff="HEAD^1...HEAD" || status=$?
+          unformatted=$(git diff --name-only HEAD)
+          if [ -n "$unformatted" ]; then
+            while IFS= read -r file; do
+              echo "::error file=$file::$file is not formatted with Prettier"
+            done <<<"$unformatted"
+            echo "Format them with: pnpm exec prettier --write <files>"
+            exit 1
+          fi
+          exit "$status"
+
+  eslint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Run ESLint on e2e
+        run: pnpm exec eslint --config e2e/eslint.config.mjs --max-warnings=0 'e2e/**/*.ts'
+      - name: Run ESLint on the i18n files
+        if: ${{ !cancelled() }}
+        run: pnpm exec eslint --max-warnings=0 'resources/i18n/*.json'

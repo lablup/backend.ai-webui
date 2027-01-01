@@ -6,7 +6,7 @@
 
 - The PR that turns on a lint rule which existing code already violates turns it on as `error` and records a [baseline](#glossary). `react/eslint-suppressions.json` and `packages/backend.ai-ui/eslint-suppressions.json` hold, per file and rule, how many violations the file had. ESLint passes a file while its violations of a rule stay within that count.
 - The baseline only shrinks: a PR adds no violation of a rule that the baseline already holds, so a rule's total across files stays the same or goes down, and a rule enters the baseline only in the PR that turns it on. `.claude/rules/eslint-bulk-suppressions.md` states this, and the PR author and the reviewer check it in the `eslint-suppressions.json` diff.
-- `lint:prune` removes fixed violations and deleted files from the baseline. `lint:ci` and `lint:files` fail a run that leaves a fixed violation recorded; the lint-staged commands do not.
+- `lint:prune` removes fixed violations and deleted files from the baseline. `lint:ci` and `lint:files` fail a run that leaves a fixed violation recorded.
 
 ## Context
 
@@ -20,7 +20,7 @@
 ```mermaid
 flowchart LR
   scripts["lint:suppress and lint:prune"] -- "current counts" --> baseline["eslint-suppressions.json<br/>in the package directory"]
-  src["Source files"] -- "violations per file and rule" --> eslint["ESLint run in the package directory<br/>lint, lint:ci, lint:files, lint-staged"]
+  src["Source files"] -- "violations per file and rule" --> eslint["ESLint run in the package directory<br/>lint, lint:ci, lint:files"]
   baseline -- "allowed count per file and rule" --> eslint
   eslint -- "a file over its count: exit 1<br/>a file under its count: exit 2" --> lintResult["Lint result"]
 ```
@@ -29,15 +29,15 @@ flowchart LR
 
 ### 1. Baseline files
 
-| Item     | Value                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Files    | `react/eslint-suppressions.json` and `packages/backend.ai-ui/eslint-suppressions.json`, committed. An empty baseline is `{}`.                                                                                                                                                                                                                                                                                                                                 |
-| Location | ESLint reads `eslint-suppressions.json` from its working directory. Every lint entry point runs ESLint in the package directory: the `lint`, `lint:ci` and `lint:files` scripts, the lint-staged commands (`pnpm run --prefix ./react lint:files`, `pnpm run --prefix ./packages/backend.ai-ui lint:files`), the Lint lane of `scripts/verify.sh`, and the lint jobs of `vitest-react.yml` and `vitest-backend-ai-ui.yml`. None of them passes a flag for it. |
-| Shape    | A file path relative to the package directory, then a rule id, then `{ "count": N }` with `N` an integer of at least 1. `lint:suppress` and `lint:prune` write the file.                                                                                                                                                                                                                                                                                      |
-| Matching | ESLint compares, per file and rule, the violations of a run with the recorded count. At or under the count, ESLint hides all of them. Over the count, ESLint reports every violation of that rule in that file.                                                                                                                                                                                                                                               |
-| Severity | ESLint records and hides only `error` violations, so a rule with a baseline stays `error`.                                                                                                                                                                                                                                                                                                                                                                    |
-| Packages | Only `react/` and `packages/backend.ai-ui/` keep a baseline. A rule added to `packages/eslint-config-bai` reaches every package that extends it, so violations in a package without a baseline (`backend.ai-review-overlay`, `backend.ai-client`, `backend.ai-agent-cli`) are fixed in the same PR, or the rule is wired only into the react and BUI configs.                                                                                                 |
-| Rule id  | ESLint counts per rule id, so a restriction with a baseline has a rule id of its own. In this repository the core rules `no-restricted-syntax` and `no-restricted-imports` carry several unrelated restrictions each, so no `no-restricted-*` rule gets a baseline entry. A restriction that needs a baseline gets its own id, for example a custom rule in `packages/eslint-config-bai`.                                                                     |
+| Item     | Value                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Files    | `react/eslint-suppressions.json` and `packages/backend.ai-ui/eslint-suppressions.json`, committed. An empty baseline is `{}`.                                                                                                                                                                                                                                                             |
+| Location | ESLint reads `eslint-suppressions.json` from its working directory. Every lint entry point runs ESLint in the package directory: the `lint`, `lint:ci` and `lint:files` scripts, the lint checks of `.devflow.yaml`, the Lint lane of `scripts/verify.sh`, and the lint jobs of `vitest-react.yml` and `vitest-backend-ai-ui.yml`. None of them passes a flag for it.                     |
+| Shape    | A file path relative to the package directory, then a rule id, then `{ "count": N }` with `N` an integer of at least 1. `lint:suppress` and `lint:prune` write the file.                                                                                                                                                                                                                  |
+| Matching | ESLint compares, per file and rule, the violations of a run with the recorded count. At or under the count, ESLint hides all of them. Over the count, ESLint reports every violation of that rule in that file.                                                                                                                                                                           |
+| Severity | ESLint records and hides only `error` violations, so a rule with a baseline stays `error`.                                                                                                                                                                                                                                                                                                |
+| Packages | Only `react/` and `packages/backend.ai-ui/` keep a baseline. A rule added to `packages/eslint-config-bai` reaches every package that extends it, so violations in a package without a baseline (`backend.ai-review-overlay`, `backend.ai-client`, `backend.ai-agent-cli`) are fixed in the same PR, or the rule is wired only into the react and BUI configs.                             |
+| Rule id  | ESLint counts per rule id, so a restriction with a baseline has a rule id of its own. In this repository the core rules `no-restricted-syntax` and `no-restricted-imports` carry several unrelated restrictions each, so no `no-restricted-*` rule gets a baseline entry. A restriction that needs a baseline gets its own id, for example a custom rule in `packages/eslint-config-bai`. |
 
 ### 2. Adding a rule with its baseline
 
@@ -49,7 +49,7 @@ flowchart LR
 
 - **Prune command**: `pnpm --prefix <package> run lint:prune` lints the package, lowers each entry to the file's current count, deletes the entries that reach zero, and deletes the entries of files that no longer exist.
 - **Unpruned entry**: A `lint:ci` or `lint:files` run without `--pass-on-unpruned-suppressions` that finds a file under its recorded count exits 2 with "There are suppressions left that do not occur anymore", even when the run also found new violations.
-- **lint-staged exception**: The lint-staged commands, which run `lint:files` on the staged files, pass `--pass-on-unpruned-suppressions`. A count left too high on `main` therefore does not stop every commit; the `lint:ci` job in CI fails until someone runs `lint:prune`.
+- **Commit hook**: The commit hook runs no ESLint. A count left too high on `main` does not stop a commit; the `lint:ci` job in CI fails until someone runs `lint:prune`.
 - **Files not linted**: ESLint compares counts only for the files a run lints. The verify.sh Lint lane lints the changed files, so a recorded fixed violation in another file shows up in the full `lint:ci` run of CI.
 - **Deleted file**: ESLint never lints a deleted file, so only `lint:prune` removes its entry. The PR that deletes the file runs `lint:prune`.
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ## Consequences
 
-- **New violations**: From the PR that adds a rule with its baseline, a new violation of that rule fails lint-staged, `verify.sh` and CI.
+- **New violations**: From the PR that adds a rule with its baseline, a new violation of that rule fails `verify.sh` and CI.
 - **Trade between files**: A PR that adds a violation in one file while fixing one of the same rule in another keeps the rule's total, so the total does not show the new violation. The reviewer reads the per-file counts in the diff.
 - **Stale count on main**: Two PRs that each prune the same entry by one merge as an identical change and leave a count above the file's violations. Until someone runs `lint:prune` on `main`, that file can gain a violation without an error, and the `lint:ci` job of every PR fails.
 - **Growth without a failure**: `lint:suppress <rule-id>` writes the current count of every file with that rule's violations, so a rerun also records a new violation in an unrelated file. Only the `eslint-suppressions.json` diff shows it, because nothing fails a PR that raises a rule's total.

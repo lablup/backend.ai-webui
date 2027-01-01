@@ -6,7 +6,7 @@
 
 - 기존 코드가 이미 위반하는 lint 규칙을 켜는 PR은 그 규칙을 `error`로 켜고 [baseline](#용어)을 기록한다. `react/eslint-suppressions.json`과 `packages/backend.ai-ui/eslint-suppressions.json`이 파일별·규칙별로 그 파일에 있던 위반 수를 담는다. ESLint는 한 파일의 규칙 위반이 그 수 안에 있는 동안 그 파일을 통과시킨다.
 - baseline은 줄어들기만 한다. PR은 baseline이 이미 담고 있는 규칙의 위반을 추가하지 않으므로 규칙의 모든 파일에 걸친 합계는 그대로이거나 줄고, 규칙은 그 규칙을 켜는 PR에서만 baseline에 들어온다. `.claude/rules/eslint-bulk-suppressions.md`가 이를 적고, PR 작성자와 reviewer가 `eslint-suppressions.json` diff에서 검사한다.
-- `lint:prune`이 고친 위반과 삭제된 파일을 baseline에서 지운다. 고친 위반을 기록에 남긴 실행은 `lint:ci`와 `lint:files`가 실패시키고, lint-staged 명령은 실패시키지 않는다.
+- `lint:prune`이 고친 위반과 삭제된 파일을 baseline에서 지운다. 고친 위반을 기록에 남긴 실행은 `lint:ci`와 `lint:files`가 실패시킨다.
 
 ## Context
 
@@ -20,7 +20,7 @@
 ```mermaid
 flowchart LR
   scripts["lint:suppress와 lint:prune"] -- "현재 위반 수" --> baseline["eslint-suppressions.json<br/>package 디렉터리 안"]
-  src["Source 파일"] -- "파일별·규칙별 위반" --> eslint["package 디렉터리에서 실행하는 ESLint<br/>lint, lint:ci, lint:files, lint-staged"]
+  src["Source 파일"] -- "파일별·규칙별 위반" --> eslint["package 디렉터리에서 실행하는 ESLint<br/>lint, lint:ci, lint:files"]
   baseline -- "파일별·규칙별 허용 수" --> eslint
   eslint -- "허용 수를 넘은 파일: exit 1<br/>허용 수보다 적은 파일: exit 2" --> lintResult["Lint 결과"]
 ```
@@ -29,15 +29,15 @@ flowchart LR
 
 ### 1. Baseline 파일
 
-| 항목     | 값                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Files    | `react/eslint-suppressions.json`과 `packages/backend.ai-ui/eslint-suppressions.json`이며 commit한다. 빈 baseline은 `{}`다.                                                                                                                                                                                                                                                                                                       |
-| Location | ESLint는 작업 디렉터리에서 `eslint-suppressions.json`을 읽는다. 모든 lint 진입점이 package 디렉터리에서 ESLint를 실행한다. `lint`, `lint:ci`, `lint:files` script, lint-staged 명령(`pnpm run --prefix ./react lint:files`, `pnpm run --prefix ./packages/backend.ai-ui lint:files`), `scripts/verify.sh`의 Lint lane, `vitest-react.yml`과 `vitest-backend-ai-ui.yml`의 lint job이다. 어느 것도 이를 위한 flag를 넘기지 않는다. |
-| Shape    | package 디렉터리 기준 상대 파일 경로, 그 아래 rule id, 그 아래 `{ "count": N }`이며 `N`은 1 이상의 정수다. 파일은 `lint:suppress`와 `lint:prune`이 쓴다.                                                                                                                                                                                                                                                                         |
-| Matching | ESLint는 파일별·규칙별로 한 실행의 위반과 기록된 수를 비교한다. 수 이하이면 ESLint가 그 위반을 모두 숨긴다. 수를 넘으면 ESLint가 그 파일의 그 규칙 위반을 모두 보고한다.                                                                                                                                                                                                                                                         |
-| Severity | ESLint는 `error` 위반만 기록하고 숨기므로, baseline이 있는 규칙은 `error`로 둔다.                                                                                                                                                                                                                                                                                                                                                |
-| Packages | baseline은 `react/`와 `packages/backend.ai-ui/`에만 있다. `packages/eslint-config-bai`에 추가한 규칙은 그 설정을 확장하는 모든 package에 적용되므로, baseline이 없는 package(`backend.ai-review-overlay`, `backend.ai-client`, `backend.ai-agent-cli`)의 위반은 같은 PR에서 고치거나, 규칙을 react와 BUI 설정에만 연결한다.                                                                                                      |
-| Rule id  | ESLint는 rule id 단위로 세므로, baseline이 있는 제한은 자기 rule id를 가진다. 이 저장소에서는 core 규칙 `no-restricted-syntax`와 `no-restricted-imports`가 각각 서로 관계없는 여러 제한을 담고 있으므로, `no-restricted-*` 규칙은 baseline 항목을 갖지 않는다. baseline이 필요한 제한은 `packages/eslint-config-bai`의 custom rule처럼 자기 id를 받는다.                                                                         |
+| 항목     | 값                                                                                                                                                                                                                                                                                                                                                       |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Files    | `react/eslint-suppressions.json`과 `packages/backend.ai-ui/eslint-suppressions.json`이며 commit한다. 빈 baseline은 `{}`다.                                                                                                                                                                                                                               |
+| Location | ESLint는 작업 디렉터리에서 `eslint-suppressions.json`을 읽는다. 모든 lint 진입점이 package 디렉터리에서 ESLint를 실행한다. `lint`, `lint:ci`, `lint:files` script, `.devflow.yaml`의 lint 검사, `scripts/verify.sh`의 Lint lane, `vitest-react.yml`과 `vitest-backend-ai-ui.yml`의 lint job이다. 어느 것도 이를 위한 flag를 넘기지 않는다.               |
+| Shape    | package 디렉터리 기준 상대 파일 경로, 그 아래 rule id, 그 아래 `{ "count": N }`이며 `N`은 1 이상의 정수다. 파일은 `lint:suppress`와 `lint:prune`이 쓴다.                                                                                                                                                                                                 |
+| Matching | ESLint는 파일별·규칙별로 한 실행의 위반과 기록된 수를 비교한다. 수 이하이면 ESLint가 그 위반을 모두 숨긴다. 수를 넘으면 ESLint가 그 파일의 그 규칙 위반을 모두 보고한다.                                                                                                                                                                                 |
+| Severity | ESLint는 `error` 위반만 기록하고 숨기므로, baseline이 있는 규칙은 `error`로 둔다.                                                                                                                                                                                                                                                                        |
+| Packages | baseline은 `react/`와 `packages/backend.ai-ui/`에만 있다. `packages/eslint-config-bai`에 추가한 규칙은 그 설정을 확장하는 모든 package에 적용되므로, baseline이 없는 package(`backend.ai-review-overlay`, `backend.ai-client`, `backend.ai-agent-cli`)의 위반은 같은 PR에서 고치거나, 규칙을 react와 BUI 설정에만 연결한다.                              |
+| Rule id  | ESLint는 rule id 단위로 세므로, baseline이 있는 제한은 자기 rule id를 가진다. 이 저장소에서는 core 규칙 `no-restricted-syntax`와 `no-restricted-imports`가 각각 서로 관계없는 여러 제한을 담고 있으므로, `no-restricted-*` 규칙은 baseline 항목을 갖지 않는다. baseline이 필요한 제한은 `packages/eslint-config-bai`의 custom rule처럼 자기 id를 받는다. |
 
 ### 2. 규칙을 baseline과 함께 추가
 
@@ -49,7 +49,7 @@ flowchart LR
 
 - **Prune command**: `pnpm --prefix <package> run lint:prune`은 package를 lint하고, 각 항목을 파일의 현재 수로 낮추고, 0이 된 항목과 더 이상 없는 파일의 항목을 지운다.
 - **Unpruned entry**: 기록된 수보다 위반이 적은 파일을 찾은 `--pass-on-unpruned-suppressions` 없는 `lint:ci`나 `lint:files` 실행은 새 위반도 함께 찾았더라도 "There are suppressions left that do not occur anymore"와 함께 exit 2로 끝난다.
-- **lint-staged exception**: staged 파일에 `lint:files`를 실행하는 lint-staged 명령은 `--pass-on-unpruned-suppressions`를 넘긴다. 그래서 `main`에 너무 큰 수가 남아도 모든 commit이 멈추지는 않고, 누군가 `lint:prune`을 실행할 때까지 CI의 `lint:ci` job이 실패한다.
+- **Commit hook**: commit hook은 ESLint를 실행하지 않는다. `main`에 너무 큰 수가 남아도 commit은 멈추지 않고, 누군가 `lint:prune`을 실행할 때까지 CI의 `lint:ci` job이 실패한다.
 - **Files not linted**: ESLint는 한 실행이 lint한 파일에서만 수를 비교한다. verify.sh의 Lint lane은 바뀐 파일만 lint하므로, 다른 파일에 기록된 고친 위반은 CI의 전체 `lint:ci` 실행에서 드러난다.
 - **Deleted file**: ESLint는 삭제된 파일을 lint하지 않으므로 그 항목은 `lint:prune`만 지운다. 파일을 삭제하는 PR이 `lint:prune`을 실행한다.
 
@@ -72,7 +72,7 @@ flowchart LR
 
 ## Consequences
 
-- **New violations**: 규칙을 baseline과 함께 추가한 PR부터 그 규칙의 새 위반은 lint-staged, `verify.sh`, CI에서 실패한다.
+- **New violations**: 규칙을 baseline과 함께 추가한 PR부터 그 규칙의 새 위반은 `verify.sh`, CI에서 실패한다.
 - **Trade between files**: 한 파일에 위반을 추가하면서 다른 파일의 같은 규칙 위반을 고친 PR은 규칙 합계를 그대로 두므로, 합계에는 새 위반이 드러나지 않는다. reviewer가 diff에서 파일별 수를 읽는다.
 - **Stale count on main**: 같은 항목을 각각 하나씩 prune한 두 PR은 같은 변경으로 merge되어 파일의 위반보다 큰 수를 남긴다. 누군가 `main`에서 `lint:prune`을 실행할 때까지 그 파일에는 에러 없이 위반이 늘 수 있고, 모든 PR의 `lint:ci` job이 실패한다.
 - **Growth without a failure**: `lint:suppress <rule-id>`는 그 규칙 위반이 있는 모든 파일의 현재 수를 쓰므로, 다시 실행하면 관계없는 파일의 새 위반도 기록한다. 규칙 합계를 늘린 PR을 실패시키는 것이 없으므로, 이는 `eslint-suppressions.json` diff에만 드러난다.
