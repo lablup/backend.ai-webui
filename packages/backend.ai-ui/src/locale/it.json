@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "Impossibile raggiungere lo storage proxy su {{origin}}. Il download non è stato avviato.",
     "DragAndDropDesc": "Trascina i file in quest'area da caricare.",
     "DuplicatedFiles": "Sovrascrivere la conferma",
-    "DuplicatedFilesDesc": "Il file o la cartella con lo stesso nome esiste già. \nVuoi sovrascrivere?",
     "EditFile": "Modifica file",
     "ExistingItem": "Esistente",
     "FailedToListFiles": "Impossibile elencare i file.",

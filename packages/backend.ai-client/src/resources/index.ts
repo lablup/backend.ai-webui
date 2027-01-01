@@ -1,6 +1,7 @@
 export { ResourcePreset } from './resource-preset';
 export { VFolder } from './vfolder';
 export { VFolderFiles, normalizeVFolderPath } from './vfolder-files';
+export { vfolderUploadMetadata } from './vfolder-uploads';
 export type {
   VFolderFileEntry,
   VFolderFileOperation,

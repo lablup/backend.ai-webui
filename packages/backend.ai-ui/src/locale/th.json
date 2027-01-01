@@ -1876,7 +1876,6 @@
     "DownloadUnreachable": "ไม่สามารถเชื่อมต่อ storage proxy ที่ {{origin}} ได้ การดาวน์โหลดไม่ได้เริ่มต้น",
     "DragAndDropDesc": "ลากและวางไฟล์ไปยังพื้นที่นี้เพื่ออัปโหลด",
     "DuplicatedFiles": "การยืนยันการเขียนทับ",
-    "DuplicatedFilesDesc": "ไฟล์หรือโฟลเดอร์ที่มีชื่อเดียวกันมีอยู่แล้ว \nคุณต้องการเขียนทับ?",
     "EditFile": "แก้ไขไฟล์",
     "ExistingItem": "ที่มีอยู่",
     "FailedToListFiles": "ไม่สามารถแสดงรายการไฟล์ได้",

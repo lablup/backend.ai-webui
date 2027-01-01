@@ -675,7 +675,6 @@ const FolderExplorerBody: React.FC<{
           targetVFolderId={vfolderID}
           currentPath={editingFile?.currentPath || '.'}
           fileInfo={editingFile?.file || null}
-          uploadFiles={uploadFiles}
           onRequestClose={(success) => {
             if (success) {
               fileExplorerRef.current?.refetch();
