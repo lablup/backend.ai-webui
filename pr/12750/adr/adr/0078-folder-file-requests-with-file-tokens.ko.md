@@ -5,7 +5,7 @@
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.
 
 - WebUI는 manager가 발급한 [file token](#용어)을 붙여 폴더의 파일 요청을 [Storage Proxy](#용어)에 보낸다.
-- `backend.ai-client`의 `VFolderFiles`만 file token을 발급하고 요청에 붙인다.
+- `backend.ai-client`의 `VFolderFiles`만 file token을 발급한다. 이어 올리기의 요청을 뺀 모든 요청에는 `VFolderFiles`가 token을 붙인다.
 - token 원문은 client instance의 메모리에만 있다.
 
 ## Context
@@ -37,6 +37,8 @@ flowchart LR
 | Request    | `Authorization` header와 `credentials: 'omit'`을 쓰는 `fetch`                       |
 | Path       | 폴더 root 기준, root는 `.` (`normalizeVFolderPath`)                                 |
 
+파일 올리기는 `tus-js-client`가 보내는 tus 올리기다(`react/src/helper/uploadVFolderFile.ts`). helper는 요청마다 `token()`으로 token을 받아 `Authorization` header에 넣으며, token의 Storage Proxy의 `/v1/uploads` 아래 주소에만 넣는다. 401을 받으면 `discardToken()`을 호출하고 한 번 더 보낸다.
+
 ### 2. The token stays in memory
 
 `VFolderFiles`는 token 원문을 Web Storage, log, error, query key에 쓰지 않는다. 호출하는 코드는 browser가 header를 보낼 수 없는 곳에서만 token을 URL에 넣는다.
@@ -53,7 +55,7 @@ Storage Proxy 요청은 `Client._wrapWithPromise`를 거치지 않으므로 그 
 
 ## Consequences
 
-- 새 파일 operation은 `client.vfolder.files`로 요청을 보낸다.
+- 새 파일 operation은 `client.vfolder.files`로 요청을 보낸다. 이어 올리기만 예외다.
 - browser는 Storage Proxy가 WebUI의 origin을 허용할 때만 연결하고, 연결하지 못하면 화면이 proxy의 origin을 알린다.
 
 ## 출처

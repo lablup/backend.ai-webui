@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "fix/gh-11969-edu-app-launch",
-  "baseSha": "9ae9a053f6bb0879e746f5e1e23d97d2578aafe7",
-  "headSha": "451f63154618fc938f649a1b94c6d4ceea526945",
+  "baseSha": "1a082536ce1d968400724674a98712cfefe70bec",
+  "headSha": "106349d548a5f8dabc19b1ed81fbd10bda1637ed",
   "adrs": [
     {
       "id": "0022",
