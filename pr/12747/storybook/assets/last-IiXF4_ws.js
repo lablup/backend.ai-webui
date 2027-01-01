@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";function t(e){var t=e==null?0:e.length;return t?e[t-1]:void 0}function n(){return(n=e((()=>{})))()}export{t as n,n as t};
