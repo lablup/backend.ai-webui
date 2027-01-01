@@ -178,7 +178,8 @@ const renderModal = () =>
 const body = () => screen.getByTestId('log-body');
 const pick = async (label: string) => {
   await userEvent.click(
-    screen.getByRole('combobox', { name: 'deployment.Replica' }),
+    // The accessible name ends with the picked value.
+    screen.getByRole('combobox', { name: /^deployment\.Replica / }),
   );
   await userEvent.click(await screen.findByRole('option', { name: label }));
 };
