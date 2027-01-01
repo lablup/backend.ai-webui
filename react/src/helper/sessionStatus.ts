@@ -25,15 +25,17 @@ export const isTerminationPending = (
   state !== 'TERMINATED' &&
   state !== 'CANCELLED';
 
-/** False once the session ended or a terminate request is on its way. */
-export const isSessionTerminable = (
+/** False once the session ended. */
+export const isSessionTerminable = (state?: string | null): boolean =>
+  state !== 'TERMINATED' && state !== 'CANCELLED';
+
+/** True when a plain terminate is already on its way and only a force adds anything. */
+export const isForceTerminateOnly = (
   state?: string | null,
   desiredState?: string | null,
 ): boolean =>
-  !isTerminationPending(state, desiredState) &&
-  state !== 'TERMINATED' &&
-  state !== 'CANCELLED' &&
-  state !== 'TERMINATING';
+  isSessionTerminable(state) &&
+  (isTerminationPending(state, desiredState) || state === 'TERMINATING');
 
 /** The state to show: a pending terminate request reads as TERMINATING. */
 export const getEffectiveSessionState = (

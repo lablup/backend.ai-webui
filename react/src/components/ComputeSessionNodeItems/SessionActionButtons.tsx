@@ -220,8 +220,7 @@ const SessionActionButtons: React.FC<SessionActionButtonsProps> = ({
     isStarting ||
     session.desiredState === 'RUNNING' ||
     isTerminationPending(session.state, session.desiredState);
-  const isTerminateDisabled =
-    !session || !isSessionTerminable(session.state, session.desiredState);
+  const isTerminateDisabled = !session || !isSessionTerminable(session.state);
   const isLogDisabled = !session || isNotYetAllocatedSession(session.state);
 
   const requestStateChange = (

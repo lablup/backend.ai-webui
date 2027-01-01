@@ -16,6 +16,7 @@ import TerminateSessionModal from '../../components/ComputeSessionNodeItems/Term
 import SessionDetailAndContainerLogOpenerLegacy from '../../components/SessionDetailAndContainerLogOpenerLegacy';
 import { handleRowSelectionChange } from '../../helper';
 import { getRowOpenProps } from '../../helper/rowOpenProps';
+import { isSessionTerminable } from '../../helper/sessionStatus';
 import {
   SESSION_V2_STATUS_BUCKETS,
   sessionStatusCategoryValues,
@@ -407,11 +408,11 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
           type: 'checkbox',
           preserveSelectedRowKeys: true,
           getCheckboxProps(record) {
-            const status = record.state;
             return {
+              // A row picked before it ended stays uncheckable.
               disabled:
-                !!status &&
-                ['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(status),
+                !isSessionTerminable(record.state) &&
+                !selectedSessionList.some(({ id }) => id === record.id),
             };
           },
           onChange: (selectedRowKeys) => {
@@ -431,10 +432,6 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
             const nameColumn: typeof col = {
               ...col,
               render: (_value, session) => {
-                const status = session.state;
-                const isTerminated =
-                  !!status &&
-                  ['TERMINATED', 'CANCELLED', 'TERMINATING'].includes(status);
                 // Recover the query-level node (which carries the terminate
                 // modal's fragment ref) from the masked table row by id.
                 const targetNode = sessionNodes.find(
@@ -451,7 +448,8 @@ const ProjectAdminSessionContent: React.FC<ProjectAdminSessionContentProps> = ({
                         title: t('session.TerminateSession'),
                         icon: <PowerOffIcon />,
                         type: 'danger' as const,
-                        disabled: isTerminated || !targetNode,
+                        disabled:
+                          !isSessionTerminable(session.state) || !targetNode,
                         onClick: () =>
                           targetNode && openTerminateModal([targetNode]),
                       },

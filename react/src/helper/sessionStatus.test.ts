@@ -8,6 +8,7 @@ import {
   getEffectiveSessionState,
   isTerminationPending,
   isSessionTerminable,
+  isForceTerminateOnly,
   isTransitionalSessionStatus,
 } from './sessionStatus';
 import { describe, expect, it } from 'vitest';
@@ -32,26 +33,35 @@ describe('termination pending', () => {
 
 describe('isSessionTerminable', () => {
   it.each([
-    // state, desiredState, terminable
-    ['PENDING', 'RUNNING', true],
-    ['PENDING', 'TERMINATED', false],
-    ['CREATING', 'RUNNING', true],
-    ['RUNNING', 'RUNNING', true],
-    ['RUNNING', 'STOPPED', true],
-    ['RUNNING', null, true],
-    ['RUNNING', 'TERMINATED', false],
-    ['STOPPING', 'STOPPED', true],
-    ['STOPPING', 'TERMINATED', false],
-    ['STOPPED', 'STOPPED', true],
-    ['STOPPED', 'TERMINATED', false],
-    ['TERMINATING', 'RUNNING', false],
-    ['TERMINATING', 'TERMINATED', false],
+    'PENDING',
+    'CREATING',
+    'RUNNING',
+    'STOPPING',
+    'STOPPED',
+    'TERMINATING',
+  ])('lets a %s session be terminated', (state) => {
+    expect(isSessionTerminable(state)).toBe(true);
+  });
+
+  it.each(['TERMINATED', 'CANCELLED'])('refuses a %s session', (state) => {
+    expect(isSessionTerminable(state)).toBe(false);
+  });
+});
+
+describe('isForceTerminateOnly', () => {
+  it.each([
+    // state, desiredState, force only
+    ['RUNNING', 'RUNNING', false],
+    ['RUNNING', 'STOPPED', false],
+    ['STOPPING', 'STOPPED', false],
+    ['PENDING', 'TERMINATED', true],
+    ['RUNNING', 'TERMINATED', true],
+    ['TERMINATING', 'RUNNING', true],
+    ['TERMINATING', 'TERMINATED', true],
     ['TERMINATED', 'TERMINATED', false],
-    ['TERMINATED', 'RUNNING', false],
     ['CANCELLED', 'TERMINATED', false],
-    ['CANCELLED', 'RUNNING', false],
-  ])('reads %s with desired %s as %s', (state, desiredState, terminable) => {
-    expect(isSessionTerminable(state, desiredState)).toBe(terminable);
+  ])('reads %s with desired %s as %s', (state, desiredState, forceOnly) => {
+    expect(isForceTerminateOnly(state, desiredState)).toBe(forceOnly);
   });
 });
 

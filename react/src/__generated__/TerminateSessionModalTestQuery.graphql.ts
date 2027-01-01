@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<c6c5ac4de71c9d46ef3f7fe0fd459ccb>>
+ * @generated SignedSource<<3cb33bb9f28ae2b67b250331c67ea53d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -114,6 +114,20 @@ return {
           (v3/*: any*/),
           {
             "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "state",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "desiredState",
+            "storageKey": null
+          },
+          {
+            "alias": null,
             "args": [
               {
                 "kind": "Literal",
@@ -175,7 +189,7 @@ return {
     ]
   },
   "params": {
-    "cacheID": "3be08a306ea3849ac59ef56c7fe655d3",
+    "cacheID": "82daf71a27ca415be16ffc376db9a0cd",
     "id": null,
     "metadata": {
       "relayTestingSelectionTypeInfo": {
@@ -184,6 +198,16 @@ return {
           "nullable": true,
           "plural": false,
           "type": "Session"
+        },
+        "session.desiredState": {
+          "enumValues": [
+            "RUNNING",
+            "STOPPED",
+            "TERMINATED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionDesiredState"
         },
         "session.entityId": (v4/*: any*/),
         "session.id": (v5/*: any*/),
@@ -216,12 +240,29 @@ return {
         },
         "session.kernels.items.fieldId": (v4/*: any*/),
         "session.kernels.items.id": (v5/*: any*/),
-        "session.name": (v6/*: any*/)
+        "session.name": (v6/*: any*/),
+        "session.state": {
+          "enumValues": [
+            "PENDING",
+            "RESERVED",
+            "PREPARING",
+            "CREATING",
+            "RUNNING",
+            "STOPPING",
+            "STOPPED",
+            "TERMINATING",
+            "TERMINATED",
+            "CANCELLED"
+          ],
+          "nullable": false,
+          "plural": false,
+          "type": "SessionState"
+        }
       }
     },
     "name": "TerminateSessionModalTestQuery",
     "operationKind": "query",
-    "text": "query TerminateSessionModalTestQuery {\n  session(id: \"00000000-0000-4000-8000-000000000001\") {\n    ...TerminateSessionModalFragment\n    id\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
+    "text": "query TerminateSessionModalTestQuery {\n  session(id: \"00000000-0000-4000-8000-000000000001\") {\n    ...TerminateSessionModalFragment\n    id\n  }\n}\n\nfragment TerminateSessionModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  desiredState\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      agent {\n        entityId\n        name\n        id\n      }\n      id\n    }\n  }\n}\n"
   }
 };
 })();
