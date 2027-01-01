@@ -11,7 +11,6 @@
  * one-time nonce in `localStorage`, so a crafted link alone cannot turn it on.
  */
 import { generateUUID } from '../uuid';
-import { isActAsSupported } from './actAsSupport';
 import { updateDocumentTitle } from './documentTitle';
 
 export interface ActAsTarget {
@@ -81,7 +80,6 @@ let cachedRaw: string | null | undefined;
 let cachedTarget: ActAsTarget | null = null;
 
 export const getActAsTarget = (): ActAsTarget | null => {
-  if (!isActAsSupported()) return null;
   try {
     const raw = sessionStorage.getItem(SESSION_KEY);
     if (raw !== cachedRaw) {
@@ -102,11 +100,10 @@ export const getActAsTarget = (): ActAsTarget | null => {
 export const isActAsDebugMode = (): boolean => getActAsTarget()?.debug === true;
 
 /**
- * Opens a new tab that acts as `target`. Returns false if act-as is not
- * supported, storage is unavailable or the browser blocked the tab.
+ * Opens a new tab that acts as `target`. Returns false if storage is
+ * unavailable or the browser blocked the tab.
  */
 export const openActAsTab = (target: ActAsTarget): boolean => {
-  if (!isActAsSupported()) return false;
   const now = Date.now();
   sweepExpiredHandoffs(now);
   const nonce = generateUUID();
@@ -139,17 +136,9 @@ export const openActAsTab = (target: ActAsTarget): boolean => {
 
 /**
  * Run once before the app renders: moves a pending hand-off into this tab's
- * `sessionStorage` and strips the nonce from the URL. While act-as is not
- * supported, it drops the stored target and the hand-off instead.
+ * `sessionStorage` and strips the nonce from the URL.
  */
 export const adoptActAsHandoff = () => {
-  if (!isActAsSupported()) {
-    try {
-      sessionStorage.removeItem(SESSION_KEY);
-    } catch {
-      // Storage unavailable: nothing is stored.
-    }
-  }
   const url = new URL(window.location.href);
   const nonce = url.searchParams.get(ACT_AS_HANDOFF_PARAM);
   if (!nonce) return;
@@ -163,7 +152,6 @@ export const adoptActAsHandoff = () => {
     const handoff = parseJSON(localStorage.getItem(key)) as Handoff | null;
     localStorage.removeItem(key);
     if (
-      isActAsSupported() &&
       handoff &&
       Date.now() - handoff.createdAt <= HANDOFF_TTL_MS &&
       isActAsTarget(handoff.target)

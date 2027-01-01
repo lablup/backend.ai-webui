@@ -11,6 +11,7 @@
 import { RelayEnvironment } from '../RelayEnvironment';
 import { loginSessionAuthMyUserQuery } from '../__generated__/loginSessionAuthMyUserQuery.graphql';
 import { getActAsTarget } from './actAs';
+import { ActAsRefusedError, toActAsRefusal } from './actAsRefusal';
 import { toHttpUrl } from './httpUrl';
 import {
   LoginBootstrapIncompleteError,
@@ -327,6 +328,11 @@ export async function connectViaGQL(
     ).toPromise();
   } catch (err) {
     if (isCancelled?.()) throw cancel();
+    const refusal = isActingAs ? toActAsRefusal(err) : null;
+    if (refusal) {
+      (globalThis as any).backendaiclient = previousClient;
+      throw refusal;
+    }
     // A refused session is cleaned up like a missing user; a network blip is not.
     // RelayEnvironment rewraps a 401 as an `AuthorizationError`.
     const e = err as { statusCode?: unknown; name?: unknown } | null;
@@ -357,6 +363,14 @@ export async function connectViaGQL(
     throw new LoginBootstrapIncompleteError(response);
   }
   const me = response.myUser;
+  // A server that ignores the header answers as the admin: the tab must not open.
+  if (
+    isActingAs &&
+    me.entityId.toLowerCase() !== client.actAsUserId.toLowerCase()
+  ) {
+    (globalThis as any).backendaiclient = previousClient;
+    throw new ActAsRefusedError(null);
+  }
   const projects = _.uniqBy(
     _.map(
       [

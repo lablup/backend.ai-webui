@@ -13,7 +13,13 @@ import {
   uniqueName,
 } from '../../utils/scenario-admin';
 import { apiGql, gql, test } from '../../utils/scenario-api';
-import { loginAsAdmin } from '../../utils/test-util';
+import {
+  createSession,
+  joinProject,
+  myUserId,
+  NO_ROOM,
+} from '../../utils/scenario-project';
+import { loginAsAdmin, navigateTo } from '../../utils/test-util';
 import {
   addIpTags,
   clickRowAction,
@@ -25,6 +31,11 @@ const USERS = { type: 'route', description: '/admin/users' };
 const DASHBOARD = {
   type: 'route',
   description: '/project/:projectName/dashboard',
+};
+
+const SESSIONS = {
+  type: 'route',
+  description: '/project/:projectName/session',
 };
 
 const rowOf = (page: Page, text: string) =>
@@ -363,22 +374,27 @@ test.describe('User scenarios', { tag: ['@user'] }, () => {
     },
   );
 
-  test.fixme(
+  test(
     'Admin can open a new tab and use the console as another user',
     {
       tag: ['@scenario', '@sc:user.act-as'],
-      annotation: [
-        USERS,
-        DASHBOARD,
-        {
-          type: 'fixme',
-          description:
-            'The server does not run requests as the act-as user yet: the new tab still reads as the administrator.',
-        },
-      ],
+      annotation: [USERS, DASHBOARD, SESSIONS],
     },
     async ({ page, request, context, cleanup }) => {
       const user = await createUser(cleanup, 'actas');
+      // A pending session each for the target and the administrator.
+      const project = await createProject(cleanup, 'actas');
+      await joinProject(project.entityId, [user.entityId, await myUserId()]);
+      const own = await createSession(cleanup, project.entityId, 'actas-own', {
+        userId: user.entityId,
+        resources: NO_ROOM,
+      });
+      const admins = await createSession(
+        cleanup,
+        project.entityId,
+        'actas-admin',
+        { resources: NO_ROOM },
+      );
 
       await loginAsAdmin(page, request);
       await usersWithEmail(page, user.email);
@@ -395,6 +411,10 @@ test.describe('User scenarios', { tag: ['@user'] }, () => {
       ).toBeVisible();
       // The header names whoever the server says the tab's requests run as.
       await expect(tab.getByRole('button', { name: user.email })).toBeVisible();
+
+      await navigateTo(tab, `project/${project.name}/session`);
+      await expect(rowOf(tab, own.name)).toBeVisible();
+      await expect(rowOf(tab, admins.name)).toHaveCount(0);
     },
   );
 

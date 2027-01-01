@@ -8,6 +8,7 @@ import type {
   loginBootstrapQuery$data,
 } from '../__generated__/loginBootstrapQuery.graphql';
 import type { BackendAIClient } from '../types/backendAIClient';
+import { ActAsRefusedError, toActAsRefusal } from './actAsRefusal';
 import {
   MIN_SUPPORTED_MANAGER_LINE,
   isSupportedManagerVersion,
@@ -163,6 +164,8 @@ function createLoginEnvironment(client: BackendAIClient) {
     try {
       result = (await fetch(...args)) as GraphQLResponse;
     } catch (err) {
+      const refusal = client.actAsUserId ? toActAsRefusal(err) : null;
+      if (refusal) throw refusal;
       if (
         isSessionAuthFailure(err) ||
         (err as Error | null)?.name === 'AuthorizationError'
@@ -223,8 +226,9 @@ export function isNoAnswerError(err: unknown): boolean {
 
 /**
  * Ask the manager for the signed-in user's bootstrap data. `null` means no
- * session. Thrown: no answer, or `LoginBootstrapIncompleteError`; an HTTP error
- * answer counts as no answer when `checkReachable` then throws.
+ * session. Thrown: no answer, `ActAsRefusedError` or
+ * `LoginBootstrapIncompleteError`; an HTTP error answer counts as no answer
+ * when `checkReachable` then throws.
  */
 export async function probeLoginSession(
   client: BackendAIClient,
@@ -234,6 +238,7 @@ export async function probeLoginSession(
   try {
     bootstrap = await fetchLoginBootstrap(client);
   } catch (err) {
+    if (err instanceof ActAsRefusedError) throw err;
     if (
       err instanceof LoginBootstrapIncompleteError &&
       typeof (err.cause as { statusCode?: unknown } | null)?.statusCode ===

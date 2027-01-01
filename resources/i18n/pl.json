@@ -3,12 +3,14 @@
   "actAs": {
     "BannerDescription": "Wszystko w tej karcie jest wykonywane jako ten użytkownik i zapisywane w dzienniku audytu. Pozostałe karty pozostają w widoku administratora.",
     "BannerTitle": "Używasz jako {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Nie można korzystać jako ten użytkownik",
     "ConfirmDescription": "Pracuj z uprawnieniami i widokiem {{email}} w nowej karcie. Wszystko, co zrobisz w tej karcie, zostanie wykonane jako ten użytkownik, a dziennik audytu odnotuje także Twoje konto administratora. Ta karta pozostaje w widoku administratora.",
     "ConfirmTitle": "Używaj jako {{name}}",
     "DebugMode": "Tryb debugowania",
     "Exit": "Zakończ",
     "FailedToOpen": "Nie udało się otworzyć nowej karty.",
     "OpenInNewTab": "Otwórz w nowej karcie",
+    "ServerNotSupported": "Ten serwer nie obsługuje korzystania z konsoli jako inny użytkownik.",
     "UseAsThisUser": "Używaj jako ten użytkownik"
   },
   "adminDeploymentPreset": {

@@ -3,12 +3,14 @@
   "actAs": {
     "BannerDescription": "Alles in diesem Tab wird als dieser Benutzer ausgeführt und im Audit-Log erfasst. Ihre anderen Tabs bleiben in der Administratoransicht.",
     "BannerTitle": "Verwendet als {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Nutzung als dieser Benutzer nicht möglich",
     "ConfirmDescription": "Arbeiten Sie in einem neuen Tab mit den Berechtigungen und der Ansicht von {{email}}. Alles, was Sie in diesem Tab tun, wird als dieser Benutzer ausgeführt, und das Audit-Log vermerkt zusätzlich Ihr Administratorkonto. Dieser Tab bleibt in Ihrer Administratoransicht.",
     "ConfirmTitle": "Als {{name}} verwenden",
     "DebugMode": "Debug-Modus",
     "Exit": "Beenden",
     "FailedToOpen": "Neuer Tab konnte nicht geöffnet werden.",
     "OpenInNewTab": "In neuem Tab öffnen",
+    "ServerNotSupported": "Dieser Server unterstützt die Nutzung der Konsole als anderer Benutzer nicht.",
     "UseAsThisUser": "Als diesen Benutzer verwenden"
   },
   "adminDeploymentPreset": {

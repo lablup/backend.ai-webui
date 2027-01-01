@@ -3,12 +3,14 @@
   "actAs": {
     "BannerDescription": "Semua di tab ini dijalankan sebagai pengguna ini dan dicatat di log audit. Tab Anda yang lain tetap dalam tampilan admin.",
     "BannerTitle": "Digunakan sebagai {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Tidak dapat menggunakan sebagai pengguna ini",
     "ConfirmDescription": "Bekerja dengan izin dan tampilan {{email}} di tab baru. Semua yang Anda lakukan di tab tersebut dijalankan sebagai pengguna ini, dan log audit juga mencatat akun admin Anda. Tab ini tetap dalam tampilan admin Anda.",
     "ConfirmTitle": "Gunakan sebagai {{name}}",
     "DebugMode": "Mode debug",
     "Exit": "Keluar",
     "FailedToOpen": "Tidak dapat membuka tab baru.",
     "OpenInNewTab": "Buka di tab baru",
+    "ServerNotSupported": "Server ini tidak mendukung penggunaan konsol sebagai pengguna lain.",
     "UseAsThisUser": "Gunakan sebagai pengguna ini"
   },
   "adminDeploymentPreset": {

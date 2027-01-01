@@ -2,9 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { ActAsRefusedError } from '../helper/actAsRefusal';
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import LoginView from './LoginView';
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import i18n from 'i18next';
 import { NuqsTestingAdapter } from 'nuqs/adapters/testing';
 import { useEffect } from 'react';
@@ -131,6 +132,44 @@ describe('LoginView preload after the manager version check (ADR 0073)', () => {
 
     await waitFor(() => expect(connectViaGQL).toHaveBeenCalledTimes(1));
     expect(connectViaGQL.mock.calls[0][5]).toBeUndefined();
+  });
+});
+
+describe('LoginView of an act-as tab the server refuses', () => {
+  beforeEach(() => {
+    sessionStorage.setItem(
+      'backendaiwebui.actAs',
+      JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'U' }),
+    );
+  });
+
+  afterEach(() => sessionStorage.clear());
+
+  it.each([
+    [
+      'the reason of the server, refused at the session probe',
+      () =>
+        probeSession.mockRejectedValue(
+          new ActAsRefusedError('the user to act as may not log in'),
+        ),
+      'the user to act as may not log in',
+    ],
+    [
+      'that the server does not support it, answered as the admin',
+      () => connectViaGQL.mockRejectedValue(new ActAsRefusedError(null)),
+      'actAs.ServerNotSupported',
+    ],
+  ])('shows %s, with only a way out', async (_name, arrange, reason) => {
+    arrange();
+
+    renderLoginView();
+
+    expect(await screen.findByText(reason)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'actAs.Exit' })).toBeVisible();
+    expect(
+      screen.queryByRole('button', { name: /LogOut|Retry/ }),
+    ).not.toBeInTheDocument();
+    expect(panel.wasOpen).toBe(false);
   });
 });
 

@@ -3,12 +3,14 @@
   "actAs": {
     "BannerDescription": "此标签页中的所有操作都以此用户身份执行并记录在审计日志中。其他标签页保持管理员视图。",
     "BannerTitle": "正在以 {{name}}（{{email}}）身份使用",
+    "CannotUseAsThisUser": "无法以该用户身份使用",
     "ConfirmDescription": "将在新标签页中以 {{email}} 的权限和视图进行操作。在该标签页中的所有操作都将以此用户身份执行，审计日志中也会记录由您的管理员账户执行。当前标签页保持管理员视图。",
     "ConfirmTitle": "以 {{name}} 身份使用",
     "DebugMode": "调试模式",
     "Exit": "退出",
     "FailedToOpen": "无法打开新标签页。",
     "OpenInNewTab": "在新标签页中打开",
+    "ServerNotSupported": "此服务器不支持以其他用户身份使用控制台。",
     "UseAsThisUser": "以此用户身份使用"
   },
   "adminDeploymentPreset": {

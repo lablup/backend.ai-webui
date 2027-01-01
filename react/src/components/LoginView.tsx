@@ -28,7 +28,8 @@ import { App } from '../app-shim';
 //     Message is rendered here at all and the override was already dead.
 import { Form } from '../form-engine';
 import { extractErrorType } from '../helper';
-import { getActAsTarget } from '../helper/actAs';
+import { exitActAs, getActAsTarget } from '../helper/actAs';
+import { ActAsRefusedError } from '../helper/actAsRefusal';
 import { allowedAppLoginReturn } from '../helper/appLoginReturn';
 import {
   devApiEndpointOverride,
@@ -244,6 +245,10 @@ const LoginView: React.FC<{
   // form would only get "already logged in" back, so offer retry / log out.
   const [sessionLoadError, setSessionLoadError] = useState<string | null>(null);
   const [isSessionLogoutFailed, setIsSessionLogoutFailed] = useState(false);
+  // An act-as tab the server would not run as the target; it can only exit.
+  const [actAsRefusal, setActAsRefusal] = useState<ActAsRefusedError | null>(
+    null,
+  );
   const [unsupportedManager, setUnsupportedManager] =
     useState<UnsupportedManagerVersionError | null>(null);
   // A silent login could not reach the manager, so whether the session is
@@ -557,6 +562,20 @@ const LoginView: React.FC<{
     setUnsupportedManager(err);
   };
 
+  const showActAsRefusal = (err: ActAsRefusedError) => {
+    if (blockTimerRef.current) {
+      clearTimeout(blockTimerRef.current);
+      blockTimerRef.current = null;
+    }
+    setIsBlockPanelOpen(false);
+    setIsLoginPanelOpen(false);
+    setIsLoading(false);
+    setServerUnreachableRetry(null);
+    setSessionLoadError(null);
+    enterLoginBackdrop();
+    setActAsRefusal(err);
+  };
+
   const clearSavedLoginInfo = useCallback(() => {
     localStorage.removeItem('backendaiwebui.login.api_key');
     localStorage.removeItem('backendaiwebui.login.secret_key');
@@ -652,6 +671,10 @@ const LoginView: React.FC<{
           appLoginReturn ? undefined : onManagerSupported,
         );
       } catch (err: unknown) {
+        if (err instanceof ActAsRefusedError) {
+          showActAsRefusal(err);
+          return false;
+        }
         if (!(err instanceof UnsupportedManagerVersionError)) throw err;
         // No `backend-ai-connected`: the app stays closed behind this notice.
         showUnsupportedManager(err);
@@ -1006,6 +1029,10 @@ const LoginView: React.FC<{
         if (isCancelled()) return;
         if (err instanceof UnsupportedManagerVersionError) {
           showUnsupportedManager(err);
+          return;
+        }
+        if (err instanceof ActAsRefusedError) {
+          showActAsRefusal(err);
           return;
         }
         if (err instanceof LoginBootstrapIncompleteError) {
@@ -1820,45 +1847,61 @@ const LoginView: React.FC<{
       </BAIModal>
 
       <BAIModal
-        open={sessionLoadError !== null}
-        title={t('login.AccountInfoLoadFailed')}
+        open={sessionLoadError !== null || actAsRefusal !== null}
+        title={
+          actAsRefusal
+            ? t('actAs.CannotUseAsThisUser')
+            : t('login.AccountInfoLoadFailed')
+        }
         footer={
-          <BAIFlex gap="xs" justify="end">
-            {/* An act-as tab shares the super admin's cookie; never log it out. */}
-            {!getActAsTarget() && (
+          actAsRefusal ? (
+            <BAIFlex justify="end">
               <Button
-                onClick={async () => {
-                  try {
-                    await logoutSession();
-                  } catch (err) {
-                    // The cookie is still live, so the login form would be refused.
-                    logger.error('[LoginView] logout failed', err);
-                    setIsSessionLogoutFailed(true);
-                    return;
-                  }
-                  setSessionLoadError(null);
-                  open();
-                }}
-                label={t('webui.menu.LogOut')}
+                variant="primary"
+                onClick={exitActAs}
+                label={t('actAs.Exit')}
               />
-            )}
-            <Button
-              variant="primary"
-              onClick={() => {
-                setSessionLoadError(null);
-                setIsLoading(true);
-                connectUsingSession(true);
-              }}
-              label={t('button.Retry')}
-            />
-          </BAIFlex>
+            </BAIFlex>
+          ) : (
+            <BAIFlex gap="xs" justify="end">
+              {/* An act-as tab shares the super admin's cookie; never log it out. */}
+              {!getActAsTarget() && (
+                <Button
+                  onClick={async () => {
+                    try {
+                      await logoutSession();
+                    } catch (err) {
+                      // The cookie is still live, so the login form would be refused.
+                      logger.error('[LoginView] logout failed', err);
+                      setIsSessionLogoutFailed(true);
+                      return;
+                    }
+                    setSessionLoadError(null);
+                    open();
+                  }}
+                  label={t('webui.menu.LogOut')}
+                />
+              )}
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setSessionLoadError(null);
+                  setIsLoading(true);
+                  connectUsingSession(true);
+                }}
+                label={t('button.Retry')}
+              />
+            </BAIFlex>
+          )
         }
         closable={false}
         mask={{ closable: false }}
       >
         <BAIFlex direction="column" align="stretch" gap="xs">
           <Text as="p" display="block" style={{ margin: 0 }}>
-            {t('login.AccountInfoLoadFailedDesc')}
+            {actAsRefusal
+              ? (actAsRefusal.reason ?? t('actAs.ServerNotSupported'))
+              : t('login.AccountInfoLoadFailedDesc')}
           </Text>
           {sessionLoadError ? (
             <Text

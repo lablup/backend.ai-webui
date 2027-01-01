@@ -10,8 +10,6 @@ import {
 } from './useCustomThemeConfig';
 import { act, renderHook } from '@testing-library/react';
 
-vi.mock('../helper/actAsSupport', () => ({ isActAsSupported: () => true }));
-
 // Avoid importing the real useBAISetting (which brings the settings store and
 // useAppConfig with it). Mirror its localStorage layout so tests can seed
 // user settings (e.g. the preview draft) via setUserSetting below.

@@ -3,12 +3,14 @@
   "actAs": {
     "BannerDescription": "Bu sekmedeki her şey bu kullanıcı olarak çalıştırılır ve denetim günlüğüne kaydedilir. Diğer sekmeleriniz yönetici görünümünde kalır.",
     "BannerTitle": "{{name}} ({{email}}) olarak kullanılıyor",
+    "CannotUseAsThisUser": "Bu kullanıcı olarak kullanılamıyor",
     "ConfirmDescription": "Yeni bir sekmede {{email}} kullanıcısının izinleri ve görünümüyle çalışın. O sekmede yaptığınız her şey bu kullanıcı olarak çalıştırılır ve denetim günlüğü yönetici hesabınızı da kaydeder. Bu sekme yönetici görünümünüzde kalır.",
     "ConfirmTitle": "{{name}} olarak kullan",
     "DebugMode": "Hata ayıklama modu",
     "Exit": "Çık",
     "FailedToOpen": "Yeni sekme açılamadı.",
     "OpenInNewTab": "Yeni sekmede aç",
+    "ServerNotSupported": "Bu sunucu, konsolun başka bir kullanıcı olarak kullanılmasını desteklemiyor.",
     "UseAsThisUser": "Bu kullanıcı olarak kullan"
   },
   "adminDeploymentPreset": {
