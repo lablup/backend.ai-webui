@@ -157,7 +157,19 @@ describe('isHitVisible', () => {
     expect(
       isHitVisible(hitById('tab:/admin/environment?tab=image'), makeCtx()),
     ).toBe(true);
-    expect(_.size(TAB_GATES)).toBe(1);
+    expect(_.size(TAB_GATES)).toBe(2);
+  });
+
+  it('hides the login sessions tab in an act-as tab only', () => {
+    const hit = hitById('tab:/usersettings?settings=login-sessions');
+    expect(isHitVisible(hit, makeCtx())).toBe(true);
+
+    sessionStorage.setItem(
+      'backendaiwebui.actAs',
+      JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'U' }),
+    );
+    expect(isHitVisible(hit, makeCtx())).toBe(false);
+    sessionStorage.clear();
   });
 
   it('lets actions bring their own gate', () => {
