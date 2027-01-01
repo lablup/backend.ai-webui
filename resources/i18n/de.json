@@ -2017,7 +2017,6 @@
     "AppLaunch": "App-Start",
     "CannotAuthorizeSessionByToken": "Ihre Sitzung kann nicht autorisiert werden. Melden Sie sich zuerst im Portal an.",
     "CannotCreateSessionWithDifferentImage": "Es kann keine Sitzung mit einem Image erstellt werden, das von dem einer laufenden Sitzung abweicht.",
-    "CannotInitializeClient": "Die Client-Verbindung konnte nicht initialisiert werden.",
     "CheckingAuthentication": "Authentifizierung wird überprüft",
     "ComputeSessionPrepared": "Computersitzung vorbereitet",
     "CreatingComputeSession": "Compute-Sitzung erstellen ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Vorhandene Compute-Sitzung wird abgefragt...",
     "RefreshPage": "Seite aktualisieren",
     "RefreshToRetry": "Laden Sie die Seite neu, um es erneut zu versuchen.",
-    "ResourceExhausted": "Nicht genügend Ressourcen zum Erstellen der Sitzung.",
-    "ServicePortNotAvailable": "Die angeforderte App kann in dieser Sitzung nicht gestartet werden.",
     "SessionCreationFailed": "Sitzung konnte nicht erstellt werden.",
+    "SessionNotFound": "Sitzung nicht gefunden.",
     "SessionStatusIs": "Sitzungsstatus ist",
     "SessionStatusIsWithReload": "Der Sitzungsstatus ist {{status}}. Bitte laden Sie die Seite später neu.",
-    "SessionStillPreparing": "Sitzung ist noch in Vorbereitung. Nach einiger Zeit neu laden"
+    "SessionStillPreparing": "Sitzung ist noch in Vorbereitung. Nach einiger Zeit neu laden",
+    "TemplateImageOrFolderUnavailable": "Ein Image oder Ordner der Sitzungsvorlage wurde gelöscht oder kann nicht gelesen werden."
   },
   "entityLabel": {
     "EditLabels": "Labels bearbeiten",

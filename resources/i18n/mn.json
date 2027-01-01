@@ -2017,7 +2017,6 @@
     "AppLaunch": "Апп эхлүүлэх",
     "CannotAuthorizeSessionByToken": "Таны session-г зөвшөөрөх боломжгүй байна. Эхлээд портал руу нэвтрэх.",
     "CannotCreateSessionWithDifferentImage": "Ажиллаж буй сессийнхээс өөр имажтай сесс үүсгэх боломжгүй.",
-    "CannotInitializeClient": "Клиентийн холболтыг эхлүүлж чадсангүй.",
     "CheckingAuthentication": "Баталгаажуулалт шалгаж байна",
     "ComputeSessionPrepared": "Тооцоолох хэсгийг бэлтгэсэн",
     "CreatingComputeSession": "Тооцоолох session үүсгэж байна ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Одоо байгаа тооцоолох session-ээс асууж байна ...",
     "RefreshPage": "Хуудсыг шинэчлэх",
     "RefreshToRetry": "Дахин оролдохын тулд хуудсыг шинэчилнэ үү.",
-    "ResourceExhausted": "Session үүсгэхэд хангалттай нөөц байхгүй байна.",
-    "ServicePortNotAvailable": "Хүссэн апп энэ session-д эхлүүлэх боломжгүй байна.",
     "SessionCreationFailed": "Session үүсгэхэд алдаа гарлаа.",
+    "SessionNotFound": "Сесс олдсонгүй.",
     "SessionStatusIs": "Session-ий байдал",
     "SessionStatusIsWithReload": "Сессийн төлөв {{status}} байна. Хэсэг хугацааны дараа дахин ачаална уу.",
-    "SessionStillPreparing": "Session бэлтгэл ажил үргэлжилж байна. Хэсэг хугацааны дараа дахин ажиллуулна уу"
+    "SessionStillPreparing": "Session бэлтгэл ажил үргэлжилж байна. Хэсэг хугацааны дараа дахин ажиллуулна уу",
+    "TemplateImageOrFolderUnavailable": "Сессийн загварын имиж эсвэл хавтас устгагдсан эсвэл унших боломжгүй байна."
   },
   "entityLabel": {
     "EditLabels": "Шошго засах",

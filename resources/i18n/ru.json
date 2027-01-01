@@ -2017,7 +2017,6 @@
     "AppLaunch": "Запуск приложения",
     "CannotAuthorizeSessionByToken": "Не удалось авторизовать сеанс. Сначала войдите на портал.",
     "CannotCreateSessionWithDifferentImage": "Нельзя создать сессию с образом, отличным от образа уже запущенной сессии.",
-    "CannotInitializeClient": "Не удалось инициализировать подключение клиента.",
     "CheckingAuthentication": "Проверка аутентификации",
     "ComputeSessionPrepared": "Вычислительная сессия подготовлена",
     "CreatingComputeSession": "Создание вычислительного сеанса ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Запрос существующего сеанса вычислений ...",
     "RefreshPage": "Обновить страницу",
     "RefreshToRetry": "Обновите страницу, чтобы повторить попытку.",
-    "ResourceExhausted": "Недостаточно ресурсов для создания сеанса.",
-    "ServicePortNotAvailable": "Запрошенное приложение не может быть запущено в этом сеансе.",
     "SessionCreationFailed": "Не удалось создать сеанс.",
+    "SessionNotFound": "Сеанс не найден.",
     "SessionStatusIs": "Статус сеанса",
     "SessionStatusIsWithReload": "Статус сессии: {{status}}. Обновите страницу через некоторое время.",
-    "SessionStillPreparing": "Сессия все еще находится в стадии подготовки. Перезагрузите через некоторое время"
+    "SessionStillPreparing": "Сессия все еще находится в стадии подготовки. Перезагрузите через некоторое время",
+    "TemplateImageOrFolderUnavailable": "Образ или папка шаблона сеанса удалены или недоступны для чтения."
   },
   "entityLabel": {
     "EditLabels": "Изменить метки",

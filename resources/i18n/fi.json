@@ -2017,7 +2017,6 @@
     "AppLaunch": "Sovelluksen käynnistys",
     "CannotAuthorizeSessionByToken": "Istuntoa ei pystytä valtuuttamaan. Kirjaudu ensin portaaliin.",
     "CannotCreateSessionWithDifferentImage": "Istuntoa ei voi luoda kuvalla, joka eroaa käynnissä olevan istunnon kuvasta.",
-    "CannotInitializeClient": "Asiakasyhteyden alustus epäonnistui.",
     "CheckingAuthentication": "Tarkistetaan todennus",
     "ComputeSessionPrepared": "Laskenta-istunto valmis",
     "CreatingComputeSession": "Laskenta-istunnon luominen ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Olemassa olevan laskenta-istunnon kysely ...",
     "RefreshPage": "Päivitä sivu",
     "RefreshToRetry": "Lataa sivu uudelleen yrittääksesi uudelleen.",
-    "ResourceExhausted": "Resurssit eivät riitä istunnon luomiseen.",
-    "ServicePortNotAvailable": "Pyydettyä sovellusta ei voi käynnistää tässä istunnossa.",
     "SessionCreationFailed": "Istunnon luominen epäonnistui.",
+    "SessionNotFound": "Istuntoa ei löytynyt.",
     "SessionStatusIs": "Istunnon tila on",
     "SessionStatusIsWithReload": "Istunnon tila on {{status}}. Lataa sivu uudelleen hetken kuluttua.",
-    "SessionStillPreparing": "Istunto on edelleen valmistelussa. Lataa uudelleen hetken kuluttua"
+    "SessionStillPreparing": "Istunto on edelleen valmistelussa. Lataa uudelleen hetken kuluttua",
+    "TemplateImageOrFolderUnavailable": "Istuntomallin levykuva tai kansio on poistettu tai sitä ei voi lukea."
   },
   "entityLabel": {
     "EditLabels": "Muokkaa tunnisteita",

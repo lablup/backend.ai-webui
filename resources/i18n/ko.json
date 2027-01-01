@@ -2017,7 +2017,6 @@
     "AppLaunch": "앱 실행",
     "CannotAuthorizeSessionByToken": "인증 실패. 포털에 로그인했는지 확인하십시오.",
     "CannotCreateSessionWithDifferentImage": "실행 중인 세션과 다른 이미지로 세션을 생성할 수 없습니다.",
-    "CannotInitializeClient": "클라이언트 연결 초기화에 실패했습니다.",
     "CheckingAuthentication": "인증 확인",
     "ComputeSessionPrepared": "연산 세션이 준비되었습니다",
     "CreatingComputeSession": "연산 세션 생성 중 ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "기존 연산 세션 조회 중 ...",
     "RefreshPage": "새로고침",
     "RefreshToRetry": "페이지를 새로고침하여 다시 시도하세요.",
-    "ResourceExhausted": "세션을 생성할 자원이 부족합니다.",
-    "ServicePortNotAvailable": "요청한 앱을 이 세션에서 실행할 수 없습니다.",
     "SessionCreationFailed": "세션 생성에 실패했습니다.",
+    "SessionNotFound": "세션을 찾을 수 없습니다.",
     "SessionStatusIs": "세션 상태는 ",
     "SessionStatusIsWithReload": "세션 상태: {{status}}. 잠시 후 새로고침해 주세요.",
-    "SessionStillPreparing": "연산 세션이 아직 준비 중입니다. 잠시 후 다시 로드해 주세요."
+    "SessionStillPreparing": "연산 세션이 아직 준비 중입니다. 잠시 후 다시 로드해 주세요.",
+    "TemplateImageOrFolderUnavailable": "세션 템플릿의 이미지 또는 폴더가 삭제되었거나 읽을 수 없습니다."
   },
   "entityLabel": {
     "EditLabels": "라벨 편집",

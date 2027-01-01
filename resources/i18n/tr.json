@@ -2017,7 +2017,6 @@
     "AppLaunch": "Uygulama Başlatma",
     "CannotAuthorizeSessionByToken": "Oturumunuz yetkilendirilemiyor. Önce portala giriş yapın.",
     "CannotCreateSessionWithDifferentImage": "Çalışan bir oturumun imajından farklı bir imajla oturum oluşturulamaz.",
-    "CannotInitializeClient": "İstemci bağlantısı başlatılamadı.",
     "CheckingAuthentication": "Kimlik doğrulama kontrol ediliyor",
     "ComputeSessionPrepared": "Hesaplama oturumu hazırlandı",
     "CreatingComputeSession": "Hesaplama oturumu oluşturuluyor...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Mevcut bilgi işlem oturumu sorgulanıyor...",
     "RefreshPage": "Sayfayı yenile",
     "RefreshToRetry": "Yeniden denemek için sayfayı yenileyin.",
-    "ResourceExhausted": "Oturumu oluşturmak için yeterli kaynak yok.",
-    "ServicePortNotAvailable": "İstenen uygulama bu oturumda başlatılamıyor.",
     "SessionCreationFailed": "Oturum oluşturulamadı.",
+    "SessionNotFound": "Oturum bulunamadı.",
     "SessionStatusIs": "Oturum durumu (şimdiki değeri)",
     "SessionStatusIsWithReload": "Oturum durumu {{status}}. Lütfen bir süre sonra sayfayı yeniden yükleyin.",
-    "SessionStillPreparing": "Oturum hala hazırlanıyor. Bir süre sonra yeniden yükle"
+    "SessionStillPreparing": "Oturum hala hazırlanıyor. Bir süre sonra yeniden yükle",
+    "TemplateImageOrFolderUnavailable": "Oturum şablonunun bir imajı veya klasörü silinmiş ya da okunamıyor."
   },
   "entityLabel": {
     "EditLabels": "Etiketleri düzenle",

@@ -2017,7 +2017,6 @@
     "AppLaunch": "Khởi chạy ứng dụng",
     "CannotAuthorizeSessionByToken": "Không thể cho phép phiên của bạn. Đăng nhập vào cổng trước.",
     "CannotCreateSessionWithDifferentImage": "Không thể tạo phiên với ảnh khác với phiên đang chạy.",
-    "CannotInitializeClient": "Không thể khởi tạo kết nối máy khách.",
     "CheckingAuthentication": "Đang kiểm tra xác thực",
     "ComputeSessionPrepared": "Phiên máy tính được chuẩn bị",
     "CreatingComputeSession": "Đang tạo phiên máy tính ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Đang truy vấn phiên tính toán hiện có ...",
     "RefreshPage": "Làm mới trang",
     "RefreshToRetry": "Làm mới trang để thử lại.",
-    "ResourceExhausted": "Không đủ tài nguyên để tạo phiên.",
-    "ServicePortNotAvailable": "Ứng dụng được yêu cầu không thể khởi chạy trong phiên này.",
     "SessionCreationFailed": "Không tạo được phiên.",
+    "SessionNotFound": "Không tìm thấy phiên.",
     "SessionStatusIs": "Trạng thái phiên là",
     "SessionStatusIsWithReload": "Trạng thái phiên là {{status}}. Vui lòng tải lại sau ít phút.",
-    "SessionStillPreparing": "Phiên vẫn đang trong quá trình chuẩn bị. Tải lại sau một thời gian"
+    "SessionStillPreparing": "Phiên vẫn đang trong quá trình chuẩn bị. Tải lại sau một thời gian",
+    "TemplateImageOrFolderUnavailable": "Một ảnh hoặc thư mục của mẫu phiên đã bị xóa hoặc không thể đọc."
   },
   "entityLabel": {
     "EditLabels": "Sửa nhãn",

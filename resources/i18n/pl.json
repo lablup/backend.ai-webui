@@ -2017,7 +2017,6 @@
     "AppLaunch": "Uruchomienie aplikacji",
     "CannotAuthorizeSessionByToken": "Nie można autoryzować Twojej sesji. Najpierw zaloguj się do portalu.",
     "CannotCreateSessionWithDifferentImage": "Nie można utworzyć sesji z obrazem innym niż obraz działającej sesji.",
-    "CannotInitializeClient": "Nie udało się zainicjować połączenia klienta.",
     "CheckingAuthentication": "Sprawdzanie uwierzytelniania",
     "ComputeSessionPrepared": "Przygotowano sesję obliczeniową",
     "CreatingComputeSession": "Tworzę sesję obliczeniową...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Wysyłam zapytanie do istniejącej sesji obliczeniowej...",
     "RefreshPage": "Odśwież stronę",
     "RefreshToRetry": "Odśwież stronę, aby spróbować ponownie.",
-    "ResourceExhausted": "Niewystarczające zasoby do utworzenia sesji.",
-    "ServicePortNotAvailable": "Żądana aplikacja nie może zostać uruchomiona w tej sesji.",
     "SessionCreationFailed": "Nie udało się utworzyć sesji.",
+    "SessionNotFound": "Nie znaleziono sesji.",
     "SessionStatusIs": "Stan sesji to",
     "SessionStatusIsWithReload": "Stan sesji: {{status}}. Odśwież stronę za jakiś czas.",
-    "SessionStillPreparing": "Sesja jest wciąż w przygotowaniu. Załaduj ponownie po chwili"
+    "SessionStillPreparing": "Sesja jest wciąż w przygotowaniu. Załaduj ponownie po chwili",
+    "TemplateImageOrFolderUnavailable": "Obraz lub folder szablonu sesji został usunięty lub nie można go odczytać."
   },
   "entityLabel": {
     "EditLabels": "Edytuj etykiety",

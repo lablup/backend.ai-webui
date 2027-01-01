@@ -11,11 +11,9 @@
  *     on successful auth (security, via `clearSToken(null)` in
  *     `onSuccess`).
  *   - EduAppLauncher (`/edu-applauncher`, `/applauncher`) intentionally
- *     does NOT strip: `_createEduSession` re-reads `sToken` for the
- *     customer-specific `eduApp.get_user_credential(sToken)` call, and
- *     the `app` / `session_id` / resource-hint params drive downstream
- *     Relay loaders. The edu token URL is LMS-issued so leaving it in
- *     browser history is an accepted trade-off.
+ *     does NOT strip (ADR 0022). The `app` / `session_id` / resource
+ *     params drive the launch. The edu token URL is LMS-issued so leaving
+ *     it in browser history is an accepted trade-off.
  *
  * Valid-token happy-path is out of scope here for the same reason as
  * `stoken-login.spec.ts`: a customer-specific auth plugin is required

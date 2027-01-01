@@ -2004,7 +2004,6 @@
     "AppLaunch": "App Launch",
     "CannotAuthorizeSessionByToken": "Unable to authorize your session. Login to the portal first.",
     "CannotCreateSessionWithDifferentImage": "Cannot create a session with an image different from any running session.",
-    "CannotInitializeClient": "Failed to initialize the client connection.",
     "CheckingAuthentication": "Checking authentication",
     "ComputeSessionPrepared": "Compute session prepared",
     "CreatingComputeSession": "Creating compute session ...",
@@ -2019,12 +2018,12 @@
     "QueryingExistingComputeSession": "Querying existing compute session ...",
     "RefreshPage": "Refresh page",
     "RefreshToRetry": "Refresh the page to retry.",
-    "ResourceExhausted": "Insufficient resources to create the session.",
-    "ServicePortNotAvailable": "The requested app cannot be launched in this session.",
     "SessionCreationFailed": "Failed to create the session.",
+    "SessionNotFound": "Session not found.",
     "SessionStatusIs": "Session status is",
     "SessionStatusIsWithReload": "Session status is {{status}}. Please reload after some time.",
-    "SessionStillPreparing": "Session is still in preparing. Reload after a while"
+    "SessionStillPreparing": "Session is still in preparing. Reload after a while",
+    "TemplateImageOrFolderUnavailable": "An image or a folder of the session template is deleted or cannot be read."
   },
   "entityLabel": {
     "EditLabels": "Edit labels",

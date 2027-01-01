@@ -2017,7 +2017,6 @@
     "AppLaunch": "アプリの起動",
     "CannotAuthorizeSessionByToken": "セッションを承認できません。最初にポータルにログインします。",
     "CannotCreateSessionWithDifferentImage": "実行中のセッションと異なるイメージでセッションを作成することはできません。",
-    "CannotInitializeClient": "クライアント接続の初期化に失敗しました。",
     "CheckingAuthentication": "認証を確認中",
     "ComputeSessionPrepared": "計算セッションの準備",
     "CreatingComputeSession": "計算セッションの作成..。",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "既存の計算セッションのクエリ..。",
     "RefreshPage": "ページを更新",
     "RefreshToRetry": "ページを更新して再試行してください。",
-    "ResourceExhausted": "セッションを作成するためのリソースが不足しています。",
-    "ServicePortNotAvailable": "リクエストされたアプリはこのセッションでは起動できません。",
     "SessionCreationFailed": "セッションの作成に失敗しました。",
+    "SessionNotFound": "セッションが見つかりません。",
     "SessionStatusIs": "セッションステータスは",
     "SessionStatusIsWithReload": "セッションステータス: {{status}}。しばらくしてからリロードしてください。",
-    "SessionStillPreparing": "セッションはまだ準備中です。しばらくしてからリロードしてください"
+    "SessionStillPreparing": "セッションはまだ準備中です。しばらくしてからリロードしてください",
+    "TemplateImageOrFolderUnavailable": "セッションテンプレートのイメージまたはフォルダーが削除されたか、読み取れません。"
   },
   "entityLabel": {
     "EditLabels": "ラベルを編集",

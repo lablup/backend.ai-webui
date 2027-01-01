@@ -2014,7 +2014,6 @@
     "AppLaunch": "เปิดใช้งานแอป",
     "CannotAuthorizeSessionByToken": "ไม่สามารถอนุญาตเซสชันของคุณได้ กรุณาเข้าสู่ระบบที่พอร์ทัลก่อน",
     "CannotCreateSessionWithDifferentImage": "ไม่สามารถสร้างเซสชันด้วยอิมเมจที่ต่างจากเซสชันที่กำลังทำงานอยู่ได้",
-    "CannotInitializeClient": "ไม่สามารถเริ่มต้นการเชื่อมต่อของไคลเอนต์ได้",
     "CheckingAuthentication": "กำลังตรวจสอบการยืนยันตัวตน",
     "ComputeSessionPrepared": "เตรียมเซสชันการคำนวณแล้ว",
     "CreatingComputeSession": "กำลังสร้างเซสชันการคำนวณ ...",
@@ -2029,12 +2028,12 @@
     "QueryingExistingComputeSession": "กำลังสอบถามเซสชันการคำนวณที่มีอยู่ ...",
     "RefreshPage": "รีเฟรชหน้า",
     "RefreshToRetry": "รีเฟรชหน้าเพื่อลองอีกครั้ง",
-    "ResourceExhausted": "ทรัพยากรไม่เพียงพอในการสร้างเซสชัน",
-    "ServicePortNotAvailable": "ไม่สามารถเปิดใช้งานแอปที่ร้องขอในเซสชันนี้ได้",
     "SessionCreationFailed": "ไม่สามารถสร้างเซสชันได้",
+    "SessionNotFound": "ไม่พบเซสชัน",
     "SessionStatusIs": "สถานะเซสชันคือ",
     "SessionStatusIsWithReload": "สถานะเซสชันคือ {{status}} กรุณาโหลดหน้าใหม่อีกครั้งในภายหลัง",
-    "SessionStillPreparing": "เซสชันยังอยู่ในขั้นตอนการเตรียมการ โหลดใหม่หลังจากผ่านไปสักครู่"
+    "SessionStillPreparing": "เซสชันยังอยู่ในขั้นตอนการเตรียมการ โหลดใหม่หลังจากผ่านไปสักครู่",
+    "TemplateImageOrFolderUnavailable": "อิมเมจหรือโฟลเดอร์ของเทมเพลตเซสชันถูกลบหรือไม่สามารถอ่านได้"
   },
   "entityLabel": {
     "EditLabels": "แก้ไขป้ายกำกับ",

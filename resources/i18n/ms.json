@@ -2017,7 +2017,6 @@
     "AppLaunch": "Pelancaran Aplikasi",
     "CannotAuthorizeSessionByToken": "Tidak dapat mengesahkan sesi anda. Masuk ke portal terlebih dahulu.",
     "CannotCreateSessionWithDifferentImage": "Tidak dapat mencipta sesi dengan imej yang berbeza daripada sesi yang sedang berjalan.",
-    "CannotInitializeClient": "Gagal memulakan sambungan klien.",
     "CheckingAuthentication": "Menyemak pengesahan",
     "ComputeSessionPrepared": "Sesi perkiraan disediakan",
     "CreatingComputeSession": "Membuat sesi mengira ...",
@@ -2032,12 +2031,12 @@
     "QueryingExistingComputeSession": "Pertanyaan sesi pengkomputeran yang ada ...",
     "RefreshPage": "Muat semula halaman",
     "RefreshToRetry": "Muat semula halaman untuk cuba lagi.",
-    "ResourceExhausted": "Sumber tidak mencukupi untuk membuat sesi.",
-    "ServicePortNotAvailable": "Aplikasi yang diminta tidak dapat dilancarkan dalam sesi ini.",
     "SessionCreationFailed": "Gagal membuat sesi.",
+    "SessionNotFound": "Sesi tidak ditemui.",
     "SessionStatusIs": "Status sesi adalah",
     "SessionStatusIsWithReload": "Status sesi ialah {{status}}. Sila muat semula selepas beberapa ketika.",
-    "SessionStillPreparing": "Sesi masih dalam persiapan. Muat semula selepas beberapa ketika"
+    "SessionStillPreparing": "Sesi masih dalam persiapan. Muat semula selepas beberapa ketika",
+    "TemplateImageOrFolderUnavailable": "Imej atau folder templat sesi telah dipadam atau tidak boleh dibaca."
   },
   "entityLabel": {
     "EditLabels": "Edit label",

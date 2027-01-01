@@ -1852,7 +1852,7 @@ const STokenGuard: React.FC<{
 /**
  * nuqs parser spec for the EduAppLauncher URL query parameters (every
  * key except `sToken` / `stoken`, which `useSToken` owns). Covers the
- * full set consumed by `EduAppLauncher._launch` and `_createEduSession`,
+ * full set consumed by `EduAppLauncher`,
  * and forwarded verbatim to `client.token_login(sToken, extraParams)`.
  * Any new URL param expected by the launcher or a backend auth hook
  * must be added here so nuqs surfaces it as a typed value.
@@ -1971,17 +1971,13 @@ export const routes: RouteObject[] = [
             <STokenLoginBoundary
               sToken={sToken ?? ''}
               extraParams={extraParams}
-              // URL is intentionally NOT stripped on success here —
-              // EduAppLauncher's `_createEduSession` still reads
-              // `sToken` (for the customer-specific
-              // `eduApp.get_user_credential` call) and other URL params
-              // drive the launch sequence. The edu token URL is issued
-              // by the integrating LMS, so leaking it into browser
-              // history is considered acceptable in this flow.
+              // The token is not stripped from the URL here (ADR 0022). The
+              // edu token URL is issued by the integrating LMS, so leaking it
+              // into browser history is considered acceptable in this flow.
               onSuccess={persistPostLoginState}
             >
               <Suspense fallback={<BAISkeleton rows={4} />}>
-                <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
+                <EduAppLauncherPage extraParams={extraParams} />
               </Suspense>
             </STokenLoginBoundary>
           </DefaultProvidersForReactRoot>
@@ -2020,7 +2016,7 @@ export const routes: RouteObject[] = [
               onSuccess={persistPostLoginState}
             >
               <Suspense fallback={<BAISkeleton rows={4} />}>
-                <EduAppLauncherPage sToken={sToken} extraParams={extraParams} />
+                <EduAppLauncherPage extraParams={extraParams} />
               </Suspense>
             </STokenLoginBoundary>
           </DefaultProvidersForReactRoot>

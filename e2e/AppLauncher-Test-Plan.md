@@ -30,9 +30,6 @@ Testing focuses on Python 3.13 image (`cr.backend.ai/stable/python:3.13-ubuntu24
 
 - **Components**:
   - `AppLauncherModal` - Main modal component
-  - `AppLaunchConfirmationModal` - Confirmation for special apps (nniboard, mlflow-ui)
-  - `SFTPConnectionInfoModal`, `VSCodeDesktopConnectionModal` - Connection info modals
-  - `TensorboardPathModal` - Path input for Tensorboard
 - **Hooks**:
   - `useBackendAIAppLauncher` - Starts the app with `startSessionApp` and waits for its ingress address
 - **GraphQL**: `Session.apps`, `startSessionApp` and `sessionAppRequest`
