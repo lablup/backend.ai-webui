@@ -83,9 +83,10 @@ describe('SessionActionButtons terminate', () => {
   ])(
     'is enabled on a %s %s session once termination is requested',
     async (state, sessionType) => {
+      // Astryx disables with aria-disabled, which `toBeEnabled` does not read.
       expect(
         await renderButtons(state, 'TERMINATED', sessionType),
-      ).toBeEnabled();
+      ).not.toHaveAttribute('aria-disabled', 'true');
     },
   );
 
