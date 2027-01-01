@@ -29,7 +29,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-pnpm
       - name: Lint every package
-        run: pnpm -r --no-bail lint:ci
+        # --no-sort: pnpm skips the dependents of a failed package even with --no-bail.
+        run: pnpm -r --no-bail --no-sort lint:ci
 
   vitest:
     name: vitest (${{ matrix.suite }})
