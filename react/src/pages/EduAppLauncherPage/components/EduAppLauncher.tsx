@@ -140,7 +140,8 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
     persistent = false,
     log?: Record<string, unknown>,
   ) => {
-    const shouldSaveLog = log && Object.keys(log).length !== 0;
+    const shouldSaveLog =
+      log && (log instanceof Error || Object.keys(log).length !== 0);
     upsertNotification({
       open: true,
       type: shouldSaveLog ? 'error' : undefined,
@@ -155,7 +156,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
    * transitions so the lifecycle is observable from the console.
    */
   const transition = (next: EduAppLaunchStage) => {
-    logger.info('[EduAppLauncher] stage transition:', next);
+    logger.info('[EduAppLauncher] stage transition:', next.name);
     setStage(next);
   };
 

@@ -14,7 +14,7 @@
 
 **Scope:** Coverage metrics apply only to the routes listed below and do **not** include all entries from `react/src/routes.tsx`. Routes such as `/admin-dashboard` (not yet exposed in menu) and `/ai-agent` (experimental) are currently out of scope.
 
-**Overall (in-scope routes): 429 / 583 features covered (74%)**
+**Overall (in-scope routes): 418 / 579 features covered (72%)**
 
 | Page                     | Route                                            | Features | Covered | Status  |
 | ------------------------ | ------------------------------------------------ | :------: | :-----: | :-----: |
@@ -45,7 +45,7 @@
 | Information              | `/information`                                   |    2     |    2    | ✅ 100% |
 | Reservoir                | `/reservoir`, `/reservoir/:artifactId`           |    18    |    0    |  ❌ 0%  |
 | Branding                 | `/branding`                                      |    14    |    0    |  ❌ 0%  |
-| App Launcher             | (modal)                                          |    19    |   11    | 🔶 58%  |
+| App Launcher             | (modal)                                          |    15    |    0    |  ❌ 0%  |
 | Edu App Launcher         | `/applauncher`, `/edu-applauncher`               |    8     |    5    | 🔶 63%  |
 | Chat                     | `/chat/:id?`                                     |    7     |    7    | ✅ 100% |
 | Plugin System            | (config-based)                                   |    12    |   12    | ✅ 100% |
@@ -57,7 +57,7 @@
 | Project-Agnostic Scope   | `/admin/*` (except `admin-dashboard`)            |    5     |    5    | ✅ 100% |
 | Global Search Palette    | (header, every route)                            |    8     |    8    | ✅ 100% |
 | System Settings          | `/admin/system-settings`                         |    38    |   35    | 🔶 92%  |
-| **Total**                |                                                  | **580**  | **427** | **74%** |
+| **Total**                |                                                  | **576**  | **416** | **72%** |
 
 ---
 
@@ -996,33 +996,29 @@ No e2e tests.
 
 ### 26. App Launcher (modal from Session page)
 
-**Test files:** [`e2e/project/session/app-launcher-basic.spec.ts`](project/session/app-launcher-basic.spec.ts), [`e2e/project/session/app-launcher-launch.spec.ts`](project/session/app-launcher-launch.spec.ts)
+**Test files:** [`e2e-agent/project/session/app-launcher-basic.e2e.ts`](../e2e-agent/project/session/app-launcher-basic.e2e.ts), [`e2e-agent/project/session/app-launcher-launch.e2e.ts`](../e2e-agent/project/session/app-launcher-launch.e2e.ts) (skipped drafts)
 
-**Sub-modals:** `SFTPConnectionInfoModal`, `VNCConnectionInfoModal`, `XRDPConnectionInfoModal`, `VSCodeDesktopConnectionModal`, `TensorboardPathModal`, `AppLaunchConfirmationModal`, `TCPConnectionInfoModal`
+**Sub-modals:** `SFTPConnectionInfoModal`, `VSCodeDesktopConnectionModal`, `TensorboardPathModal`, `AppLaunchConfirmationModal`
 
-| Feature                                                     | Status | Test                                                                                                                          |
-| ----------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Open modal from session actions                             | ✅     | `User can open app launcher modal`                                                                                            |
-| Apps grouped by category                                    | ✅     | `User sees apps grouped by category`                                                                                          |
-| App icons and titles correct                                | ✅     | `User sees correct app icons and titles`                                                                                      |
-| Close modal                                                 | ✅     | `User can close app launcher modal`                                                                                           |
-| Launch Terminal (ttyd)                                      | ✅     | `User can launch Console app`                                                                                                 |
-| Launch Jupyter Notebook                                     | ✅     | `User can launch Jupyter Notebook app`                                                                                        |
-| Launch JupyterLab                                           | ✅     | `User can launch JupyterLab app`                                                                                              |
-| Launch VS Code (web)                                        | ✅     | `User can launch Visual Studio Code app`                                                                                      |
-| SSH/SFTP → SFTPConnectionInfoModal                          | ✅     | `User sees SFTP connection info modal`                                                                                        |
-| VS Code Desktop → VSCodeDesktopConnectionModal              | ✅     | `User sees VS Code Desktop connection modal`                                                                                  |
-| VNC → VNCConnectionInfoModal                                | ❌     | -                                                                                                                             |
-| XRDP → XRDPConnectionInfoModal                              | ❌     | -                                                                                                                             |
-| Tensorboard → TensorboardPathModal                          | ❌     | -                                                                                                                             |
-| NNI Board / MLflow UI → AppLaunchConfirmationModal          | ❌     | -                                                                                                                             |
-| Generic TCP apps → TCPConnectionInfoModal                   | ❌     | -                                                                                                                             |
-| Proxy worker unavailable → error, no bogus dialog (FR-3027) | ✅     | `User sees "Worker not available." error instead of a bogus connection dialog when the proxy worker is unavailable (FR-3027)` |
-| Pre-open port apps launch                                   | ❌     | -                                                                                                                             |
-| "Open to Public" option with client IPs                     | ❌     | -                                                                                                                             |
-| "Preferred Port" option                                     | ❌     | -                                                                                                                             |
+| Feature                                            | Status | Test                                                             |
+| -------------------------------------------------- | ------ | ---------------------------------------------------------------- |
+| Open modal from session actions                    | 🚧     | `User can open app launcher modal from session action buttons`   |
+| Apps shown as a list                               | 🚧     | `User sees the list of apps in launcher modal`                   |
+| App icons and titles correct                       | 🚧     | `User sees correct app icons and titles for each application`    |
+| Close modal                                        | 🚧     | `User can close app launcher modal`                              |
+| Launch Terminal (ttyd)                             | 🚧     | `User can launch Console (Terminal/ttyd) app in new browser tab` |
+| Launch Jupyter Notebook                            | 🚧     | `User can launch Jupyter Notebook app in new browser tab`        |
+| Launch JupyterLab                                  | 🚧     | `User can launch JupyterLab app in new browser tab`              |
+| Launch VS Code (web)                               | 🚧     | `User can launch Visual Studio Code app in new browser tab`      |
+| SSH/SFTP → SFTPConnectionInfoModal                 | ❌     | -                                                                |
+| VS Code Desktop → VSCodeDesktopConnectionModal     | ❌     | -                                                                |
+| Tensorboard → TensorboardPathModal                 | ❌     | -                                                                |
+| NNI Board / MLflow UI → AppLaunchConfirmationModal | ❌     | -                                                                |
+| Pre-open port apps launch                          | ❌     | -                                                                |
+| "Open to Public" option with client IPs            | ❌     | -                                                                |
+| "Preferred Port" option                            | ❌     | -                                                                |
 
-**Coverage: 🔶 11/19 features**
+**Coverage: ❌ 0/15 features**
 
 ---
 
@@ -1465,7 +1461,6 @@ These are core user workflows that affect the largest number of users.
 | `StartPage`           | [`e2e/utils/classes/common/StartPage.ts`](utils/classes/common/StartPage.ts)                       | Start page helpers             |
 | `SessionLauncher`     | [`e2e/utils/classes/session/SessionLauncher.ts`](utils/classes/session/SessionLauncher.ts)         | Session creation helpers       |
 | `SessionDetailPage`   | [`e2e/utils/classes/session/SessionDetailPage.ts`](utils/classes/session/SessionDetailPage.ts)     | Session detail helpers         |
-| `AppLauncherModal`    | [`e2e/utils/classes/session/AppLauncherModal.ts`](utils/classes/session/AppLauncherModal.ts)       | App launcher helpers           |
 | `FolderCreationModal` | [`e2e/utils/classes/vfolder/FolderCreationModal.ts`](utils/classes/vfolder/FolderCreationModal.ts) | Folder creation helpers        |
 | `FolderExplorerModal` | [`e2e/utils/classes/vfolder/FolderExplorerModal.ts`](utils/classes/vfolder/FolderExplorerModal.ts) | Folder explorer helpers        |
 | `UserSettingModal`    | [`e2e/utils/classes/user/UserSettingModal.ts`](utils/classes/user/UserSettingModal.ts)             | User settings helpers          |
@@ -1531,7 +1526,7 @@ To efficiently build new E2E tests, these POMs should be created:
 | `/reservoir`                           |        ❌        |      ❌      |    P2    |
 | `/branding`                            |        ❌        |      ❌      |    P3    |
 | `/chat/:id?`                           |        ✅        |      ✅      |    -     |
-| App Launcher (modal)                   |        🔶        |      ❌      |    -     |
+| App Launcher (modal)                   |        ❌        |      ❌      |    -     |
 | `/applauncher`, `/edu-applauncher`     |        🔶        |      ❌      |    -     |
 | Global Search Palette (header)         |        ✅        |      ❌      |    -     |
 | Plugin System (config-based)           |        ✅        |      ❌      |    -     |

@@ -19,13 +19,13 @@ test(
 
 // ported from: e2e/project/session/app-launcher-basic.spec.ts › User sees apps grouped by category in launcher modal
 test(
-  "User sees apps grouped by category in launcher modal",
+  "User sees the list of apps in launcher modal",
   options,
   async ({ app, agent }) => {
     await app.open("/session");
     await agent.act("Open a running interactive session from the list");
     await agent.act('Press "See App Dialog"');
-    await agent.act("Look through the apps of the session");
+    await agent.act("Look through the list of apps");
   },
 );
 

@@ -168,8 +168,13 @@ export const useBackendAIAppLauncher = (
     if (!session) {
       throw new Error(t('session.appLauncher.FailedToStartAppService'));
     }
-    const requestId = await startApp(session.entityId, app);
-    const url = new URL(await waitForAddress(requestId));
+    // A Relay or client error carries the server response: keep the sentence only.
+    const address = await startApp(session.entityId, app)
+      .then(waitForAddress)
+      .catch((error) => {
+        throw new Error(getErrorMessage(error));
+      });
+    const url = new URL(address);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
       throw new Error(t('session.appLauncher.ConnectUrlIsNotValid'));
     }

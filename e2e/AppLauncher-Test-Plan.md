@@ -31,13 +31,12 @@ Testing focuses on Python 3.13 image (`cr.backend.ai/stable/python:3.13-ubuntu24
 - **Components**:
   - `AppLauncherModal` - Main modal component
   - `AppLaunchConfirmationModal` - Confirmation for special apps (nniboard, mlflow-ui)
-  - `SFTPConnectionInfoModal`, `VNCConnectionInfoModal`, `XRDPConnectionInfoModal`, `VSCodeDesktopConnectionModal`, `TCPConnectionInfoModal` - Connection info modals
+  - `SFTPConnectionInfoModal`, `VSCodeDesktopConnectionModal` - Connection info modals
   - `TensorboardPathModal` - Path input for Tensorboard
 - **Hooks**:
-  - `useBackendAIAppLauncher` - Core app launch logic with proxy coordination
-  - `useSuspendedFilteredAppTemplate` - Filters available apps based on service ports
-- **GraphQL**: Uses Relay fragments for session data (`AppLauncherModalFragment`)
-- **Notifications**: Progress notifications with stages (configuring, connecting, connected)
+  - `useBackendAIAppLauncher` - Starts the app with `startSessionApp` and waits for its ingress address
+- **GraphQL**: `Session.apps`, `startSessionApp` and `sessionAppRequest`
+- **Notifications**: One progress notification per app, with a link to the opened app
 
 ### Data Attributes for Testing
 
@@ -417,26 +416,6 @@ Testing focuses on Python 3.13 image (`cr.backend.ai/stable/python:3.13-ubuntu24
   - **Connection instructions**: Steps to connect desktop VS Code to the session
 - Instructions are clear and actionable
 - Connection details are copyable
-- Modal can be closed
-
-#### 4.3 User can view generic TCP connection info for non-standard TCP apps
-
-**Prerequisites:**
-- Session has a non-standard TCP service port configured (not sshd, vscode-desktop, xrdp, vnc)
-
-**Steps:**
-1. Open app launcher modal for session with custom TCP app
-2. Launch custom TCP app
-3. Wait for TCP connection info modal to open
-4. Verify connection details are displayed
-
-**Expected Results:**
-- TCP connection info modal (`TCPConnectionInfoModal`) opens
-- Modal displays:
-  - **App Name**: Name of the TCP application
-  - **Hostname**: Gateway hostname
-  - **Port**: TCP port number
-- Connection details are presented clearly
 - Modal can be closed
 
 ---
