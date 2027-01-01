@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-sJBDdmOt.js";import{n as t,t as n}from"./isUndefined-C1pZ-KhQ.js";import{g as r,t as i}from"./hooks-DBCkVEOl.js";var a;function o(){return(o=e((()=>{i(),n(),a=({callback:e,render:n,delay:i,triggerKey:a})=>{let o=r(e,i,a);return t(n)?o:n(o)}})))()}export{o as n,a as t};
