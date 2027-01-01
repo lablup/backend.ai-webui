@@ -73,6 +73,24 @@ const resolverError = (code: string) =>
 vi.mock('backend.ai-ui', async (importOriginal) => ({
   ...(await importOriginal<typeof import('backend.ai-ui')>()),
   useBAIBreakpoint: () => ({ md: true }),
+  // Picking in the real calendar is the control's own behaviour.
+  BAIDateTimeRangeInput: ({
+    isDisabled,
+    onChange,
+  }: {
+    isDisabled?: boolean;
+    onChange: (period: { start: string; end: string }) => void;
+  }) => (
+    <button
+      type="button"
+      disabled={isDisabled}
+      onClick={() =>
+        onChange({ start: '2027-01-02T03:04', end: '2027-01-02T03:05' })
+      }
+    >
+      period
+    </button>
+  ),
 }));
 
 vi.mock('../AutoUpdateFetchKeyButton', () => ({
@@ -262,5 +280,102 @@ describe('ContainerLogModal', () => {
       screen.getByText('kernel.FailedToLoadContainerLogs'),
     ).toBeInTheDocument();
     expect(screen.queryByTestId('log-body')).not.toBeInTheDocument();
+  });
+
+  const TIME = '2027-01-02T03:04:05.123456789Z';
+  const textInput = () =>
+    screen.getByRole('textbox', { name: 'kernel.LogContainsText' });
+
+  it('asks the server for the text on Enter only, and drops it when emptied', async () => {
+    getLogs.mockResolvedValue(page(line('a', TIME)));
+    renderModal();
+    await screen.findByTestId('log-body');
+    expect(
+      screen.getByText('kernel.LogFilterOnServerHint'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('kernel.LogSearchInLoadedLinesHint'),
+    ).toBeInTheDocument();
+
+    await userEvent.type(textInput(), 'Error');
+    expect(getLogs).toHaveBeenCalledTimes(1);
+
+    await userEvent.type(textInput(), '{Enter}');
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+    expect(getLogs.mock.calls[1][1]).toMatchObject({ contains: 'Error' });
+
+    await userEvent.clear(textInput());
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(3));
+    expect(getLogs.mock.calls[2][1]).not.toHaveProperty('contains');
+  });
+
+  it('asks the server for the stream and the period', async () => {
+    getLogs.mockResolvedValue(page(line('a', TIME)));
+    renderModal();
+    await screen.findByTestId('log-body');
+
+    await userEvent.click(screen.getByRole('radio', { name: 'stderr' }));
+    await userEvent.click(screen.getByRole('button', { name: 'period' }));
+
+    await waitFor(() =>
+      expect(getLogs.mock.lastCall?.[1]).toMatchObject({
+        stream: 'STDERR',
+        since: dayjs('2027-01-02T03:04').toISOString(),
+        until: dayjs('2027-01-02T03:05').endOf('minute').toISOString(),
+      }),
+    );
+  });
+
+  it('says nothing matches, and keeps the conditions on screen', async () => {
+    getLogs.mockResolvedValueOnce(page(line('a', TIME)));
+    getLogs.mockResolvedValue(page());
+    renderModal();
+    await screen.findByTestId('log-body');
+
+    await userEvent.type(textInput(), 'nothing{Enter}');
+
+    expect(
+      await screen.findByText('kernel.NoMatchingContainerLogs'),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('kernel.NoContainerLogs'),
+    ).not.toBeInTheDocument();
+    expect(textInput()).toHaveValue('nothing');
+  });
+
+  it('lets every condition narrow the read after a failed first one', async () => {
+    getLogs.mockRejectedValue(serverError);
+    renderModal();
+    await screen.findByText('kernel.FailedToLoadContainerLogs');
+
+    expect(textInput()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'period' })).toBeEnabled();
+    const stderr = screen.getByRole('radio', { name: 'stderr' });
+    expect(stderr).not.toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(stderr);
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+    // Judged first, by a read with no condition.
+    expect(getLogs.mock.calls[1][1]).toMatchObject({ first: 1 });
+    expect(getLogs.mock.calls[1][1]).not.toHaveProperty('stream');
+  });
+
+  it('offers the text condition only for a stored log, with no match too', async () => {
+    getLogs.mockResolvedValueOnce(page(line('stored', null)));
+    getLogs.mockResolvedValue(page());
+    renderModal();
+    await screen.findByTestId('log-body');
+
+    await userEvent.type(textInput(), 'nothing{Enter}');
+    await screen.findByText('kernel.NoMatchingContainerLogs');
+
+    expect(screen.getByRole('button', { name: 'period' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'stderr' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(
+      screen.getByText(/kernel.StoredLogTextFilterOnly/),
+    ).toBeInTheDocument();
   });
 });

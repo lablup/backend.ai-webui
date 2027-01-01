@@ -5,22 +5,56 @@
 import type { fetchSessionLogsQuery$variables } from '../../__generated__/fetchSessionLogsQuery.graphql';
 import { getErrorCode } from '../../helper/forbiddenError';
 import { fetchSessionLogs, type SessionLogLine } from './fetchSessionLogs';
+import type { BAIDateTimeRangeInputValue } from 'backend.ai-ui';
 import dayjs from 'dayjs';
+import * as _ from 'lodash-es';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useRelayEnvironment } from 'react-relay';
 
 /** What is read. A change of it starts over. */
 export type SessionLogSource = Pick<
   fetchSessionLogsQuery$variables,
-  'scope' | 'kernelIds'
+  'scope' | 'kernelIds' | 'since' | 'until' | 'stream' | 'contains'
 >;
+
+/** What the user asks the server to filter by, as the inputs hold it. */
+export interface SessionLogConditions {
+  /** Local `YYYY-MM-DDTHH:mm`, both minutes included. */
+  period: BAIDateTimeRangeInputValue | null;
+  stream: 'STDOUT' | 'STDERR' | null;
+  contains: string;
+}
+
+export const EMPTY_SESSION_LOG_CONDITIONS: SessionLogConditions = {
+  period: null,
+  stream: null,
+  contains: '',
+};
+
+/** The query variables of the conditions; an empty one is left out. */
+export const sessionLogConditionVariables = ({
+  period,
+  stream,
+  contains,
+}: SessionLogConditions): Pick<
+  SessionLogSource,
+  'since' | 'until' | 'stream' | 'contains'
+> => ({
+  ...(period && {
+    since: dayjs(period.start).toISOString(),
+    until: dayjs(period.end).endOf('minute').toISOString(),
+  }),
+  ...(stream && { stream }),
+  ...(contains && { contains }),
+});
 
 export const SESSION_LOG_PAGE_SIZE = 500;
 /** Pages of new lines one refresh reads; the next refresh reads the rest. */
 export const SESSION_LOG_PAGES_PER_REFRESH = 5;
-// The server reads an ended session up to 5 minutes after its end, and holds
-// every line back for 10 seconds.
-const LINES_AFTER_END_MS = 5 * 60_000 + 10_000;
+// The server holds every line back for 10 seconds.
+const LINE_DELAY_MS = 10_000;
+// The server reads an ended session up to 5 minutes after its end.
+const LINES_AFTER_END_MS = 5 * 60_000 + LINE_DELAY_MS;
 
 interface SessionLogState {
   key: string | null;
@@ -37,8 +71,13 @@ interface SessionLogState {
   shownAtSince: Readonly<Record<string, number>>;
   /** Lines the latest refresh added; `null` before the first refresh. */
   addedCount: number | null;
-  /** A stored output of a v1 session: no line has a time. */
-  isStored: boolean;
+  /** Scope and kernels `isStored` was judged for. */
+  target: string | null;
+  /**
+   * A stored output of a v1 session: no line has a time. Judged by a read with
+   * no condition; `null` until then.
+   */
+  isStored: boolean | null;
   /** When the latest read that reached the newest line started. */
   caughtUpAt: number | null;
   isRefreshing: boolean;
@@ -46,8 +85,14 @@ interface SessionLogState {
   error: unknown;
 }
 
-const emptyState = (key: string | null): SessionLogState => ({
+const emptyState = (
+  key: string | null,
+  target: string | null = null,
+  isStored: boolean | null = null,
+): SessionLogState => ({
   key,
+  target,
+  isStored,
   lines: null,
   olderCursor: null,
   olderCount: 0,
@@ -55,7 +100,6 @@ const emptyState = (key: string | null): SessionLogState => ({
   newerCursor: null,
   shownAtSince: {},
   addedCount: null,
-  isStored: false,
   caughtUpAt: null,
   isRefreshing: false,
   isLoadingOlder: false,
@@ -90,6 +134,9 @@ export const useSessionLogs = (
   'use memo';
   const environment = useRelayEnvironment();
   const key = source ? JSON.stringify(source) : null;
+  const target = source
+    ? JSON.stringify([source.scope, source.kernelIds])
+    : null;
   const [state, setState] = useState(() => emptyState(key));
   // The reads decide on the latest state, not on the one of their render.
   const stateRef = useRef(state);
@@ -102,28 +149,49 @@ export const useSessionLogs = (
     setState(stateRef.current);
   };
 
+  // A stored output takes no time range (ignored) or stream (bad request).
+  const variablesOf = (from: SessionLogSource): SessionLogSource =>
+    stateRef.current.isStored
+      ? _.omit(from, ['since', 'until', 'stream'])
+      : from;
+
   const readNewest = async () => {
     if (!source) return;
     const generation = generationRef.current;
     const startedAt = dayjs().valueOf();
     commit({ isRefreshing: true });
     try {
+      const { scope, kernelIds, ...conditions } = source;
+      const hasConditions = Object.values(conditions).some(Boolean);
+      if (hasConditions && stateRef.current.isStored === null) {
+        const probe = await fetchSessionLogs(environment, {
+          scope,
+          kernelIds,
+          order: 'NEWEST_FIRST',
+          first: 1,
+        });
+        if (generation !== generationRef.current) return;
+        commit({ isStored: probe.lines.some((line) => !line.time) });
+      }
       const page = await fetchSessionLogs(environment, {
-        ...source,
+        ...variablesOf(source),
         order: 'NEWEST_FIRST',
         first: SESSION_LOG_PAGE_SIZE,
       });
       if (generation !== generationRef.current) return;
       const since = page.lines.find((line) => line.time)?.time ?? null;
       commit({
-        ...emptyState(stateRef.current.key),
+        ...emptyState(
+          stateRef.current.key,
+          stateRef.current.target,
+          stateRef.current.isStored ?? (page.lines.length > 0 && !since),
+        ),
         lines: page.lines.toReversed(),
         olderCursor: page.hasNextPage
           ? (page.lines.at(-1)?.cursor ?? null)
           : null,
         since,
         shownAtSince: countAt({}, page.lines, since),
-        isStored: page.lines.length > 0 && !since,
         caughtUpAt: startedAt,
       });
     } catch (error) {
@@ -151,7 +219,8 @@ export const useSessionLogs = (
     if (!source) return;
     const generation = generationRef.current;
     const startedAt = dayjs().valueOf();
-    const { since } = stateRef.current;
+    // Without a line to read on from, the start the user chose.
+    const since = stateRef.current.since ?? source.since ?? null;
     let cursor = stateRef.current.newerCursor;
     const shown = { ...stateRef.current.shownAtSince };
     const added: Array<SessionLogLine> = [];
@@ -160,7 +229,7 @@ export const useSessionLogs = (
     try {
       for (let i = 0; hasNextPage && i < SESSION_LOG_PAGES_PER_REFRESH; i++) {
         const page = await fetchSessionLogs(environment, {
-          ...source,
+          ...variablesOf(source),
           since,
           order: 'OLDEST_FIRST',
           first: SESSION_LOG_PAGE_SIZE,
@@ -198,7 +267,7 @@ export const useSessionLogs = (
     commit({ isLoadingOlder: true });
     try {
       const page = await fetchSessionLogs(environment, {
-        ...source,
+        ...variablesOf(source),
         order: 'NEWEST_FIRST',
         first: SESSION_LOG_PAGE_SIZE,
         after: olderCursor,
@@ -225,7 +294,12 @@ export const useSessionLogs = (
   const start = useEffectEvent(() => {
     generationRef.current += 1;
     hasRestartedRef.current = false;
-    stateRef.current = emptyState(key);
+    const { target: judged, isStored } = stateRef.current;
+    stateRef.current = emptyState(
+      key,
+      target,
+      judged === target ? isStored : null,
+    );
     setState(stateRef.current);
     void readNewest();
   });
@@ -237,7 +311,18 @@ export const useSessionLogs = (
   }, [key]);
 
   // Until the effect runs, the state is of the previous source.
-  const current = state.key === key ? state : emptyState(key);
+  const current =
+    state.key === key
+      ? state
+      : emptyState(
+          key,
+          target,
+          state.target === target ? state.isStored : null,
+        );
+  const isPast = (time: string | null | undefined, delay: number) =>
+    !!time &&
+    current.caughtUpAt !== null &&
+    current.caughtUpAt >= new Date(time).getTime() + delay;
 
   return {
     lines: current.lines,
@@ -246,12 +331,12 @@ export const useSessionLogs = (
     hasOlder: !!current.olderCursor,
     isRefreshing: current.isRefreshing,
     error: current.error,
+    isStored: current.isStored,
     /** No line can be added any more. */
     isComplete:
-      current.isStored ||
-      (!!endedAt &&
-        current.caughtUpAt !== null &&
-        current.caughtUpAt >= new Date(endedAt).getTime() + LINES_AFTER_END_MS),
+      !!current.isStored ||
+      isPast(endedAt, LINES_AFTER_END_MS) ||
+      isPast(source?.until, LINE_DELAY_MS),
     loadOlder,
     refresh: async ({ isAuto }: { isAuto: boolean }) => {
       const { lines, isRefreshing, isStored } = stateRef.current;

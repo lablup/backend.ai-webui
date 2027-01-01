@@ -33,6 +33,9 @@ export const fetchSessionLogs = async (
       query fetchSessionLogsQuery(
         $scope: SessionLogScope!
         $since: DateTime
+        $until: DateTime
+        $stream: SessionLogStream
+        $contains: String
         $kernelIds: [UUID!]
         $order: SessionLogOrder
         $first: Int
@@ -41,6 +44,9 @@ export const fetchSessionLogs = async (
         scopedSessionLogConnection(
           scope: $scope
           since: $since
+          until: $until
+          stream: $stream
+          contains: $contains
           kernelIds: $kernelIds
           order: $order
           first: $first
