@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { getActAsTarget } from './actAs';
 import type { Location } from 'react-router-dom';
 
 /**
@@ -21,15 +22,24 @@ export const USER_SETTINGS_CATEGORIES = [
 
 export type UserSettingsCategory = (typeof USER_SETTINGS_CATEGORIES)[number];
 
-/** Absent means closed; present-but-unknown falls back to the first category. */
+/** The server refuses `myLoginSessions` while acting as another user. */
+export const isUserSettingsCategoryOffered = (
+  category: UserSettingsCategory,
+): boolean => category !== 'login-sessions' || !getActAsTarget();
+
+/**
+ * Absent means closed; present-but-unknown or not offered falls back to the
+ * first category.
+ */
 export const coerceUserSettingsCategory = (
   raw: string | null | undefined,
-): UserSettingsCategory | null =>
-  raw == null || raw === ''
-    ? null
-    : (USER_SETTINGS_CATEGORIES as ReadonlyArray<string>).includes(raw)
-      ? (raw as UserSettingsCategory)
-      : 'general';
+): UserSettingsCategory | null => {
+  if (raw == null || raw === '') return null;
+  const category = USER_SETTINGS_CATEGORIES.find((key) => key === raw);
+  return category && isUserSettingsCategoryOffered(category)
+    ? category
+    : 'general';
+};
 
 /**
  * Search string for the modal open at `category` over `pageSearch`, carrying

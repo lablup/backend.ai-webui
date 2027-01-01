@@ -11,6 +11,7 @@
 */
 import {
   USER_SETTINGS_CATEGORIES,
+  isUserSettingsCategoryOffered,
   type UserSettingsCategory,
 } from '../helper/userSettingsModal';
 import BAIErrorBoundary from './BAIErrorBoundary';
@@ -123,22 +124,22 @@ const UserSettingsModal: React.FC<UserSettingsModalProps> = ({
       </List>
       <Divider />
       <List density="spacious">
-        {USER_SETTINGS_CATEGORIES.filter((key) => key !== 'general').map(
-          (key) => (
-            <ListItem
-              key={key}
-              label={t(CATEGORY_LABEL_KEYS[key])}
-              startContent={<Icon icon={CATEGORY_ICONS[key]} size="sm" />}
-              endContent={
-                isNarrow ? (
-                  <Icon icon={ChevronRight} size="sm" color="secondary" />
-                ) : undefined
-              }
-              isSelected={!isNarrow && category === key}
-              onClick={() => selectCategory(key)}
-            />
-          ),
-        )}
+        {USER_SETTINGS_CATEGORIES.filter(
+          (key) => key !== 'general' && isUserSettingsCategoryOffered(key),
+        ).map((key) => (
+          <ListItem
+            key={key}
+            label={t(CATEGORY_LABEL_KEYS[key])}
+            startContent={<Icon icon={CATEGORY_ICONS[key]} size="sm" />}
+            endContent={
+              isNarrow ? (
+                <Icon icon={ChevronRight} size="sm" color="secondary" />
+              ) : undefined
+            }
+            isSelected={!isNarrow && category === key}
+            onClick={() => selectCategory(key)}
+          />
+        ))}
       </List>
     </VStack>
   );
