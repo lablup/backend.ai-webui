@@ -33,14 +33,17 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
     const { top, isAtBottom, prependedRows: before } = positionRef.current;
     const added = Math.max(prependedRows - before, 0) * ROW_HEIGHT;
     positionRef.current.prependedRows = prependedRows;
-    positionRef.current.top = top + added;
     // LazyLog scrolls on its own while it takes the new text, in updates React
     // flushes before this microtask.
     queueMicrotask(() => {
       const list = containerRef.current?.querySelector('.react-lazylog');
-      if (list) {
-        list.scrollTop = isAtBottom ? list.scrollHeight : top + added;
-      }
+      if (!list) return;
+      list.scrollTop = isAtBottom ? list.scrollHeight : top + added;
+      positionRef.current.top = list.scrollTop;
+      positionRef.current.isAtBottom = isAtBottom;
+      // The browser sends no event when the position ends where it started,
+      // and the list would render the rows of LazyLog's own scroll.
+      list.dispatchEvent(new Event('scroll'));
     });
   }, [text, prependedRows]);
 
