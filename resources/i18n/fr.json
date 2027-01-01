@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Session introuvable.",
     "SessionStatusIs": "L'état de la session est",
     "SessionStatusIsWithReload": "L'état de la session est {{status}}. Veuillez recharger la page dans quelques instants.",
-    "SessionStillPreparing": "La séance est encore en préparation. Actualiser la page après un certain temps"
+    "SessionStillPreparing": "La séance est encore en préparation. Actualiser la page après un certain temps",
+    "TemplateImageOrFolderUnavailable": "Une image ou un dossier du modèle de session est supprimé ou illisible."
   },
   "entityLabel": {
     "EditLabels": "Modifier les libellés",

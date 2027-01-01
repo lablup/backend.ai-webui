@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Сесс олдсонгүй.",
     "SessionStatusIs": "Session-ий байдал",
     "SessionStatusIsWithReload": "Сессийн төлөв {{status}} байна. Хэсэг хугацааны дараа дахин ачаална уу.",
-    "SessionStillPreparing": "Session бэлтгэл ажил үргэлжилж байна. Хэсэг хугацааны дараа дахин ажиллуулна уу"
+    "SessionStillPreparing": "Session бэлтгэл ажил үргэлжилж байна. Хэсэг хугацааны дараа дахин ажиллуулна уу",
+    "TemplateImageOrFolderUnavailable": "Сессийн загварын имиж эсвэл хавтас устгагдсан эсвэл унших боломжгүй байна."
   },
   "entityLabel": {
     "EditLabels": "Шошго засах",

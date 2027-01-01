@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Сеанс не найден.",
     "SessionStatusIs": "Статус сеанса",
     "SessionStatusIsWithReload": "Статус сессии: {{status}}. Обновите страницу через некоторое время.",
-    "SessionStillPreparing": "Сессия все еще находится в стадии подготовки. Перезагрузите через некоторое время"
+    "SessionStillPreparing": "Сессия все еще находится в стадии подготовки. Перезагрузите через некоторое время",
+    "TemplateImageOrFolderUnavailable": "Образ или папка шаблона сеанса удалены или недоступны для чтения."
   },
   "entityLabel": {
     "EditLabels": "Изменить метки",

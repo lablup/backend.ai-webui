@@ -2035,7 +2035,8 @@
     "SessionNotFound": "セッションが見つかりません。",
     "SessionStatusIs": "セッションステータスは",
     "SessionStatusIsWithReload": "セッションステータス: {{status}}。しばらくしてからリロードしてください。",
-    "SessionStillPreparing": "セッションはまだ準備中です。しばらくしてからリロードしてください"
+    "SessionStillPreparing": "セッションはまだ準備中です。しばらくしてからリロードしてください",
+    "TemplateImageOrFolderUnavailable": "セッションテンプレートのイメージまたはフォルダーが削除されたか、読み取れません。"
   },
   "entityLabel": {
     "EditLabels": "ラベルを編集",

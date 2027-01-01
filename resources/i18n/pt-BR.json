@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Sessão não encontrada.",
     "SessionStatusIs": "O status da sessão é",
     "SessionStatusIsWithReload": "O status da sessão é {{status}}. Recarregue a página após algum tempo.",
-    "SessionStillPreparing": "A sessão ainda está em preparação. Recarregue depois de um tempo"
+    "SessionStillPreparing": "A sessão ainda está em preparação. Recarregue depois de um tempo",
+    "TemplateImageOrFolderUnavailable": "Uma imagem ou pasta do modelo de sessão foi excluída ou não pode ser lida."
   },
   "entityLabel": {
     "EditLabels": "Editar rótulos",

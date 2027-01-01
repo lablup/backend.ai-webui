@@ -2022,7 +2022,8 @@
     "SessionNotFound": "Session not found.",
     "SessionStatusIs": "Session status is",
     "SessionStatusIsWithReload": "Session status is {{status}}. Please reload after some time.",
-    "SessionStillPreparing": "Session is still in preparing. Reload after a while"
+    "SessionStillPreparing": "Session is still in preparing. Reload after a while",
+    "TemplateImageOrFolderUnavailable": "An image or a folder of the session template is deleted or cannot be read."
   },
   "entityLabel": {
     "EditLabels": "Edit labels",

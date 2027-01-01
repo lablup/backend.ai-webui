@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Sesi tidak ditemui.",
     "SessionStatusIs": "Status sesi adalah",
     "SessionStatusIsWithReload": "Status sesi ialah {{status}}. Sila muat semula selepas beberapa ketika.",
-    "SessionStillPreparing": "Sesi masih dalam persiapan. Muat semula selepas beberapa ketika"
+    "SessionStillPreparing": "Sesi masih dalam persiapan. Muat semula selepas beberapa ketika",
+    "TemplateImageOrFolderUnavailable": "Imej atau folder templat sesi telah dipadam atau tidak boleh dibaca."
   },
   "entityLabel": {
     "EditLabels": "Edit label",

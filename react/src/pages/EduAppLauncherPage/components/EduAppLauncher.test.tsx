@@ -241,6 +241,9 @@ describe('EduAppLauncher', () => {
       await open({ session_id: 'session-1' });
       await advance(2_000);
 
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'eduapi.SessionStatusIsWithReload',
+      );
       expect(screen.getByRole('alert')).toHaveTextContent('image pull failed');
       expect(openWindow).not.toHaveBeenCalled();
     },
@@ -297,6 +300,21 @@ describe('EduAppLauncher', () => {
         mounts: [{ vfolderId: 'folder-1', mountDestination: '/data' }],
       },
     ]);
+  });
+
+  it('says why when a group of a multi-group template lost its image', async () => {
+    const [main] = template.kernelGroups;
+    const sub = { ...main, id: 'sub-group', role: 'sub', image: null };
+    const { open, variablesOf } = setup({
+      templates: [{ ...template, kernelGroups: [main, sub] }],
+    });
+
+    await open({ app: 'jupyter', cpu: '4' });
+
+    expect(variablesOf('EduAppLauncherCreateMutation')).toHaveLength(0);
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'eduapi.TemplateImageOrFolderUnavailable',
+    );
   });
 
   it("keeps the template's mem when the link gives cpu only", async () => {

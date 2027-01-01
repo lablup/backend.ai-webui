@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Không tìm thấy phiên.",
     "SessionStatusIs": "Trạng thái phiên là",
     "SessionStatusIsWithReload": "Trạng thái phiên là {{status}}. Vui lòng tải lại sau ít phút.",
-    "SessionStillPreparing": "Phiên vẫn đang trong quá trình chuẩn bị. Tải lại sau một thời gian"
+    "SessionStillPreparing": "Phiên vẫn đang trong quá trình chuẩn bị. Tải lại sau một thời gian",
+    "TemplateImageOrFolderUnavailable": "Một ảnh hoặc thư mục của mẫu phiên đã bị xóa hoặc không thể đọc."
   },
   "entityLabel": {
     "EditLabels": "Sửa nhãn",

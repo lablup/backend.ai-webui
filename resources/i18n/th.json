@@ -2032,7 +2032,8 @@
     "SessionNotFound": "ไม่พบเซสชัน",
     "SessionStatusIs": "สถานะเซสชันคือ",
     "SessionStatusIsWithReload": "สถานะเซสชันคือ {{status}} กรุณาโหลดหน้าใหม่อีกครั้งในภายหลัง",
-    "SessionStillPreparing": "เซสชันยังอยู่ในขั้นตอนการเตรียมการ โหลดใหม่หลังจากผ่านไปสักครู่"
+    "SessionStillPreparing": "เซสชันยังอยู่ในขั้นตอนการเตรียมการ โหลดใหม่หลังจากผ่านไปสักครู่",
+    "TemplateImageOrFolderUnavailable": "อิมเมจหรือโฟลเดอร์ของเทมเพลตเซสชันถูกลบหรือไม่สามารถอ่านได้"
   },
   "entityLabel": {
     "EditLabels": "แก้ไขป้ายกำกับ",

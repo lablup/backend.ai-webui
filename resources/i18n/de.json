@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Sitzung nicht gefunden.",
     "SessionStatusIs": "Sitzungsstatus ist",
     "SessionStatusIsWithReload": "Der Sitzungsstatus ist {{status}}. Bitte laden Sie die Seite später neu.",
-    "SessionStillPreparing": "Sitzung ist noch in Vorbereitung. Nach einiger Zeit neu laden"
+    "SessionStillPreparing": "Sitzung ist noch in Vorbereitung. Nach einiger Zeit neu laden",
+    "TemplateImageOrFolderUnavailable": "Ein Image oder Ordner der Sitzungsvorlage wurde gelöscht oder kann nicht gelesen werden."
   },
   "entityLabel": {
     "EditLabels": "Labels bearbeiten",

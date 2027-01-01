@@ -2035,7 +2035,8 @@
     "SessionNotFound": "找不到会话。",
     "SessionStatusIs": "会话状态为",
     "SessionStatusIsWithReload": "会话状态为 {{status}}。请稍后重新加载。",
-    "SessionStillPreparing": "会议还在准备中。一段时间后重新加载"
+    "SessionStillPreparing": "会议还在准备中。一段时间后重新加载",
+    "TemplateImageOrFolderUnavailable": "会话模板的镜像或文件夹已删除或无法读取。"
   },
   "entityLabel": {
     "EditLabels": "编辑标签",

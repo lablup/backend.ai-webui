@@ -2035,7 +2035,8 @@
     "SessionNotFound": "Oturum bulunamadı.",
     "SessionStatusIs": "Oturum durumu (şimdiki değeri)",
     "SessionStatusIsWithReload": "Oturum durumu {{status}}. Lütfen bir süre sonra sayfayı yeniden yükleyin.",
-    "SessionStillPreparing": "Oturum hala hazırlanıyor. Bir süre sonra yeniden yükle"
+    "SessionStillPreparing": "Oturum hala hazırlanıyor. Bir süre sonra yeniden yükle",
+    "TemplateImageOrFolderUnavailable": "Oturum şablonunun bir imajı veya klasörü silinmiş ya da okunamıyor."
   },
   "entityLabel": {
     "EditLabels": "Etiketleri düzenle",

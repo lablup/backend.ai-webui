@@ -397,7 +397,11 @@ const EduAppLauncher: React.FC<{
         ? toKernelGroups(template.kernelGroups, extraParams)
         : undefined;
     if (kernelGroups === null) {
-      fail('session', t('eduapi.SessionCreationFailed'));
+      fail(
+        'session',
+        t('eduapi.SessionCreationFailed'),
+        t('eduapi.TemplateImageOrFolderUnavailable'),
+      );
       return;
     }
     return createSession({
@@ -497,7 +501,8 @@ const EduAppLauncher: React.FC<{
             : undefined;
           fail(
             'session',
-            reason ?? t('eduapi.SessionStatusIsWithReload', { status: state }),
+            t('eduapi.SessionStatusIsWithReload', { status: state }),
+            reason,
           );
           return false;
         }
