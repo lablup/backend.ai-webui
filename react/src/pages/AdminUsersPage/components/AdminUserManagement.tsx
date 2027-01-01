@@ -12,6 +12,7 @@ import { AdminUserManagementRestoreUserMutation } from '../../../__generated__/A
 import { AdminUserManagementUpdateUserMutation } from '../../../__generated__/AdminUserManagementUpdateUserMutation.graphql';
 import { App } from '../../../app-shim';
 import { type ActAsTarget } from '../../../helper/actAs';
+import { isActAsSupported } from '../../../helper/actAsSupport';
 import { buildUserCSVExportFilter } from '../../../helper/userCSVExportFilter';
 import {
   useCurrentDomainValue,
@@ -311,7 +312,7 @@ const AdminUserManagement: React.FC<AdminUserManagementProps> = ({
   const isDomainAdmin = useIsDomainAdmin();
   const canCreateUser = isSuperAdmin || isDomainAdmin;
 
-  const canActAs = isSuperAdmin;
+  const canActAs = isSuperAdmin && isActAsSupported();
 
   // Runs a status-changing user mutation and reloads the list.
   const runUserMutation = (
