@@ -97,7 +97,8 @@ test.describe(
       const owner = await createOwner(cleanup);
       const { target, dependent } = await createDependentPair(cleanup, owner, {
         sessionType: 'BATCH',
-        batch: { startupCommand: 'sleep 10' },
+        // Longer than the 10s readiness check, so RUNNING is seen.
+        batch: { startupCommand: 'sleep 30' },
       });
       const waitFor = (id: string, state: string, timeout: number) =>
         expect.poll(() => sessionState(id), { timeout }).toBe(state);
