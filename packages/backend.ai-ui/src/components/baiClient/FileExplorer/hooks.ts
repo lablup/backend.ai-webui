@@ -242,7 +242,12 @@ export const useUploadVFolderFiles = ({
 }: {
   targetVFolderId: string;
   currentPath: string;
-  onUpload: (files: Array<RcFile>, currentPath: string) => void;
+  /** `overwritingFiles` are the files the user chose to replace. */
+  onUpload: (
+    files: Array<RcFile>,
+    currentPath: string,
+    overwritingFiles?: Array<RcFile>,
+  ) => void;
 }) => {
   'use memo';
   const baiClient = useConnectedBAIClient();
@@ -313,7 +318,13 @@ export const useUploadVFolderFiles = ({
         _.includes(skippedNames, resolveUploadEntry(file).name),
       );
       if (!_.isEmpty(filesToUpload)) {
-        onUpload(filesToUpload, pendingUpload.uploadPath);
+        onUpload(
+          filesToUpload,
+          pendingUpload.uploadPath,
+          _.filter(filesToUpload, (file) =>
+            _.includes(overwritingNames, resolveUploadEntry(file).name),
+          ),
+        );
       }
     }
     setPendingUpload(null);

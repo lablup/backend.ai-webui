@@ -66,7 +66,11 @@ export interface BAIFileExplorerProps {
   // Reports currentPath ('.' = root) whenever navigation changes it,
   // including the initial value on mount.
   onChangeCurrentPath?: (currentPath: string) => void;
-  onUpload?: (files: Array<RcFile>, currentPath: string) => void;
+  onUpload?: (
+    files: Array<RcFile>,
+    currentPath: string,
+    overwritingFiles?: Array<RcFile>,
+  ) => void;
   tableProps?: Partial<BAITableProps<VFolderFile>>;
   style?: React.CSSProperties;
   fileDropContainerRef?: React.RefObject<HTMLDivElement | null>;
@@ -183,7 +187,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   const { requestUpload, overwriteConfirmModalProps } = useUploadVFolderFiles({
     targetVFolderId,
     currentPath,
-    onUpload: (files, uploadPath) => onUpload?.(files, uploadPath),
+    onUpload: (files, uploadPath, overwritingFiles) =>
+      onUpload?.(files, uploadPath, overwritingFiles),
   });
 
   useImperativeHandle(

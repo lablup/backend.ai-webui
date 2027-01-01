@@ -114,11 +114,6 @@ export type BackendAIClient = {
       name: string,
       overwrite?: boolean,
     ) => Promise<void>;
-    create_upload_session: (
-      path: string,
-      fs: object,
-      name?: string,
-    ) => Promise<any>;
     rename_file: (
       target_path: string,
       new_name: string,

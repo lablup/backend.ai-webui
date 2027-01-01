@@ -4,6 +4,10 @@
  */
 import { getDefaultLoginConfig } from '../helper/loginConfig';
 import { resolveUploadChunkSize } from '../helper/uploadChunkSize';
+import {
+  createUploadFolders,
+  uploadVFolderFile,
+} from '../helper/uploadVFolderFile';
 import { loginConfigState } from '../helper/webuiConfig';
 import { useSuspendedBackendaiClient } from '../hooks';
 import { useSetBAINotification } from '../hooks/useBAINotification';
@@ -12,7 +16,12 @@ import { useEffectiveLoginConfig } from '../hooks/useWebUIConfig';
 import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import { VStack } from '@lablup/ui-common/Stack';
 import { Text } from '@lablup/ui-common/Text';
-import { BAILink, useConnectedBAIClient } from 'backend.ai-ui';
+import {
+  BAILink,
+  BAIText,
+  useConnectedBAIClient,
+  useErrorMessageResolver,
+} from 'backend.ai-ui';
 import dayjs from 'dayjs';
 import { atom, useAtom, useSetAtom, useStore } from 'jotai';
 import { atomFamily } from 'jotai-family';
@@ -20,7 +29,6 @@ import * as _ from 'lodash-es';
 import PQueue from 'p-queue';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import * as tus from 'tus-js-client';
 
 /**
  * antd/rc-upload `RcFile`, restated locally (MAPPING §6 — a type-only antd
@@ -57,7 +65,7 @@ type UploadStatusInfo = {
   cycleKey: string;
   pendingFiles: Array<string>;
   completedFiles: Array<string>;
-  failedFiles: Array<string>;
+  failedFiles: Array<{ name: string; reason: string }>;
   completedBytes: number;
   totalExpectedSize: number;
 };
@@ -90,6 +98,7 @@ const FileUploadManager: React.FC = () => {
   'use memo';
 
   const { t } = useTranslation();
+  const { getErrorMessage } = useErrorMessageResolver();
   const baiClient = useSuspendedBackendaiClient();
   const { upsertNotification, closeNotification } = useSetBAINotification();
   const { generateFolderPath } = useFolderExplorerOpener();
@@ -300,8 +309,7 @@ const FileUploadManager: React.FC = () => {
                 ],
               },
             }));
-          } catch {
-            // Error case - use the captured fileName regardless of error structure
+          } catch (error) {
             throttledUploadRequests.flush();
             delete pendingDeltaBytesRef.current[vFolderId];
 
@@ -314,7 +322,7 @@ const FileUploadManager: React.FC = () => {
                 ),
                 failedFiles: [
                   ...(prev[vFolderId]?.failedFiles || []),
-                  fileName,
+                  { name: fileName, reason: getErrorMessage(error) },
                 ],
               },
             }));
@@ -351,7 +359,20 @@ const FileUploadManager: React.FC = () => {
               }),
             },
           },
-          extraDescription: _.join(status?.failedFiles, ', '),
+          // One line for the files that failed for the same reason.
+          extraDescription: (
+            <BAIText
+              type="secondary"
+              copyable
+              style={{ whiteSpace: 'pre-line' }}
+            >
+              {_.map(
+                _.groupBy(status.failedFiles, 'reason'),
+                (failed, reason) =>
+                  `${_.map(failed, 'name').join(', ')}: ${reason}`,
+              ).join('\n')}
+            </BAIText>
+          ),
         });
         notifiedCyclesRef.current.add(cycleKey);
       } else if (!_.isEmpty(status?.completedFiles)) {
@@ -444,9 +465,17 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
     files: RcFile[],
     vfolderId: string,
     currentPath: string,
+    overwritingFiles: Array<RcFile> = [],
   ) => {
     if (!validateUploadRequest(files, vfolderId)) return;
 
+    const vfolderFiles = baiClient.vfolder.files;
+    const makeFolderOf = createUploadFolders(
+      vfolderFiles,
+      vfolderId,
+      currentPath,
+    );
+    const overwriting = new Set(overwritingFiles);
     const fileToUpload: Array<RcFile> = [];
     const startUploadFunctionMap = _.map(files, (file) => {
       fileToUpload.push(file);
@@ -459,66 +488,24 @@ export const useFileUploadManager = (id?: string, folderName?: string) => {
       }) => {
         const fileName = file.webkitRelativePath || file.name;
 
-        try {
-          const uploadPath = [currentPath, fileName].filter(Boolean).join('/');
-
-          const uploadUrl: string =
-            await baiClient.vfolder.create_upload_session(
-              uploadPath,
-              file,
-              vfolderId,
-            );
-
-          return await new Promise<{ name: string; bytes: number }>(
-            (resolve, reject) => {
-              try {
-                const upload = new tus.Upload(file, {
-                  endpoint: uploadUrl,
-                  uploadUrl: uploadUrl,
-                  retryDelays: [0, 3000, 5000, 10000, 20000],
-                  // Read when the queued upload starts, not when it was requested.
-                  chunkSize: resolveUploadChunkSize(
-                    store.get(loginConfigState)?.fileUploadChunkSize ??
-                      DEFAULT_CHUNK_SIZE_MIB,
-                    file.size,
-                  ),
-                  storeFingerprintForResuming: false, // Disable localStorage storage
-                  metadata: {
-                    filename: file.name,
-                    filetype: file.type,
-                  },
-                  onProgress: (bytesUploaded, bytesTotal) => {
-                    callbacks?.onProgress?.(
-                      bytesUploaded,
-                      bytesTotal,
-                      fileName,
-                    );
-                  },
-                  onSuccess: () => {
-                    resolve({
-                      name: fileName,
-                      bytes: file.size,
-                    });
-                  },
-                  onError: (_error) => {
-                    // Always reject with consistent structure
-                    reject(new Error(`Upload failed for ${fileName}`));
-                  },
-                });
-                upload.start();
-              } catch {
-                // Handle synchronous errors from tus.Upload constructor or start()
-                reject(
-                  new Error(`Failed to initialize upload for ${fileName}`),
-                );
-              }
-            },
-          );
-        } catch {
-          // Handle API errors or any other errors
-          // Always throw with a consistent error message
-          throw new Error(`Failed to prepare upload for ${fileName}`);
-        }
+        await makeFolderOf(fileName);
+        await uploadVFolderFile({
+          files: vfolderFiles,
+          vfolderId,
+          path: [currentPath, fileName].filter(Boolean).join('/'),
+          file,
+          overwrite: overwriting.has(file),
+          // Read when the queued upload starts, not when it was requested.
+          chunkSize: resolveUploadChunkSize(
+            store.get(loginConfigState)?.fileUploadChunkSize ??
+              DEFAULT_CHUNK_SIZE_MIB,
+            file.size,
+          ),
+          onProgress: (bytesUploaded, bytesTotal) => {
+            callbacks?.onProgress?.(bytesUploaded, bytesTotal, fileName);
+          },
+        });
+        return { name: fileName, bytes: file.size };
       };
     });
 
