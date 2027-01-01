@@ -2,6 +2,7 @@ import { App } from '../../../app-shim';
 import { Form, type FormInstance } from '../../../form-engine';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIModal, { type BAIModalProps } from '../../BAIModal';
 import BAITextInput from '../../BAITextInput';
 import { FolderInfoContext } from './FolderInfoContext';
@@ -21,13 +22,14 @@ const CreateDirectoryModal: React.FC<CreateDirectoryModalProps> = ({
 }) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
   const formRef = useRef<FormInstance>(null);
 
   const createDirectoryMutation = useMutation({
     mutationFn: ({ path, name }: { path: string; name: string }) => {
-      return baiClient.vfolder.mkdir(path, name, null, null);
+      return baiClient.vfolder.mkdir(path, name);
     },
   });
 
@@ -45,11 +47,7 @@ const CreateDirectoryModal: React.FC<CreateDirectoryModalProps> = ({
             message.success(t('comp:FileExplorer.FolderCreatedSuccessfully'));
           })
           .catch((err) => {
-            if (err && err.message) {
-              message.error(err.message);
-            } else if (err && err.title) {
-              message.error(err.title);
-            }
+            message.error(getErrorMessage(err));
           });
       })
       .catch(() => {});
@@ -77,6 +75,11 @@ const CreateDirectoryModal: React.FC<CreateDirectoryModalProps> = ({
             {
               max: 255,
               message: t('comp:FileExplorer.MaxFolderNameLength'),
+            },
+            {
+              // A `/` would create the folder inside another one.
+              pattern: /^[^/]*$/,
+              message: t('comp:FileExplorer.InvalidFileNameCharacters'),
             },
           ]}
         >

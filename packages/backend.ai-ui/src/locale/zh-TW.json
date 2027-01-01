@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "將文件拖到此區域上傳。",
     "DuplicatedFiles": "覆蓋確認",
     "EditFile": "編輯檔案",
+    "ErrorMessage": "錯誤信息",
     "ExistingItem": "現有",
     "FailedToListFiles": "無法列出檔案。",
     "FileCreatedSuccessfully": "檔案建立成功。",

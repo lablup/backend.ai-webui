@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Ziehen Sie Dateien in diesen Bereich zum Hochladen.",
     "DuplicatedFiles": "Überschreibung der Bestätigung",
     "EditFile": "Datei bearbeiten",
+    "ErrorMessage": "Fehlermeldung",
     "ExistingItem": "Vorhanden",
     "FailedToListFiles": "Die Dateien konnten nicht aufgelistet werden.",
     "FileCreatedSuccessfully": "Datei erfolgreich erstellt.",

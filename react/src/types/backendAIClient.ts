@@ -71,9 +71,11 @@ export type BackendAIClient = {
     list_allowed_types: () => Promise<string[]>;
     delete_files: (
       files: Array<string>,
-      recursive: boolean,
       name: string,
-    ) => Promise<any>;
+    ) => Promise<{
+      deleted: Array<string>;
+      failed: Array<{ path: string; error: unknown }>;
+    }>;
     clone: (input: any, name: string) => Promise<any>;
     delete_by_id: (id: string) => Promise<any>;
     restore_from_trash_bin: (id: string) => Promise<any>;
@@ -94,12 +96,7 @@ export type BackendAIClient = {
       sharedUserUuid?: string | null,
     ): Promise<any>;
     info: (name: string) => Promise<any>;
-    mkdir: (
-      path: string,
-      name: string | null,
-      parents: string | null,
-      exist_ok: string | null,
-    ) => Promise<any>;
+    mkdir: (path: string, name: string | null) => Promise<void>;
     request_download_token: (
       file: string,
       name: string,
@@ -126,8 +123,7 @@ export type BackendAIClient = {
       target_path: string,
       new_name: string,
       targetFolder: string,
-      is_dir: boolean,
-    ) => Promise<any>;
+    ) => Promise<void>;
   };
   supports: (feature: string) => boolean;
   [key: string]: any;

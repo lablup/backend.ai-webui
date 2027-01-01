@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Trascina i file in quest'area da caricare.",
     "DuplicatedFiles": "Sovrascrivere la conferma",
     "EditFile": "Modifica file",
+    "ErrorMessage": "Messaggio di errore",
     "ExistingItem": "Esistente",
     "FailedToListFiles": "Impossibile elencare i file.",
     "FileCreatedSuccessfully": "File creato correttamente.",

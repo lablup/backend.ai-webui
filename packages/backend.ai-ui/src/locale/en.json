@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Drag and drop files to this area to upload.",
     "DuplicatedFiles": "Overwrite Confirmation",
     "EditFile": "Edit File",
+    "ErrorMessage": "Error Message",
     "ExistingItem": "Existing",
     "FailedToListFiles": "Could not list the files.",
     "FileCreatedSuccessfully": "File created successfully.",

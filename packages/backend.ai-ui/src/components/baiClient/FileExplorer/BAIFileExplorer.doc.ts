@@ -176,18 +176,6 @@ export const docs = {
         'Exposes a `refetch()` handle so an enclosing component can reload the current directory after an upload or an external change.',
     },
     {
-      name: 'onDeleteFilesInBackground',
-      type: '(bgTaskId: string, targetVFolderId: string, deletingFilePaths: Array<string>) => void',
-      description:
-        'Called when a delete is accepted as an asynchronous background task, with the task id and the paths being removed, so the host can track the task and mark those rows.',
-    },
-    {
-      name: 'deletingFilePaths',
-      type: 'Array<string>',
-      description:
-        'Full paths currently being deleted in the background. Matching rows — and rows underneath a matching directory — are shown as in-progress.',
-    },
-    {
       name: 'onClickEditFile',
       type: '(file: VFolderFile, currentPath: string) => void',
       description:
@@ -210,7 +198,6 @@ export const docs = {
   targetVFolderName={vfolderNode?.metadata?.name ?? 'folder'}
   fetchKey={fetchKey}
   fileDropContainerRef={bodyRef}
-  deletingFilePaths={deletingFilePaths}
   enableCreate={canModify}
   enableRename={canModify}
   enableUpload={canUpload}

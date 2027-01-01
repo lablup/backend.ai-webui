@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Faites glisser et déposez les fichiers dans cette zone pour télécharger.",
     "DuplicatedFiles": "Écran de confirmation",
     "EditFile": "Modifier le fichier",
+    "ErrorMessage": "Message d'erreur",
     "ExistingItem": "Existant",
     "FailedToListFiles": "Impossible de lister les fichiers.",
     "FileCreatedSuccessfully": "Fichier créé avec succès.",

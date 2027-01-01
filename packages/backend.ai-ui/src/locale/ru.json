@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Перетащите файлы в эту область, чтобы загрузить.",
     "DuplicatedFiles": "Перезаписать подтверждение",
     "EditFile": "Редактировать файл",
+    "ErrorMessage": "Сообщение об ошибке",
     "ExistingItem": "Существующий",
     "FailedToListFiles": "Не удалось получить список файлов.",
     "FileCreatedSuccessfully": "Файл успешно создан.",

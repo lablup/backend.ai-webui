@@ -43,7 +43,13 @@ interface CachedToken {
   expiresAt?: number;
 }
 
+export interface VFolderDeleteResult {
+  deleted: Array<string>;
+  failed: Array<{ path: string; error: unknown }>;
+}
+
 const EXPIRY_MARGIN_MS = 30_000;
+const DELETE_CONCURRENCY = 4;
 
 const ISSUE_MUTATION = `mutation ($id: UUID!, $input: IssueVFolderFileTokenInput!) {
   issueVFolderFileToken(id: $id, input: $input) { token url expiresAt }
@@ -195,6 +201,80 @@ export class VFolderFiles {
       cursor = page.next_cursor;
     } while (cursor);
     return { items };
+  }
+
+  /** Make one directory; its parent exists. */
+  async mkdir(vfolderId: string, path: string): Promise<void> {
+    await this.postJSON(vfolderId, 'mkdir', {
+      path: normalizeVFolderPath(path),
+    });
+  }
+
+  /** Rename an entry within its directory. Nothing is replaced. */
+  async rename(
+    vfolderId: string,
+    path: string,
+    newName: string,
+  ): Promise<void> {
+    const from = normalizeVFolderPath(path);
+    const parent = from.slice(0, from.lastIndexOf('/') + 1);
+    await this.postJSON(vfolderId, 'rename', {
+      path: from,
+      new_path: parent + newName,
+    });
+  }
+
+  /**
+   * Delete files and directories with their content. A failure does not stop
+   * the others; an entry that does not exist counts as deleted.
+   */
+  async delete(
+    vfolderId: string,
+    paths: Array<string>,
+  ): Promise<VFolderDeleteResult> {
+    // A refused token fails the whole call instead of every path.
+    await this.token(vfolderId, ['delete']);
+    const result: VFolderDeleteResult = { deleted: [], failed: [] };
+    const queue = [...paths];
+    const worker = async () => {
+      let path: string | undefined;
+      while ((path = queue.shift()) !== undefined) {
+        const params = new URLSearchParams({
+          path: normalizeVFolderPath(path),
+          recursive: 'true',
+        });
+        try {
+          await this.request(
+            vfolderId,
+            ['delete'],
+            `/v1/files?${params.toString()}`,
+            // No timeout: the server stops deleting when the request ends.
+            { method: 'DELETE', signal: null },
+          );
+          result.deleted.push(path);
+        } catch (error) {
+          if ((error as { statusCode?: number }).statusCode === 404) {
+            result.deleted.push(path);
+          } else {
+            result.failed.push({ path, error });
+          }
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: DELETE_CONCURRENCY }, worker));
+    return result;
+  }
+
+  private async postJSON(
+    vfolderId: string,
+    operation: 'mkdir' | 'rename',
+    body: Record<string, string>,
+  ): Promise<void> {
+    await this.request(vfolderId, [operation], `/v1/files/${operation}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   }
 
   /** The content of a file. */

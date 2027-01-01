@@ -1,17 +1,22 @@
+import { App } from '../../../app-shim';
 import {
   convertToDecimalUnit,
   filterOutEmpty,
   localeCompare,
 } from '../../../helper';
+import { usePartialBulkFailures } from '../../../helper/usePartialBulkFailures';
 import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIAlert from '../../BAIAlert';
+import BAIBulkErrorModal from '../../BAIBulkErrorModal';
 import BAIFetchKeyButton from '../../BAIFetchKeyButton';
 import BAIFlex from '../../BAIFlex';
 import BAIUnmountAfterClose from '../../BAIUnmountAfterClose';
 import { BAIColumnsType, BAITable, BAITableProps } from '../../Table';
-import DeleteSelectedItemsModal from './DeleteSelectedItemsModal';
+import DeleteSelectedItemsModal, {
+  type DeleteFailure,
+} from './DeleteSelectedItemsModal';
 import DragAndDrop from './DragAndDrop';
 import ExplorerActionControls from './ExplorerActionControls';
 import FileNameCell from './FileNameCell';
@@ -37,6 +42,7 @@ import {
   useEffectEvent,
   useImperativeHandle,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -77,13 +83,6 @@ export interface BAIFileExplorerProps {
   enableEdit?: boolean;
   onChangeFetchKey?: (fetchKey: string) => void;
   ref?: React.Ref<BAIFileExplorerRef>;
-  onDeleteFilesInBackground?: (
-    bgTaskId: string,
-    targetVFolderId: string,
-    deletingFilePaths: Array<string>,
-  ) => void;
-  // FIXME: need to delete when `delete-file-async` API returns deleting file paths
-  deletingFilePaths?: Array<string>;
   onClickEditFile?: (file: VFolderFile, currentPath: string) => void;
   // Shows each directory's size; computing it is costly on large folders.
   isDirectorySizeVisible?: boolean;
@@ -109,8 +108,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   enableRename = enableWrite,
   enableUpload = false,
   enableEdit = false,
-  onDeleteFilesInBackground,
-  deletingFilePaths,
   onClickEditFile,
   isDirectorySizeVisible = false,
   style,
@@ -129,7 +126,11 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     portalContainer: dragPortalContainer,
     close: closeDragOverlay,
   } = useDragOverlay(fileDropContainerRef);
-  const [selectedItems, setSelectedItems] = useState<Array<VFolderFile>>([]);
+  // Row keys, not entries: a refetch replaces the entry objects.
+  const [selectedKeys, setSelectedKeys] = useState<Array<string>>([]);
+  const deleteFailures = usePartialBulkFailures<DeleteFailure>(
+    (failure) => failure.path,
+  );
   const [selectedSingleItem, setSelectedSingleItem] =
     useState<VFolderFile | null>(null);
 
@@ -147,9 +148,36 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   const listError = error as { type?: string; origin?: string } | null;
   const isProxyUnreachable = listError?.type === 'storage-proxy-unreachable';
   const isDirectoryPicker = mode === 'directoryPicker';
-  // Two names that are not UTF-8 can read the same. No name holds a `/`.
+  // Two names that are not UTF-8 can read the same, so such a key also counts
+  // the same names before it. No name holds a `/`.
+  const invalidRowKeys = new Map<VFolderFile, string>();
+  const invalidNameCounts = new Map<string, number>();
+  files?.items.forEach((item) => {
+    if (!item.invalid_name) return;
+    const nth = invalidNameCounts.get(item.name) ?? 0;
+    invalidNameCounts.set(item.name, nth + 1);
+    invalidRowKeys.set(item, `/${nth}/${item.name}`);
+  });
   const getRowKey = (item: VFolderFile) =>
-    item.invalid_name ? `/${files?.items.indexOf(item)}` : item.name;
+    invalidRowKeys.get(item) ?? item.name;
+  const selectedItems =
+    files?.items.filter((item) => selectedKeys.includes(getRowKey(item))) ?? [];
+  // A deletion goes on after the explorer is closed, say by the back button.
+  const { message } = App.useApp();
+  const isMountedRef = useRef(false);
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+  const reportDeleteFailures = (failures: Array<DeleteFailure>) => {
+    if (isMountedRef.current) {
+      deleteFailures.report(failures);
+      return;
+    }
+    message.error(failures.map((f) => `${f.name}: ${f.message}`).join(', '));
+  };
   // Owned here, not in the upload triggers: the drag overlay unmounts on drop,
   // which would discard a pending overwrite decision with it.
   const { requestUpload, overwriteConfirmModalProps } = useUploadVFolderFiles({
@@ -207,7 +235,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         label: <HouseIcon size="1em" />,
         onClick: () => {
           navigateToPath('.');
-          setSelectedItems([]);
+          setSelectedKeys([]);
         },
       },
     ];
@@ -226,7 +254,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           const newPath =
             parentPath === '.' ? dir.name : `${parentPath}/${dir.name}`;
           navigateToPath(newPath);
-          setSelectedItems([]);
+          setSelectedKeys([]);
         },
       }));
 
@@ -235,7 +263,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         label: part,
         onClick: () => {
           navigateToPath(navigatePath);
-          setSelectedItems([]);
+          setSelectedKeys([]);
         },
         menu: menuItems.length > 1 ? menuItems : undefined,
       });
@@ -271,16 +299,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           );
         }
 
-        // true if the file is being deleted or its parent directory is being deleted
-        const isPendingDelete =
-          _.includes(deletingFilePaths, `${currentPath}/${record.name}`) ||
-          _.some(deletingFilePaths, (path) =>
-            _.startsWith(
-              currentPath,
-              _.endsWith(path, '/') ? path : `${path}/`,
-            ),
-          );
-
         return (
           <Suspense fallback={<Skeleton height={24} />}>
             <FileNameCell
@@ -299,7 +317,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 if ((e.target as HTMLElement).closest('form')) return;
                 if (isEnterable(record)) {
                   navigateDown(name);
-                  setSelectedItems([]);
+                  setSelectedKeys([]);
                 }
               }}
               onClickDelete={() => {
@@ -309,7 +327,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               enableDownload={!isDirectoryPicker && enableDownload}
               enableDelete={enableDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
-              isPendingDelete={isPendingDelete}
             />
           </Suspense>
         );
@@ -390,16 +407,16 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             enableCreate={enableCreate}
             enableUpload={enableUpload}
             onUpload={requestUpload}
-            onDeleteFilesInBackground={onDeleteFilesInBackground}
-            onClearSelection={() => setSelectedItems([])}
+            onDeleteFailed={reportDeleteFailures}
+            onClearSelection={() => setSelectedKeys([])}
             onRequestClose={(
               success: boolean,
               modifiedItems?: Array<VFolderFile>,
             ) => {
               if (success) {
                 modifiedItems &&
-                  setSelectedItems((prev) =>
-                    _.differenceBy(prev, modifiedItems, getRowKey),
+                  setSelectedKeys((prev) =>
+                    _.difference(prev, modifiedItems.map(getRowKey)),
                   );
                 refetch();
               }
@@ -445,12 +462,12 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 ? undefined
                 : {
                     type: 'checkbox',
-                    selectedRowKeys: _.map(selectedItems, getRowKey),
+                    selectedRowKeys: selectedItems.map(getRowKey),
                     onChange: (selectedRowKeys) => {
-                      setSelectedItems(
-                        files?.items?.filter((file) =>
-                          selectedRowKeys.includes(getRowKey(file)),
-                        ) || [],
+                      setSelectedKeys(
+                        _.map(files?.items, getRowKey).filter((key) =>
+                          selectedRowKeys.includes(key),
+                        ),
                       );
                     },
                   }
@@ -469,18 +486,9 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                   }
                 : {
                     onClick: () => {
-                      const isSelected = selectedItems.some(
-                        (item) => getRowKey(item) === getRowKey(record),
+                      setSelectedKeys((prev) =>
+                        _.xor(prev, [getRowKey(record)]),
                       );
-                      if (isSelected) {
-                        setSelectedItems(
-                          selectedItems?.filter(
-                            (item) => getRowKey(item) !== getRowKey(record),
-                          ),
-                        );
-                      } else {
-                        setSelectedItems([...selectedItems, record]);
-                      }
                     },
                   }
             }
@@ -492,16 +500,11 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         <DeleteSelectedItemsModal
           open={!!selectedSingleItem}
           selectedFiles={selectedSingleItem ? [selectedSingleItem] : []}
-          onDeleteFilesInBackground={onDeleteFilesInBackground}
-          onRequestClose={(success: boolean) => {
+          onDeleteFailed={reportDeleteFailures}
+          onRequestClose={(success, deletedItems) => {
             if (success) {
-              setSelectedItems((prev) =>
-                _.reject(
-                  prev,
-                  (item) =>
-                    !!selectedSingleItem &&
-                    getRowKey(item) === getRowKey(selectedSingleItem),
-                ),
+              setSelectedKeys((prev) =>
+                _.difference(prev, _.map(deletedItems, getRowKey)),
               );
               refetch();
             }
@@ -509,6 +512,21 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           }}
         />
       </BAIUnmountAfterClose>
+      <BAIBulkErrorModal
+        {...deleteFailures.bulkErrorModalProps}
+        columns={[
+          {
+            key: 'name',
+            title: t('comp:FileExplorer.Name'),
+            dataIndex: 'name',
+          },
+          {
+            key: 'message',
+            title: t('comp:FileExplorer.ErrorMessage'),
+            dataIndex: 'message',
+          },
+        ]}
+      />
       <BAIUnmountAfterClose>
         <OverwriteConfirmModal {...overwriteConfirmModalProps} />
       </BAIUnmountAfterClose>

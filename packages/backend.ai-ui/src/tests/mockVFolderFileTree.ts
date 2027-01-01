@@ -149,7 +149,6 @@ export const createMockVFolderFileClient = (
         ...(tree[parent] ?? []),
       ];
       tree[childKey(parent, name)] = [];
-      return {};
     },
     rename_file: async (
       target_path: string,
@@ -170,13 +169,8 @@ export const createMockVFolderFileClient = (
           delete tree[key];
         }
       }
-      return {};
     },
-    delete_files: async (
-      files: Array<string>,
-      _recursive: boolean,
-      id: string,
-    ) => {
+    delete_files: async (files: Array<string>, id: string) => {
       await delay(250);
       const tree = trees[id];
       if (!tree) throw new Error('Not found');
@@ -190,7 +184,7 @@ export const createMockVFolderFileClient = (
           }
         }
       }
-      return { bgtask_id: null };
+      return { deleted: files, failed: [] };
     },
     request_download_token: async () => {
       throw new Error('Download is not available in Storybook');

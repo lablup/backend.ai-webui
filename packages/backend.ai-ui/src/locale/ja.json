@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "このエリアにファイルをドラッグアンドドロップしてアップロードします。",
     "DuplicatedFiles": "確認の上書き",
     "EditFile": "ファイルを編集",
+    "ErrorMessage": "エラーメッセージ",
     "ExistingItem": "既存",
     "FailedToListFiles": "ファイル一覧を取得できませんでした。",
     "FileCreatedSuccessfully": "ファイルは正常に作成されました。",

@@ -8,6 +8,7 @@ import { App } from '../../../app-shim';
 import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIDeleteConfirmModal from '../../BAIDeleteConfirmModal';
 import { type BAIModalProps } from '../../BAIModal';
 import { FolderInfoContext } from './FolderInfoContext';
@@ -15,71 +16,70 @@ import { useMutation } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { use } from 'react';
 
+export interface DeleteFailure {
+  path: string;
+  name: string;
+  message: string;
+}
+
 export interface DeleteSelectedItemsModalProps extends BAIModalProps {
-  onRequestClose: (success: boolean, deletingFilePaths?: Array<string>) => void;
-  onDeleteFilesInBackground?: (
-    bgTaskId: string,
-    targetVFolderId: string,
-    deletingFilePaths: Array<string>,
-  ) => void;
+  onRequestClose: (success: boolean, deletedItems?: Array<VFolderFile>) => void;
+  /** The items that could not be deleted, with the reason of each. */
+  onDeleteFailed: (failures: Array<DeleteFailure>) => void;
   selectedFiles: Array<VFolderFile>;
 }
 
 const DeleteSelectedItemsModal: React.FC<DeleteSelectedItemsModalProps> = ({
   onRequestClose,
-  onDeleteFilesInBackground,
+  onDeleteFailed,
   selectedFiles,
   ...modalProps
 }) => {
   const { t } = useBAIi18n();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { currentPath, targetVFolderId } = use(FolderInfoContext);
   const baiClient = useConnectedBAIClient();
 
   const deleteFilesMutation = useMutation({
-    mutationFn: ({
-      files,
-      recursive,
-      name,
-    }: {
-      files: Array<string>;
-      recursive: boolean;
-      name: string;
-    }) => {
-      return baiClient.vfolder.delete_files(files, recursive, name);
+    mutationFn: ({ files, name }: { files: Array<string>; name: string }) => {
+      return baiClient.vfolder.delete_files(files, name);
     },
   });
 
   const handleDelete = () => {
-    const selectedFileNames = _.map(selectedFiles, (item) =>
-      _.join([currentPath, item.name], '/'),
-    );
+    const targets = _.map(selectedFiles, (item) => ({
+      item,
+      path: _.join([currentPath, item.name], '/'),
+    }));
     deleteFilesMutation
       .mutateAsync({
-        files: selectedFileNames,
-        recursive: true,
+        files: _.map(targets, 'path'),
         name: targetVFolderId,
       })
-      .then(({ bgtask_id }: { bgtask_id: string }) => {
-        onRequestClose(true, selectedFileNames);
-        if (bgtask_id) {
-          onDeleteFilesInBackground?.(
-            bgtask_id,
-            targetVFolderId,
-            selectedFileNames,
+      .then(({ deleted, failed }) => {
+        if (failed.length > 0) {
+          onDeleteFailed(
+            failed.map(({ path, error }) => ({
+              path,
+              name: _.find(targets, { path })?.item.name ?? path,
+              message: getErrorMessage(error),
+            })),
           );
         } else {
           message.success(
             t('comp:FileExplorer.SelectedItemsDeletedSuccessfully'),
           );
         }
+        onRequestClose(
+          true,
+          targets
+            .filter(({ path }) => deleted.includes(path))
+            .map(({ item }) => item),
+        );
       })
       .catch((err) => {
-        if (err && err.message) {
-          message.error(err.message);
-        } else if (err && err.title) {
-          message.error(err.title);
-        }
+        message.error(getErrorMessage(err));
       });
   };
 

@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Przeciągnij i upuść pliki do tego obszaru, aby przesłać.",
     "DuplicatedFiles": "Nadpisz potwierdzenie",
     "EditFile": "Edytuj plik",
+    "ErrorMessage": "Komunikat o błędzie",
     "ExistingItem": "Istniejący",
     "FailedToListFiles": "Nie można wyświetlić listy plików.",
     "FileCreatedSuccessfully": "Plik został utworzony.",

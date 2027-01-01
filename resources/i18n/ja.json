@@ -2216,7 +2216,6 @@
     "Title": "エラーが発生しました。"
   },
   "explorer": {
-    "DeletingSelectedItems": "選択したファイルを削除しています。しばらくお待ちください。",
     "FileUploadCancelled": "ファイルのアップロードは、ユーザーリクエストによってキャンセルされました。",
     "FileUploadFailed": "Folder '{{folderName}}'にいくつかのファイルをアップロードできませんでした。",
     "Filename": "ファイル名",
@@ -2226,8 +2225,6 @@
     "NoExplorerSupportForUnmanagedFolder": "管理されていないフォルダーは、ファイルエクスプローラーをサポートしていません。",
     "NoPermissions": "このフォルダーにアクセスする権限はありません",
     "ProcessingUpload": "ファイルがアップロードされています。\nお待ちください。",
-    "SelectedItemsDeletedSuccessfully": "選択したファイルは正常に削除されました。",
-    "SelectedItemsDeletionFailed": "ファイルの削除中にエラーが発生しました。もう一度お試しください。",
     "SuccessfullyUploadedToFolder": "ファイルは正常にアップロードされました。",
     "UploadFailed": "'{{folderName}}'で故障したアップロード",
     "UploadingFiles": "ファイルをアップロードしています...",

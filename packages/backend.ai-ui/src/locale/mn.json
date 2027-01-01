@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Байршуулахын тулд энэ газарт файлуудыг чирч, буулгана уу.",
     "DuplicatedFiles": "Баталгаажуулалтыг дарж бичих",
     "EditFile": "Файлыг засах",
+    "ErrorMessage": "Алдааны зурвас",
     "ExistingItem": "Одоо байгаа",
     "FailedToListFiles": "Файлын жагсаалтыг авч чадсангүй.",
     "FileCreatedSuccessfully": "Файл амжилттай үүслээ.",

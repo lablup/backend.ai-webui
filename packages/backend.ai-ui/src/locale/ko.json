@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "파일을 이곳에 드래그하여 업로드하세요.",
     "DuplicatedFiles": "덮어쓰기 확인",
     "EditFile": "파일 편집",
+    "ErrorMessage": "오류 메시지",
     "ExistingItem": "기존 항목",
     "FailedToListFiles": "파일 목록을 조회하지 못했습니다.",
     "FileCreatedSuccessfully": "파일이 생성되었습니다.",

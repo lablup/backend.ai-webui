@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Yüklemek için dosyaları bu alana sürükleyin ve bırakın.",
     "DuplicatedFiles": "Üzerine Yazın Onay",
     "EditFile": "Dosyayı Düzenle",
+    "ErrorMessage": "Hata mesajı",
     "ExistingItem": "Mevcut",
     "FailedToListFiles": "Dosyalar listelenemedi.",
     "FileCreatedSuccessfully": "Dosya başarıyla oluşturuldu.",

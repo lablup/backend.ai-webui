@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Seret dan jatuhkan file ke area ini untuk diunggah.",
     "DuplicatedFiles": "Timpa konfirmasi",
     "EditFile": "Edit File",
+    "ErrorMessage": "Pesan Galat",
     "ExistingItem": "Yang Ada",
     "FailedToListFiles": "Tidak dapat menampilkan daftar file.",
     "FileCreatedSuccessfully": "File berhasil dibuat.",

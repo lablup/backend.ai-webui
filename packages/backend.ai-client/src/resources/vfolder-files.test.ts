@@ -272,6 +272,102 @@ describe('VFolderFiles', () => {
     ).rejects.toBe(abort);
   });
 
+  const noContent = async () => new Response(null, { status: 204 });
+  const issuedOperations = () =>
+    fetchMock.mock.calls
+      .filter(([url]) => !String(url).startsWith(PROXY))
+      .map(([, init]) => JSON.parse(init.body).variables.input.operations);
+  const sentRequests = () =>
+    proxyCalls().map(([url, init]) => [
+      init.method,
+      url.slice(PROXY.length),
+      init.body && JSON.parse(init.body),
+    ]);
+
+  it('makes a directory with a mkdir token', async () => {
+    proxyAnswers = [noContent];
+
+    await makeClient().vfolder.mkdir('./a/new', FOLDER);
+
+    expect(issuedOperations()).toEqual([['mkdir']]);
+    expect(sentRequests()).toEqual([
+      ['POST', '/v1/files/mkdir', { path: 'a/new' }],
+    ]);
+  });
+
+  it('renames within the directory with a rename token', async () => {
+    proxyAnswers = [noContent, noContent];
+    const client = makeClient();
+
+    await client.vfolder.rename_file('./old', 'new', FOLDER);
+    await client.vfolder.rename_file('a/b/old', 'new', FOLDER);
+
+    expect(issuedOperations()).toEqual([['rename']]);
+    expect(sentRequests()).toEqual([
+      ['POST', '/v1/files/rename', { path: 'old', new_path: 'new' }],
+      ['POST', '/v1/files/rename', { path: 'a/b/old', new_path: 'a/b/new' }],
+    ]);
+  });
+
+  it('throws the reason of a refused rename', async () => {
+    proxyAnswers = [
+      async () => json({ title: 'Conflict', msg: 'already exists' }, 409),
+    ];
+
+    await expect(
+      makeClient().vfolder.rename_file('./a', 'b', FOLDER),
+    ).rejects.toMatchObject({ statusCode: 409, message: 'already exists' });
+  });
+
+  it('deletes each path recursively and reports the failed ones', async () => {
+    const answers: Record<string, number> = { denied: 403, gone: 404 };
+    fetchMock.mockImplementation(async (url: string) => {
+      if (!url.startsWith(PROXY)) return issueAnswer();
+      const status = answers[new URL(url).searchParams.get('path') ?? ''];
+      return status ? json({ msg: 'no' }, status) : noContent();
+    });
+
+    const result = await makeClient().vfolder.delete_files(
+      ['./a', './denied', './gone', './b'],
+      FOLDER,
+    );
+
+    expect(issuedOperations()).toEqual([['delete']]);
+    expect(sentRequests().map(([method, route]) => [method, route])).toEqual(
+      ['a', 'denied', 'gone', 'b'].map((path) => [
+        'DELETE',
+        `/v1/files?path=${path}&recursive=true`,
+      ]),
+    );
+    expect(result.deleted.sort()).toEqual(['./a', './b', './gone']);
+    expect(result.failed).toMatchObject([
+      { path: './denied', error: { statusCode: 403, message: 'no' } },
+    ]);
+    expect(JSON.stringify(result)).not.toContain('secret-token');
+  });
+
+  it('deletes at most four paths at a time', async () => {
+    let running = 0;
+    let most = 0;
+    fetchMock.mockImplementation(async (url: string) => {
+      if (!url.startsWith(PROXY)) return issueAnswer();
+      most = Math.max(most, ++running);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      running -= 1;
+      return noContent();
+    });
+
+    await makeClient().vfolder.delete_files(
+      Array.from({ length: 10 }, (_, i) => `f${i}`),
+      FOLDER,
+    );
+
+    expect(most).toBe(4);
+    expect(proxyCalls()).toHaveLength(10);
+    // A long recursive deletion is not cut by the request timeout.
+    expect(proxyCalls()[0][1].signal).toBeNull();
+  });
+
   it('cleans the path notations of the screens', () => {
     expect(['.', '', './a', 'a/b/', '/a'].map(normalizeVFolderPath)).toEqual([
       '.',

@@ -1883,6 +1883,7 @@
     "DragAndDropDesc": "Arraste e solte arquivos para esta área para fazer upload.",
     "DuplicatedFiles": "Substituição de substituição",
     "EditFile": "Editar arquivo",
+    "ErrorMessage": "Mensagem de erro",
     "ExistingItem": "Existente",
     "FailedToListFiles": "Não foi possível listar os arquivos.",
     "FileCreatedSuccessfully": "Arquivo criado com sucesso.",

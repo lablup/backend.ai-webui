@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Vedä ja pudota tiedostoja tälle alueelle ladataksesi.",
     "DuplicatedFiles": "Korvata vahvistus",
     "EditFile": "Muokkaa tiedostoa",
+    "ErrorMessage": "Virheilmoitus",
     "ExistingItem": "Nykyinen",
     "FailedToListFiles": "Tiedostojen luettelointi epäonnistui.",
     "FileCreatedSuccessfully": "Tiedosto luotiin onnistuneesti.",

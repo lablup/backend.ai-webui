@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Kéo và thả các tập tin vào khu vực này để tải lên.",
     "DuplicatedFiles": "Ghi đè xác nhận",
     "EditFile": "Chỉnh sửa tệp",
+    "ErrorMessage": "Thông báo lỗi",
     "ExistingItem": "Hiện có",
     "FailedToListFiles": "Không thể liệt kê tệp.",
     "FileCreatedSuccessfully": "Đã tạo tệp thành công.",

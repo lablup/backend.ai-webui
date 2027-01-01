@@ -23,7 +23,6 @@ import { FolderExplorerModalV2Query } from '../__generated__/FolderExplorerModal
 import type { ScopedAuditLogQuery as ScopedAuditLogQueryType } from '../__generated__/ScopedAuditLogQuery.graphql';
 import { formatToUUID } from '../helper';
 import { useBAIPaginationOptionState } from '../hooks/reactPaginationQueryOptions';
-import { useSetBAINotification } from '../hooks/useBAINotification';
 import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { useMyStorageVolumePermissions } from '../hooks/useMyStorageVolumePermissions';
@@ -34,7 +33,6 @@ import BAITabs from './BAITabs';
 import { useFileUploadManager } from './FileUploadManager';
 import type { RcFile } from './FileUploadManager';
 import FolderExplorerHeaderV2 from './FolderExplorerHeaderV2';
-import { useFolderExplorerOpener } from './FolderExplorerOpener';
 import ScopedAuditLog, { ScopedAuditLogQuery } from './ScopedAuditLog';
 import VFolderAutoMountMetadataSection from './VFolderAutoMountMetadataSection';
 import VFolderNodeDescriptionV2 from './VFolderNodeDescriptionV2';
@@ -47,7 +45,6 @@ import {
   BAISkeleton,
   BAIFileExplorer,
   BAIFileExplorerRef,
-  BAILink,
   BAIModal,
   type BAIModalProps,
   BAIUnmountAfterClose,
@@ -316,10 +313,6 @@ const FolderExplorerBody: React.FC<{
 
   const { permissionsOf } = useMyStorageVolumePermissions();
 
-  // FIXME: This is a temporary workaround to notify file deletion to use WebUI Notification.
-  const { upsertNotification, closeNotification } = useSetBAINotification();
-  const { generateFolderPath } = useFolderExplorerOpener();
-  const [deletingFilePaths, setDeletingFilePaths] = useState<Array<string>>([]);
   const [editingFile, setEditingFile] = useState<{
     file: VFolderFile;
     currentPath: string;
@@ -403,54 +396,9 @@ const FolderExplorerBody: React.FC<{
       targetVFolderId={vfolderID}
       targetVFolderName={folderName ?? 'folder'}
       isDirectorySizeVisible={loginConfig.isDirectorySizeVisible}
-      deletingFilePaths={deletingFilePaths}
       fetchKey={fetchKey}
       onUpload={(files: RcFile[], currentPath: string) => {
         uploadFiles(files, vfolderID, currentPath);
-      }}
-      onDeleteFilesInBackground={(
-        bgTaskId,
-        targetVFolderId,
-        deletingFilePaths,
-      ) => {
-        setDeletingFilePaths(deletingFilePaths);
-        upsertNotification({
-          key: `delete:${bgTaskId}`,
-          open: true,
-          message: (
-            <span>
-              {t('explorer.VFolder')}:&nbsp;
-              <BAILink
-                style={{
-                  fontWeight: 'normal',
-                }}
-                to={generateFolderPath(targetVFolderId)}
-                onClick={() => {
-                  closeNotification(`delete:${bgTaskId}`);
-                }}
-              >
-                {folderName}
-              </BAILink>
-            </span>
-          ),
-          backgroundTask: {
-            status: 'pending',
-            taskId: bgTaskId,
-            promise: null,
-            percent: 0,
-            onChange: {
-              pending: t('explorer.DeletingSelectedItems'),
-              resolved: () => {
-                setDeletingFilePaths([]);
-                return t('explorer.SelectedItemsDeletedSuccessfully');
-              },
-              rejected: () => {
-                setDeletingFilePaths([]);
-                return t('explorer.SelectedItemsDeletionFailed');
-              },
-            },
-          },
-        });
       }}
       enableDownload={hasDownloadContentPermission}
       enableDelete={hasModifyContentPermission}

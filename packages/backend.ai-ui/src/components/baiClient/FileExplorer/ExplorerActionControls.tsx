@@ -36,7 +36,7 @@ interface ExplorerActionControlsProps {
   ) => void;
   /** Hands the pick to the explorer's duplicate-aware upload path. */
   onUpload: (files: Array<RcFile>) => void;
-  onDeleteFilesInBackground: DeleteSelectedItemsModalProps['onDeleteFilesInBackground'];
+  onDeleteFailed: DeleteSelectedItemsModalProps['onDeleteFailed'];
   onClearSelection?: () => void;
   enableDownload?: boolean;
   enableDelete?: boolean;
@@ -60,7 +60,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
   selectedFiles,
   onRequestClose,
   onUpload,
-  onDeleteFilesInBackground,
+  onDeleteFailed,
   onClearSelection,
   enableDownload = false,
   enableDelete = false,
@@ -319,10 +319,10 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
       <DeleteSelectedItemsModal
         open={openDeleteModal}
         selectedFiles={selectedFiles}
-        onDeleteFilesInBackground={onDeleteFilesInBackground}
-        onRequestClose={(success: boolean) => {
+        onDeleteFailed={onDeleteFailed}
+        onRequestClose={(success, deletedItems) => {
           if (success) {
-            onRequestClose(true, selectedFiles);
+            onRequestClose(true, deletedItems);
           }
           toggleDeleteModal();
         }}

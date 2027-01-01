@@ -1877,6 +1877,7 @@
     "DragAndDropDesc": "Arrastre y suelte archivos a esta área para cargar.",
     "DuplicatedFiles": "Confirmación de sobrescribencia",
     "EditFile": "Editar archivo",
+    "ErrorMessage": "Mensaje de error",
     "ExistingItem": "Existente",
     "FailedToListFiles": "No se pudieron listar los archivos.",
     "FileCreatedSuccessfully": "Archivo creado correctamente.",

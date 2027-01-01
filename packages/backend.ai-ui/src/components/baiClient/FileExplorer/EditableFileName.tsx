@@ -39,6 +39,7 @@ import { Form } from '../../../form-engine';
 import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIFlex from '../../BAIFlex';
 import BAILink from '../../BAILink';
 import BAIText from '../../BAIText';
@@ -51,11 +52,6 @@ import { useMutation } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { File, Folder, PencilIcon } from 'lucide-react';
 import React, { use, useRef, useState } from 'react';
-
-interface ServerError extends Error {
-  title?: string;
-  msg?: string;
-}
 
 export interface EditableFileNameProps {
   fileInfo: VFolderFile;
@@ -82,6 +78,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
   const { t } = useBAIi18n();
   const { token } = useTheme();
   const { modal, message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { targetVFolderId, currentPath } = use(FolderInfoContext);
   const [isEditing, setIsEditing] = useState(false);
   const baiClient = useConnectedBAIClient();
@@ -92,19 +89,12 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
       target_path,
       new_name,
       targetFolder,
-      is_dir,
     }: {
       target_path: string;
       new_name: string;
       targetFolder: string;
-      is_dir: boolean;
-    }): Promise<any> => {
-      return baiClient.vfolder.rename_file(
-        target_path,
-        new_name,
-        targetFolder,
-        is_dir,
-      );
+    }) => {
+      return baiClient.vfolder.rename_file(target_path, new_name, targetFolder);
     },
   });
 
@@ -228,17 +218,21 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
               target_path: _.join([currentPath, fileInfo?.name], '/'),
               new_name: values.newName,
               targetFolder: targetVFolderId,
-              is_dir: fileInfo?.type === 'DIRECTORY',
             };
 
             const executeRename = () => {
+              // The server refuses a rename onto the entry's own name.
+              if (variables.new_name === fileInfo.name) {
+                setOptimisticName(fileInfo.name);
+                return;
+              }
               renameMutation.mutate(variables, {
                 onSuccess: () => {
                   message.success(t('comp:FileExplorer.RenameSuccess'));
                   onEndEdit?.();
                 },
-                onError: (err: ServerError) => {
-                  message.error(err?.title || err?.msg);
+                onError: (err) => {
+                  message.error(getErrorMessage(err));
                   setOptimisticName(fileInfo.name);
                 },
               });
@@ -260,6 +254,7 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
                   onOk: () => {
                     executeRename();
                   },
+                  onCancel: () => setOptimisticName(fileInfo.name),
                 });
               } else {
                 executeRename();
@@ -281,6 +276,11 @@ const EditableFileName: React.FC<EditableFileNameProps> = ({
               {
                 required: true,
                 message: t('comp:FileExplorer.error.FileNameRequired'),
+              },
+              {
+                // A `/` would move the entry to another directory.
+                pattern: /^[^/]*$/,
+                message: t('comp:FileExplorer.InvalidFileNameCharacters'),
               },
             ]}
           >
