@@ -97,6 +97,10 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
   });
 
   const isDirectory = selectedItem.type === 'DIRECTORY';
+  // The server refuses to read a link or a special file, and any request of a
+  // name it cannot take.
+  const isNameable = !selectedItem.invalid_name;
+  const isReadable = isNameable && selectedItem.type !== 'OTHER';
   const isFileTooLarge = selectedItem.size > MAX_EDITABLE_FILE_SIZE;
 
   const actions: Array<BAINameActionCellAction> = [
@@ -104,7 +108,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       key: 'download',
       title: t('comp:FileExplorer.Download'),
       icon: <DownloadIcon size="1em" />,
-      disabled: !enableDownload,
+      disabled: !enableDownload || !isReadable,
       action: async () => {
         // onError already toasted; an escaping rejection would hit the
         // page's error boundary and unmount the modal.
@@ -123,13 +127,13 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
       title: t('general.button.Delete'),
       icon: <Trash2 size="1em" />,
       type: 'danger',
-      disabled: !enableDelete,
+      disabled: !enableDelete || !isNameable,
       loading: isPendingDelete,
       onClick: onClickDelete,
     },
     // Only offered for files where editing is permitted at all — a permanently
     // disabled row would be the whole menu otherwise.
-    ...(enableEdit && !isDirectory
+    ...(enableEdit && !isDirectory && isReadable
       ? [
           {
             key: 'edit',
@@ -165,7 +169,7 @@ const FileNameCell: React.FC<FileNameCellProps> = ({
           <EditableFileName
             fileInfo={selectedItem}
             existingFiles={existingFiles}
-            disabled={!enableRename}
+            disabled={!enableRename || !isNameable}
             onEndEdit={onEndRename}
             onClick={onClickName}
             // The name now shares its cell with the actions, so it has to yield

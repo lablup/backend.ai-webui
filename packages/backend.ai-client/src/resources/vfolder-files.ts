@@ -1,0 +1,233 @@
+import type { Client } from '../client';
+
+/**
+ * The folder file API of the Storage Proxy. A file token issued by the manager
+ * authenticates each request; tokens stay in this object's memory only.
+ */
+export type VFolderFileOperation =
+  'list' | 'download' | 'mkdir' | 'rename' | 'upload' | 'delete';
+
+export interface VFolderFileToken {
+  token: string;
+  /** Address of the Storage Proxy to send the token to. */
+  url: string;
+  expiresAt: string;
+}
+
+export interface VFolderFileEntry {
+  name: string;
+  /** `OTHER` is a symbolic link or a special file: not to enter or read. */
+  type: 'FILE' | 'DIRECTORY' | 'OTHER';
+  size: number;
+  mode: number;
+  modified: string;
+  /** The name is not UTF-8, so no request can name the entry. */
+  invalid_name: boolean;
+}
+
+interface FileListResponse {
+  entries: Array<{
+    name: string;
+    invalid_name: boolean;
+    type: 'file' | 'directory' | 'symlink' | 'other';
+    size: number;
+    modified_at: string;
+    mode: string;
+  }>;
+  next_cursor?: string;
+}
+
+interface CachedToken {
+  issued: Promise<VFolderFileToken>;
+  /** Unset while the token is being issued. */
+  expiresAt?: number;
+}
+
+const EXPIRY_MARGIN_MS = 30_000;
+
+const ISSUE_MUTATION = `mutation ($id: UUID!, $input: IssueVFolderFileTokenInput!) {
+  issueVFolderFileToken(id: $id, input: $input) { token url expiresAt }
+}`;
+
+const ENTRY_TYPES = {
+  file: 'FILE',
+  directory: 'DIRECTORY',
+  symlink: 'OTHER',
+  other: 'OTHER',
+} as const;
+
+/** `.`, `./a` and `a//b` as the server takes them: names only, root `.`. */
+export function normalizeVFolderPath(path: string): string {
+  return (
+    path
+      .split('/')
+      .filter((name) => name !== '' && name !== '.')
+      .join('/') || '.'
+  );
+}
+
+const toUUID = (id: string) =>
+  id.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, '$1-$2-$3-$4-$5');
+
+export class VFolderFiles {
+  private client: Client;
+  private tokens = new Map<string, CachedToken>();
+
+  constructor(client: Client) {
+    this.client = client;
+  }
+
+  /** Forget every token, so that none outlives the login that issued it. */
+  clearTokens(): void {
+    this.tokens.clear();
+  }
+
+  /** A token of the folder that allows the operations, issued when needed. */
+  token(
+    vfolderId: string,
+    operations: Array<VFolderFileOperation>,
+  ): Promise<VFolderFileToken> {
+    const key = this.cacheKey(vfolderId, operations);
+    const cached = this.tokens.get(key);
+    if (
+      cached &&
+      (cached.expiresAt === undefined ||
+        cached.expiresAt - Date.now() > EXPIRY_MARGIN_MS)
+    ) {
+      return cached.issued;
+    }
+    const entry: CachedToken = {
+      issued: this.client
+        .query<{ issueVFolderFileToken: VFolderFileToken }>(ISSUE_MUTATION, {
+          id: toUUID(vfolderId),
+          input: { operations },
+        })
+        .then(
+          ({ issueVFolderFileToken }) => {
+            entry.expiresAt = Date.parse(issueVFolderFileToken.expiresAt);
+            return issueVFolderFileToken;
+          },
+          (error: unknown) => {
+            if (this.tokens.get(key) === entry) this.tokens.delete(key);
+            throw error;
+          },
+        ),
+    };
+    this.tokens.set(key, entry);
+    return entry.issued;
+  }
+
+  /**
+   * Send a request to the Storage Proxy of the folder, once more with a new
+   * token on a 401. A refusal is thrown in the shape of a manager error. That
+   * 401 is the token's, never the login session's.
+   *
+   * @param route - path and query below the Storage Proxy address
+   */
+  async request(
+    vfolderId: string,
+    operations: Array<VFolderFileOperation>,
+    route: string,
+    init: RequestInit = {},
+  ): Promise<Response> {
+    const key = this.cacheKey(vfolderId, operations);
+    const issued = this.token(vfolderId, operations);
+    let response = await this.send(await issued, route, init);
+    if (response.status === 401) {
+      // A concurrent request may have replaced it already.
+      if (this.tokens.get(key)?.issued === issued) this.tokens.delete(key);
+      response = await this.send(
+        await this.token(vfolderId, operations),
+        route,
+        init,
+      );
+    }
+    if (!response.ok) {
+      const problem = (await response.json().catch(() => null)) as {
+        type?: string;
+        title?: string;
+        msg?: string;
+        error_code?: string;
+      } | null;
+      const title =
+        problem?.title ?? `${response.status} ${response.statusText}`;
+      throw {
+        isError: true,
+        type: problem?.type ?? 'https://api.backend.ai/probs/server-error',
+        statusCode: response.status,
+        statusText: response.statusText,
+        title,
+        msg: problem?.msg,
+        message: problem?.msg ?? title,
+        description: problem?.msg ?? title,
+        error_code: problem?.error_code ?? '',
+      };
+    }
+    return response;
+  }
+
+  /** Every entry of a directory, over all the pages of the listing. */
+  async list(
+    vfolderId: string,
+    path: string,
+  ): Promise<{ items: Array<VFolderFileEntry> }> {
+    const params = new URLSearchParams({ path: normalizeVFolderPath(path) });
+    const items: Array<VFolderFileEntry> = [];
+    let cursor: string | undefined;
+    do {
+      if (cursor) params.set('cursor', cursor);
+      const response = await this.request(
+        vfolderId,
+        ['list'],
+        `/v1/files?${params.toString()}`,
+      );
+      const page = (await response.json()) as FileListResponse;
+      for (const entry of page.entries) {
+        items.push({
+          name: entry.name,
+          type: ENTRY_TYPES[entry.type],
+          size: entry.size,
+          mode: parseInt(entry.mode, 8),
+          modified: entry.modified_at,
+          invalid_name: entry.invalid_name,
+        });
+      }
+      cursor = page.next_cursor;
+    } while (cursor);
+    return { items };
+  }
+
+  private cacheKey(
+    vfolderId: string,
+    operations: Array<VFolderFileOperation>,
+  ): string {
+    return `${toUUID(vfolderId)}:${[...operations].sort().join(',')}`;
+  }
+
+  private async send(
+    { token, url }: VFolderFileToken,
+    route: string,
+    init: RequestInit,
+  ): Promise<Response> {
+    const target = url.replace(/\/+$/, '') + route;
+    try {
+      return await fetch(target, {
+        signal: AbortSignal.timeout(this.client.requestTimeout),
+        ...init,
+        headers: { ...init.headers, Authorization: `Bearer ${token}` },
+        credentials: 'omit',
+      });
+    } catch {
+      // No answer at all, CORS included: the origin alone is safe to show.
+      const { origin } = new URL(target);
+      const message = `Cannot connect to the Storage Proxy at ${origin}`;
+      throw {
+        isError: true,
+        type: 'storage-proxy-unreachable',
+        title: message,
+        message,
+        origin,
+      };
+    }
+  }
+}

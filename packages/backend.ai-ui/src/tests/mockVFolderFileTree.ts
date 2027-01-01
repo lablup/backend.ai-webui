@@ -18,7 +18,6 @@ export const mockVFolderFile = (
   type,
   size: type === 'FILE' ? 4096 : 0,
   mode: 0o755,
-  created: modified,
   modified,
 });
 

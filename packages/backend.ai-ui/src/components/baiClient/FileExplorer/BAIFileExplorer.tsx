@@ -5,6 +5,7 @@ import {
 } from '../../../helper';
 import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import BAIAlert from '../../BAIAlert';
 import BAIFetchKeyButton from '../../BAIFetchKeyButton';
 import BAIFlex from '../../BAIFlex';
@@ -67,7 +68,7 @@ export interface BAIFileExplorerProps {
   enableDelete?: boolean;
   // Fallback for `enableCreate` / `enableRename` when they are not passed.
   enableWrite?: boolean;
-  // Gates "Create Folder" / "Create File".
+  // Gates "Create Folder".
   enableCreate?: boolean;
   // Gates inline rename of files and folders.
   enableRename?: boolean;
@@ -87,6 +88,9 @@ export interface BAIFileExplorerProps {
   // Shows each directory's size; computing it is costly on large folders.
   isDirectorySizeVisible?: boolean;
 }
+
+const isEnterable = (item: VFolderFile) =>
+  item.type === 'DIRECTORY' && !item.invalid_name;
 
 const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
   targetVFolderId,
@@ -116,6 +120,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
 
   const { t } = useBAIi18n();
   const { token } = useTheme();
+  const { getErrorMessage } = useErrorMessageResolver();
 
   // The container ref is parent-owned; the hook captures its element when
   // dragging starts.
@@ -137,16 +142,11 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     navigateDown,
     navigateToPath,
     refetch,
-    isFileApiUnsupported,
+    error,
   } = useSearchVFolderFiles(targetVFolderId, fetchKey);
+  const listError = error as { type?: string; origin?: string } | null;
+  const isProxyUnreachable = listError?.type === 'storage-proxy-unreachable';
   const isDirectoryPicker = mode === 'directoryPicker';
-  // The server has no folder file API: every file action stays disabled.
-  const canDownload = enableDownload && !isFileApiUnsupported;
-  const canDelete = enableDelete && !isFileApiUnsupported;
-  const canCreate = enableCreate && !isFileApiUnsupported;
-  const canRename = enableRename && !isFileApiUnsupported;
-  const canUpload = enableUpload && !isFileApiUnsupported;
-
   // Owned here, not in the upload triggers: the drag overlay unmounts on drop,
   // which would discard a pending overwrite decision with it.
   const { requestUpload, overwriteConfirmModalProps } = useUploadVFolderFiles({
@@ -214,9 +214,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
       const parentPath =
         index === 0 ? '.' : pathParts.slice(0, index).join('/');
       const parentFolders =
-        directoryTree[parentPath]?.filter(
-          (item) => item.type === 'DIRECTORY',
-        ) || [];
+        directoryTree[parentPath]?.filter(isEnterable) || [];
 
       const menuItems: Array<DropdownMenuOption> = parentFolders.map((dir) => ({
         label: dir.name,
@@ -254,7 +252,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
       minWidth: 180,
       sorter: (a, b) => localeCompare(a.name, b.name),
       render: (name, record) => {
-        if (isDirectoryPicker && record.type !== 'DIRECTORY') {
+        if (isDirectoryPicker && !isEnterable(record)) {
           // In the directory picker, files are shown for context but are not
           // interactive — only directories can be entered and chosen.
           return (
@@ -285,7 +283,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
             <FileNameCell
               selectedItem={record}
               existingFiles={files?.items || []}
-              enableRename={canRename}
+              enableRename={enableRename}
               onEndRename={() => {
                 refetch();
               }}
@@ -296,7 +294,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 // click; the rename trigger stops propagation on its own, and
                 // only its inline <form> has to be excluded here (FR-3602).
                 if ((e.target as HTMLElement).closest('form')) return;
-                if (record.type === 'DIRECTORY') {
+                if (isEnterable(record)) {
                   navigateDown(name);
                   setSelectedItems([]);
                 }
@@ -305,8 +303,8 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
                 setSelectedSingleItem(record);
               }}
               onClickEdit={() => onClickEditFile?.(record, currentPath)}
-              enableDownload={!isDirectoryPicker && canDownload}
-              enableDelete={canDelete}
+              enableDownload={!isDirectoryPicker && enableDownload}
+              enableDelete={enableDelete}
               enableEdit={!isDirectoryPicker && enableEdit}
               isPendingDelete={isPendingDelete}
             />
@@ -317,7 +315,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
     {
       title: t('comp:FileExplorer.Size'),
       dataIndex: 'size',
-      // Sized to their content so the name column keeps the rest; all three
+      // Sized to their content so the name column keeps the rest; both
       // stay drag-resizable.
       width: 90,
       sorter: (a, b) => localeCompare(a.type, b.type),
@@ -329,13 +327,6 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           ? '-'
           : convertToDecimalUnit(size, 'auto')?.displayValue;
       },
-    },
-    {
-      title: t('comp:FileExplorer.CreatedAt'),
-      dataIndex: 'created',
-      width: 160,
-      sorter: (a, b) => localeCompare(a.created, b.created),
-      render: (createdAt) => dayjs(createdAt).format('lll'),
     },
     {
       title: t('comp:FileExplorer.ModifiedAt'),
@@ -354,7 +345,7 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
         currentPath,
       }}
     >
-      {isDragMode && canUpload && (
+      {isDragMode && enableUpload && (
         <DragAndDrop
           portalContainer={dragPortalContainer || undefined}
           onDragEnd={closeDragOverlay}
@@ -391,10 +382,10 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           <ExplorerActionControls
             selectedFiles={selectedItems}
             mode={mode}
-            enableDownload={canDownload}
-            enableDelete={canDelete}
-            enableCreate={canCreate}
-            enableUpload={canUpload}
+            enableDownload={enableDownload}
+            enableDelete={enableDelete}
+            enableCreate={enableCreate}
+            enableUpload={enableUpload}
             onUpload={requestUpload}
             onDeleteFilesInBackground={onDeleteFilesInBackground}
             onClearSelection={() => setSelectedItems([])}
@@ -432,10 +423,19 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
           />
         </BAIFlex>
 
-        {isFileApiUnsupported ? (
+        {listError ? (
           <BAIAlert
-            type="info"
-            title={t('comp:FileExplorer.FileBrowsingNotSupported')}
+            type="error"
+            title={
+              isProxyUnreachable
+                ? t('comp:FileExplorer.StorageProxyUnreachable', {
+                    origin: listError.origin,
+                  })
+                : t('comp:FileExplorer.FailedToListFiles')
+            }
+            description={
+              isProxyUnreachable ? undefined : getErrorMessage(listError)
+            }
           />
         ) : (
           <BAITable
@@ -466,14 +466,13 @@ const BAIFileExplorer: React.FC<BAIFileExplorerProps> = ({
               isDirectoryPicker
                 ? {
                     onClick: () => {
-                      if (record.type === 'DIRECTORY') {
+                      if (isEnterable(record)) {
                         navigateDown(record.name);
                       }
                     },
-                    style:
-                      record.type === 'DIRECTORY'
-                        ? { cursor: 'pointer' }
-                        : { cursor: 'not-allowed' },
+                    style: isEnterable(record)
+                      ? { cursor: 'pointer' }
+                      : { cursor: 'not-allowed' },
                   }
                 : {
                     onClick: () => {

@@ -1,9 +1,13 @@
 // @ts-nocheck
+import { VFolderFiles } from './vfolder-files';
+
 export class VFolder {
   public client: any;
   public name: any;
   public id: any;
   public urlPrefix: any;
+  /** File requests to the Storage Proxy. */
+  public files: VFolderFiles;
 
   /**
    * The Virtual Folder API wrapper.
@@ -16,6 +20,7 @@ export class VFolder {
     this.name = name;
     this.id = id;
     this.urlPrefix = '/folders';
+    this.files = new VFolderFiles(client);
   }
 
   /**
@@ -484,22 +489,13 @@ export class VFolder {
    * List files in specific virtual folder / path.
    *
    * @param {string} path - Directory path to list.
-   * @param {string} name - Virtual folder name to look up with.
+   * @param {string} name - Virtual folder id.
    */
   async list_files(path, name = null): Promise<any> {
     if (name == null) {
       name = this.name;
     }
-    let params = {
-      path: path,
-    };
-    let q = new URLSearchParams(params).toString();
-    let rqst = this.client.newSignedRequest(
-      'GET',
-      `${this.urlPrefix}/${name}/files?${q}`,
-      null,
-    );
-    return this.client._wrapWithPromise(rqst);
+    return this.files.list(name, path);
   }
 
   /**

@@ -22,7 +22,6 @@ const existing = (name: string, type: VFolderFile['type'] = 'FILE') =>
     type,
     size: 10,
     mode: 0,
-    created: '2026-01-01T00:00:00Z',
     modified: '2026-01-01T00:00:00Z',
   }) as VFolderFile;
 

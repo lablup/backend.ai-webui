@@ -40,10 +40,10 @@ interface ExplorerActionControlsProps {
   onClearSelection?: () => void;
   enableDownload?: boolean;
   enableDelete?: boolean;
-  // Gates "Create Folder" / "Create File".
+  // Gates "Create Folder".
   enableCreate?: boolean;
-  // Gates the upload entry points. "Create File" also needs it: it writes
-  // through the upload API.
+  // Gates the upload entry points and "Create File", which writes through the
+  // upload API.
   enableUpload?: boolean;
   // 'directoryPicker' keeps only the directory-relevant actions (create
   // folder); file creation and upload entry points are hidden entirely
@@ -120,6 +120,12 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
     if (directoryInputRef.current) directoryInputRef.current.value = '';
   };
 
+  const canDownloadSelected =
+    enableDownload &&
+    selectedFiles.every((file) => file.type !== 'OTHER' && !file.invalid_name);
+  const canDeleteSelected =
+    enableDelete && selectedFiles.every((file) => !file.invalid_name);
+
   const downloadArchiveMutation = useTanMutation({
     mutationFn: async (filePaths: Array<string>) => {
       const timestamp = new Date()
@@ -167,13 +173,13 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               alignment="start"
             >
               <BAIButton
-                disabled={!enableDelete}
+                disabled={!canDeleteSelected}
                 aria-label={t('general.button.Delete')}
                 icon={
                   <Trash2
                     size="1em"
                     style={{
-                      color: enableDelete
+                      color: canDeleteSelected
                         ? token('--color-error')
                         : token('--color-text-disabled'),
                     }}
@@ -190,12 +196,12 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
               alignment="start"
             >
               <BAIButton
-                disabled={!enableDownload}
+                disabled={!canDownloadSelected}
                 aria-label={t('comp:FileExplorer.DownloadSelected')}
                 icon={
                   <DownloadIcon
                     style={{
-                      color: enableDownload
+                      color: canDownloadSelected
                         ? token('--color-info')
                         : token('--color-text-disabled'),
                     }}
@@ -232,7 +238,7 @@ const ExplorerActionControls: React.FC<ExplorerActionControlsProps> = ({
         {mode !== 'directoryPicker' && (
           <Tooltip content={t('comp:FileExplorer.CreateFile')} isEnabled={!lg}>
             <BAIButton
-              disabled={!enableCreate || !enableUpload}
+              disabled={!enableUpload}
               aria-label={t('comp:FileExplorer.CreateFile')}
               icon={<FilePlus size="1em" />}
               onClick={() => {

@@ -88,7 +88,7 @@ const DeleteSelectedItemsModal: React.FC<DeleteSelectedItemsModalProps> = ({
       title={t('comp:FileExplorer.DeleteSelectedItemsDialog')}
       target={t('general.File')}
       items={_.map(selectedFiles, (item) => ({
-        key: item.name + item.created,
+        key: item.name,
         label: item.name,
       }))}
       requireConfirmInput

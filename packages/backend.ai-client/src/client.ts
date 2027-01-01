@@ -937,6 +937,8 @@ export class Client {
     request: () => Promise<LoginStep>,
     otp?: string,
   ): Promise<true> {
+    // File tokens belong to the account that was signed in before.
+    this.vfolder.files.clearTokens();
     let step = await request();
     // A step either ends the login, asks for input or is answered here with
     // the code; the rounds bound a server that keeps asking for the code.
@@ -996,6 +998,7 @@ export class Client {
     safeStorage.removeItem('backendaiwebui.sessionid');
     // A request refused from here on is the logout, not an expired session.
     this.ready = false;
+    this.vfolder.files.clearTokens();
     const result = await this._wrapWithPromise(
       this.newPublicRequest('POST', '/auth/logout', null),
     );
