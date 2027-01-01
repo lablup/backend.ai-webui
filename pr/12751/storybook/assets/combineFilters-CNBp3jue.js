@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-sJBDdmOt.js";var t;function n(){return(n=e((()=>{t=(e,t=`AND`)=>{let n=e.filter(e=>!!e);return n.length===0?null:n.length===1&&t!==`NOT`?n[0]:{[t]:n}}})))()}export{n,t};
