@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<26c66d8ad71d3c6fb8311cafc20944ff>>
+ * @generated SignedSource<<4a84720df157dab331d86f8d765efbb1>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,14 +11,16 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type useStartSessionResourceGroupQuery$variables = {
   name: string;
-  projectIds: ReadonlyArray<string>;
+  projectId: string;
 };
 export type useStartSessionResourceGroupQuery$data = {
-  readonly scopedResourceGroups: {
-    readonly items: ReadonlyArray<{
-      readonly entityId: string;
-    }>;
-  };
+  readonly project: {
+    readonly usableResourceGroups: {
+      readonly items: ReadonlyArray<{
+        readonly entityId: string;
+      }>;
+    };
+  } | null | undefined;
 };
 export type useStartSessionResourceGroupQuery = {
   response: useStartSessionResourceGroupQuery$data;
@@ -34,9 +36,16 @@ var v0 = {
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "projectIds"
+  "name": "projectId"
 },
 v2 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "projectId"
+  }
+],
+v3 = [
   {
     "fields": [
       {
@@ -58,24 +67,20 @@ v2 = [
     "kind": "Literal",
     "name": "limit",
     "value": 1
-  },
-  {
-    "fields": [
-      {
-        "kind": "Variable",
-        "name": "projectIds",
-        "variableName": "projectIds"
-      }
-    ],
-    "kind": "ObjectValue",
-    "name": "scope"
   }
 ],
-v3 = {
+v4 = {
   "alias": null,
   "args": null,
   "kind": "ScalarField",
   "name": "entityId",
+  "storageKey": null
+},
+v5 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
   "storageKey": null
 };
 return {
@@ -91,20 +96,31 @@ return {
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "ResourceGroupPage",
+        "concreteType": "Project",
         "kind": "LinkedField",
-        "name": "scopedResourceGroups",
+        "name": "project",
         "plural": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroup",
+            "args": (v3/*: any*/),
+            "concreteType": "ResourceGroupPage",
             "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
+            "name": "usableResourceGroups",
+            "plural": false,
             "selections": [
-              (v3/*: any*/)
+              {
+                "alias": null,
+                "args": null,
+                "concreteType": "ResourceGroup",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v4/*: any*/)
+                ],
+                "storageKey": null
+              }
             ],
             "storageKey": null
           }
@@ -127,46 +143,52 @@ return {
       {
         "alias": null,
         "args": (v2/*: any*/),
-        "concreteType": "ResourceGroupPage",
+        "concreteType": "Project",
         "kind": "LinkedField",
-        "name": "scopedResourceGroups",
+        "name": "project",
         "plural": false,
         "selections": [
           {
             "alias": null,
-            "args": null,
-            "concreteType": "ResourceGroup",
+            "args": (v3/*: any*/),
+            "concreteType": "ResourceGroupPage",
             "kind": "LinkedField",
-            "name": "items",
-            "plural": true,
+            "name": "usableResourceGroups",
+            "plural": false,
             "selections": [
-              (v3/*: any*/),
               {
                 "alias": null,
                 "args": null,
-                "kind": "ScalarField",
-                "name": "id",
+                "concreteType": "ResourceGroup",
+                "kind": "LinkedField",
+                "name": "items",
+                "plural": true,
+                "selections": [
+                  (v4/*: any*/),
+                  (v5/*: any*/)
+                ],
                 "storageKey": null
               }
             ],
             "storageKey": null
-          }
+          },
+          (v5/*: any*/)
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "055adba4cee6bcd0fbe7ce6faaf069a5",
+    "cacheID": "21918c960253a59f6d37b9f9c06feaa6",
     "id": null,
     "metadata": {},
     "name": "useStartSessionResourceGroupQuery",
     "operationKind": "query",
-    "text": "query useStartSessionResourceGroupQuery(\n  $projectIds: [UUID!]!\n  $name: String!\n) {\n  scopedResourceGroups(scope: {projectIds: $projectIds}, filter: {name: {equals: $name}}, limit: 1) {\n    items {\n      entityId\n      id\n    }\n  }\n}\n"
+    "text": "query useStartSessionResourceGroupQuery(\n  $projectId: UUID!\n  $name: String!\n) {\n  project(id: $projectId) {\n    usableResourceGroups(filter: {name: {equals: $name}}, limit: 1) {\n      items {\n        entityId\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "75657e84df7a787a3179ce00b019839c";
+(node as any).hash = "cb022a875a0c18a0cf29eb8bba96629f";
 
 export default node;

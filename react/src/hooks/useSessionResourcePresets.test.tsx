@@ -2,7 +2,14 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import { useSessionResourcePresets } from './useSessionResourcePresets';
+import {
+  type FakeResourceGroup,
+  fakeResourceGroupResolvers,
+} from '../../__test__/fakeResourceGroups';
+import {
+  useResourceGroupIdByName,
+  useSessionResourcePresets,
+} from './useSessionResourcePresets';
 import { renderHook, waitFor } from '@testing-library/react';
 import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -91,5 +98,48 @@ describe('useSessionResourcePresets (ADR 0055)', () => {
       expect(result.current?.[0]?.resourceSlots[0].quantity).toBe('2'),
     );
     expect(result.current?.[0]?.available).toBe(true);
+  });
+});
+
+describe('useResourceGroupIdByName', () => {
+  const GROUPS: FakeResourceGroup[] = [
+    { name: 'project-only', usable: false },
+    { name: 'shared', usable: true },
+  ];
+
+  const renderId = (resourceGroupName: string, usableOnly?: boolean) => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        ...fakeResourceGroupResolvers(GROUPS),
+      }),
+    );
+    return renderHook(
+      () => ({
+        id: useResourceGroupIdByName({
+          projectId: 'project-id',
+          resourceGroupName,
+          usableOnly,
+        }),
+      }),
+      {
+        wrapper: ({ children }) => (
+          <RelayEnvironmentProvider environment={environment}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </RelayEnvironmentProvider>
+        ),
+      },
+    ).result;
+  };
+
+  it.each([
+    ['project-only', true, undefined],
+    ['shared', true, 'shared-id'],
+    ['project-only', false, 'project-only-id'],
+    ['project-only', undefined, 'project-only-id'],
+  ])('%s with usableOnly %s is %s', async (name, usableOnly, id) => {
+    const result = renderId(name, usableOnly);
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current.id).toBe(id);
   });
 });

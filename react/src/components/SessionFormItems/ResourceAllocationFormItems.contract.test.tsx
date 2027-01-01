@@ -175,21 +175,25 @@ const renderFormItems = ({
 
 describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
   it('lists the resource groups of exactly the passed project', async () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    const user = userEvent.setup();
     const { resolvedOperations } = renderFormItems();
 
+    // The list is read when the select opens.
+    await user.click(
+      await screen.findByRole('combobox', { name: /session.ResourceGroup/ }),
+    );
     await waitFor(() => {
       expect(_.map(resolvedOperations, 'name')).toContain(
-        'BAIScopedResourceGroupSelectValueQuery',
+        'ProjectResourceGroupNameSelectPaginatedQuery',
       );
     });
     const selectQueries = _.filter(resolvedOperations, (operation) =>
-      _.startsWith(operation.name, 'BAIScopedResourceGroupSelect'),
+      _.startsWith(operation.name, 'ProjectResourceGroupNameSelect'),
     );
     expect(selectQueries.length).toBeGreaterThan(0);
     _.forEach(selectQueries, (operation) => {
-      expect(operation.variables.scope).toEqual({
-        projectIds: ['passed-project-id'],
-      });
+      expect(operation.variables.projectId).toBe('passed-project-id');
     });
   });
 
@@ -209,8 +213,10 @@ describe('ResourceAllocationFormItems project prop contract (ADR-0001)', () => {
       name: 'useSessionResourcePresetsGroupQuery',
       variables: {
         projectIds: ['passed-project-id'],
+        projectId: 'passed-project-id',
         name: 'mock-rg',
-        skip: false,
+        skipLinked: true,
+        skipUsable: false,
       },
     });
     expect(resolvedOperations).toContainEqual({

@@ -186,3 +186,68 @@ describe('useStartSession resource slots', () => {
     ]);
   });
 });
+
+describe('useStartSession resource group lookup by name', () => {
+  const startInGroup = async (items: Array<{ entityId: string }>) => {
+    const environment = createMockEnvironment();
+    const { result } = renderHook(() => useStartSession(), {
+      wrapper: ({ children }) => (
+        <RelayEnvironmentProvider environment={environment}>
+          {children}
+        </RelayEnvironmentProvider>
+      ),
+    });
+    const started = result.current.startSessionWithDefault({
+      sessionName: 'my-session',
+      environments: { manual: 'cr.backend.ai/stable/python:3.9' },
+      resourceGroup: 'my-group',
+    });
+    started.catch(() => {});
+
+    await waitFor(() =>
+      expect(environment.mock.getAllOperations()).toHaveLength(1),
+    );
+    const imageLookup = environment.mock.getMostRecentOperation();
+    environment.mock.resolve(
+      imageLookup,
+      MockPayloadGenerator.generate(imageLookup, {
+        ImagePage: () => ({
+          items: [{ id: 'image-node-id', entityId: 'image-entity-id' }],
+        }),
+      }),
+    );
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('useStartSessionResourceGroupQuery'),
+    );
+    const lookup = environment.mock.getMostRecentOperation();
+    environment.mock.resolve(
+      lookup,
+      MockPayloadGenerator.generate(lookup, {
+        ResourceGroupPage: () => ({ items }),
+      }),
+    );
+    return { environment, lookup, started };
+  };
+
+  it('sends the id of a resource group the project can use', async () => {
+    const { environment, lookup } = await startInGroup([
+      { entityId: 'group-entity-id' },
+    ]);
+    expect(lookup.request.node.params.text).toContain('usableResourceGroups');
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.input,
+      ).toMatchObject({ resourceGroupId: 'group-entity-id' }),
+    );
+  });
+
+  it('fails when the project cannot use the named resource group', async () => {
+    const { environment, started } = await startInGroup([]);
+    await expect(started).rejects.toThrow(
+      'The resource group "my-group" was not found.',
+    );
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+});

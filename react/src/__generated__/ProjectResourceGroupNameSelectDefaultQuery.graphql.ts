@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<bd79b64687135b58d29fbdfa34c27083>>
+ * @generated SignedSource<<d9fa1d1a0528360d202bc2c9cbdb85e9>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,20 +10,22 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type ProjectResourceGroupNameSelectDefaultQuery$variables = {
-  projectIds: ReadonlyArray<string>;
+  projectId: string;
   skip: boolean;
 };
 export type ProjectResourceGroupNameSelectDefaultQuery$data = {
-  readonly defaults?: {
-    readonly items: ReadonlyArray<{
-      readonly name: string;
-    }>;
-  };
-  readonly firsts?: {
-    readonly items: ReadonlyArray<{
-      readonly name: string;
-    }>;
-  };
+  readonly project?: {
+    readonly defaults: {
+      readonly items: ReadonlyArray<{
+        readonly name: string;
+      }>;
+    };
+    readonly firsts: {
+      readonly items: ReadonlyArray<{
+        readonly name: string;
+      }>;
+    };
+  } | null | undefined;
 };
 export type ProjectResourceGroupNameSelectDefaultQuery = {
   response: ProjectResourceGroupNameSelectDefaultQuery$data;
@@ -35,7 +37,7 @@ var v0 = [
   {
     "defaultValue": null,
     "kind": "LocalArgument",
-    "name": "projectIds"
+    "name": "projectId"
   },
   {
     "defaultValue": null,
@@ -43,32 +45,26 @@ var v0 = [
     "name": "skip"
   }
 ],
-v1 = {
+v1 = [
+  {
+    "kind": "Variable",
+    "name": "id",
+    "variableName": "projectId"
+  }
+],
+v2 = {
   "kind": "Literal",
   "name": "limit",
   "value": 1
-},
-v2 = {
-  "fields": [
-    {
-      "kind": "Variable",
-      "name": "projectIds",
-      "variableName": "projectIds"
-    }
-  ],
-  "kind": "ObjectValue",
-  "name": "scope"
 },
 v3 = [
   {
     "kind": "Literal",
     "name": "filter",
     "value": {
-      "isActive": true,
       "isDefault": true
     }
   },
-  (v1/*: any*/),
   (v2/*: any*/)
 ],
 v4 = {
@@ -93,14 +89,7 @@ v5 = [
   }
 ],
 v6 = [
-  {
-    "kind": "Literal",
-    "name": "filter",
-    "value": {
-      "isActive": true
-    }
-  },
-  (v1/*: any*/),
+  (v2/*: any*/),
   {
     "kind": "Literal",
     "name": "orderBy",
@@ -109,10 +98,16 @@ v6 = [
         "name": "ASC"
       }
     ]
-  },
-  (v2/*: any*/)
+  }
 ],
-v7 = [
+v7 = {
+  "alias": null,
+  "args": null,
+  "kind": "ScalarField",
+  "name": "id",
+  "storageKey": null
+},
+v8 = [
   {
     "alias": null,
     "args": null,
@@ -122,13 +117,7 @@ v7 = [
     "plural": true,
     "selections": [
       (v4/*: any*/),
-      {
-        "alias": null,
-        "args": null,
-        "kind": "ScalarField",
-        "name": "id",
-        "storageKey": null
-      }
+      (v7/*: any*/)
     ],
     "storageKey": null
   }
@@ -146,23 +135,34 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "defaults",
-            "args": (v3/*: any*/),
-            "concreteType": "ResourceGroupPage",
+            "alias": null,
+            "args": (v1/*: any*/),
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "scopedResourceGroups",
+            "name": "project",
             "plural": false,
-            "selections": (v5/*: any*/),
-            "storageKey": null
-          },
-          {
-            "alias": "firsts",
-            "args": (v6/*: any*/),
-            "concreteType": "ResourceGroupPage",
-            "kind": "LinkedField",
-            "name": "scopedResourceGroups",
-            "plural": false,
-            "selections": (v5/*: any*/),
+            "selections": [
+              {
+                "alias": "defaults",
+                "args": (v3/*: any*/),
+                "concreteType": "ResourceGroupPage",
+                "kind": "LinkedField",
+                "name": "usableResourceGroups",
+                "plural": false,
+                "selections": (v5/*: any*/),
+                "storageKey": "usableResourceGroups(filter:{\"isDefault\":true},limit:1)"
+              },
+              {
+                "alias": "firsts",
+                "args": (v6/*: any*/),
+                "concreteType": "ResourceGroupPage",
+                "kind": "LinkedField",
+                "name": "usableResourceGroups",
+                "plural": false,
+                "selections": (v5/*: any*/),
+                "storageKey": "usableResourceGroups(limit:1,orderBy:[{\"name\":\"ASC\"}])"
+              }
+            ],
             "storageKey": null
           }
         ]
@@ -183,23 +183,35 @@ return {
         "passingValue": false,
         "selections": [
           {
-            "alias": "defaults",
-            "args": (v3/*: any*/),
-            "concreteType": "ResourceGroupPage",
+            "alias": null,
+            "args": (v1/*: any*/),
+            "concreteType": "Project",
             "kind": "LinkedField",
-            "name": "scopedResourceGroups",
+            "name": "project",
             "plural": false,
-            "selections": (v7/*: any*/),
-            "storageKey": null
-          },
-          {
-            "alias": "firsts",
-            "args": (v6/*: any*/),
-            "concreteType": "ResourceGroupPage",
-            "kind": "LinkedField",
-            "name": "scopedResourceGroups",
-            "plural": false,
-            "selections": (v7/*: any*/),
+            "selections": [
+              {
+                "alias": "defaults",
+                "args": (v3/*: any*/),
+                "concreteType": "ResourceGroupPage",
+                "kind": "LinkedField",
+                "name": "usableResourceGroups",
+                "plural": false,
+                "selections": (v8/*: any*/),
+                "storageKey": "usableResourceGroups(filter:{\"isDefault\":true},limit:1)"
+              },
+              {
+                "alias": "firsts",
+                "args": (v6/*: any*/),
+                "concreteType": "ResourceGroupPage",
+                "kind": "LinkedField",
+                "name": "usableResourceGroups",
+                "plural": false,
+                "selections": (v8/*: any*/),
+                "storageKey": "usableResourceGroups(limit:1,orderBy:[{\"name\":\"ASC\"}])"
+              },
+              (v7/*: any*/)
+            ],
             "storageKey": null
           }
         ]
@@ -207,16 +219,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "0d80d7bf2b7524201d797ab9e5ee64c8",
+    "cacheID": "242b4d8a3b200c744f82720e374bac5b",
     "id": null,
     "metadata": {},
     "name": "ProjectResourceGroupNameSelectDefaultQuery",
     "operationKind": "query",
-    "text": "query ProjectResourceGroupNameSelectDefaultQuery(\n  $projectIds: [UUID!]!\n  $skip: Boolean!\n) {\n  defaults: scopedResourceGroups(scope: {projectIds: $projectIds}, filter: {isActive: true, isDefault: true}, limit: 1) @skip(if: $skip) {\n    items {\n      name\n      id\n    }\n  }\n  firsts: scopedResourceGroups(scope: {projectIds: $projectIds}, filter: {isActive: true}, orderBy: [{name: ASC}], limit: 1) @skip(if: $skip) {\n    items {\n      name\n      id\n    }\n  }\n}\n"
+    "text": "query ProjectResourceGroupNameSelectDefaultQuery(\n  $projectId: UUID!\n  $skip: Boolean!\n) {\n  project(id: $projectId) @skip(if: $skip) {\n    defaults: usableResourceGroups(filter: {isDefault: true}, limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    firsts: usableResourceGroups(orderBy: [{name: ASC}], limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "e7d01dee63236e02332db0118c8a5ebf";
+(node as any).hash = "9cbf3bb86ec5254bc58a2f3e65db08e4";
 
 export default node;

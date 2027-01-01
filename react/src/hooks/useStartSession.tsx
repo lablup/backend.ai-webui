@@ -598,24 +598,22 @@ const resolveResourceGroupId = async (
     env,
     graphql`
       query useStartSessionResourceGroupQuery(
-        $projectIds: [UUID!]!
+        $projectId: UUID!
         $name: String!
       ) {
-        scopedResourceGroups(
-          scope: { projectIds: $projectIds }
-          filter: { name: { equals: $name } }
-          limit: 1
-        ) {
-          items {
-            entityId
+        project(id: $projectId) {
+          usableResourceGroups(filter: { name: { equals: $name } }, limit: 1) {
+            items {
+              entityId
+            }
           }
         }
       }
     `,
-    { projectIds: [projectId], name },
+    { projectId, name },
     { fetchPolicy: 'store-or-network' },
   ).toPromise();
-  const id = result?.scopedResourceGroups.items[0]?.entityId;
+  const id = result?.project?.usableResourceGroups.items[0]?.entityId;
   // Never let the server pick a resource group in place of the named one.
   if (!id) {
     throw new Error(`The resource group "${name}" was not found.`);

@@ -122,6 +122,8 @@ interface Props {
   currentImage?: Image;
   /** Resource group name, as the launcher form keeps it. */
   currentResourceGroup?: string;
+  /** Reads no limits of a group the project cannot create sessions in. */
+  usableOnly?: boolean;
   ignorePerContainerConfig?: boolean;
   fetchKey?: string;
 }
@@ -188,6 +190,7 @@ export const useResourceLimitAndRemaining = ({
   currentImage,
   currentResourceGroup = '',
   currentProjectId,
+  usableOnly,
   ignorePerContainerConfig = false,
   fetchKey,
 }: Props) => {
@@ -205,6 +208,7 @@ export const useResourceLimitAndRemaining = ({
   const resourceGroupId = useResourceGroupIdByName({
     projectId: currentProjectId,
     resourceGroupName: currentResourceGroup,
+    usableOnly,
   });
 
   const { effectiveResourceLimits } =

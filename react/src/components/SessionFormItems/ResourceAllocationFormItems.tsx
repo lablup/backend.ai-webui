@@ -249,11 +249,13 @@ const ResourceAllocationFormItems: React.FC<
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
       currentImage: currentImage,
+      usableOnly: !hideResourceGroupFormItem,
     });
   // Shares its request with `ResourcePresetSelect`, which reads the same query.
   const sessionPresets = useSessionResourcePresets({
     projectId: project.id,
     resourceGroupName: deferredResourceGroup,
+    usableOnly: !hideResourceGroupFormItem,
     skip: !deferredResourceGroup,
   }).map(toSessionResourcePreset);
 
@@ -395,6 +397,8 @@ const ResourceAllocationFormItems: React.FC<
         <ProjectResourceGroupNameSelect
           projectId={project.id}
           autoSelectDefault={autoSelectFirstResourceGroup}
+          // A hidden group is the deployment's own: it must not be cleared.
+          usableOnly={!hideResourceGroupFormItem}
         />
       </Form.Item>
 
@@ -503,6 +507,7 @@ const ResourceAllocationFormItems: React.FC<
           ]}
         >
           <ResourcePresetSelect
+            usableOnly={!hideResourceGroupFormItem}
             showCustom={loginConfig.allowCustomResourceAllocation}
             showMinimumRequired={loginConfig.allowCustomResourceAllocation}
             onChange={(value) => {
