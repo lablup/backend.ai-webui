@@ -21,6 +21,7 @@
  * only available at runtime in the browser bundle.
  */
 import '../../__test__/matchMedia.mock.js';
+import { ActAsRefusedError } from '../helper/actAsRefusal';
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
@@ -220,6 +221,40 @@ const bootstrapData = {
 };
 
 describe('STokenLoginBoundary', () => {
+  test.each([
+    [
+      'the reason of a 403, refused at the login check',
+      () =>
+        mockedProbeLoginSession.mockRejectedValueOnce(
+          new ActAsRefusedError('the user to act as may not log in'),
+        ),
+      'the user to act as may not log in',
+    ],
+    [
+      'that the server does not support it, on a myUser mismatch',
+      () => {
+        mockedProbeLoginSession.mockResolvedValueOnce(bootstrapData);
+        mockedConnectViaGQL.mockRejectedValueOnce(new ActAsRefusedError(null));
+      },
+      'actAs.ServerNotSupported',
+    ],
+  ])(
+    'shows an act-as tab %s, with only a way out',
+    async (_name, arrange, reason) => {
+      arrange();
+
+      renderBoundary({});
+
+      expect(await screen.findByText(reason)).toBeVisible();
+      expect(screen.getByText('actAs.CannotUseAsThisUser')).toBeInTheDocument();
+      expect(screen.getAllByRole('button')).toEqual([
+        screen.getByRole('button', { name: 'actAs.Exit' }),
+      ]);
+      expect(tokenLogin).not.toHaveBeenCalled();
+      expect(connectedEventCount).toBe(0);
+    },
+  );
+
   test('renders children after the login sequence succeeds', async () => {
     const onSuccess = vi.fn();
     renderBoundary({ onSuccess });

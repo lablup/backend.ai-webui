@@ -20,9 +20,10 @@
  * - The page was NOT reloaded (fresh navigation)
  * - More than 3 seconds have passed since the last window close
  * If all conditions are met, it logs out the stale session and shows the
- * login panel. Otherwise, it attempts a silent re-login.
+ * login panel. Otherwise, and in an act-as tab, it attempts a silent re-login.
  */
 import { backendaiOptions } from '../global-stores';
+import { getActAsTarget } from '../helper/actAs';
 import { loadConfigFromWebServer } from '../helper/loginSessionAuth';
 import {
   autoLogoutState,
@@ -242,7 +243,13 @@ export function useLoginOrchestration({
       const reloaded = isPageReloaded();
       tabcount.tabsCount(true);
 
-      if (autoLogout === true && tabcount.tabsCounter === 1 && !reloaded) {
+      // An act-as tab shares the super admin's cookie; never log it out.
+      if (
+        autoLogout === true &&
+        tabcount.tabsCounter === 1 &&
+        !reloaded &&
+        !getActAsTarget()
+      ) {
         // Auto-logout scenario: single tab, fresh navigation, auto_logout enabled
         const checkAndDecide = async (): Promise<void> => {
           const isLoggedIn = await onCheckLogin();
