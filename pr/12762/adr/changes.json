@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "feat/gh-11969-agent-group-usage",
-  "baseSha": "ab8e25b403e241d2b2506190c688088e66e296e8",
-  "headSha": "ca6fb5b3875b542792af190e9a835e88093c7e51",
+  "baseSha": "3a74b0e74206ad4aeb5b39cb3edbf5b4531dcd77",
+  "headSha": "5952c3a68e8a33e636c5623d49cf468cea8fce69",
   "adrs": [
     {
       "id": "0067",
