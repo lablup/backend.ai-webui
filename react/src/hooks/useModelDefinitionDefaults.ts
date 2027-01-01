@@ -35,7 +35,7 @@ export const useModelDefinitionPlaceholders = (
   'use memo';
   const baiClient = useSuspendedBackendaiClient();
 
-  // `modelFolderId` is a global id; the download API is keyed by the raw
+  // `modelFolderId` is a global id; the file API is keyed by the raw
   // vfolder UUID. Decode once and key the query cache by it so switching
   // folders refetches while re-renders reuse the cached parse.
   const vfolderId = modelFolderId ? safeDecodeUuid(modelFolderId) : undefined;
@@ -45,15 +45,11 @@ export const useModelDefinitionPlaceholders = (
     queryFn: async (): Promise<Partial<ParsedModelDefinition> | null> => {
       if (!vfolderId) return null;
       try {
-        const tokenResponse = await baiClient.vfolder.request_download_token(
+        const blob = await baiClient.vfolder.read_file(
           MODEL_DEFINITION_FILENAME,
           vfolderId,
-          false,
         );
-        const downloadUrl = `${tokenResponse.url}?token=${tokenResponse.token}&archive=false`;
-        const response = await fetch(downloadUrl);
-        if (!response.ok) return null;
-        const content = await (await response.blob()).text();
+        const content = await blob.text();
         // Partial parse: only fields the YAML actually defines, so omitted
         // fields fall through to the DB baseline in the placeholder merge
         // instead of being overwritten with static defaults.

@@ -39,7 +39,7 @@ flowchart LR
 
 ### 2. The token stays in memory
 
-`VFolderFiles` does not write the token text to Web Storage, a log, an error or a query key. A caller puts it in a URL only where the browser cannot send a header.
+`VFolderFiles` does not write the token text to Web Storage, a log, an error or a query key. It goes in a URL only where the browser cannot send a header: `downloadURL` adds it to the address of a file or archive download.
 
 ### 3. A refusal is not a session expiry
 

@@ -288,6 +288,32 @@ export class VFolderFiles {
     return response.blob();
   }
 
+  /**
+   * An address the browser downloads from with no header: the content of one
+   * file, or a zip. The token is in the address, so do not keep or log it.
+   *
+   * @param isArchive - zip the paths; always so for more than one
+   */
+  async downloadURL(
+    vfolderId: string,
+    paths: Array<string>,
+    isArchive: boolean = false,
+  ): Promise<string> {
+    const params = new URLSearchParams(
+      paths.map((path) => ['path', normalizeVFolderPath(path)]),
+    );
+    const route = `${
+      isArchive || paths.length > 1 ? '/v1/archives' : '/v1/files/content'
+    }?${params.toString()}`;
+    // Asked first: a browser download does not tell why it was refused, and a
+    // HEAD answer has no body to tell it either.
+    const response = await this.request(vfolderId, ['download'], route);
+    void response.body?.cancel().catch(() => {});
+    // The cached token is the one just accepted, a renewed one after a 401.
+    const { token, url } = await this.token(vfolderId, ['download']);
+    return `${url.replace(/\/+$/, '')}${route}&${new URLSearchParams({ token })}`;
+  }
+
   private cacheKey(
     vfolderId: string,
     operations: Array<VFolderFileOperation>,

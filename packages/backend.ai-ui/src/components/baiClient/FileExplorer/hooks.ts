@@ -1,7 +1,8 @@
-import { DownloadFailedError } from '../../../helper';
+import { DownloadPopupBlockedError } from '../../../helper';
 import { VFolderFile } from '../../../hooks/baiClientTypes';
 import { useBAIi18n } from '../../../hooks/useBAIi18n';
 import useConnectedBAIClient from '../../../hooks/useConnectedBAIClient';
+import useErrorMessageResolver from '../../../hooks/useErrorMessageResolver';
 import { useQuery } from '@tanstack/react-query';
 import * as _ from 'lodash-es';
 import { useEffect, useState } from 'react';
@@ -174,32 +175,18 @@ export const useSearchVFolderFiles = (vfolder: string, fetchKey?: string) => {
 };
 
 /**
- * Turns a failed download into the message shown to the user. Both download
- * paths — the per-row action and the toolbar archive — share it so a proxy the
- * browser cannot reach reads the same either way.
+ * Turns a failed download into the message shown to the user, for the per-row
+ * action and the toolbar alike.
  */
 export const useDownloadErrorMessage = () => {
   'use memo';
   const { t } = useBAIi18n();
+  const { getErrorMessage } = useErrorMessageResolver();
 
-  return (error: unknown): string | undefined => {
-    if (error instanceof DownloadFailedError) {
-      switch (error.reason) {
-        case 'rejected':
-          return t('comp:FileExplorer.DownloadRejected', {
-            status: error.status,
-          });
-        case 'popup-blocked':
-          return t('comp:FileExplorer.DownloadPopupBlocked');
-        default:
-          return t('comp:FileExplorer.DownloadUnreachable', {
-            origin: error.origin,
-          });
-      }
-    }
-    const err = error as { message?: string; title?: string } | null;
-    return err?.message || err?.title;
-  };
+  return (error: unknown): string =>
+    error instanceof DownloadPopupBlockedError
+      ? t('comp:FileExplorer.DownloadPopupBlocked')
+      : getErrorMessage(error);
 };
 
 /** One top-level entry a picked file list will create in the target directory. */

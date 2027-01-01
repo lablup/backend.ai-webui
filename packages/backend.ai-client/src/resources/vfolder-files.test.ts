@@ -377,4 +377,75 @@ describe('VFolderFiles', () => {
       'a',
     ]);
   });
+
+  it('asks for the content of one file, then puts the token in its address', async () => {
+    const client = makeClient();
+    const cancel = vi.fn();
+    proxyAnswers = [async () => new Response(new ReadableStream({ cancel }))];
+
+    const url = await client.vfolder.download_url(['./sub//a.txt'], FOLDER);
+
+    expect(url).toBe(
+      `${PROXY}/v1/files/content?path=sub%2Fa.txt&token=secret-token-1`,
+    );
+    const [, mutation] = fetchMock.mock.calls[0];
+    expect(JSON.parse(mutation.body).variables.input).toEqual({
+      operations: ['download'],
+    });
+    // The check sends the header only: a token in both places is refused.
+    const [checked, init] = proxyCalls()[0];
+    expect(checked).toBe(`${PROXY}/v1/files/content?path=sub%2Fa.txt`);
+    expect(init.method).toBeUndefined();
+    expect(init.headers.get('authorization')).toBe('Bearer secret-token-1');
+    expect(proxyCalls()).toHaveLength(1);
+    // The body of the check is not received.
+    expect(cancel).toHaveBeenCalled();
+  });
+
+  it('zips a folder, and more than one entry, with every path', async () => {
+    const client = makeClient();
+    const names = ['하위 폴더/한글.txt', 'a#b', '100%', 'c+d', 'e&f=g?h'];
+
+    const folder = await client.vfolder.download_url(['models'], FOLDER, true);
+    const many = await client.vfolder.download_url(names, FOLDER);
+
+    expect(folder).toBe(
+      `${PROXY}/v1/archives?path=models&token=secret-token-1`,
+    );
+    const address = new URL(many);
+    expect(address.pathname).toBe('/v1/archives');
+    expect(address.searchParams.getAll('path')).toEqual(names);
+    expect(address.searchParams.getAll('token')).toEqual(['secret-token-1']);
+    expect(address.hash).toBe('');
+    expect(many).toContain('a%23b&path=100%25&path=c%2Bd&path=e%26f%3Dg%3Fh');
+  });
+
+  it('puts the renewed token in the address after a 401', async () => {
+    const client = makeClient();
+    proxyAnswers = [async () => json({ title: 'Unauthorized' }, 401)];
+
+    const url = await client.vfolder.download_url(['a.txt'], FOLDER);
+
+    expect(url).toBe(
+      `${PROXY}/v1/files/content?path=a.txt&token=secret-token-2`,
+    );
+    expect(proxyCalls()).toHaveLength(2);
+  });
+
+  it('gives no address and no token for a download the server refuses', async () => {
+    const client = makeClient();
+    proxyAnswers = [
+      async () => json({ title: 'Forbidden', msg: 'permission_denied' }, 403),
+    ];
+
+    const error = await client.vfolder
+      .download_url(['a.txt'], FOLDER)
+      .catch((e: unknown) => e);
+
+    expect(error).toMatchObject({
+      statusCode: 403,
+      message: 'permission_denied',
+    });
+    expect(JSON.stringify(error)).not.toContain('secret-token');
+  });
 });
