@@ -336,7 +336,7 @@ const VFolderTextFileEditorModal: React.FC<VFolderTextFileEditorModalProps> = ({
                 <BAICodeEditor
                   label={fileInfo?.name ?? t('data.explorer.EditFile')}
                   language={detectCodeLanguage(fileInfo?.name ?? '').language}
-                  editable
+                  editable={!saveMutation.isPending}
                   height="100%"
                   style={{ flex: 1, minHeight: 0 }}
                 />

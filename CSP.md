@@ -84,8 +84,8 @@ it from its known topology (see Rule 4 for the two shapes). Concretely:
   wildcard over enumerating each.
 
 Storage-proxy URLs and per-RG wsproxy addresses are **returned by the manager at runtime**
-(e.g. `VFolderTextFileEditorModal.tsx` downloads from `http://HOST:6021/download?token=…`), so
-they cannot be statically listed — the host wildcard is the realistic way to admit them.
+(e.g. `VFolderTextFileEditorModal.tsx` reads `http://HOST:6021/v1/files/content` with an
+`Authorization` header), so they cannot be statically listed — the host wildcard is the realistic way to admit them.
 
 ## Recommended local-test policy (http backend)
 
@@ -219,8 +219,9 @@ It must cover **every** backend service the app talks to, which is more than jus
   `RelayEnvironment.ts` `/admin/gql`).
 - **Storage-proxy** — vfolder download/upload. The manager returns a download URL on the
   storage-proxy's **own host:port** at runtime, e.g.
-  `VFolderTextFileEditorModal.tsx:141` fetches `http://HOST:6021/download?token=…` — a
-  *different port* from the manager's `:8090`, which a manager-only `connect-src` blocks.
+  `VFolderTextFileEditorModal.tsx` reads `http://HOST:6021/v1/files/content` with an
+  `Authorization` header — a *different port* from the manager's `:8090`, which a
+  manager-only `connect-src` blocks.
 - **App-proxy / per-RG wsproxy** — `config.toml [wsproxy] proxyURL` plus manager-issued
   dynamic `wsproxy_addr` hosts (`react/src/hooks/useBackendAIAppLauncher.tsx:251`).
 

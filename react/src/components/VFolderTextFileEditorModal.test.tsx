@@ -41,13 +41,16 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
   BAICodeEditor: ({
     value,
     onChange,
+    editable,
   }: {
+    editable?: boolean;
     value?: string;
     onChange?: (value: string) => void;
   }) => (
     <textarea
       aria-label="content"
       value={value ?? ''}
+      readOnly={!editable}
       onChange={(e) => onChange?.(e.target.value)}
     />
   ),
@@ -130,23 +133,27 @@ describe('VFolderTextFileEditorModal', () => {
     expect(client.files.get('sub/a.txt')?.size).toBe(0);
   });
 
-  it('keeps the edited text and shows why the save failed', async () => {
-    client.vfolder.save_file.mockRejectedValueOnce({
-      isError: true,
-      statusCode: 409,
-      msg: 'insufficient_storage',
-    });
+  it('is read-only while saving and keeps the text of a failed save', async () => {
+    const saving = Promise.withResolvers<void>();
+    client.vfolder.save_file.mockReturnValueOnce(saving.promise);
     const error = vi.spyOn(message, 'error');
     const { onRequestClose } = openEditor();
 
     await edit('unsaved');
 
+    const editor = screen.getByRole('textbox', { name: 'content' });
+    await waitFor(() => expect(editor).toHaveAttribute('readonly'));
+    saving.reject({
+      isError: true,
+      statusCode: 409,
+      msg: 'insufficient_storage',
+    });
+
     await waitFor(() =>
       expect(error).toHaveBeenCalledWith('insufficient_storage'),
     );
-    expect(screen.getByRole('textbox', { name: 'content' })).toHaveValue(
-      'unsaved',
-    );
+    await waitFor(() => expect(editor).not.toHaveAttribute('readonly'));
+    expect(editor).toHaveValue('unsaved');
     expect(onRequestClose).not.toHaveBeenCalled();
   });
 });
