@@ -17,7 +17,10 @@ import { useTranslation } from 'react-i18next';
 export interface SessionLogConditionInputsProps {
   value: SessionLogConditions;
   onChange: (value: SessionLogConditions) => void;
-  /** Of `useSessionLogs`: a stored output takes the text condition only. */
+  /**
+   * Of `useSessionLogs`: a stored output takes the text condition only. While it
+   * is `null` every input works; the hook judges before it sends a condition.
+   */
   isStored: boolean | null;
 }
 
@@ -31,7 +34,7 @@ const SessionLogConditionInputs: React.FC<SessionLogConditionInputsProps> = ({
   const { t } = useTranslation();
   // Applied on Enter, and when the field is emptied.
   const [text, setText] = useState(value.contains);
-  const isTextOnly = isStored !== false;
+  const isTextOnly = isStored === true;
 
   return (
     <BAIFlex direction="column" align="start" gap="xxs">

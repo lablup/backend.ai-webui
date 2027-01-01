@@ -343,12 +343,21 @@ describe('ContainerLogModal', () => {
     expect(textInput()).toHaveValue('nothing');
   });
 
-  it('keeps the conditions on screen with an error', async () => {
+  it('lets every condition narrow the read after a failed first one', async () => {
     getLogs.mockRejectedValue(serverError);
     renderModal();
     await screen.findByText('kernel.FailedToLoadContainerLogs');
 
     expect(textInput()).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'period' })).toBeEnabled();
+    const stderr = screen.getByRole('radio', { name: 'stderr' });
+    expect(stderr).not.toHaveAttribute('aria-disabled', 'true');
+
+    await userEvent.click(stderr);
+    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
+    // Judged first, by a read with no condition.
+    expect(getLogs.mock.calls[1][1]).toMatchObject({ first: 1 });
+    expect(getLogs.mock.calls[1][1]).not.toHaveProperty('stream');
   });
 
   it('offers the text condition only for a stored log, with no match too', async () => {

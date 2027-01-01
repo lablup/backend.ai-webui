@@ -6,6 +6,7 @@ import type { SessionLogPage } from './fetchSessionLogs';
 import {
   sessionLogConditionVariables,
   useSessionLogs,
+  type SessionLogConditions,
   type SessionLogSource,
 } from './useSessionLogs';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -337,6 +338,18 @@ describe('useSessionLogs', () => {
     expect(hook.result.current.isStored).toBe(false);
   });
 
+  it('judges a kernel first, and sends no stream to a stored output', async () => {
+    getLogs.mockResolvedValueOnce(page([line('stored', null)]));
+    getLogs.mockResolvedValueOnce(page([line('stored', null)]));
+    const hook = await renderSource({ ...SOURCE, stream: 'STDERR' });
+
+    expect(getLogs.mock.calls.map(([variables]) => variables)).toEqual([
+      { ...SOURCE, order: 'NEWEST_FIRST', first: 1 },
+      { ...SOURCE, order: 'NEWEST_FIRST', first: 500 },
+    ]);
+    expect(hook.result.current.isStored).toBe(true);
+  });
+
   it.each([
     ['11 seconds ago', 11_000, true],
     ['5 seconds ago', 5_000, false],
@@ -364,7 +377,10 @@ describe('sessionLogConditionVariables', () => {
 
   it('includes both minutes of a period and keeps the spaces of the text', () => {
     const variables = sessionLogConditionVariables({
-      period: { start: '2027-01-02T03:04', end: '2027-01-02T03:05' },
+      period: {
+        start: '2027-01-02T03:04',
+        end: '2027-01-02T03:05',
+      } as SessionLogConditions['period'],
       stream: 'STDOUT',
       contains: '  ',
     });
