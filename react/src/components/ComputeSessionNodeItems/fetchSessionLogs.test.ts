@@ -40,6 +40,9 @@ describe('fetchSessionLogs', () => {
     expect(operation.request.variables).toEqual({
       ...variables,
       since: null,
+      until: null,
+      stream: null,
+      contains: null,
       after: null,
     });
     environment.mock.resolve(operation, {

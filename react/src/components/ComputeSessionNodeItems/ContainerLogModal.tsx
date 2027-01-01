@@ -7,9 +7,14 @@ import type { ContainerLogModalSessionQuery } from '../../__generated__/Containe
 import { downloadBlob } from '../../helper/csv-util';
 import { getErrorCode } from '../../helper/forbiddenError';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
+import SessionLogConditionInputs from './SessionLogConditionInputs';
 import SessionLogViewer from './SessionLogViewer';
 import { sessionLogRowCount, sessionLogText } from './fetchSessionLogs';
-import { useSessionLogs } from './useSessionLogs';
+import {
+  EMPTY_SESSION_LOG_CONDITIONS,
+  sessionLogConditionVariables,
+  useSessionLogs,
+} from './useSessionLogs';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
@@ -121,6 +126,16 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
       kernels[0]?.fieldId,
   );
 
+  const [conditions, setConditions] = useState(EMPTY_SESSION_LOG_CONDITIONS);
+  const source =
+    modalProps.open && session?.entityId && selectedKernelId
+      ? {
+          scope: { sessionId: session.entityId },
+          kernelIds: [selectedKernelId],
+          ...sessionLogConditionVariables(conditions),
+        }
+      : null;
+
   const {
     lines,
     olderCount,
@@ -129,17 +144,10 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
     isRefreshing,
     isComplete,
     error,
+    isStored,
     loadOlder,
     refresh,
-  } = useSessionLogs(
-    modalProps.open && session?.entityId && selectedKernelId
-      ? {
-          scope: { sessionId: session.entityId },
-          kernelIds: [selectedKernelId],
-        }
-      : null,
-    session?.terminatedAt,
-  );
+  } = useSessionLogs(source, session?.terminatedAt);
 
   const formatTime = (time: string) => dayjs(time).format(LOG_TIME_FORMAT);
   const rowCount = (count: number) =>
@@ -159,6 +167,10 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           ? t('kernel.TooManyLogRequests')
           : getErrorMessage(error);
   const hasNoLines = lines?.length === 0;
+  // A stored output is filtered by the text only.
+  const hasConditions = isStored
+    ? !!conditions.contains
+    : !!(conditions.period || conditions.stream || conditions.contains);
   const isViewerShown = lines ? !hasNoLines : !error;
 
   return (
@@ -281,6 +293,12 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           )}
         </BAIFlex>
 
+        <SessionLogConditionInputs
+          value={conditions}
+          onChange={setConditions}
+          isStored={isStored}
+        />
+
         {error ? (
           <BAIAlert
             type="error"
@@ -292,8 +310,16 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           <BAIAlert
             type="info"
             style={{ alignSelf: 'stretch' }}
-            title={t('kernel.NoContainerLogs')}
-            description={t('kernel.NoContainerLogsDescription')}
+            title={
+              hasConditions
+                ? t('kernel.NoMatchingContainerLogs')
+                : t('kernel.NoContainerLogs')
+            }
+            description={
+              hasConditions
+                ? t('kernel.NoMatchingContainerLogsDescription')
+                : t('kernel.NoContainerLogsDescription')
+            }
           />
         ) : null}
 
@@ -301,6 +327,12 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           <BAIButton style={{ alignSelf: 'center' }} action={loadOlder}>
             {t('kernel.LoadOlderLogs')}
           </BAIButton>
+        ) : null}
+
+        {isViewerShown ? (
+          <Text color="secondary" size="sm">
+            {t('kernel.LogSearchInLoadedLinesHint')}
+          </Text>
         ) : null}
 
         {isViewerShown ? (
@@ -317,7 +349,8 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             }}
           >
             <SessionLogViewer
-              key={selectedKernelId}
+              // Another source starts over, at the bottom.
+              key={JSON.stringify(source)}
               text={sessionLogText(lines ?? [], formatTime)}
               prependedRows={rowCount(olderCount)}
               highlight={
