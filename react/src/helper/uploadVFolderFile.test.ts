@@ -305,6 +305,32 @@ describe('uploadVFolderFile', () => {
     expect(done - started).toBeGreaterThan(60_000);
   });
 
+  it('goes on after the browser was offline, without removing the upload', async () => {
+    const onLine = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    setTimeout(() => onLine.mockReturnValue(true), 5000);
+    answers = [
+      created(),
+      'offline',
+      'offline',
+      'offline',
+      offsetAt(2, 4),
+      appended(4),
+    ];
+
+    expect(await settle(upload())).toBe('uploaded');
+    expect(sent.map(({ method }) => method)).toEqual([
+      'POST',
+      'PATCH',
+      'HEAD',
+      'HEAD',
+      'HEAD',
+      'PATCH',
+    ]);
+    expect(sent[5].headers['Upload-Offset']).toBe('2');
+    expect(fetchMock).not.toHaveBeenCalled();
+    onLine.mockRestore();
+  });
+
   it('tells a file it cannot read from a Storage Proxy that does not answer', async () => {
     const file = new File(['abcd'], 'a.txt');
     const slice = file.slice.bind(file);
