@@ -1,0 +1,63 @@
+# The full checks on every commit of v2. PR CI narrows them to the changed
+# paths; this run does not, so there is no `paths:` filter.
+name: v2 post-merge checks
+
+on:
+  push:
+    branches: [v2]
+
+# No `concurrency`: a group cancels the pending run even with
+# `cancel-in-progress: false`, and every commit needs its own result.
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Run scripts/verify.sh
+        run: VERIFY_BASE=HEAD bash scripts/verify.sh
+
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Lint every package
+        # --no-sort: pnpm skips the dependents of a failed package even with --no-bail.
+        run: pnpm -r --no-bail --no-sort lint:ci
+
+  vitest:
+    name: vitest (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: react
+            prepare: pnpm run relay
+            test: pnpm --dir react exec vitest run
+          - suite: backend.ai-ui
+            prepare: pnpm run relay
+            test: pnpm --dir packages/backend.ai-ui exec vitest run
+          - suite: backend.ai-agent-cli
+            prepare: pnpm --filter backend.ai-agent-cli run build
+            test: pnpm --filter backend.ai-agent-cli run test
+          - suite: backend.ai-review-overlay
+            test: pnpm --filter backend.ai-review-overlay run test
+          - suite: root
+            test: pnpm exec vitest run
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-node-pnpm
+      - name: Prepare
+        if: matrix.prepare
+        run: ${{ matrix.prepare }}
+      - name: Run Vitest
+        run: ${{ matrix.test }}
