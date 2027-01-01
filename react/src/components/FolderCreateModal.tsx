@@ -617,16 +617,13 @@ const FolderCreateModal: React.FC<FolderCreateModalProps> = ({
 
             <BAIFormItem
               label={t('data.folders.Location')}
-              name={'storageVolumeId'}
               layout="horizontal"
               required
             >
               <Suspense fallback={<BAISelect loading disabled />}>
-                <StorageVolumeSelect
-                  onChange={(value) => {
-                    formRef.current?.setFieldValue('storageVolumeId', value);
-                  }}
-                />
+                <Form.Item name={'storageVolumeId'} noStyle>
+                  <StorageVolumeSelect />
+                </Form.Item>
               </Suspense>
             </BAIFormItem>
             {project !== null && <Form.Item hidden name={'group'} />}

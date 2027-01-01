@@ -691,8 +691,9 @@ describe('FolderCreateModal location', () => {
     return { user, environment };
   };
 
-  const findLocation = () =>
-    screen.findByRole('combobox', { name: /data\.folders\.Location/ });
+  // Looked up again on each call: the loading select is replaced on resolve.
+  const getLocation = () =>
+    screen.getByRole('button', { name: /data\.folders\.Location/ });
 
   const createdStorageVolumeId = async (environment: RelayMockEnvironment) => {
     await waitFor(() => {
@@ -705,8 +706,9 @@ describe('FolderCreateModal location', () => {
   it('shows the default location and creates the folder there', async () => {
     const { user, environment } = await renderWithVolumes();
 
-    const location = await findLocation();
-    await waitFor(() => expect(location).toHaveTextContent('first-volume'));
+    await waitFor(() =>
+      expect(getLocation()).toHaveTextContent('first-volume'),
+    );
 
     await fillFolderNameAndSubmit(user, 'location-folder');
     expect(await createdStorageVolumeId(environment)).toBe('volume-id-1');
@@ -715,12 +717,16 @@ describe('FolderCreateModal location', () => {
   it('shows the chosen location and creates the folder there', async () => {
     const { user, environment } = await renderWithVolumes();
 
-    const location = await findLocation();
-    await user.click(location);
+    await waitFor(() =>
+      expect(getLocation()).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await user.click(getLocation());
     await user.click(
       await screen.findByRole('option', { name: 'second-volume' }),
     );
-    await waitFor(() => expect(location).toHaveTextContent('second-volume'));
+    await waitFor(() =>
+      expect(getLocation()).toHaveTextContent('second-volume'),
+    );
 
     await fillFolderNameAndSubmit(user, 'location-folder');
     expect(await createdStorageVolumeId(environment)).toBe('volume-id-2');
