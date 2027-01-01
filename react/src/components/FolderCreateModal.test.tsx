@@ -2,11 +2,13 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import storageVolumeQuery from '../__generated__/FolderCreateModalStorageVolumeQuery.graphql';
 import FolderCreateModal from './FolderCreateModal';
 import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RelayEnvironmentProvider } from 'react-relay';
+import { createOperationDescriptor, getRequest } from 'relay-runtime';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
 import type { RelayMockEnvironment } from 'relay-test-utils/lib/RelayModernMockEnvironment';
 
@@ -152,8 +154,8 @@ const renderModal = (
   onRequestClose = vi.fn(),
   initialValues?: Record<string, unknown>,
   autoMountScopeType?: 'USER' | 'PROJECT',
+  environment: RelayMockEnvironment = createMockEnvironment(),
 ) => {
-  const environment: RelayMockEnvironment = createMockEnvironment();
   render(
     <RelayEnvironmentProvider environment={environment}>
       <FolderCreateModal
@@ -723,6 +725,57 @@ describe('FolderCreateModal location', () => {
     await user.click(getLocation());
     await user.click(
       await screen.findByRole('option', { name: 'second-volume' }),
+    );
+    await waitFor(() =>
+      expect(getLocation()).toHaveTextContent('second-volume'),
+    );
+
+    await fillFolderNameAndSubmit(user, 'location-folder');
+    expect(await createdStorageVolumeId(environment)).toBe('volume-id-2');
+  });
+
+  it('replaces a cached default that the response no longer lists', async () => {
+    const user = userEvent.setup();
+    const environment: RelayMockEnvironment = createMockEnvironment();
+    const request = createOperationDescriptor(
+      getRequest(storageVolumeQuery),
+      {},
+    );
+    const volume = (id: string, name: string) => ({
+      storageVolumeId: id,
+      name,
+      permissions: ['CREATE'],
+    });
+    environment.commitPayload(request, {
+      myStorageVolumePermissions: [
+        volume('volume-id-1', 'first-volume'),
+        volume('volume-id-2', 'second-volume'),
+      ],
+    });
+    renderModal(
+      { id: 'fixed-project-id', name: 'fixed-project-name' },
+      vi.fn(),
+      undefined,
+      undefined,
+      environment,
+    );
+
+    await waitFor(() =>
+      expect(getLocation()).toHaveTextContent('first-volume'),
+    );
+    environment.mock.resolve(
+      environment.mock
+        .getAllOperations()
+        .find(
+          (op) =>
+            op.request.node.params.name ===
+            'FolderCreateModalStorageVolumeQuery',
+        )!,
+      {
+        data: {
+          myStorageVolumePermissions: [volume('volume-id-2', 'second-volume')],
+        },
+      },
     );
     await waitFor(() =>
       expect(getLocation()).toHaveTextContent('second-volume'),

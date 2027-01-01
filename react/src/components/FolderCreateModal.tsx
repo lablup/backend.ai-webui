@@ -825,12 +825,14 @@ export const StorageVolumeSelect: React.FC<{
     _.includes(volume.permissions, 'CREATE'),
   );
   const firstVolumeId = volumes[0]?.storageVolumeId;
+  // A cached list can preselect a volume that the response no longer has.
+  const isValueListed = _.some(volumes, { storageVolumeId: value });
   const preselect = useEffectEvent(() => {
-    if (!value && firstVolumeId) onChange?.(firstVolumeId);
+    if (!isValueListed && firstVolumeId) onChange?.(firstVolumeId);
   });
   useEffect(() => {
     preselect();
-  }, [firstVolumeId]);
+  }, [firstVolumeId, isValueListed]);
   return (
     <BAISelect
       placeholder={t('data.SelectStorageHost')}
