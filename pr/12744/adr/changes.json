@@ -1,0 +1,87 @@
+{
+  "base": "main",
+  "head": "BAI-3880-commit-checks-main",
+  "baseSha": "a589db7be72f92d56a437871e4145a6f836375b6",
+  "headSha": "54da6e0f9c5841a2f3a1e04bc28e08b61a6acd7b",
+  "adrs": [
+    {
+      "id": "0054",
+      "status": "modified",
+      "title": "ESLint suppressions baseline for new lint rules",
+      "files": {
+        "en": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0054-eslint-suppressions-baseline-for-new-lint-rules.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0058",
+      "status": "modified",
+      "title": "Unused export lint rule for react/src",
+      "files": {
+        "en": {
+          "path": "adr/0058-unused-export-lint-rule-for-react-src.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0058-unused-export-lint-rule-for-react-src.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0060",
+      "status": "modified",
+      "title": "Lint rule for manual memoization hooks",
+      "files": {
+        "en": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0060-lint-rule-for-manual-memoization-hooks.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0062",
+      "status": "modified",
+      "title": "Lint rule for nested components and render functions",
+      "files": {
+        "en": {
+          "path": "adr/0062-lint-rule-for-nested-components-and-render-functions.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0062-lint-rule-for-nested-components-and-render-functions.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0068",
+      "status": "modified",
+      "title": "Lint rule for manual button loading state",
+      "files": {
+        "en": {
+          "path": "adr/0068-lint-rule-for-manual-button-loading-state.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0068-lint-rule-for-manual-button-loading-state.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
