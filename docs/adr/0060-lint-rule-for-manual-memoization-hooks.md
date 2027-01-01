@@ -89,7 +89,7 @@ The rule treats these identifiers as a React namespace:
 
 ## Consequences
 
-- **New usages**: From the PR that turns the rule on, a new `useMemo` or `useCallback` in `react/` or `packages/backend.ai-ui/` fails lint-staged, `verify.sh` and CI.
+- **New usages**: From the PR that turns the rule on, a new `useMemo` or `useCallback` in `react/` or `packages/backend.ai-ui/` fails `verify.sh` and CI.
 - **Name-based tracking**: The rule tracks React namespaces by identifier name across the file, not by scope. A local variable that reuses such a name is reported like the namespace, and a namespace passed through a function argument other than a `.then` callback is not tracked.
 - **Re-exports elsewhere**: The rule does not run outside `react/` and `packages/backend.ai-ui/`, so a re-export of the hooks in another package is not reported.
 

@@ -72,7 +72,7 @@ A new violation is fixed and not added to the baseline (ADR 0054). When neither 
 
 ## Consequences
 
-- **New violations**: From the PR that turns the rule on, a new nested component or `renderX()` function in UI source fails lint-staged, `verify.sh` and CI.
+- **New violations**: From the PR that turns the rule on, a new nested component or `renderX()` function in UI source fails `verify.sh` and CI.
 - **Name-based match**: A function with a component name that is not a component, such as a constructor function `function Point() {}` inside a component body, is reported too. The author renames it or moves it out.
 - **Lowercase names**: A function that returns JSX under another name, such as `getRow`, is not reported. Review covers it.
 

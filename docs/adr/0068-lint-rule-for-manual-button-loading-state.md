@@ -74,7 +74,7 @@ It reports the loading prop when all of these hold:
 
 ## Consequences
 
-- **New flags**: A new flag of the reported form in `react/` or `packages/backend.ai-ui/` fails lint-staged, `verify.sh` and CI.
+- **New flags**: A new flag of the reported form in `react/` or `packages/backend.ai-ui/` fails `verify.sh` and CI.
 - **Missed flags**: The rule does not report a flag shared by two buttons, one passed through props, one set in an object callback, or one whose button sits in a render function that renders it once. Review covers these.
 - **Spinner delay**: Astryx shows the spinner of a pending handler after a short delay, so an action that ends at once shows none.
 

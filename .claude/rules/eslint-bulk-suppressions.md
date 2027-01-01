@@ -53,8 +53,7 @@ over time.
 3. **Prune after fixing.** When a linted file has fewer violations than its
    entry, `lint:ci` and `lint:files` exit 2 ("There are suppressions left that
    do not occur anymore"), even if the run also found new violations. The
-   `lint` script that lint-staged runs lets the commit through, so prune before
-   you push. Run:
+   commit hook runs no ESLint, so prune before you push. Run:
 
    ```bash
    pnpm --prefix react run lint:prune

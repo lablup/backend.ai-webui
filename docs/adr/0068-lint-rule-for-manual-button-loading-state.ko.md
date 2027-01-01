@@ -74,7 +74,7 @@ flowchart TD
 
 ## Consequences
 
-- **New flags**: `react/`나 `packages/backend.ai-ui/`에 보고 대상 형태의 새 flag가 생기면 lint-staged, `verify.sh`, CI에서 실패한다.
+- **New flags**: `react/`나 `packages/backend.ai-ui/`에 보고 대상 형태의 새 flag가 생기면 `verify.sh`, CI에서 실패한다.
 - **Missed flags**: 규칙은 두 버튼이 함께 쓰는 flag, prop으로 넘긴 flag, object callback에서 설정하는 flag, 버튼을 한 번만 render하는 render 함수 안에 있는 버튼의 flag를 보고하지 않는다. 이런 flag는 review가 확인한다.
 - **Spinner delay**: Astryx는 pending handler의 spinner를 짧은 지연 뒤에 보여 주므로, 바로 끝나는 action은 spinner를 보여 주지 않는다.
 

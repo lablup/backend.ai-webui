@@ -1,0 +1,175 @@
+# `devflow verify` runs these on the files and tests a branch changed.
+# Full lint and test runs are left to PR CI.
+version: 1
+
+repo:
+  merge_bases: [main]
+  required_checks: [ci-gate]
+
+checks:
+  lint-react:
+    kind: command
+    default: true
+    dir: react
+    command: [pnpm, run, "lint:files"]
+    files:
+      [
+        "react/src/**/*.js",
+        "react/src/**/*.jsx",
+        "react/src/**/*.mjs",
+        "react/src/**/*.cjs",
+        "react/src/**/*.ts",
+        "react/src/**/*.tsx",
+        "react/src/**/*.json",
+        "react/src/**/*.snap",
+        "react/vite-plugins/**/*.js",
+        "react/vite-plugins/**/*.jsx",
+        "react/vite-plugins/**/*.mjs",
+        "react/vite-plugins/**/*.cjs",
+        "react/vite-plugins/**/*.ts",
+        "react/vite-plugins/**/*.tsx",
+        "react/vite-plugins/**/*.json",
+        "react/vite-plugins/**/*.snap",
+      ]
+    exclude: ["**/__generated__/**", "**/*.graphql.*"]
+    pass: files
+
+  lint-ui:
+    kind: command
+    default: true
+    dir: packages/backend.ai-ui
+    command: [pnpm, run, "lint:files"]
+    files:
+      [
+        "packages/backend.ai-ui/src/**/*.js",
+        "packages/backend.ai-ui/src/**/*.jsx",
+        "packages/backend.ai-ui/src/**/*.mjs",
+        "packages/backend.ai-ui/src/**/*.cjs",
+        "packages/backend.ai-ui/src/**/*.ts",
+        "packages/backend.ai-ui/src/**/*.tsx",
+        "packages/backend.ai-ui/src/**/*.json",
+        "packages/backend.ai-ui/src/**/*.snap",
+        "packages/backend.ai-ui/.storybook/**/*.js",
+        "packages/backend.ai-ui/.storybook/**/*.jsx",
+        "packages/backend.ai-ui/.storybook/**/*.mjs",
+        "packages/backend.ai-ui/.storybook/**/*.cjs",
+        "packages/backend.ai-ui/.storybook/**/*.ts",
+        "packages/backend.ai-ui/.storybook/**/*.tsx",
+        "packages/backend.ai-ui/.storybook/**/*.json",
+        "packages/backend.ai-ui/.storybook/**/*.snap",
+        "packages/backend.ai-ui/test/**/*.js",
+        "packages/backend.ai-ui/test/**/*.jsx",
+        "packages/backend.ai-ui/test/**/*.mjs",
+        "packages/backend.ai-ui/test/**/*.cjs",
+        "packages/backend.ai-ui/test/**/*.ts",
+        "packages/backend.ai-ui/test/**/*.tsx",
+        "packages/backend.ai-ui/test/**/*.json",
+        "packages/backend.ai-ui/test/**/*.snap",
+        "packages/backend.ai-ui/vitest.visual.config.ts",
+      ]
+    exclude: ["**/__generated__/**", "**/*.graphql.*"]
+    pass: files
+
+  lint-review-overlay:
+    kind: command
+    default: true
+    dir: packages/backend.ai-review-overlay
+    command: [pnpm, run, "lint:files"]
+    files:
+      [
+        "packages/backend.ai-review-overlay/**/*.js",
+        "packages/backend.ai-review-overlay/**/*.jsx",
+        "packages/backend.ai-review-overlay/**/*.mjs",
+        "packages/backend.ai-review-overlay/**/*.cjs",
+        "packages/backend.ai-review-overlay/**/*.ts",
+        "packages/backend.ai-review-overlay/**/*.tsx",
+        "packages/backend.ai-review-overlay/**/*.json",
+        "packages/backend.ai-review-overlay/**/*.snap",
+      ]
+    exclude: ["**/__generated__/**", "**/*.graphql.*"]
+    pass: files
+
+  # Linted whole: a type-aware rule can flag a caller whose content is unchanged.
+  lint-client:
+    kind: command
+    default: true
+    dir: packages/backend.ai-client
+    command: [pnpm, run, "lint:ci"]
+    files: ["packages/backend.ai-client/**"]
+    pass: none
+
+  lint-agent-cli:
+    kind: command
+    default: true
+    dir: packages/backend.ai-agent-cli
+    command: [pnpm, run, "lint:ci"]
+    files: ["packages/backend.ai-agent-cli/**"]
+    pass: none
+
+  # The two commands of .github/workflows/format-lint.yml.
+  lint-e2e:
+    kind: command
+    default: true
+    command:
+      [
+        pnpm,
+        exec,
+        eslint,
+        --config,
+        e2e/eslint.config.mjs,
+        --max-warnings=0,
+        "e2e/**/*.ts",
+      ]
+    files: ["e2e/**/*.ts"]
+    pass: none
+
+  lint-i18n:
+    kind: command
+    default: true
+    command: [pnpm, exec, eslint, --max-warnings=0, "resources/i18n/*.json"]
+    files: ["resources/i18n/*.json"]
+    pass: none
+
+  test-react:
+    kind: node
+    default: true
+    dir: react
+    scope: tests
+    vitest: {}
+
+  test-ui:
+    kind: node
+    default: true
+    dir: packages/backend.ai-ui
+    scope: tests
+    vitest: {}
+
+  test-client:
+    kind: node
+    default: true
+    dir: packages/backend.ai-client
+    scope: tests
+    vitest: {}
+
+  test-agent-cli:
+    kind: node
+    default: true
+    dir: packages/backend.ai-agent-cli
+    scope: tests
+    vitest: {}
+
+  test-review-overlay:
+    kind: node
+    default: true
+    dir: packages/backend.ai-review-overlay
+    scope: tests
+    vitest: {}
+
+  # `/src` and `/scripts` tests (vitest.config.ts). The Playwright specs under
+  # e2e/ are outside its `include` and do not run.
+  test-root:
+    kind: node
+    default: true
+    dir: .
+    scope: tests
+    vitest: {}

@@ -89,7 +89,7 @@ flowchart LR
 
 ## Consequences
 
-- **New usages**: 규칙을 켠 PR부터 `react/`나 `packages/backend.ai-ui/`의 새 `useMemo`나 `useCallback`은 lint-staged, `verify.sh`, CI에서 실패한다.
+- **New usages**: 규칙을 켠 PR부터 `react/`나 `packages/backend.ai-ui/`의 새 `useMemo`나 `useCallback`은 `verify.sh`, CI에서 실패한다.
 - **Name-based tracking**: 규칙은 React namespace를 scope가 아니라 파일 전체의 identifier 이름으로 추적한다. 그런 이름을 다시 쓴 지역 변수는 namespace처럼 보고되고, `.then` callback이 아닌 함수 인자로 넘긴 namespace는 추적하지 않는다.
 - **Re-exports elsewhere**: 규칙은 `react/`와 `packages/backend.ai-ui/` 밖에서 실행되지 않으므로, 다른 package에서 hook을 re-export해도 보고되지 않는다.
 

@@ -88,7 +88,8 @@ read `package.json` / `pnpm-workspace.yaml` / `ls` rather than expecting a list 
 
 ## Important Notes
 
-- Husky hooks: pre-commit runs lint-staged (linting and formatting); pre-push uploads Git LFS objects and refuses LFS-tracked files committed as raw bytes (`scripts/git-hooks/lfs-pre-push.sh`)
+- Husky hooks: pre-commit runs lint-staged (`prettier --write` on the staged files only, no ESLint or type check); pre-push uploads Git LFS objects and refuses LFS-tracked files committed as raw bytes (`scripts/git-hooks/lfs-pre-push.sh`)
+- Before a PR, commit and run `devflow verify`: ESLint for the files and packages the branch changed, and the changed tests, against `main` (`.devflow.yaml`). Install it with `go install github.com/lablup/devflow/cmd/devflow@main`. Relay, types, format and the other gates are `scripts/verify.sh`.
 - Use `make clean` before building if encountering issues
 - A conflict in `pnpm-lock.yaml` or `react/src/generated/searchIndex.json` is never hand-merged: follow `.claude/rules/pnpm-lockfile-conflicts.md` / `.claude/rules/search-index-conflicts.md`
 - Electron app requires special build process with `make dep`

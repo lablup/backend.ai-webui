@@ -72,7 +72,7 @@ flowchart LR
 | Place               | Command                                                         | Files linted                                                         |
 | ------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------- |
 | Editor              | ESLint extension.                                               | 열려 있는 파일.                                                      |
-| Commit              | `lint-staged`가 `react`의 `lint` script를 `--cache`로 실행한다. | cache된 실행 이후 수정 시각이나 크기가 바뀐 파일.                    |
+| Before a PR         | `devflow verify`의 `lint-react` 검사가 `lint:files`를 실행한다. | branch가 바꾼 파일.                                                  |
 | `scripts/verify.sh` | `Lint` lane이 `lint:files`를 실행한다.                          | branch가 바꾼 파일. lint config나 dependency가 바뀌었으면 모든 파일. |
 | CI                  | `.github/workflows/vitest-react.yml`의 `lint:ci`.               | 복원한 cache 이후 내용이 바뀐 파일.                                  |
 
@@ -84,7 +84,7 @@ flowchart LR
 ## 대안과 기각 사유
 
 - **`eslint-plugin-import` kept beside `eslint-plugin-import-x`**: 기존의 `import/no-duplicates` 줄을 바꾸지 않아도 된다. 기각했다. 두 plugin이 같은 규칙을 두 prefix로 갖게 되고, `eslint-plugin-import`는 사용 중인 ESLint version을 지원하지 않는다.
-- **knip**: knip은 unused 파일, export, dependency를 한 번의 실행으로 보고한다. 기각했다. knip은 자기 configuration과 CI에서의 자기 자리가 필요한 도구를 추가하는 반면, ESLint 규칙은 editor, commit, 기존 lint job에서 보고한다.
+- **knip**: knip은 unused 파일, export, dependency를 한 번의 실행으로 보고한다. 기각했다. knip은 자기 configuration과 CI에서의 자기 자리가 필요한 도구를 추가하는 반면, ESLint 규칙은 editor와 기존 lint job에서 보고한다.
 - **Reachability script**: script가 `react/src/index.tsx`에서 import를 따라가고, 어떤 import도 닿지 않는 파일이 있으면 `scripts/verify.sh`의 lane으로서 실패한다. 이 script는 test만 import하는 module, unused module만 import하는 module, 아무도 import하지 않는 stylesheet를 보고하고, 규칙은 이 셋을 보고하지 않는다. 기각했다. `scripts/verify.sh`가 이미 실행하는 lint 옆에 자기 script, allowlist, lane을 가진 두 번째 검사가 된다.
 - **Test imports that do not count**: 규칙이 test만 import하는 export를 보고하고 그와 함께 test만 import하는 module도 보고하게 되어, 496건보다 위반이 193건 더 나온다. 기각했다. 함수를 import하는 unit test는 그 함수를 쓰는 것이고, 함수를 export를 통해 test할지는 test에 대한 질문이지 unused code에 대한 질문이 아니다.
 - **`ignoreUnusedTypeExports`**: baseline이 496건 대신 196건을 담게 된다. 기각했다. 아무도 import하지 않는 export된 type은 export된 함수와 같은 방식으로 읽는 사람을 잘못 이끈다.

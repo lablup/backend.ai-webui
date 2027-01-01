@@ -69,12 +69,12 @@ flowchart LR
 
 ### 5. Where the rule runs
 
-| Place               | Command                                                         | Files linted                                                                       |
-| ------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Editor              | The ESLint extension.                                           | The open file.                                                                     |
-| Commit              | `lint-staged` runs the `lint` script of `react` with `--cache`. | Files whose modification time or size changed since the cached run.                |
-| `scripts/verify.sh` | The `Lint` lane runs `lint:files`.                              | Files the branch changed; every file when the lint config or dependencies changed. |
-| CI                  | `lint:ci` in `.github/workflows/vitest-react.yml`.              | Files whose content changed since the restored cache.                              |
+| Place               | Command                                                       | Files linted                                                                       |
+| ------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Editor              | The ESLint extension.                                         | The open file.                                                                     |
+| Before a PR         | The `lint-react` check of `devflow verify` runs `lint:files`. | Files the branch changed.                                                          |
+| `scripts/verify.sh` | The `Lint` lane runs `lint:files`.                            | Files the branch changed; every file when the lint config or dependencies changed. |
+| CI                  | `lint:ci` in `.github/workflows/vitest-react.yml`.            | Files whose content changed since the restored cache.                              |
 
 - **Cached result**: The rule reports on the file that holds the export, and a cached run skips a file that did not change. A PR that removes the last import of an export without changing the exporting file passes every place above. The violation is reported when that file is next linted.
 - **Workflow paths**: The CI workflow runs for a PR that changes `react/src/**`, `react/vite-plugins/**`, `react/package.json` or `react/eslint-suppressions.json`. A PR that changes only `react/eslint.config.js`, `packages/eslint-config-bai/` or the e2e trees does not run this lint in CI.
@@ -84,7 +84,7 @@ flowchart LR
 ## Rejected alternatives
 
 - **`eslint-plugin-import` kept beside `eslint-plugin-import-x`**: The existing `import/no-duplicates` line would stay unchanged. Rejected, because the two plugins hold the same rules under two prefixes, and `eslint-plugin-import` does not support the ESLint version in use.
-- **knip**: knip reports unused files, exports and dependencies in one run. Rejected, because it adds a tool with its own configuration and its own place in CI, while an ESLint rule reports in the editor, at commit and in the existing lint job.
+- **knip**: knip reports unused files, exports and dependencies in one run. Rejected, because it adds a tool with its own configuration and its own place in CI, while an ESLint rule reports in the editor and in the existing lint job.
 - **Reachability script**: A script would follow imports from `react/src/index.tsx` and fail, as a lane of `scripts/verify.sh`, on a file no import reaches. It reports a module only tests import, a module only an unused module imports, and a stylesheet nothing imports, none of which the rule reports. Rejected, because it is a second check with its own script, allowlist and lane beside the lint that `scripts/verify.sh` already runs.
 - **Test imports that do not count**: The rule would report an export only a test imports, and with it a module only tests import, 193 violations more than the 496. Rejected, because a unit test that imports a function uses it, and whether a function is tested through its export is a question about tests, not about unused code.
 - **`ignoreUnusedTypeExports`**: The baseline would hold 196 violations instead of 496. Rejected, because an exported type that nothing imports misleads a reader the same way an exported function does.

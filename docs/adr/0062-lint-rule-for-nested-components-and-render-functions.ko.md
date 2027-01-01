@@ -72,7 +72,7 @@ flowchart LR
 
 ## Consequences
 
-- **New violations**: 규칙을 켜는 PR부터 UI source의 새 nested component나 `renderX()` 함수는 lint-staged, `verify.sh`, CI에서 실패한다.
+- **New violations**: 규칙을 켜는 PR부터 UI source의 새 nested component나 `renderX()` 함수는 `verify.sh`, CI에서 실패한다.
 - **Name-based match**: component 본문 안의 constructor 함수 `function Point() {}`처럼 component name을 가졌지만 component가 아닌 함수도 보고한다. 작성자가 이름을 바꾸거나 밖으로 옮긴다.
 - **Lowercase names**: `getRow`처럼 다른 이름으로 JSX를 반환하는 함수는 보고하지 않는다. 이런 함수는 review가 확인한다.
 
