@@ -8,7 +8,7 @@ import { downloadBlob } from '../../helper/csv-util';
 import { getErrorCode } from '../../helper/forbiddenError';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
 import SessionLogViewer from './SessionLogViewer';
-import { sessionLogText } from './fetchSessionLogs';
+import { sessionLogRowCount, sessionLogText } from './fetchSessionLogs';
 import { useSessionLogs } from './useSessionLogs';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
@@ -143,10 +143,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
 
   const formatTime = (time: string) => dayjs(time).format(LOG_TIME_FORMAT);
   const rowCount = (count: number) =>
-    count > 0
-      ? sessionLogText(lines?.slice(0, count) ?? [], formatTime).split('\n')
-          .length
-      : 0;
+    sessionLogRowCount(lines?.slice(0, count) ?? [], formatTime);
 
   const { md } = useBAIBreakpoint();
   const { t } = useTranslation();

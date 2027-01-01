@@ -4,6 +4,7 @@
  */
 import { LazyLog } from '@melloware/react-logviewer';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { flushSync } from 'react-dom';
 
 const ROW_HEIGHT = 19;
 
@@ -14,6 +15,44 @@ export interface SessionLogViewerProps {
   /** 1-based row of the last line of the previous read. */
   highlight?: number;
 }
+
+/** The members of `LazyLog` that its types leave out. */
+type SearchableLazyLog = LazyLog & {
+  state: {
+    isSearching?: boolean;
+    searchKeywords?: string;
+    resultLines: Array<number>;
+    currentResultsPosition: number;
+    isFilteringLinesWithMatches: boolean;
+  };
+  handleSearch: (keywords: string) => void;
+};
+
+/**
+ * `LazyLog` does not search again when its text changes, so the matches keep the
+ * old row numbers. Returns how many of the rows in front it now shows.
+ */
+const searchAgain = (viewer: SearchableLazyLog, rowsInFront: number) => {
+  const { isSearching, searchKeywords, currentResultsPosition } = viewer.state;
+  if (!isSearching || !searchKeywords) return rowsInFront;
+  // `handleSearch` keeps its results while the keywords are the same.
+  flushSync(() => viewer.setState({ searchKeywords: '' }));
+  flushSync(() => viewer.handleSearch(searchKeywords));
+  const { resultLines, isFilteringLinesWithMatches } = viewer.state;
+  const inFront = resultLines.filter((row) => row <= rowsInFront);
+  flushSync(() =>
+    viewer.setState({
+      currentResultsPosition: Math.max(
+        Math.min(
+          currentResultsPosition + inFront.length,
+          resultLines.length - 1,
+        ),
+        0,
+      ),
+    }),
+  );
+  return isFilteringLinesWithMatches ? new Set(inFront).size : rowsInFront;
+};
 
 /**
  * `LazyLog` that stays at the bottom while it is there, and otherwise keeps the
@@ -31,14 +70,18 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
 
   useLayoutEffect(() => {
     const { top, isAtBottom, prependedRows: before } = positionRef.current;
-    const added = Math.max(prependedRows - before, 0) * ROW_HEIGHT;
+    const rowsInFront = Math.max(prependedRows - before, 0);
     positionRef.current.prependedRows = prependedRows;
     // LazyLog scrolls on its own while it takes the new text, in updates React
     // flushes before this microtask.
     queueMicrotask(() => {
       const list = containerRef.current?.querySelector('.react-lazylog');
-      if (!list) return;
-      list.scrollTop = isAtBottom ? list.scrollHeight : top + added;
+      const viewer = viewerRef.current as SearchableLazyLog | null;
+      if (!list || !viewer) return;
+      const shown = searchAgain(viewer, rowsInFront);
+      list.scrollTop = isAtBottom
+        ? list.scrollHeight
+        : top + shown * ROW_HEIGHT;
       positionRef.current.top = list.scrollTop;
       positionRef.current.isAtBottom = isAtBottom;
       // The browser sends no event when the position ends where it started,
