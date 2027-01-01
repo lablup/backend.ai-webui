@@ -84,7 +84,7 @@ const ImportNotebookForm: React.FC<ImportNotebookFormProps> = ({
         {
           extraData: {
             appName: 'jupyter',
-            urlPostfix: '&redirect=/notebooks/' + fileName,
+            path: `/notebooks/${encodeURIComponent(fileName ?? '')}`,
           } as PrimaryAppOption,
         },
       ]);

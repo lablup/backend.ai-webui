@@ -1026,7 +1026,7 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
         { type: 'route', description: '/project/:projectName/session' },
         {
           type: 'fixme',
-          description: 'Cannot run: The app button is disabled on v2.',
+          description: 'Cannot run: Opening apps needs a running v2 session.',
         },
       ],
     },

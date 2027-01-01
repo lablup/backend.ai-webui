@@ -27,6 +27,12 @@ vi.mock('../../hooks/backendai', async (importOriginal) => ({
 vi.mock('../../hooks/useAppTemplate', () => ({
   useSuspendedAppTemplateConfig: () => ({ hideAppsOnBatchSession: false }),
 }));
+vi.mock('../../hooks/useBackendAIAppLauncher', () => ({
+  useBackendAIAppLauncher: () => ({
+    launchAppWithNotification: vi.fn(),
+    isLaunching: () => false,
+  }),
+}));
 vi.mock('./ContainerLogModalLazy', () => ({ default: () => null }));
 vi.mock('./TerminateSessionModal', () => ({ default: () => null }));
 

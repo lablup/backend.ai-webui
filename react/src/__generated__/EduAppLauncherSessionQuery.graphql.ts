@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b0456ab592be50774ef9f434624339ca>>
+ * @generated SignedSource<<693697af12c21fc9f52d5d23a2ce9d2d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -37,28 +37,7 @@ v1 = [
     "name": "id",
     "variableName": "id"
   }
-],
-v2 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "entityId",
-  "storageKey": null
-},
-v3 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "name",
-  "storageKey": null
-},
-v4 = {
-  "alias": null,
-  "args": null,
-  "kind": "ScalarField",
-  "name": "id",
-  "storageKey": null
-};
+];
 return {
   "fragment": {
     "argumentDefinitions": (v0/*: any*/),
@@ -100,47 +79,39 @@ return {
         "name": "session",
         "plural": false,
         "selections": [
-          (v2/*: any*/),
-          (v3/*: any*/),
           {
             "alias": null,
             "args": null,
-            "concreteType": "ResourceGroup",
-            "kind": "LinkedField",
-            "name": "resourceGroup",
-            "plural": false,
-            "selections": [
-              (v3/*: any*/),
-              (v4/*: any*/)
-            ],
+            "kind": "ScalarField",
+            "name": "entityId",
             "storageKey": null
           },
           {
             "alias": null,
             "args": null,
-            "concreteType": "Project",
-            "kind": "LinkedField",
-            "name": "project",
-            "plural": false,
-            "selections": [
-              (v2/*: any*/),
-              (v4/*: any*/)
-            ],
+            "kind": "ScalarField",
+            "name": "name",
             "storageKey": null
           },
-          (v4/*: any*/)
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          }
         ],
         "storageKey": null
       }
     ]
   },
   "params": {
-    "cacheID": "6c7a2660caccf16c549e9409c2a20af8",
+    "cacheID": "0ccc4db5ad10fb9188d34f83e9cc0a20",
     "id": null,
     "metadata": {},
     "name": "EduAppLauncherSessionQuery",
     "operationKind": "query",
-    "text": "query EduAppLauncherSessionQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n  resourceGroup {\n    name\n    id\n  }\n  project {\n    entityId\n    id\n  }\n}\n"
+    "text": "query EduAppLauncherSessionQuery(\n  $id: UUID!\n) {\n  session(id: $id) {\n    ...useBackendAIAppLauncherFragment\n    id\n  }\n}\n\nfragment useBackendAIAppLauncherFragment on Session {\n  entityId\n  name\n}\n"
   }
 };
 })();

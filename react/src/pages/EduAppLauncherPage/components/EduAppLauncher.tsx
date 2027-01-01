@@ -140,7 +140,8 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
     persistent = false,
     log?: Record<string, unknown>,
   ) => {
-    const shouldSaveLog = log && Object.keys(log).length !== 0;
+    const shouldSaveLog =
+      log && (log instanceof Error || Object.keys(log).length !== 0);
     upsertNotification({
       open: true,
       type: shouldSaveLog ? 'error' : undefined,
@@ -155,7 +156,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
    * transitions so the lifecycle is observable from the console.
    */
   const transition = (next: EduAppLaunchStage) => {
-    logger.info('[EduAppLauncher] stage transition:', next);
+    logger.info('[EduAppLauncher] stage transition:', next.name);
     setStage(next);
   };
 
@@ -240,7 +241,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
 
   /**
    * Called by the launching child once `useBackendAIAppLauncher` has
-   * resolved the proxy connection. Opens the app URL in a new window
+   * resolved the app address. Opens the app URL in a new window
    * (per spec) and moves the state machine to `done`. If a popup blocker
    * prevents `window.open` (the launch is not user-gesture driven), fall
    * back to same-tab navigation so the user still reaches the app.
@@ -248,7 +249,6 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
    * opened document (it cannot navigate `window.opener`).
    */
   const handleLaunchSuccess = (appConnectUrl: string) => {
-    logger.info('[EduAppLauncher] handleLaunchSuccess', { appConnectUrl });
     // Best-effort auto-open. Browsers block `window.open` when the call
     // is too far removed from a user gesture, which is exactly our case
     // (the call originates from an async chain following a useEffect).
@@ -259,10 +259,7 @@ const EduAppLauncher: React.FC<EduAppLauncherProps> = ({
     if (!popup) {
       logger.warn(
         '[EduAppLauncher] window.open returned null — likely blocked by popup blocker; user must click the link in the success card',
-        { appConnectUrl },
       );
-    } else {
-      logger.info('[EduAppLauncher] window.open succeeded', { appConnectUrl });
     }
     transition({ name: 'done', appConnectUrl });
   };
@@ -1051,9 +1048,7 @@ const EduAppSessionRelayLoader: React.FC<{
  * Calls `launchApp` directly (not `launchAppWithNotification`) because
  * the card UI already shows per-step progress, so a toast driven by the
  * app-wide `NotificationHost` would only duplicate that progress
- * display. The promise resolves with the work info containing the
- * `appConnectUrl`, which is forwarded to `onLaunched`. `AppLaunchError`
- * (e.g. service port missing → stage `'configuring'`) is forwarded to
+ * display. The resolved `url` is forwarded to `onLaunched` and a rejection to
  * `onError`.
  */
 const EduAppSessionLauncher: React.FC<{
@@ -1068,7 +1063,7 @@ const EduAppSessionLauncher: React.FC<{
   const { launchApp } = useBackendAIAppLauncher(sessionFrgmt);
   // React.StrictMode in development invokes the empty-dep effect below
   // twice on mount. `launchApp` is not idempotent — a duplicate call
-  // would allocate a second wsproxy connection and open a second
+  // would send a second start request and open a second
   // window — so this ref guards against the second invocation.
   const hasLaunchedRef = useRef(false);
 
@@ -1084,25 +1079,9 @@ const EduAppSessionLauncher: React.FC<{
       requestedApp,
     });
     launchApp({ app: requestedApp })
-      .then((workInfo) => {
-        logger.info('[EduAppSessionLauncher] launchApp resolved', {
-          appConnectUrl: workInfo?.appConnectUrl?.href,
-          reused: workInfo?.reused,
-          redirectUrl: workInfo?.redirectUrl,
-        });
-        const url = workInfo?.appConnectUrl?.href;
-        if (!url) {
-          logger.error(
-            '[EduAppSessionLauncher] resolved appConnectUrl is empty',
-            workInfo,
-          );
-          onError(new Error('Resolved app connect URL is empty.'));
-          return;
-        }
-        onLaunched(url);
-      })
+      .then(({ url }) => onLaunched(url))
       .catch((err) => {
-        logger.error('[EduAppSessionLauncher] launchApp rejected', err);
+        logger.error('[EduAppSessionLauncher] launchApp rejected');
         onError(err);
       });
   });
