@@ -179,7 +179,7 @@ const body = () => screen.getByTestId('log-body');
 const pick = async (label: string) => {
   await userEvent.click(
     // The accessible name ends with the picked value.
-    screen.getByRole('combobox', { name: /^deployment\.Replica / }),
+    screen.getByRole('button', { name: /^deployment\.Replica / }),
   );
   await userEvent.click(await screen.findByRole('option', { name: label }));
 };
