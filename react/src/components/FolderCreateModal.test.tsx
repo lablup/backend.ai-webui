@@ -651,3 +651,78 @@ describe('FolderCreateModal auto-mount', () => {
     });
   });
 });
+
+describe('FolderCreateModal location', () => {
+  const renderWithVolumes = async () => {
+    const user = userEvent.setup();
+    const { environment } = renderModal({
+      id: 'fixed-project-id',
+      name: 'fixed-project-name',
+    });
+    const volumeQuery = () =>
+      environment.mock
+        .getAllOperations()
+        .find(
+          (op) =>
+            op.request.node.params.name ===
+            'FolderCreateModalStorageVolumeQuery',
+        );
+    await waitFor(() => expect(volumeQuery()).toBeDefined());
+    const operation = volumeQuery()!;
+    environment.mock.resolve(
+      operation,
+      MockPayloadGenerator.generate(operation, {
+        Query: () => ({
+          myStorageVolumePermissions: [
+            {
+              storageVolumeId: 'volume-id-1',
+              name: 'first-volume',
+              permissions: ['CREATE'],
+            },
+            {
+              storageVolumeId: 'volume-id-2',
+              name: 'second-volume',
+              permissions: ['CREATE'],
+            },
+          ],
+        }),
+      }),
+    );
+    return { user, environment };
+  };
+
+  const findLocation = () =>
+    screen.findByRole('combobox', { name: /data\.folders\.Location/ });
+
+  const createdStorageVolumeId = async (environment: RelayMockEnvironment) => {
+    await waitFor(() => {
+      expect(folderOperations(environment)).toHaveLength(1);
+    });
+    return folderOperations(environment)[0].request.variables.input
+      .storageVolumeId;
+  };
+
+  it('shows the default location and creates the folder there', async () => {
+    const { user, environment } = await renderWithVolumes();
+
+    const location = await findLocation();
+    await waitFor(() => expect(location).toHaveTextContent('first-volume'));
+
+    await fillFolderNameAndSubmit(user, 'location-folder');
+    expect(await createdStorageVolumeId(environment)).toBe('volume-id-1');
+  });
+
+  it('shows the chosen location and creates the folder there', async () => {
+    const { user, environment } = await renderWithVolumes();
+
+    const location = await findLocation();
+    await user.click(location);
+    await user.click(
+      await screen.findByRole('option', { name: 'second-volume' }),
+    );
+    await waitFor(() => expect(location).toHaveTextContent('second-volume'));
+
+    await fillFolderNameAndSubmit(user, 'location-folder');
+    expect(await createdStorageVolumeId(environment)).toBe('volume-id-2');
+  });
+});
