@@ -14,6 +14,7 @@ import {
 } from '../../utils/scenario-admin';
 import { apiGql, gql, test } from '../../utils/scenario-api';
 import {
+  createProject as createRunnableProject,
   createSession,
   joinProject,
   myUserId,
@@ -383,7 +384,7 @@ test.describe('User scenarios', { tag: ['@user'] }, () => {
     async ({ page, request, context, cleanup }) => {
       const user = await createUser(cleanup, 'actas');
       // A pending session each for the target and the administrator.
-      const project = await createProject(cleanup, 'actas');
+      const project = await createRunnableProject(cleanup, 'actas');
       await joinProject(project.entityId, [user.entityId, await myUserId()]);
       const own = await createSession(cleanup, project.entityId, 'actas-own', {
         userId: user.entityId,
@@ -410,7 +411,10 @@ test.describe('User scenarios', { tag: ['@user'] }, () => {
         tab.getByText(`Using as ${user.username} (${user.email})`),
       ).toBeVisible();
       // The header names whoever the server says the tab's requests run as.
-      await expect(tab.getByRole('button', { name: user.email })).toBeVisible();
+      // It shortens a long email, so only the start is compared.
+      await expect(
+        tab.getByRole('button', { name: user.email.slice(0, 20) }),
+      ).toBeVisible();
 
       await navigateTo(tab, `project/${project.name}/session`);
       await expect(rowOf(tab, own.name)).toBeVisible();
