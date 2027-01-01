@@ -119,11 +119,7 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
           .join(',')}
       </div>
       <button
-        onClick={() =>
-          rowSelection?.onChange?.(['session-1', 'session-2'], [], {
-            type: 'multiple',
-          })
-        }
+        onClick={() => rowSelection?.onChange?.(['session-1', 'session-2'], [])}
       >
         select two
       </button>
