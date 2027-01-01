@@ -1,8 +1,8 @@
 {
   "base": "v2",
   "head": "BAI-3879-commit-checks",
-  "baseSha": "7b1f59c202b9877b546d981a1e4da568c48999c1",
-  "headSha": "9d0be29d03d45abd2720c143681f5c7ac3984c27",
+  "baseSha": "cf14453aa22d42140e4b4b74614633354765c0d6",
+  "headSha": "f37469738f405a69018aba44e0902870b1abad7f",
   "adrs": [
     {
       "id": "0054",
