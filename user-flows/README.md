@@ -1,6 +1,6 @@
 # User flows
 
-The flow files that the screen capture tool (`hejo preview flow run`) reads, and how to list the WebUI v2 user scenarios.
+The flow files that a screen capture tool reads, and how to list the WebUI v2 user scenarios.
 Each flow is one file, `user-flows/<flow>.md`. Flow files are written in Korean.
 
 ## Scenarios
@@ -76,7 +76,7 @@ Keep the step so that the blocked screen is captured.
 
 | Name                                                      | Value                                                                         |
 | --------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `SERVER`                                                  | the address passed as `--api-server`                                          |
+| `SERVER`                                                  | the API server address                                                        |
 | `FLOW_USER_EMAIL`, `FLOW_USER_PASSWORD`                   | user                                                                          |
 | `FLOW_PROJECT_ADMIN_EMAIL`, `FLOW_PROJECT_ADMIN_PASSWORD` | project admin                                                                 |
 | `FLOW_ADMIN_EMAIL`, `FLOW_ADMIN_PASSWORD`                 | system admin                                                                  |
@@ -96,7 +96,7 @@ Keep the step so that the blocked screen is captured.
 ### Secrets
 
 - `fill` a password only into a password field
-- Do not open a screen that shows a key, token or secret in clear text. Captures are uploaded to hejo
+- Do not open a screen that shows a key, token or secret in clear text. Captures are shared with the team
 
 ## Running against a local v2 server
 
@@ -154,12 +154,7 @@ The v2 Manager sends no CORS headers, so the WebUI dev server forwards `/api` to
    user-flows/setup-accounts.sh
    ```
 
-6. Run the flows. Both `--url` and `--api-server` are the WebUI address.
-
-   ```bash
-   hejo preview flow run . --app backend.ai-webui --main --url http://127.0.0.1:9481 \
-     --commit "$(git rev-parse HEAD)" --api-server http://127.0.0.1:9481 --flow login --flow settings
-   ```
+6. Run the flows with a screen capture tool. Both the WebUI address and the API server address are the WebUI address (`http://127.0.0.1:9481`).
 
 ## Setup scripts
 
