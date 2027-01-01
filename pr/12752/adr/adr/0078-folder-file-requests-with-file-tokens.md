@@ -5,7 +5,7 @@
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
 
 - The WebUI sends a folder's file requests to the [Storage Proxy](#glossary) with a [file token](#glossary) that the manager issues.
-- `VFolderFiles` in `backend.ai-client` is the only code that issues a file token and puts it on a request.
+- `VFolderFiles` in `backend.ai-client` is the only code that issues a file token. It also puts it on every request but those of a resumable upload.
 - The token text stays in the memory of the client instance.
 
 ## Context
@@ -37,6 +37,8 @@ flowchart LR
 | Request    | `fetch` with the `Authorization` header and `credentials: 'omit'`                   |
 | Path       | relative to the folder root, `.` for the root (`normalizeVFolderPath`)              |
 
+A file upload is a tus upload that `tus-js-client` sends (`react/src/helper/uploadVFolderFile.ts`). Before each of its requests the helper takes `token()` and sets the `Authorization` header, only for an address below `/v1/uploads` of the token's Storage Proxy. On a 401 it calls `discardToken()` and sends once more.
+
 ### 2. The token stays in memory
 
 `VFolderFiles` does not write the token text to Web Storage, a log, an error or a query key. It goes in a URL only where the browser cannot send a header: `downloadURL` adds it to the address of a file or archive download.
@@ -53,7 +55,7 @@ A Storage Proxy request does not go through `Client._wrapWithPromise`, so its 40
 
 ## Consequences
 
-- A new file operation sends its request through `client.vfolder.files`.
+- A new file operation sends its request through `client.vfolder.files`. The resumable upload is the one exception.
 - A browser reaches a Storage Proxy only when the proxy allows the WebUI's origin, and the screen names the proxy's origin when it cannot.
 
 ## Sources
