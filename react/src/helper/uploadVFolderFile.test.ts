@@ -117,7 +117,7 @@ const settle = async (pending: Promise<void>) => {
     () => 'uploaded' as const,
     (error: unknown) => error,
   );
-  await vi.advanceTimersByTimeAsync(60_000);
+  await vi.advanceTimersByTimeAsync(300_000);
   return result;
 };
 
@@ -277,7 +277,7 @@ describe('uploadVFolderFile', () => {
   });
 
   it('names only the origin when the Storage Proxy does not answer', async () => {
-    answers = Array.from({ length: 6 }, () => 'offline' as const);
+    answers = Array.from({ length: 8 }, () => 'offline' as const);
 
     const error = await settle(upload());
 
@@ -285,7 +285,41 @@ describe('uploadVFolderFile', () => {
       type: 'storage-proxy-unreachable',
       message: `Cannot connect to the Storage Proxy at ${PROXY}`,
     });
-    expect(sent).toHaveLength(6);
+    expect(sent).toHaveLength(8);
+  });
+
+  it('goes on past the minute a cut append stays locked', async () => {
+    answers = [
+      created(),
+      'offline',
+      ...Array.from({ length: 5 }, () => ({ status: 423 })),
+      offsetAt(2, 4),
+      appended(4),
+    ];
+    const started = Date.now();
+    let done = 0;
+
+    const result = await settle(upload().then(() => void (done = Date.now())));
+
+    expect(result).toBe('uploaded');
+    expect(done - started).toBeGreaterThan(60_000);
+  });
+
+  it('tells a file it cannot read from a Storage Proxy that does not answer', async () => {
+    const file = new File(['abcd'], 'a.txt');
+    const slice = file.slice.bind(file);
+    // The probe reads one byte; the chunk of the upload reads more.
+    file.slice = (start, end) =>
+      end === 1
+        ? ({
+            arrayBuffer: () => Promise.reject(new Error('NotReadableError')),
+          } as Blob)
+        : slice(start, end);
+    answers = Array.from({ length: 8 }, () => 'offline' as const);
+
+    expect(await settle(upload({ file }))).toEqual({
+      message: 'The file cannot be read. It was moved or changed.',
+    });
   });
 
   it('sends no token to another origin', async () => {
@@ -323,7 +357,12 @@ describe('uploadVFolderFile', () => {
 describe('createUploadFolders', () => {
   it('makes each directory once, parents first, and passes an existing one', async () => {
     const mkdir = vi.fn(async (_id: string, path: string) => {
-      if (path === 'data/top') throw { statusCode: 409 };
+      if (path === 'data/top') {
+        throw {
+          statusCode: 409,
+          error_code: 'storage-proxy-file_create_conflict',
+        };
+      }
     });
     const folderOf = createUploadFolders({ mkdir }, FOLDER, 'data');
 
@@ -337,6 +376,20 @@ describe('createUploadFolders', () => {
       'data/top',
       'data/top/sub',
     ]);
+  });
+
+  it('fails on the 409 of a full volume', async () => {
+    const full = {
+      statusCode: 409,
+      error_code: 'storage-proxy-space_create_conflict',
+    };
+    const folderOf = createUploadFolders(
+      { mkdir: vi.fn().mockRejectedValue(full) },
+      FOLDER,
+      '.',
+    );
+
+    await expect(folderOf('top/a.txt')).rejects.toBe(full);
   });
 
   it('fails the files below a directory it cannot make, and only those', async () => {

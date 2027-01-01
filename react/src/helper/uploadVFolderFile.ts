@@ -16,7 +16,9 @@ type UploadFiles = Pick<
   'token' | 'discardToken' | 'request' | 'mkdir'
 >;
 
-const RETRY_DELAYS = [0, 3000, 5000, 10000, 20000];
+// Well over the minute the server holds the lock of an append whose connection
+// was lost (`defaultTransferIdleTimeout`).
+const RETRY_DELAYS = [0, 3000, 5000, 10000, 20000, 30000, 30000];
 const INVALID_ADDRESS = 'The Storage Proxy gave no valid upload address';
 
 /** A failure this module found itself, and whether the request may go again. */
@@ -62,6 +64,15 @@ const isTransient = (error: unknown) => {
 
 const uploadsURL = (proxy: string) => `${proxy.replace(/\/+$/, '')}/v1/uploads`;
 
+const isReadable = (file: File) =>
+  file
+    .slice(0, 1)
+    .arrayBuffer()
+    .then(
+      () => true,
+      () => false,
+    );
+
 /**
  * What the caller may show. The error of tus names the request URL and the
  * whole answer, so none of its text is passed on.
@@ -106,8 +117,9 @@ export function createUploadFolders(
         files
           .mkdir(vfolderId, normalizeVFolderPath(`${currentPath}/${directory}`))
           .catch((error: unknown) => {
-            // It exists already.
-            if ((error as { statusCode?: number }).statusCode !== 409) {
+            // It exists already. A full volume is a 409 of another code.
+            const { error_code } = error as { error_code?: string };
+            if (error_code !== 'storage-proxy-file_create_conflict') {
               throw error;
             }
           }),
@@ -207,8 +219,8 @@ export async function uploadVFolderFile({
         return status === 0 && navigator.onLine !== false;
       },
       onSuccess: () => resolve(),
-      onError: (error) => {
-        reject(toFailure(error, endpoint));
+      onError: async (error) => {
+        const failure = toFailure(error, endpoint);
         // Remove what the server keeps of the upload.
         if (upload.url?.startsWith(`${endpoint}/`)) {
           files
@@ -220,6 +232,16 @@ export async function uploadVFolderFile({
             )
             .catch(() => {});
         }
+        // The browser also fails a request whose file was removed or changed.
+        if (
+          (failure as { type?: string }).type === 'storage-proxy-unreachable' &&
+          !(await isReadable(file))
+        ) {
+          return reject({
+            message: 'The file cannot be read. It was moved or changed.',
+          });
+        }
+        reject(failure);
       },
     });
     upload.start();
