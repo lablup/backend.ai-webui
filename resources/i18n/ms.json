@@ -4391,6 +4391,7 @@
   "statistics": {
     "CPUDesc": "Bilangan teras CPU yang diperuntukkan kepada sesi pengiraan.",
     "GPUDesc": "Bilangan unit GPU yang diperuntukkan kepada sesi pengiraan. \nJika ciri GPU Pecahan didayakan, ia mungkin tidak sepadan dengan GPU fizik.",
+    "GPUMemoryDesc": "Jumlah memori GPU yang diperuntukkan kepada sesi pengiraan.",
     "IOReadDesc": "Jumlah data ini dibaca daripada sesi pengiraan. \n(Jumlah data yang dibaca daripada peranti yang dipasang secara luaran seperti folder data tidak disertakan.)",
     "IOWriteDesc": "Jumlah penulisan data daripada sesi pengiraan. \n(Jumlah penulisan data daripada peranti yang dipasang secara luaran seperti folder data tidak disertakan.)",
     "MemoryDesc": "Jumlah memori yang diperuntukkan kepada sesi pengiraan.",

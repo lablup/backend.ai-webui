@@ -4378,6 +4378,7 @@
   "statistics": {
     "CPUDesc": "The number of CPU cores allocated to the compute sessions.",
     "GPUDesc": "The number of GPU units allocated to the compute sessions. If the Fractional GPU feature is enabled, it may not match the physics GPU.",
+    "GPUMemoryDesc": "The amount of GPU memory allocated to the compute sessions.",
     "IOReadDesc": "This amount of the data read from the compute session. (The amount of data read from externally mounted devices such as data folders is not included.)",
     "IOWriteDesc": "The amount of the data write from the compute session. (The amount of data write from externally mounted devices such as data folders is not included.)",
     "MemoryDesc": "The amount of memory allocated to the compute sessions.",

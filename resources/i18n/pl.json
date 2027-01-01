@@ -4394,6 +4394,7 @@
   "statistics": {
     "CPUDesc": "Liczba rdzeni procesora przydzielonych do sesji obliczeniowych.",
     "GPUDesc": "Liczba jednostek GPU przydzielonych do sesji obliczeniowych. Jeśli funkcja Fractional GPU jest włączona, może nie odpowiadać fizycznym jednostkom GPU.",
+    "GPUMemoryDesc": "Ilość pamięci GPU przydzielonej sesjom obliczeniowym.",
     "IOReadDesc": "Ta ilość danych odczytanych z sesji obliczeniowej. (Ilość danych odczytanych z urządzeń zamontowanych zewnętrznie, takich jak foldery danych, nie jest uwzględniana).",
     "IOWriteDesc": "Ilość danych zapisanych z sesji obliczeniowej. (Ilość zapisu danych z urządzeń zamontowanych zewnętrznie, takich jak foldery danych, nie jest uwzględniana).",
     "MemoryDesc": "Ilość pamięci przydzielonej sesjom obliczeniowym.",

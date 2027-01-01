@@ -4395,6 +4395,7 @@
   "statistics": {
     "CPUDesc": "Jumlah inti CPU yang dialokasikan untuk sesi komputasi.",
     "GPUDesc": "Jumlah unit GPU yang dialokasikan untuk sesi komputasi. Jika fitur GPU Pecahan diaktifkan, fitur ini mungkin tidak cocok dengan GPU fisika.",
+    "GPUMemoryDesc": "Jumlah memori GPU yang dialokasikan untuk sesi komputasi.",
     "IOReadDesc": "Jumlah data yang dibaca dari sesi komputasi. (Jumlah data yang dibaca dari perangkat yang dipasang secara eksternal seperti folder data tidak disertakan).",
     "IOWriteDesc": "Jumlah penulisan data dari sesi komputasi. (Jumlah penulisan data dari perangkat yang dipasang secara eksternal seperti folder data tidak disertakan).",
     "MemoryDesc": "Jumlah memori yang dialokasikan untuk sesi komputasi.",

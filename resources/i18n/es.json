@@ -4391,6 +4391,7 @@
   "statistics": {
     "CPUDesc": "Número de núcleos de CPU asignados a las sesiones de cálculo.",
     "GPUDesc": "El número de unidades GPU asignadas a las sesiones de cálculo. Si la función de GPU fraccionaria está activada, es posible que no coincida con la GPU de física.",
+    "GPUMemoryDesc": "La cantidad de memoria de GPU asignada a las sesiones de cálculo.",
     "IOReadDesc": "Esta cantidad de los datos leídos de la sesión de cálculo. (No se incluye la cantidad de datos leídos desde dispositivos montados externamente, como carpetas de datos).",
     "IOWriteDesc": "La cantidad de datos escritos desde la sesión de cálculo. (No se incluye la cantidad de escritura de datos desde dispositivos montados externamente, como carpetas de datos).",
     "MemoryDesc": "La cantidad de memoria asignada a las sesiones de cálculo.",

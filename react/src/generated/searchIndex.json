@@ -7419,6 +7419,7 @@
         "general.MetricStoreUnavailable",
         "statistics.CPUDesc",
         "statistics.GPUDesc",
+        "statistics.GPUMemoryDesc",
         "statistics.MemoryDesc",
         "statistics.SelectPeriod",
         "statistics.SessionsDesc",

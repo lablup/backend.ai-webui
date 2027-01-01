@@ -4391,6 +4391,7 @@
   "statistics": {
     "CPUDesc": "Il numero di core CPU assegnati alle sessioni di calcolo.",
     "GPUDesc": "Il numero di unità GPU assegnate alle sessioni di calcolo. Se la funzione GPU frazionale è abilitata, potrebbe non corrispondere alla GPU fisica.",
+    "GPUMemoryDesc": "La quantità di memoria GPU allocata alle sessioni di calcolo.",
     "IOReadDesc": "La quantità di dati letti dalla sessione di calcolo. (La quantità di dati letti da dispositivi montati esternamente, come le cartelle dati, non è inclusa).",
     "IOWriteDesc": "La quantità di dati scritti dalla sessione di calcolo. (La quantità di dati scritti da dispositivi montati esternamente, come le cartelle dati, non è inclusa).",
     "MemoryDesc": "La quantità di memoria allocata alle sessioni di calcolo.",

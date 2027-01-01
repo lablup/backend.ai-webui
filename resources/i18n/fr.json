@@ -4394,6 +4394,7 @@
   "statistics": {
     "CPUDesc": "Le nombre de cœurs de CPU alloués aux sessions de calcul.",
     "GPUDesc": "Le nombre d'unités GPU allouées aux sessions de calcul. Si la fonction GPU fractionnaire est activée, elle peut ne pas correspondre au GPU physique.",
+    "GPUMemoryDesc": "La quantité de mémoire GPU allouée aux sessions de calcul.",
     "IOReadDesc": "Cette quantité de données lues à partir de la session de calcul. (La quantité de données lues à partir de périphériques montés en externe, tels que des dossiers de données, n'est pas incluse).",
     "IOWriteDesc": "La quantité de données écrites par la session de calcul. (La quantité de données écrites à partir de périphériques montés en externe, tels que des dossiers de données, n'est pas incluse).",
     "MemoryDesc": "La quantité de mémoire allouée aux sessions de calcul.",
