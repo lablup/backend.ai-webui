@@ -132,4 +132,29 @@ describe('ProjectResourceGroupNameSelect', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['is not readable', { project: null }],
+    ['comes without its groups', { project: { id: 'project-node-id' } }],
+  ])('keeps the value when the project %s', async (_name, data) => {
+    const environment = createMockEnvironment();
+    const onChange = vi.fn();
+    _.times(5, () => environment.mock.queueOperationResolver(() => ({ data })));
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <ProjectResourceGroupNameSelect
+            projectId="project-id"
+            autoSelectDefault
+            usableOnly
+            value="b-first"
+            onChange={onChange}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>,
+    );
+    await screen.findByText('b-first');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

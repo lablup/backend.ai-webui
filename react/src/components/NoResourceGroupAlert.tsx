@@ -7,18 +7,16 @@ import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import { useIsProjectAgnosticPage } from '../hooks/useIsProjectAgnosticPage';
 import { BAIAlert, BAIAlertProps } from 'backend.ai-ui';
 import React from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useTranslation } from 'react-i18next';
 import { graphql, useLazyLoadQuery } from 'react-relay';
 
 interface NoResourceGroupAlertProps extends BAIAlertProps {}
 
-// Separate component so the route gate below can skip mounting it: the ambient
-// project must not be queried on project-agnostic pages.
-const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
-  props,
-) => {
+const NoResourceGroupNotice: React.FC<
+  NoResourceGroupAlertProps & { projectId: string | null | undefined }
+> = ({ projectId, ...props }) => {
   'use memo';
-  const currentProject = useCurrentProjectValue();
   const { t } = useTranslation();
   const { project } = useLazyLoadQuery<NoResourceGroupAlertQuery>(
     graphql`
@@ -32,18 +30,38 @@ const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
         }
       }
     `,
-    { projectId: currentProject.id ?? '', skip: !currentProject.id },
-    { fetchPolicy: 'store-and-network' },
+    { projectId: projectId ?? '', skip: !projectId },
+    { fetchPolicy: projectId ? 'store-and-network' : 'store-only' },
   );
 
   // An unread project says nothing about its resource groups.
-  return project && project.usableResourceGroups.items.length === 0 ? (
+  return project?.usableResourceGroups?.items.length === 0 ? (
     <BAIAlert
       title={t('resourceGroup.NoScalingGroupAssignedToThisProject')}
       showIcon
       {...props}
     />
   ) : null;
+};
+
+// Separate component so the route gate below can skip mounting it: the ambient
+// project must not be read on project-agnostic pages.
+const NoResourceGroupAlertBody: React.FC<NoResourceGroupAlertProps> = (
+  props,
+) => {
+  'use memo';
+  const currentProject = useCurrentProjectValue();
+
+  return (
+    // Reset by the project, so a failed request does not last until a reload.
+    <ErrorBoundary
+      // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
+      fallback={null}
+      resetKeys={[currentProject.id]}
+    >
+      <NoResourceGroupNotice projectId={currentProject.id} {...props} />
+    </ErrorBoundary>
+  );
 };
 
 const NoResourceGroupAlert: React.FC<NoResourceGroupAlertProps> = (props) => {

@@ -16,12 +16,21 @@ import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import NoResourceGroupAlert from './NoResourceGroupAlert';
 import '@testing-library/jest-dom';
 import { act, render, screen } from '@testing-library/react';
+import { atom, createStore, useAtomValue } from 'jotai';
 import * as _ from 'lodash-es';
 import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
-import { type MockedFunction, describe, expect, it, vi } from 'vitest';
+import {
+  type MockedFunction,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 vi.mock('../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: vi.fn(() => ({ name: 'default', id: 'p-1' })),
@@ -99,6 +108,13 @@ const renderAt = async (
 const SESSION_PAGE = { scope: 'project', menuKey: 'session' };
 
 describe('NoResourceGroupAlert', () => {
+  beforeEach(() => {
+    mockedUseCurrentProjectValue.mockImplementation(() => ({
+      name: 'default',
+      id: 'p-1',
+    }));
+  });
+
   it('says there is none when the project has no usable resource group', async () => {
     const { queries } = await renderAt(
       '/project/default/session',
@@ -123,9 +139,83 @@ describe('NoResourceGroupAlert', () => {
     expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
   });
 
-  it('renders nothing when no project is selected', async () => {
+  it('renders nothing when the project comes without its groups', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: { project: { id: 'project-node-id' } },
+    }));
+    const onError = vi.fn();
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        element: (
+          <ErrorBoundary fallback={<div />} onError={onError}>
+            <Suspense fallback={null}>
+              <NoResourceGroupAlert />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+    ]);
+    await act(async () => {
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <RouterProvider router={router} useTransitions={false} />
+        </RelayEnvironmentProvider>,
+      );
+    });
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('says there is none after a project switch that follows a failed request', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => new Error('no answer'));
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        ...fakeResourceGroupResolvers(PROJECT_ONLY),
+      }),
+    );
+    const projectAtom = atom({ name: 'default', id: 'p-1' });
+    const store = createStore();
+    mockedUseCurrentProjectValue.mockImplementation(() =>
+      useAtomValue(projectAtom, { store }),
+    );
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        // The boundary around the alert is not reset by the project switch.
+        element: (
+          <ErrorBoundary fallback={<div />}>
+            <Suspense fallback={null}>
+              <NoResourceGroupAlert />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+    ]);
+    await act(async () => {
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <RouterProvider router={router} useTransitions={false} />
+        </RelayEnvironmentProvider>,
+      );
+    });
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+
+    await act(async () => {
+      store.set(projectAtom, { name: 'other', id: 'p-2' });
+    });
+    expect(screen.getByText(ALERT_TEXT)).toBeInTheDocument();
+  });
+
+  it('asks nothing and renders nothing when no project is selected', async () => {
     mockedUseCurrentProjectValue.mockReturnValue({ name: null, id: null });
-    await renderAt('/dashboard', { scope: 'project', menuKey: 'dashboard' });
+    const { queries } = await renderAt('/dashboard', {
+      scope: 'project',
+      menuKey: 'dashboard',
+    });
+    expect(queries).toHaveLength(0);
     expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
     mockedUseCurrentProjectValue.mockReturnValue({
       name: 'default',

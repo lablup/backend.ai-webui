@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { defaultResourceGroupQuery } from '../__generated__/defaultResourceGroupQuery.graphql';
 import type { useStartSessionAgentsQuery } from '../__generated__/useStartSessionAgentsQuery.graphql';
 import type {
   CreateSessionInput,
@@ -11,6 +12,10 @@ import type { useStartSessionCreationQuery } from '../__generated__/useStartSess
 import type { useStartSessionImageIdQuery } from '../__generated__/useStartSessionImageIdQuery.graphql';
 import type { useStartSessionResourceGroupQuery } from '../__generated__/useStartSessionResourceGroupQuery.graphql';
 import type { useStartSessionReuseQuery } from '../__generated__/useStartSessionReuseQuery.graphql';
+import {
+  DEFAULT_RESOURCE_GROUP_QUERY,
+  defaultResourceGroupNameOf,
+} from '../helper/defaultResourceGroup';
 import { transformPortValuesToNumbers } from '../helper/portValues';
 import { RESOURCE_ALLOCATION_INITIAL_FORM_VALUES } from '../helper/resourceAllocationDefaults';
 import { toResourceSlotQuantityInput } from '../helper/resourceSlotFormValues';
@@ -20,10 +25,7 @@ import {
 } from '../helper/unifiedAcceleratorSlot';
 import type { SessionLauncherFormValue } from '../types/sessionLauncher';
 import { useSetBAINotification } from './useBAINotification';
-import {
-  useCurrentProjectValue,
-  useCurrentResourceGroupState,
-} from './useCurrentProject';
+import { useCurrentProjectValue } from './useCurrentProject';
 import { useResolveImageReference } from './useDefaultImagesWithFallback';
 import { useEffectiveLoginConfig } from './useWebUIConfig';
 import {
@@ -196,8 +198,6 @@ export const useStartSession = () => {
   const loginConfig = useEffectiveLoginConfig();
   const { mergedResourceSlots } = useBAIResourceSlots();
 
-  const [currentGlobalResourceGroup] = useCurrentResourceGroupState();
-
   const defaultFormValues: DeepPartial<SessionLauncherFormValue> = {
     sessionType: 'interactive',
     // If you set `allocationPreset` to 'custom', `allocationPreset` is not changed automatically any more.
@@ -221,13 +221,38 @@ export const useStartSession = () => {
       ),
     }),
     ..._.omit(RESOURCE_ALLOCATION_INITIAL_FORM_VALUES, ['resource']),
-    resourceGroup: currentGlobalResourceGroup || undefined,
   };
 
-  const startSessionWithDefault = (
+  // `projectName` (explicit project contract, FR-3412) wins over the ambient
+  // current project; name and id always come from the same one.
+  const targetProjectIdOf = (values: {
+    projectName?: string;
+    projectId?: string;
+  }) =>
+    values.projectName && values.projectName !== currentProject.name
+      ? values.projectId
+      : values.projectId || currentProject.id;
+
+  const startSessionWithDefault = async (
     minimumValues: StartSessionWithDefaultValue,
   ) => {
     const mergedValue = _.merge({}, defaultFormValues, minimumValues);
+    const targetProjectId = targetProjectIdOf(mergedValue);
+    // Without a target project `startSession` reports that instead.
+    if (!mergedValue.resourceGroup && targetProjectId) {
+      const resourceGroup = defaultResourceGroupNameOf(
+        await fetchQuery<defaultResourceGroupQuery>(
+          relayEnv,
+          DEFAULT_RESOURCE_GROUP_QUERY,
+          { projectId: targetProjectId, skip: false },
+          { fetchPolicy: 'network-only' },
+        ).toPromise(),
+      );
+      if (!resourceGroup) {
+        throw new Error(t('resourceGroup.NoScalingGroupAssignedToThisProject'));
+      }
+      mergedValue.resourceGroup = resourceGroup;
+    }
     return startSession(
       mergedValue as SessionLauncherFormValue & {
         dependencies?: string[];
@@ -260,12 +285,7 @@ export const useStartSession = () => {
       ? generateSessionId()
       : values.sessionName;
 
-    // `projectName` (explicit project contract, FR-3412) wins over the ambient
-    // current project; name and id always come from the same one.
-    const targetProjectId =
-      values.projectName && values.projectName !== currentProject.name
-        ? values.projectId
-        : values.projectId || currentProject.id;
+    const targetProjectId = targetProjectIdOf(values);
     if (!targetProjectId) {
       throw new Error('The project of the session is not known.');
     }
@@ -613,7 +633,7 @@ const resolveResourceGroupId = async (
     { projectId, name },
     { fetchPolicy: 'store-or-network' },
   ).toPromise();
-  const id = result?.project?.usableResourceGroups.items[0]?.entityId;
+  const id = result?.project?.usableResourceGroups?.items[0]?.entityId;
   // Never let the server pick a resource group in place of the named one.
   if (!id) {
     throw new Error(`The resource group "${name}" was not found.`);

@@ -133,7 +133,8 @@ describe('useResourceGroupIdByName', () => {
   };
 
   it.each([
-    ['project-only', true, undefined],
+    ['project-only', true, null],
+    ['gone', false, null],
     ['shared', true, 'shared-id'],
     ['project-only', false, 'project-only-id'],
     ['project-only', undefined, 'project-only-id'],
@@ -141,5 +142,32 @@ describe('useResourceGroupIdByName', () => {
     const result = renderId(name, usableOnly);
     await waitFor(() => expect(result.current).not.toBeNull());
     expect(result.current.id).toBe(id);
+  });
+});
+
+describe('useResourceGroupIdByName without an answer', () => {
+  it('is `undefined`, not "no such group", when the project is not readable', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: { project: null },
+    }));
+    const { result } = renderHook(
+      () => ({
+        id: useResourceGroupIdByName({
+          projectId: 'project-id',
+          resourceGroupName: 'shared',
+          usableOnly: true,
+        }),
+      }),
+      {
+        wrapper: ({ children }) => (
+          <RelayEnvironmentProvider environment={environment}>
+            <Suspense fallback={null}>{children}</Suspense>
+          </RelayEnvironmentProvider>
+        ),
+      },
+    );
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current.id).toBeUndefined();
   });
 });

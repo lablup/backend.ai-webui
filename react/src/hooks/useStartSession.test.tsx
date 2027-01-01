@@ -2,6 +2,10 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import {
+  type FakeResourceGroup,
+  fakeResourceGroupResolvers,
+} from '../../__test__/fakeResourceGroups';
 import { useStartSession } from './useStartSession';
 import { renderHook, waitFor } from '@testing-library/react';
 import { RelayEnvironmentProvider } from 'react-relay';
@@ -25,6 +29,45 @@ vi.mock('./useWebUIConfig', () => ({
   useEffectiveLoginConfig: () => ({ hideAgents: true }),
 }));
 
+/** Answers the default resource group lookup made before the image lookup. */
+const answerDefaultGroup = async (
+  environment: ReturnType<typeof createMockEnvironment>,
+  groups: FakeResourceGroup[] = [{ name: 'default-group', usable: true }],
+) => {
+  await waitFor(() =>
+    expect(environment.mock.getAllOperations()).toHaveLength(1),
+  );
+  const lookup = environment.mock.getMostRecentOperation();
+  expect(lookup.request.node.params.name).toBe('defaultResourceGroupQuery');
+  environment.mock.resolve(
+    lookup,
+    MockPayloadGenerator.generate(lookup, {
+      ...fakeResourceGroupResolvers(groups),
+    }),
+  );
+  return lookup;
+};
+
+/** Answers the id lookup of the resource group named by the session. */
+const answerGroupId = async (
+  environment: ReturnType<typeof createMockEnvironment>,
+  items: Array<{ entityId: string }> = [{ entityId: 'group-entity-id' }],
+) => {
+  await waitFor(() =>
+    expect(
+      environment.mock.getMostRecentOperation().request.node.params.name,
+    ).toBe('useStartSessionResourceGroupQuery'),
+  );
+  const lookup = environment.mock.getMostRecentOperation();
+  environment.mock.resolve(
+    lookup,
+    MockPayloadGenerator.generate(lookup, {
+      ResourceGroupPage: () => ({ items }),
+    }),
+  );
+  return lookup;
+};
+
 /** Starts a session by image name and answers the image lookup with `items`. */
 const startByImageName = async (
   manual: string,
@@ -45,6 +88,7 @@ const startByImageName = async (
   });
   started.catch(() => {});
 
+  await answerDefaultGroup(environment);
   await waitFor(() =>
     expect(environment.mock.getAllOperations()).toHaveLength(1),
   );
@@ -55,6 +99,7 @@ const startByImageName = async (
       ImagePage: () => ({ items }),
     }),
   );
+  if (items.length > 0) await answerGroupId(environment);
   return { environment, lookup, started };
 };
 
@@ -128,6 +173,7 @@ describe('useStartSession resource slots', () => {
         resource,
       })
       .catch(() => {});
+    await answerDefaultGroup(environment);
     await waitFor(() =>
       expect(environment.mock.getAllOperations()).toHaveLength(1),
     );
@@ -140,6 +186,7 @@ describe('useStartSession resource slots', () => {
         }),
       }),
     );
+    await answerGroupId(environment);
 
     return waitFor(() => {
       const sent =
@@ -247,6 +294,66 @@ describe('useStartSession resource group lookup by name', () => {
     const { environment, started } = await startInGroup([]);
     await expect(started).rejects.toThrow(
       'The resource group "my-group" was not found.',
+    );
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
+});
+
+describe('useStartSession without a named resource group', () => {
+  const start = async (groups: FakeResourceGroup[]) => {
+    const environment = createMockEnvironment();
+    const { result } = renderHook(() => useStartSession(), {
+      wrapper: ({ children }) => (
+        <RelayEnvironmentProvider environment={environment}>
+          {children}
+        </RelayEnvironmentProvider>
+      ),
+    });
+    const started = result.current.startSessionWithDefault({
+      sessionName: 'my-session',
+      environments: { manual: 'cr.backend.ai/stable/python:3.9' },
+    });
+    started.catch(() => {});
+    const lookup = await answerDefaultGroup(environment, groups);
+    expect(lookup.request.variables.projectId).toBe('project-id');
+    return { environment, started };
+  };
+
+  it('creates the session in the default resource group of the project', async () => {
+    const { environment } = await start([
+      { name: 'a-project-only', usable: false },
+      { name: 'b-first', usable: true },
+      { name: 'z-default', isDefault: true, usable: true },
+    ]);
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.node.params.name,
+      ).toBe('useStartSessionImageIdQuery'),
+    );
+    const image = environment.mock.getMostRecentOperation();
+    environment.mock.resolve(
+      image,
+      MockPayloadGenerator.generate(image, {
+        ImagePage: () => ({
+          items: [{ id: 'image-node-id', entityId: 'image-entity-id' }],
+        }),
+      }),
+    );
+    const lookup = await answerGroupId(environment);
+    expect(lookup.request.variables.name).toBe('z-default');
+    await waitFor(() =>
+      expect(
+        environment.mock.getMostRecentOperation().request.variables.input,
+      ).toMatchObject({ resourceGroupId: 'group-entity-id' }),
+    );
+  });
+
+  it('requests no session when the project has no usable resource group', async () => {
+    const { environment, started } = await start([
+      { name: 'a-project-only', usable: false },
+    ]);
+    await expect(started).rejects.toThrow(
+      'resourceGroup.NoScalingGroupAssignedToThisProject',
     );
     expect(environment.mock.getAllOperations()).toHaveLength(0);
   });

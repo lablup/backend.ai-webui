@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<d9fa1d1a0528360d202bc2c9cbdb85e9>>
+ * @generated SignedSource<<212a6d7a09564b61137bd55970edf04a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,11 +9,11 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
-export type ProjectResourceGroupNameSelectDefaultQuery$variables = {
+export type defaultResourceGroupQuery$variables = {
   projectId: string;
   skip: boolean;
 };
-export type ProjectResourceGroupNameSelectDefaultQuery$data = {
+export type defaultResourceGroupQuery$data = {
   readonly project?: {
     readonly defaults: {
       readonly items: ReadonlyArray<{
@@ -27,9 +27,9 @@ export type ProjectResourceGroupNameSelectDefaultQuery$data = {
     };
   } | null | undefined;
 };
-export type ProjectResourceGroupNameSelectDefaultQuery = {
-  response: ProjectResourceGroupNameSelectDefaultQuery$data;
-  variables: ProjectResourceGroupNameSelectDefaultQuery$variables;
+export type defaultResourceGroupQuery = {
+  response: defaultResourceGroupQuery$data;
+  variables: defaultResourceGroupQuery$variables;
 };
 
 const node: ConcreteRequest = (function(){
@@ -127,7 +127,7 @@ return {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Fragment",
     "metadata": null,
-    "name": "ProjectResourceGroupNameSelectDefaultQuery",
+    "name": "defaultResourceGroupQuery",
     "selections": [
       {
         "condition": "skip",
@@ -175,7 +175,7 @@ return {
   "operation": {
     "argumentDefinitions": (v0/*: any*/),
     "kind": "Operation",
-    "name": "ProjectResourceGroupNameSelectDefaultQuery",
+    "name": "defaultResourceGroupQuery",
     "selections": [
       {
         "condition": "skip",
@@ -219,16 +219,16 @@ return {
     ]
   },
   "params": {
-    "cacheID": "242b4d8a3b200c744f82720e374bac5b",
+    "cacheID": "31b2a1b1ee503788021221ca54717dd7",
     "id": null,
     "metadata": {},
-    "name": "ProjectResourceGroupNameSelectDefaultQuery",
+    "name": "defaultResourceGroupQuery",
     "operationKind": "query",
-    "text": "query ProjectResourceGroupNameSelectDefaultQuery(\n  $projectId: UUID!\n  $skip: Boolean!\n) {\n  project(id: $projectId) @skip(if: $skip) {\n    defaults: usableResourceGroups(filter: {isDefault: true}, limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    firsts: usableResourceGroups(orderBy: [{name: ASC}], limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    id\n  }\n}\n"
+    "text": "query defaultResourceGroupQuery(\n  $projectId: UUID!\n  $skip: Boolean!\n) {\n  project(id: $projectId) @skip(if: $skip) {\n    defaults: usableResourceGroups(filter: {isDefault: true}, limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    firsts: usableResourceGroups(orderBy: [{name: ASC}], limit: 1) {\n      items {\n        name\n        id\n      }\n    }\n    id\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "9cbf3bb86ec5254bc58a2f3e65db08e4";
+(node as any).hash = "4df538c34e166b2f9268b546959dea69";
 
 export default node;

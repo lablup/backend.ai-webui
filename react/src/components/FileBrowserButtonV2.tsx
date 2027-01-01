@@ -19,7 +19,12 @@ import { ButtonGroup } from '@lablup/ui-common/ButtonGroup';
 import { DropdownMenu } from '@lablup/ui-common/DropdownMenu';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Tooltip } from '@lablup/ui-common/Tooltip';
-import { BAIButton, BAIButtonProps, useBAILogger } from 'backend.ai-ui';
+import {
+  BAIButton,
+  BAIButtonProps,
+  useBAILogger,
+  useErrorMessageResolver,
+} from 'backend.ai-ui';
 import * as _ from 'lodash-es';
 import { Ellipsis } from 'lucide-react';
 import React from 'react';
@@ -102,6 +107,7 @@ const FileBrowserButtonWithProject: React.FC<
   'use memo';
   const { t } = useTranslation();
   const { message } = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const { logger } = useBAILogger();
 
   const webuiNavigate = useWebUINavigate();
@@ -222,7 +228,7 @@ const FileBrowserButtonWithProject: React.FC<
                   'Unexpected error during session creation:',
                   error,
                 );
-                message.error(t('error.UnexpectedError'));
+                message.error(getErrorMessage(error));
               });
           }}
           {...buttonProps}

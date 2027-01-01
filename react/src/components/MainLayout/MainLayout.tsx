@@ -321,12 +321,7 @@ function MainLayout() {
                             >
                               <ProjectAdminScopeAlert />
                             </ErrorBoundary>
-                            <ErrorBoundary
-                              // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
-                              fallback={null}
-                            >
-                              <NoResourceGroupAlert />
-                            </ErrorBoundary>
+                            <NoResourceGroupAlert />
                             <ErrorBoundary
                               // eslint-disable-next-line no-restricted-syntax -- existing null fallback, ADR 0049
                               fallback={null}

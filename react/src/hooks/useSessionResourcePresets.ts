@@ -23,7 +23,8 @@ export type PresetAvailabilityV2 = {
 /**
  * The `entityId` of the resource group named `resourceGroupName` among the
  * groups of the project. The form keeps the group by name, the v2 inputs take
- * the UUID. `undefined` while no name is given or no group matches.
+ * the UUID. `null` when the answer holds no such group, `undefined` while no
+ * name is given or the project could not be read.
  * With `usableOnly`, a group must be linked to the project's domain too.
  */
 export const useResourceGroupIdByName = ({
@@ -36,7 +37,7 @@ export const useResourceGroupIdByName = ({
   resourceGroupName?: string | null;
   usableOnly?: boolean;
   fetchPolicy?: FetchPolicy;
-}): string | undefined => {
+}): string | null | undefined => {
   'use memo';
   const skip = !resourceGroupName || !projectId;
   const { scopedResourceGroups, project } =
@@ -79,9 +80,10 @@ export const useResourceGroupIdByName = ({
       },
       { fetchPolicy },
     );
-  return usableOnly
-    ? project?.usableResourceGroups.items[0]?.entityId
-    : scopedResourceGroups?.items[0]?.entityId;
+  const items = usableOnly
+    ? project?.usableResourceGroups?.items
+    : scopedResourceGroups?.items;
+  return items ? (items[0]?.entityId ?? null) : undefined;
 };
 
 /**

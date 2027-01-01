@@ -2,8 +2,12 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
-import type { ProjectResourceGroupNameSelectDefaultQuery } from '../../__generated__/ProjectResourceGroupNameSelectDefaultQuery.graphql';
 import type { ProjectResourceGroupNameSelectPaginatedQuery } from '../../__generated__/ProjectResourceGroupNameSelectPaginatedQuery.graphql';
+import type { defaultResourceGroupQuery } from '../../__generated__/defaultResourceGroupQuery.graphql';
+import {
+  DEFAULT_RESOURCE_GROUP_QUERY,
+  defaultResourceGroupNameOf,
+} from '../../helper/defaultResourceGroup';
 import { useResourceGroupIdByName } from '../../hooks/useSessionResourcePresets';
 import {
   BAIComplexSelect,
@@ -62,35 +66,12 @@ const ProjectResourceGroupNameSelect: React.FC<
     resourceGroupName: value,
     usableOnly,
   });
-  const { project } =
-    useLazyLoadQuery<ProjectResourceGroupNameSelectDefaultQuery>(
-      graphql`
-        query ProjectResourceGroupNameSelectDefaultQuery(
-          $projectId: UUID!
-          $skip: Boolean!
-        ) {
-          project(id: $projectId) @skip(if: $skip) {
-            defaults: usableResourceGroups(
-              filter: { isDefault: true }
-              limit: 1
-            ) {
-              items {
-                name
-              }
-            }
-            firsts: usableResourceGroups(orderBy: [{ name: ASC }], limit: 1) {
-              items {
-                name
-              }
-            }
-          }
-        }
-      `,
-      { projectId, skip: !autoSelectDefault || !!value },
-      { fetchPolicy: 'store-or-network' },
-    );
-  const defaultName =
-    project?.defaults.items[0]?.name ?? project?.firsts.items[0]?.name;
+  const defaultData = useLazyLoadQuery<defaultResourceGroupQuery>(
+    DEFAULT_RESOURCE_GROUP_QUERY,
+    { projectId, skip: !autoSelectDefault || !!value },
+    { fetchPolicy: 'store-or-network' },
+  );
+  const defaultName = defaultResourceGroupNameOf(defaultData);
 
   const { paginationData, result, loadNext, isLoadingNext } =
     useLazyOffsetPageQuery<
@@ -138,8 +119,8 @@ const ProjectResourceGroupNameSelect: React.FC<
   };
   const syncValue = useEffectEvent(() => {
     if (value) {
-      // A name that none of the project's groups has is cleared.
-      if (!valueId) commit(undefined);
+      // A name the server says no group has is cleared; `undefined` is unknown.
+      if (valueId === null) commit(undefined);
     } else if (autoSelectDefault && defaultName) {
       commit(defaultName);
     }
