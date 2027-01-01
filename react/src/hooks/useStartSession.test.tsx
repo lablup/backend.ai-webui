@@ -357,4 +357,26 @@ describe('useStartSession without a named resource group', () => {
     );
     expect(environment.mock.getAllOperations()).toHaveLength(0);
   });
+
+  it('reports an unread project as a failed lookup, not as one without groups', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: { project: null },
+    }));
+    const { result } = renderHook(() => useStartSession(), {
+      wrapper: ({ children }) => (
+        <RelayEnvironmentProvider environment={environment}>
+          {children}
+        </RelayEnvironmentProvider>
+      ),
+    });
+
+    await expect(
+      result.current.startSessionWithDefault({
+        sessionName: 'my-session',
+        environments: { manual: 'cr.backend.ai/stable/python:3.9' },
+      }),
+    ).rejects.toThrow('error.FailedToLoadTableData');
+    expect(environment.mock.getAllOperations()).toHaveLength(0);
+  });
 });

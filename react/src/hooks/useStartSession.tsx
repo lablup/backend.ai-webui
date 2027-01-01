@@ -240,14 +240,17 @@ export const useStartSession = () => {
     const targetProjectId = targetProjectIdOf(mergedValue);
     // Without a target project `startSession` reports that instead.
     if (!mergedValue.resourceGroup && targetProjectId) {
-      const resourceGroup = defaultResourceGroupNameOf(
-        await fetchQuery<defaultResourceGroupQuery>(
-          relayEnv,
-          DEFAULT_RESOURCE_GROUP_QUERY,
-          { projectId: targetProjectId, skip: false },
-          { fetchPolicy: 'network-only' },
-        ).toPromise(),
-      );
+      const data = await fetchQuery<defaultResourceGroupQuery>(
+        relayEnv,
+        DEFAULT_RESOURCE_GROUP_QUERY,
+        { projectId: targetProjectId, skip: false },
+        { fetchPolicy: 'network-only' },
+      ).toPromise();
+      // An unread project is a failed lookup, not a project without groups.
+      if (!data?.project) {
+        throw new Error(t('error.FailedToLoadTableData'));
+      }
+      const resourceGroup = defaultResourceGroupNameOf(data);
       if (!resourceGroup) {
         throw new Error(t('resourceGroup.NoScalingGroupAssignedToThisProject'));
       }

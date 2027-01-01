@@ -394,7 +394,11 @@ const applyDataChanged = (
   if (!values.resource && draft.allocationPreset !== 'custom') {
     draft.allocationPreset = 'auto-select';
   }
-  if (draft.allocationPreset === 'auto-select') {
+  // Unknown presets are not "none": `auto-select` waits for them.
+  if (
+    draft.allocationPreset === 'auto-select' &&
+    !(ctx.enableResourcePresets && _.isUndefined(ctx.presets))
+  ) {
     selectFallbackPreset(draft, ctx);
   }
   if (ctx.mode !== 'free') relabelRestoredAllocation(draft, ctx);

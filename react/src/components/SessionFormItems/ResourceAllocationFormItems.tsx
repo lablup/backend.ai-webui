@@ -19,7 +19,10 @@ import {
   ResourcePreset,
   useResourceLimitAndRemaining,
 } from '../../hooks/useResourceLimitAndRemaining';
-import { useSessionResourcePresets } from '../../hooks/useSessionResourcePresets';
+import {
+  useResourceGroupIdByName,
+  useSessionResourcePresets,
+} from '../../hooks/useSessionResourcePresets';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import type { Image, ImageEnvironmentFormInput } from '../../types/image';
 import { ProjectContext } from '../../types/projectContext';
@@ -258,6 +261,12 @@ const ResourceAllocationFormItems: React.FC<
     usableOnly: !hideResourceGroupFormItem,
     skip: !deferredResourceGroup,
   }).map(toSessionResourcePreset);
+  // Shares its request with `useSessionResourcePresets`.
+  const deferredResourceGroupId = useResourceGroupIdByName({
+    projectId: project.id,
+    resourceGroupName: deferredResourceGroup,
+    usableOnly: !hideResourceGroupFormItem,
+  });
 
   const [resourceSlots] = useResourceSlots();
   const validateMessages = useFormValidateMessages();
@@ -308,7 +317,11 @@ const ResourceAllocationFormItems: React.FC<
     slotsInRG: slotNamesInRG,
     acceleratorSlotsInRG: _.keys(acceleratorSlotsInRG),
     slots: mergedResourceSlots,
-    presets: sessionPresets,
+    // Unknown, not none, while the group to be auto-selected is not settled.
+    presets:
+      autoSelectFirstResourceGroup && !deferredResourceGroupId
+        ? undefined
+        : sessionPresets,
     allocatablePresetIds,
     resourceLimits,
     imageMinMem: currentImageMinM,

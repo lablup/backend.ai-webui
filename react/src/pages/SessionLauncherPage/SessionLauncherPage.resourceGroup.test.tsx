@@ -18,7 +18,7 @@ import { Suspense } from 'react';
 import { RelayEnvironmentProvider } from 'react-relay';
 import { MemoryRouter } from 'react-router-dom';
 import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
   ...(await importOriginal<typeof import('react-i18next')>()),
@@ -37,11 +37,9 @@ vi.mock('../../hooks/useCurrentProject', () => ({
   useCurrentResourceGroupState: () => ['a-project-only', vi.fn()],
   useResourceGroupsForCurrentProject: () => ({ nonSftpResourceGroups: [] }),
 }));
+const config = vi.hoisted(() => ({ allowCustomResourceAllocation: true }));
 vi.mock('../../hooks/useWebUIConfig', () => ({
-  useEffectiveLoginConfig: () => ({
-    hideAgents: true,
-    allowCustomResourceAllocation: true,
-  }),
+  useEffectiveLoginConfig: () => ({ hideAgents: true, ...config }),
 }));
 vi.mock('../../hooks/hooksUsingRelay', () => ({
   useCurrentResourcePolicyLazyLoadQuery: () => [
@@ -137,13 +135,31 @@ const WITH_DEFAULT: FakeResourceGroup[] = [
   { name: 'z-default', isDefault: true, usable: true },
 ];
 
-const openLauncher = (groups: FakeResourceGroup[], search = '') => {
+const preset = (name: string, slot = 'cpu') => ({
+  presetId: `${name}-id`,
+  name,
+  resourceSlots: [
+    { slotName: slot, quantity: '1' },
+    { slotName: 'mem', quantity: '2147483648' },
+  ],
+  sharedMemory: null,
+  resourceGroupId: null,
+  available: true,
+});
+
+const openLauncher = (
+  groups: FakeResourceGroup[],
+  search = '',
+  presetsOf: (groupId: string) => unknown[] = () => [],
+) => {
   const environment = createMockEnvironment();
   _.times(40, () =>
     environment.mock.queueOperationResolver((operation) =>
       MockPayloadGenerator.generate(operation, {
         ...fakeResourceGroupResolvers(groups),
-        ResourcePresetAvailabilitiesPayload: () => ({ presets: [] }),
+        ResourcePresetAvailabilitiesPayload: () => ({
+          presets: presetsOf(operation.request.variables.resourceGroupId),
+        }),
         EffectiveResourceLimits: () => ({
           assignable: [],
           breakdown: {
@@ -188,8 +204,27 @@ const expectSelected = async (name: string) => {
   );
 };
 
-const urlWithGroup = (resourceGroup: string) =>
-  `?formValues=${encodeURIComponent(JSON.stringify({ resourceGroup }))}`;
+const urlWith = (values: Record<string, unknown>) =>
+  `?formValues=${encodeURIComponent(JSON.stringify(values))}`;
+const urlWithGroup = (resourceGroup: string) => urlWith({ resourceGroup });
+
+const presetSelect = () =>
+  screen.getByRole('button', {
+    name: /resourcePreset.ResourcePresets/,
+    hidden: true,
+  });
+
+const expectPreset = async (text: string) => {
+  await waitFor(() => expect(presetSelect()).toHaveTextContent(text), {
+    timeout: 10_000,
+  });
+};
+
+// Each group has its own presets; the GPU one fits none of them.
+const presetsByGroup = (groupId: string) =>
+  groupId.startsWith('z-default')
+    ? [preset('a-gpu', 'cuda.device'), preset('b-z'), preset('c-z')]
+    : [preset('a-gpu', 'cuda.device'), preset('b-other')];
 
 describe('SessionLauncherPage resource group', () => {
   it('opens with the default usable resource group', async () => {
@@ -210,5 +245,81 @@ describe('SessionLauncherPage resource group', () => {
   it('replaces an unusable resource group of the URL with the default one', async () => {
     openLauncher(WITH_DEFAULT, urlWithGroup('a-project-only'));
     await expectSelected('z-default');
+  });
+});
+
+describe.each([
+  ['free', true, 'session.launcher.MiniumAllocation'],
+  ['preset-only', false, ''],
+])('SessionLauncherPage resource preset, %s', (_mode, allow, fallback) => {
+  beforeEach(() => {
+    config.allowCustomResourceAllocation = allow;
+  });
+  afterAll(() => {
+    config.allowCustomResourceAllocation = true;
+  });
+
+  it('is the first allocatable one of the default resource group', async () => {
+    openLauncher(WITH_DEFAULT, '', presetsByGroup);
+    await expectSelected('z-default');
+    await expectPreset('b-z');
+  });
+
+  it('is the same after an unusable resource group of the URL', async () => {
+    openLauncher(WITH_DEFAULT, urlWithGroup('a-project-only'), presetsByGroup);
+    await expectSelected('z-default');
+    await expectPreset('b-z');
+  });
+
+  it('keeps the fallback in a group without an allocatable preset', async () => {
+    openLauncher(WITH_DEFAULT, '', () => [preset('a-gpu', 'cuda.device')]);
+    await expectSelected('z-default');
+    if (fallback) {
+      await expectPreset(fallback);
+    } else {
+      await waitFor(() =>
+        expect(presetSelect()).not.toHaveTextContent(/a-gpu|auto-select/),
+      );
+    }
+  });
+
+  it('keeps the preset of the URL', async () => {
+    openLauncher(
+      WITH_DEFAULT,
+      urlWith({
+        resourceGroup: 'z-default',
+        allocationPreset: 'c-z-id',
+        resource: { cpu: 1, mem: '2g', shmem: '64m', accelerator: 0 },
+      }),
+      presetsByGroup,
+    );
+    await expectPreset('c-z');
+  });
+
+  it('shows no internal value without a usable resource group', async () => {
+    openLauncher([{ name: 'a-project-only', usable: false }]);
+    await waitFor(() => expect(presetSelect()).toBeInTheDocument());
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(presetSelect()).not.toHaveTextContent('auto-select');
+  });
+});
+
+describe('SessionLauncherPage custom allocation of the URL', () => {
+  it('keeps the values', async () => {
+    openLauncher(
+      WITH_DEFAULT,
+      urlWith({
+        allocationPreset: 'custom',
+        resource: { cpu: 3, mem: '4g', shmem: '64m', accelerator: 0 },
+      }),
+      presetsByGroup,
+    );
+    await expectSelected('z-default');
+    await expectPreset('session.launcher.CustomAllocation');
+    expect(
+      screen
+        .getAllByRole('spinbutton', { hidden: true })
+        .map((input) => (input as HTMLInputElement).value),
+    ).toContain('3');
   });
 });
