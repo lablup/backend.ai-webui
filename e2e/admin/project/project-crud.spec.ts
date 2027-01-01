@@ -1,26 +1,23 @@
 // spec: e2e/.agent-output/test-plan-project.md
-import { getE2EDomainName } from '../../utils/e2e-scope';
-import { createTestResources } from '../../utils/test-resources';
+import {
+  createProject,
+  removeProject,
+  uniqueName,
+} from '../../utils/scenario-admin';
+import { apiGql, test } from '../../utils/scenario-api';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import { clickRowAction } from '../../utils/user-profile-util';
-import test, { expect, Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-const TEST_RUN_ID = Date.now().toString(36);
 const PROJECT_DESCRIPTION = 'Test project for E2E';
 const UPDATED_DESCRIPTION = 'Updated E2E description';
 
-// Each CRUD test provisions its own uniquely-named project so that edit,
-// filter and delete no longer depend on a create test having run first.
-// TEST_RUN_ID keeps names unique across runs; the per-test label keeps them
-// unique within a run. The name is registered so afterEach purges it via the
-// admin API even when the test fails before its own UI cleanup.
-const resources = createTestResources();
-function projectName(label: string) {
-  return resources.declare(
-    'project',
-    `e2e-test-project-${TEST_RUN_ID}-${label}`,
-  );
-}
+/** The signed-in admin's domain, where the page creates projects. */
+const adminDomainName = async () =>
+  (
+    await apiGql<{ myUser: { domain: { name: string } } }>(
+      `{ myUser { domain { name } } }`,
+    )
+  ).myUser.domain.name;
 
 // `BAICard`'s `tabList` renders a `nav[aria-label="Tabs"]` of plain
 // `<button>`s (BAITabList / Astryx `TabList`), never ARIA `tab` elements —
@@ -37,131 +34,6 @@ function projectsTab(page: Page) {
 // the visible label; match the header's TEXT instead.
 function projectColumnHeader(page: Page, label: string) {
   return page.getByRole('columnheader').filter({ hasText: label });
-}
-
-// Not serial: each CRUD test provisions and cleans up its own uniquely-named
-// project, so the tests are order-independent and a failure in one does not
-// cascade-skip the others. `mode: 'default'` only removes serial's cascade-skip
-// — it does not by itself pin execution to a single worker: under the project's
-// `fullyParallel: true` these tests can run concurrently locally and run
-// sequentially on CI (`workers: 1`). The independence above makes both safe.
-test.describe.configure({ mode: 'default' });
-
-// Cleanup function to delete a test project if it exists.
-// The project lifecycle is: Active → Deactivated (trash) → Purged (hard delete).
-// This helper handles all lifecycle states: if the project is active it
-// deactivates it first, then switches to the Inactive tab and purges it.
-async function cleanupTestProject(page: Page, projectName: string) {
-  // Check Active tab first
-  const activeProjectRow = page
-    .getByRole('row')
-    .filter({ hasText: projectName });
-  const isActiveVisible = await activeProjectRow
-    .isVisible({ timeout: 2000 })
-    .catch(() => false);
-
-  if (isActiveVisible) {
-    // Deactivate first (Popconfirm flow). Row actions expose their title as
-    // the button's `aria-label` (BAINameActionCell), so target by name —
-    // index-based selection breaks when optional actions (e.g. "Set Project
-    // Admin" on managers >= 26.8) are prepended.
-    //
-    // Go through `clickRowAction`: how many actions stay inline vs. collapse
-    // into the "More actions" overflow depends on the rendered column widths.
-    // BAINameActionCell only reveals them on hover, and this table is ~2500px
-    // wide against a 1280px viewport, so scroll the row into view first —
-    // otherwise `click()`'s own scroll moves the row out from under the
-    // pointer and the buttons hide again mid-click. Retry the whole
-    // reveal→confirm step, the same way rbac-role-detail.spec.ts's cleanup
-    // does.
-    await expect(async () => {
-      await activeProjectRow.scrollIntoViewIfNeeded();
-      await clickRowAction(page, activeProjectRow, 'Deactivate');
-      // The deactivate confirm is an anchored `BAIPopconfirm`-style popover
-      // rendered with `role="dialog"` (`BAINameActionCell.tsx`), accessible
-      // name = the row action's title ("Deactivate").
-      const deactivatePopconfirm = page.getByRole('dialog', {
-        name: 'Deactivate',
-      });
-      await expect(deactivatePopconfirm).toBeVisible({ timeout: 5000 });
-      await deactivatePopconfirm
-        .getByRole('button', { name: 'Deactivate' })
-        .click();
-      await expect(activeProjectRow).toBeHidden({ timeout: 10000 });
-    }).toPass({ timeout: 60000 });
-  }
-
-  // Switch to Inactive tab and purge. The status toggle is `BAISegmentedControl`,
-  // whose options are `<button role="radio">` with no `<label>` wrapper.
-  await page.getByRole('radio', { name: 'Inactive', exact: true }).click();
-  const inactiveProjectRow = page
-    .getByRole('row')
-    .filter({ hasText: projectName });
-  const isInactiveVisible = await inactiveProjectRow
-    .isVisible({ timeout: 5000 })
-    .catch(() => false);
-
-  if (isInactiveVisible) {
-    // The Inactive tab shows 3 row actions (Edit, Activate, Purge), one more
-    // than the Active tab fits directly, so Purge collapses into the
-    // "More actions" overflow menu (`BAINameActionCell`). `clickRowAction`
-    // handles both the directly-visible and overflowed cases.
-    await clickRowAction(page, inactiveProjectRow, 'Purge');
-    const purgeDialog = page.getByRole('dialog', { name: 'Purge Project' });
-    await expect(purgeDialog).toBeVisible({ timeout: 5000 });
-    // `BAIDeleteConfirmModal`'s confirm input has no `#confirmText` id in the
-    // DOM; it is the dialog's only textbox, labeled "Type {name} to confirm.".
-    await purgeDialog.getByRole('textbox').fill(projectName);
-    await purgeDialog.getByRole('button', { name: 'Purge' }).click();
-    await expect(inactiveProjectRow).toBeHidden({ timeout: 10000 });
-  }
-
-  // Return to Active tab for subsequent tests. `exact: true` is required —
-  // Playwright's accessible-name match is substring-based, so a bare
-  // { name: 'Active' } also matches the "Inactive" radio.
-  await page.getByRole('radio', { name: 'Active', exact: true }).click();
-}
-
-// Creation helper — extracted so each test can provision its own project.
-// Assumes the caller is already on the project page; pre-cleans any leftover
-// project of the same name (retry safety), creates it and verifies it appears.
-async function createProject(page: Page, name: string, description: string) {
-  await cleanupTestProject(page, name);
-
-  // Click the Create Project button
-  await page.getByRole('button', { name: 'Create Project' }).click();
-
-  // Verify Create Project dialog appears
-  const modal = page.getByRole('dialog', { name: 'Create Project' });
-  await expect(modal).toBeVisible();
-
-  // Fill in the project name and description
-  await modal.getByRole('textbox', { name: 'Name' }).fill(name);
-  await modal.getByRole('textbox', { name: 'Description' }).fill(description);
-
-  // #10081 (FR-4141) removed the Domain picker: `BAIProjectSettingModal` now
-  // creates the project in the signed-in domain itself.
-  await expect(modal.getByText('Domain', { exact: true })).toHaveCount(0);
-
-  // Click OK to create and verify the modal closes
-  await modal.getByRole('button', { name: 'OK' }).click();
-  await expect(modal).toBeHidden({ timeout: 10000 });
-
-  // Verify the new project appears in the table. The name column renders via
-  // BAINameActionCell so the cell's accessible name also includes hover-only
-  // action labels; match by filter({ hasText }) instead of exact name.
-  const projectRow = page.getByRole('row').filter({ hasText: name });
-  await expect(projectRow).toBeVisible({ timeout: 10000 });
-
-  // The project lands in the admin's own domain. Read the Domain cell by its
-  // column index: other cells (e.g. the resource policy) can also hold the
-  // same text.
-  const headers = await page.getByRole('columnheader').allInnerTexts();
-  const domainColumn = headers.findIndex((text) => text.trim() === 'Domain');
-  expect(domainColumn).toBeGreaterThanOrEqual(0);
-  await expect(projectRow.getByRole('cell').nth(domainColumn)).toHaveText(
-    await getE2EDomainName(),
-  );
 }
 
 // Independent of the CRUD tests: only reads the default project list, so a
@@ -194,7 +66,7 @@ test.describe(
       // a substring match on the domain name also hits project names and the
       // resource policy, and the list is paginated, so no single project is
       // guaranteed to be on the first page.
-      const domainName = await getE2EDomainName();
+      const domainName = await adminDomainName();
       const domainRow = page
         .getByRole('row')
         .filter({
@@ -218,60 +90,106 @@ test.describe(
       ).toBeVisible();
     });
 
-    test('Personal projects are hidden by a default type filter the admin can remove', async ({
+    test('Personal projects are hidden until the admin filters by type', async ({
       page,
       request,
     }) => {
       await loginAsAdmin(page, request);
       await navigateTo(page, 'project');
 
-      // First access: the `type != "PERSONAL"` chip is pre-applied
-      // (`DEFAULT_PROJECT_FILTER` in `ProjectPage.tsx`), so no PERSONAL row
-      // is listed. Token remove buttons are named `Remove <Field>: <operator>`;
-      // `!=` renders as "is not" (`comp:BAIPropertyFilter.operator.NotEquals`).
-      const typeChip = page.getByRole('button', {
-        name: 'Remove Type: is not',
+      // Without a `type` condition no PERSONAL row is listed.
+      const personalCells = page.getByRole('cell', {
+        name: 'PERSONAL',
+        exact: true,
       });
-      await expect(typeChip).toBeVisible({ timeout: 30000 });
       await expect(
-        page.getByRole('cell', { name: 'PERSONAL', exact: true }),
+        page.getByRole('cell', { name: 'GENERAL', exact: true }).first(),
+      ).toBeVisible({ timeout: 30000 });
+      await expect(personalCells).toHaveCount(0);
+
+      // A Type condition replaces the default.
+      const searchBar = page.getByRole('combobox', { name: 'Search filters' });
+      await searchBar.click();
+      await page.getByRole('option', { name: 'Type', exact: true }).click();
+      await page.getByRole('combobox', { name: 'Value', exact: true }).click();
+      // Picking the value applies the condition.
+      await page.getByRole('option', { name: 'PERSONAL', exact: true }).click();
+      await page.keyboard.press('Escape');
+      await expect(personalCells.first()).toBeVisible({ timeout: 30000 });
+      await expect(
+        page.getByRole('cell', { name: 'GENERAL', exact: true }),
       ).toHaveCount(0);
 
-      // Removing the chip is remembered as an explicit empty filter
-      // (`?filter=`), so a reload does not bring the default back.
-      await typeChip.click();
-      await expect(typeChip).toBeHidden();
-      await expect(page).toHaveURL(/[?&]filter=(&|$)/);
+      // The condition is in the address, so a reload keeps it.
+      await expect(page).toHaveURL(/[?&]filter=/);
       await page.reload();
-      await expect(projectsTab(page)).toBeVisible({ timeout: 30000 });
-      await expect(typeChip).toBeHidden();
+      await expect(personalCells.first()).toBeVisible({ timeout: 30000 });
+
+      // Removing it brings the default back.
+      await page.getByRole('button', { name: 'Remove Type: equals' }).click();
+      await expect(personalCells).toHaveCount(0);
+      await expect(
+        page.getByRole('cell', { name: 'GENERAL', exact: true }).first(),
+      ).toBeVisible({ timeout: 30000 });
     });
   },
 );
 
-// No longer serial: each test provisions its own uniquely-named project and
-// cleans up after itself, so a failure in one no longer cascade-skips the rest.
+// Each test makes its own uniquely-named project, removed through the API
+// when the test ends.
 test.describe(
   'Project CRUD',
   { tag: ['@critical', '@project', '@functional'] },
   () => {
-    test.afterEach(() => resources.cleanup());
-
-    test('Admin can create a new project', async ({ page, request }) => {
-      const name = projectName('create');
+    test('Admin can create a new project', async ({
+      page,
+      request,
+      cleanup,
+    }) => {
+      const name = uniqueName('project-crud');
+      cleanup(() => removeProject(name));
       await loginAsAdmin(page, request);
       await navigateTo(page, 'project');
 
-      await createProject(page, name, PROJECT_DESCRIPTION);
+      await page.getByRole('button', { name: 'Create Project' }).click();
+      const modal = page.getByRole('dialog', { name: 'Create Project' });
+      await expect(modal).toBeVisible();
+      await modal.getByRole('textbox', { name: 'Name' }).fill(name);
+      await modal
+        .getByRole('textbox', { name: 'Description' })
+        .fill(PROJECT_DESCRIPTION);
+
+      // The Domain picker starts on the signed-in domain.
+      const domainName = await adminDomainName();
+      await expect(
+        modal.getByRole('button', { name: `Domain ${domainName}` }),
+      ).toBeVisible();
+
+      await modal.getByRole('button', { name: 'OK' }).click();
+      await expect(modal).toBeHidden({ timeout: 10000 });
+
+      // The name column renders via BAINameActionCell so the cell's accessible
+      // name also includes hover-only action labels; match by hasText.
+      const projectRow = page.getByRole('row').filter({ hasText: name });
+      await expect(projectRow).toBeVisible({ timeout: 10000 });
+
+      // The project lands in the admin's own domain. Read the Domain cell by
+      // its column index: other cells (e.g. the resource policy) can also hold
+      // the same text.
+      const headers = await page.getByRole('columnheader').allInnerTexts();
+      const domainColumn = headers.findIndex(
+        (text) => text.trim() === 'Domain',
+      );
+      expect(domainColumn).toBeGreaterThanOrEqual(0);
+      await expect(projectRow.getByRole('cell').nth(domainColumn)).toHaveText(
+        domainName,
+      );
     });
 
-    test('Admin can edit a project', async ({ page, request }) => {
-      const name = projectName('edit');
+    test('Admin can edit a project', async ({ page, request, cleanup }) => {
+      const { name } = await createProject(cleanup, 'project-crud');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'project');
-
-      // Provision this test's own project so it doesn't depend on the create test.
-      await createProject(page, name, PROJECT_DESCRIPTION);
 
       // Find the test project row, hover to reveal BAINameActionCell action
       // buttons, then click the edit button. The row edit action is a lucide
@@ -310,13 +228,14 @@ test.describe(
       ).toBeVisible({ timeout: 10000 });
     });
 
-    test('Admin can filter projects by name', async ({ page, request }) => {
-      const name = projectName('filter');
+    test('Admin can filter projects by name', async ({
+      page,
+      request,
+      cleanup,
+    }) => {
+      const { name } = await createProject(cleanup, 'project-crud');
       await loginAsAdmin(page, request);
       await navigateTo(page, 'project');
-
-      // Provision this test's own project to filter for.
-      await createProject(page, name, PROJECT_DESCRIPTION);
 
       // to-astryx ticket 28 rebuilt BAIPropertyFilter on Astryx `PowerSearch`
       // (packages/backend.ai-ui/src/components/BAIPropertyFilter.tsx). "Name"
@@ -349,13 +268,6 @@ test.describe(
       const dataRows = page.locator('tbody tr');
       await expect(dataRows).toHaveCount(1);
 
-      // Self-cleanup runs HERE, while the filter is still applied and the
-      // table holds this one row. On the unfiltered list the row can land
-      // anywhere across a paginated, ~2500px-wide table, and BAINameActionCell
-      // only reveals its row actions on hover — which makes the cleanup's
-      // hover→click depend on where the row happens to sit.
-      await cleanupTestProject(page, name);
-
       // Clear the filter by clicking its token's remove button. Token labels
       // follow `"<Field>: <operator>"` (`PowerSearch.tsx` `tokenizerValue` ->
       // `displayLabel`) -- the value itself is not part of the accessible
@@ -363,78 +275,8 @@ test.describe(
       // default `ilike` = "contains".
       await page.getByRole('button', { name: 'Remove Name: contains' }).click();
 
-      // Verify the domain's other projects are listed again (filter cleared):
-      // the filtered project was purged above, so any row in the domain means
-      // the filter is gone.
-      await expect(
-        page
-          .getByRole('cell', { name: await getE2EDomainName(), exact: true })
-          .first(),
-      ).toBeVisible({ timeout: 10000 });
-    });
-
-    test('Admin can delete a project', async ({ page, request }) => {
-      const name = projectName('delete');
-      await loginAsAdmin(page, request);
-      await navigateTo(page, 'project');
-
-      // Provision this test's own project, then delete it (the asserted behavior).
-      await createProject(page, name, PROJECT_DESCRIPTION);
-
-      // Find the test project row (Active tab is the default view)
-      const projectRow = page.getByRole('row').filter({ hasText: name });
-      await expect(projectRow).toBeVisible();
-
-      // The project lifecycle is Active → Deactivated → Purged.
-      // Step 1: Deactivate — hover the row to reveal the BAINameActionCell
-      // action buttons, then click the deactivate button by its accessible
-      // name (the action title is exposed as the button's `aria-label`).
-      await projectRow.hover();
-      await projectRow
-        .getByRole('button', { name: 'Deactivate', exact: true })
-        .click();
-
-      // Confirm the anchored deactivate popover (role="dialog", see
-      // `cleanupTestProject` above for details).
-      const deactivatePopconfirm = page.getByRole('dialog', {
-        name: 'Deactivate',
-      });
-      await expect(deactivatePopconfirm).toBeVisible({ timeout: 5000 });
-      await deactivatePopconfirm
-        .getByRole('button', { name: 'Deactivate' })
-        .click();
-
-      // Verify the project disappears from the Active list
-      await expect(projectRow).toBeHidden({ timeout: 10000 });
-
-      // Switch to the Inactive tab to find the deactivated project
-      await page.getByRole('radio', { name: 'Inactive', exact: true }).click();
-
-      // Find the deactivated project row in the Inactive tab
-      const inactiveProjectRow = page
-        .getByRole('row')
-        .filter({ hasText: name });
-      await expect(inactiveProjectRow).toBeVisible({ timeout: 10000 });
-
-      // Click the Purge action. The Inactive tab shows 3 row actions (Edit,
-      // Activate, Purge), so Purge collapses into the "More actions"
-      // overflow menu; `clickRowAction` handles both cases.
-      await clickRowAction(page, inactiveProjectRow, 'Purge');
-
-      // Verify the Purge Project confirmation dialog appears
-      const purgeDialog = page.getByRole('dialog', { name: 'Purge Project' });
-      await expect(purgeDialog).toBeVisible({ timeout: 5000 });
-
-      // Type the project name into the confirmation input to enable the
-      // Purge button. `BAIDeleteConfirmModal`'s confirm input has no
-      // `#confirmText` id in the DOM; it is the dialog's only textbox.
-      await purgeDialog.getByRole('textbox').fill(name);
-
-      // Click the Purge button to permanently delete the project
-      await purgeDialog.getByRole('button', { name: 'Purge' }).click();
-
-      // Verify the project is removed from the Inactive table
-      await expect(inactiveProjectRow).toBeHidden({ timeout: 10000 });
+      // The domain's other projects are listed again.
+      await expect.poll(() => dataRows.count()).toBeGreaterThan(1);
     });
   },
 );

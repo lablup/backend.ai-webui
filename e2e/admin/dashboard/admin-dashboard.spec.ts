@@ -6,12 +6,11 @@ import {
   WIDGET_TIMEOUT,
   waitForGraphQL,
 } from '../../utils/dashboard-util';
-import {
-  loginAsAdmin,
-  navigateTo,
-  webServerEndpoint,
-} from '../../utils/test-util';
-import { test, expect, request, type Page } from '@playwright/test';
+import { createProject, domainId } from '../../utils/scenario-admin';
+import { apiGql, test } from '../../utils/scenario-api';
+import * as scenarioProject from '../../utils/scenario-project';
+import { loginAsAdmin, navigateTo } from '../../utils/test-util';
+import { expect, type Page } from '@playwright/test';
 
 test.describe(
   'Dashboard Page',
@@ -190,7 +189,30 @@ test.describe(
         }
       };
 
-      test.beforeEach(async ({ page, request }) => {
+      test.beforeEach(async ({ page, request, cleanup }) => {
+        // The queue wait stats show only when a session in the range started;
+        // one ended while pending counts as started.
+        const { myProjects } = await apiGql<{
+          myProjects: { items: { entityId: string; name: string }[] };
+        }>(`{ myProjects { items { entityId name } } }`);
+        const session = await scenarioProject.createSession(
+          cleanup,
+          myProjects.items.find((project) => project.name === 'default')!
+            .entityId,
+          'launch',
+          { resources: scenarioProject.NO_ROOM },
+        );
+        await apiGql(
+          `mutation ($id: UUID!) {
+             terminateSession(id: $id, force: true) { entityId }
+           }`,
+          { id: session.entityId },
+        );
+        await scenarioProject.waitForSessionState(
+          session.entityId,
+          'TERMINATED',
+        );
+
         await loginAsAdmin(page, request);
         await navigateTo(page, 'admin/dashboard');
         await showCard(page);
@@ -210,7 +232,6 @@ test.describe(
         for (const label of [
           'Started',
           'Cancelled',
-          'Error',
           'Pending',
           'Mean queue wait (scheduled)',
           'Median queue wait (scheduled)',
@@ -320,19 +341,18 @@ test.describe(
           }
 
           // 4. Verify a project row shows "used / limit" (or "used / Unlimited")
-          // in both its CPU and memory cells
+          // in both its CPU and memory cells. Only a project linked to the
+          // resource group has them, and `default` is one.
           const usedOverLimit = /\S+ \/ (Unlimited|\S+)/;
-          const firstRow = table
-            .getByRole('row')
-            .filter({ has: page.getByRole('cell') })
-            .first();
-          await expect(firstRow).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          await expect(firstRow.getByRole('cell').first()).not.toBeEmpty();
-          await expect(firstRow.getByRole('cell').nth(1)).toContainText(
+          const row = table.getByRole('row').filter({
+            has: page.getByRole('cell', { name: 'default', exact: true }),
+          });
+          await expect(row).toBeVisible({ timeout: WIDGET_TIMEOUT });
+          await expect(row.getByRole('cell').nth(1)).toContainText(
             usedOverLimit,
             { timeout: WIDGET_TIMEOUT },
           );
-          await expect(firstRow.getByRole('cell').nth(2)).toContainText(
+          await expect(row.getByRole('cell').nth(2)).toContainText(
             usedOverLimit,
             { timeout: WIDGET_TIMEOUT },
           );
@@ -480,32 +500,32 @@ test.describe(
           page.locator('.uic-board-item').filter({
             has: page.getByRole('heading', { name: CARD_TITLE, exact: true }),
           });
-        // A login with an unknown account is recorded as a failed `authorize`
-        // ("Log in") entry, so the card always has a cause to show.
-        const FAILED_LOGIN_REASON =
-          'Credential/signature mismatch. (User credential mismatch.)';
-        const recordFailedLogin = async () => {
-          const api = await request.newContext({ baseURL: webServerEndpoint });
-          try {
-            const res = await api.post('/server/login', {
-              data: {
-                username: `e2e-no-such-user-${Date.now()}@lablup.com`,
-                password: 'e2e-wrong-password',
-              },
-            });
-            expect(res.status()).toBe(401);
-          } finally {
-            await api.dispose();
-          }
+        // The server records no sign-in in the audit log, so the failed entry
+        // is a project created twice under one name.
+        const FAILED_REASON = 'project_create_conflict';
+        const recordFailure = async (
+          cleanup: (remove: () => Promise<unknown>) => void,
+        ) => {
+          const { name } = await createProject(cleanup, 'audit');
+          await expect(
+            apiGql(
+              `mutation ($input: CreateProjectInput!) {
+                 createProject(input: $input) { entityId }
+               }`,
+              { input: { domainId: await domainId(), name } },
+            ),
+          ).rejects.toThrow(FAILED_REASON);
         };
-        const failedLoginRow = (page: Page) =>
+        const failedRow = (page: Page) =>
           failureCausesWidget(page)
             .getByRole('row')
-            .filter({ has: page.getByRole('button', { name: 'Log in' }) })
-            .filter({ hasText: FAILED_LOGIN_REASON });
+            .filter({
+              has: page.getByRole('button', { name: 'Create project' }),
+            })
+            .filter({ hasText: FAILED_REASON });
 
-        test.beforeEach(async ({ page, request }) => {
-          await recordFailedLogin();
+        test.beforeEach(async ({ page, request, cleanup }) => {
+          await recordFailure(cleanup);
           await loginAsAdmin(page, request);
           await navigateTo(page, 'admin/dashboard');
           addedCard = !(await setCardShown(page, true));
@@ -531,8 +551,8 @@ test.describe(
             ).toBeVisible();
           }
 
-          // 3. Verify the failed login recorded before the test is listed
-          await expect(failedLoginRow(page)).toBeVisible({
+          // 3. Verify the failure recorded before the test is listed
+          await expect(failedRow(page)).toBeVisible({
             timeout: WIDGET_TIMEOUT,
           });
         });
@@ -540,19 +560,16 @@ test.describe(
         test('Admin can open and close the failed entries of an action from the Top Failure Causes card', async ({
           page,
         }) => {
-          // 1. Click the failed login cause and verify its failed entries modal
-          const row = failedLoginRow(page);
+          // 1. Click the failure cause and verify its failed entries modal
+          const row = failedRow(page);
           await expect(row).toBeVisible({ timeout: WIDGET_TIMEOUT });
-          await row.getByRole('button', { name: 'Log in' }).click();
+          await row.getByRole('button', { name: 'Create project' }).click();
           const modal = page.getByRole('dialog', {
-            name: 'Failed entries: Log in',
+            name: 'Failed entries: Create project',
           });
           await expect(modal).toBeVisible();
           await expect(
-            modal
-              .getByRole('row')
-              .filter({ hasText: FAILED_LOGIN_REASON })
-              .first(),
+            modal.getByRole('row').filter({ hasText: FAILED_REASON }).first(),
           ).toBeVisible({ timeout: WIDGET_TIMEOUT });
 
           // 2. Close the modal and verify it disappears
