@@ -2617,6 +2617,7 @@
     "Kernel": "Inti",
     "KernelId": "ID kernel",
     "Kernels": "Kernel",
+    "LoadOlderLogs": "Muat log yang lebih lama",
     "LogStoreNotConfigured": "Penyimpanan log belum disiapkan di server ini.",
     "LogStoreNotResponding": "Penyimpanan log tidak merespons.",
     "NoContainerLogs": "Tidak ada log.",

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b6c3454ccfc825043e39cf80810fa185>>
+ * @generated SignedSource<<677f86fd535391aa93818a3b9596ff4f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -25,6 +25,7 @@ export type ContainerLogModalFragment$data = {
   };
   readonly name: string;
   readonly state: SessionState;
+  readonly terminatedAt: string | null | undefined;
   readonly " $fragmentType": "ContainerLogModalFragment";
 };
 export type ContainerLogModalFragment$key = {
@@ -64,6 +65,13 @@ const node: ReaderFragment = {
       "args": null,
       "kind": "ScalarField",
       "name": "state",
+      "storageKey": null
+    },
+    {
+      "alias": null,
+      "args": null,
+      "kind": "ScalarField",
+      "name": "terminatedAt",
       "storageKey": null
     },
     {
@@ -134,6 +142,6 @@ const node: ReaderFragment = {
   "abstractKey": null
 };
 
-(node as any).hash = "60895865d6dea35bb5c399f3af43afcf";
+(node as any).hash = "b482297c14c36771e24f8a018d2e1243";
 
 export default node;

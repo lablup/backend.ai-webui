@@ -33,7 +33,11 @@ describe('fetchSessionLogs', () => {
 
     const operation = environment.mock.getMostRecentOperation();
     expect(operation.request.node.params.name).toBe('fetchSessionLogsQuery');
-    expect(operation.request.variables).toEqual(variables);
+    expect(operation.request.variables).toEqual({
+      ...variables,
+      since: null,
+      after: null,
+    });
     environment.mock.resolve(operation, {
       data: {
         scopedSessionLogConnection: {

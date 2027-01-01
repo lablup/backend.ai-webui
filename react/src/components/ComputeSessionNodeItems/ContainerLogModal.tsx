@@ -3,29 +3,28 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { ContainerLogModalFragment$key } from '../../__generated__/ContainerLogModalFragment.graphql';
+import type { ContainerLogModalSessionQuery } from '../../__generated__/ContainerLogModalSessionQuery.graphql';
 import { downloadBlob } from '../../helper/csv-util';
 import { getErrorCode } from '../../helper/forbiddenError';
-import { useTanQuery } from '../../hooks/reactQueryAlias';
-import { useMemoWithPrevious } from '../../hooks/useMemoWithPrevious';
 import AutoUpdateFetchKeyButton from '../AutoUpdateFetchKeyButton';
-import {
-  fetchSessionLogs,
-  sessionLogText,
-  type SessionLogPage,
-} from './fetchSessionLogs';
+import SessionLogViewer from './SessionLogViewer';
+import { sessionLogText } from './fetchSessionLogs';
+import { useSessionLogs } from './useSessionLogs';
 import { Divider } from '@lablup/ui-common/Divider';
 import { Heading } from '@lablup/ui-common/Heading';
 import { IconButton } from '@lablup/ui-common/IconButton';
 import { Text } from '@lablup/ui-common/Text';
-import { LazyLog, ScrollFollow } from '@melloware/react-logviewer';
 import {
   BAIAlert,
+  BAIButton,
+  BAIFetchKeyButton,
   BAIFlex,
   BAIModal,
   BAIModalProps,
   BAISelect,
   thrownPermissionDeniedCode,
   useBAIBreakpoint,
+  useBAILogger,
   useErrorMessageResolver,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -33,7 +32,12 @@ import * as _ from 'lodash-es';
 import { CheckIcon, CopyIcon, DownloadIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { graphql, useFragment, useRelayEnvironment } from 'react-relay';
+import {
+  fetchQuery,
+  graphql,
+  useFragment,
+  useRelayEnvironment,
+} from 'react-relay';
 
 export interface ContainerLogModalProps extends BAIModalProps {
   sessionFrgmt: ContainerLogModalFragment$key | null;
@@ -55,7 +59,6 @@ const LOG_MODAL_MAX_HEIGHT = '95vh';
 const LOG_MODAL_HEADER_HEIGHT = '57px';
 const LOG_BODY_HEIGHT = `calc(${LOG_MODAL_MAX_HEIGHT} - ${LOG_MODAL_HEADER_HEIGHT} - var(--astryx-dialog-padding-block-start) - var(--astryx-dialog-padding-block-end))`;
 
-const LOG_LINE_LIMIT = 500;
 const LOG_TIME_FORMAT = 'YYYY-MM-DD HH:mm:ss.SSS';
 
 const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
@@ -66,6 +69,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   'use memo';
   const [copiedSessionId, setCopiedSessionId] = useState(false);
   const relayEnvironment = useRelayEnvironment();
+  const { logger } = useBAILogger();
 
   const session = useFragment(
     graphql`
@@ -74,6 +78,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
         entityId
         name
         state
+        terminatedAt
         kernels(limit: 100) {
           items {
             fieldId
@@ -89,6 +94,27 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   );
 
   const kernels = session?.kernels.items ?? [];
+  const onRefresh = (isAuto: boolean) => {
+    // The end time stops the auto refresh, and nothing else reloads it here.
+    if (session?.entityId && !session.terminatedAt) {
+      fetchQuery<ContainerLogModalSessionQuery>(
+        relayEnvironment,
+        graphql`
+          query ContainerLogModalSessionQuery($sessionId: UUID!) {
+            session(id: $sessionId) {
+              id
+              terminatedAt
+            }
+          }
+        `,
+        { sessionId: session.entityId },
+        { fetchPolicy: 'network-only' },
+      ).subscribe({
+        error: (e: unknown) => logger.warn('Failed to read the session', e),
+      });
+    }
+    void refresh({ isAuto });
+  };
   const [selectedKernelId, setSelectedKernelId] = useState(
     defaultKernelId ||
       _.find(kernels, (kernel) => kernel.clusterRole === 'main')?.fieldId ||
@@ -96,54 +122,37 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
   );
 
   const {
-    data: logs,
-    refetch,
-    isPending,
-    isRefetching,
-    isError,
-    isFetching,
+    lines,
+    olderCount,
+    addedCount,
+    hasOlder,
+    isRefreshing,
+    isComplete,
     error,
-    dataUpdatedAt,
-  } = useTanQuery<SessionLogPage>({
-    queryKey: [
-      'containerLog',
-      session?.entityId,
-      selectedKernelId,
-      modalProps.open,
-    ],
-    queryFn: async () => {
-      if (!modalProps.open || !session?.entityId || !selectedKernelId) {
-        return { lines: [], hasNextPage: false };
-      }
-      const page = await fetchSessionLogs(relayEnvironment, {
-        scope: { sessionId: session.entityId },
-        kernelIds: [selectedKernelId],
-        order: 'NEWEST_FIRST',
-        first: LOG_LINE_LIMIT,
-      });
-      // The newest lines are read, and shown with the oldest on top.
-      return { ...page, lines: page.lines.toReversed() };
-    },
-  });
+    loadOlder,
+    refresh,
+  } = useSessionLogs(
+    modalProps.open && session?.entityId && selectedKernelId
+      ? {
+          scope: { sessionId: session.entityId },
+          kernelIds: [selectedKernelId],
+        }
+      : null,
+    session?.terminatedAt,
+  );
 
-  // react-query drops `error` and returns the status to `pending` at the
-  // START of every fetch while the query has never held data (query-core
-  // `fetchState`), and this one only fails, so `isError` goes false on each
-  // auto-refresh. Hold the failure here so the alert stays put until a fetch
-  // actually resolves.
-  const [heldError, setHeldError] = useState<unknown>(null);
-  if (isError && heldError !== error) setHeldError(error);
-  else if (heldError && !isError && !isFetching) setHeldError(null);
-  const displayedError = isError ? error : heldError;
-
-  const [lastLineNumbers, { resetPrevious: resetPreviousLineNumber }] =
-    useMemoWithPrevious(() => logs?.lines.length || 0, [logs]);
+  const formatTime = (time: string) => dayjs(time).format(LOG_TIME_FORMAT);
+  const rowCount = (count: number) =>
+    count > 0
+      ? sessionLogText(lines?.slice(0, count) ?? [], formatTime).split('\n')
+          .length
+      : 0;
 
   const { md } = useBAIBreakpoint();
   const { t } = useTranslation();
   const { getErrorMessage } = useErrorMessageResolver();
-  const errorCode = getErrorCode(displayedError);
-  const errorDescription = thrownPermissionDeniedCode(displayedError)
+  const errorCode = getErrorCode(error);
+  const errorDescription = thrownPermissionDeniedCode(error)
     ? t('kernel.NoPermissionToReadLogs')
     : errorCode === 'log-store_read_unavailable'
       ? t('kernel.LogStoreNotConfigured')
@@ -151,9 +160,9 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
         ? t('kernel.LogStoreNotResponding')
         : errorCode === 'session-log_read_too-many-requests'
           ? t('kernel.TooManyLogRequests')
-          : getErrorMessage(displayedError);
-  const hasNoLines = logs?.lines.length === 0;
-  const isViewerShown = logs ? !hasNoLines : !displayedError;
+          : getErrorMessage(error);
+  const hasNoLines = lines?.length === 0;
+  const isViewerShown = lines ? !hasNoLines : !error;
 
   return (
     <BAIModal
@@ -217,11 +226,7 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
         <BAIFlex gap="sm" wrap="wrap">
           <BAISelect
             value={selectedKernelId}
-            onChange={(value) => {
-              setSelectedKernelId(value);
-              resetPreviousLineNumber();
-              setHeldError(null);
-            }}
+            onChange={setSelectedKernelId}
             autoSelectOption
             options={_.map(
               _.sortBy(
@@ -246,9 +251,9 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
             icon={<DownloadIcon />}
             label={t('button.Download')}
             tooltip={t('button.Download')}
-            isDisabled={isPending || isRefetching}
+            isDisabled={isRefreshing || (!lines && !error)}
             onClick={() => {
-              const blob = new Blob([sessionLogText(logs?.lines ?? [])], {
+              const blob = new Blob([sessionLogText(lines ?? [])], {
                 type: 'text/plain',
               });
               downloadBlob(
@@ -257,22 +262,29 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
               );
             }}
           />
-          <AutoUpdateFetchKeyButton
-            settingId="container-log"
-            // Logs are the archetypal live-watch surface: the modal is opened
-            // precisely to watch new lines arrive, so poll by default until the
-            // user picks their own interval (including "Off").
-            defaultAutoUpdateDelay={10_000}
-            size="middle"
-            value=""
-            loading={isPending || isRefetching}
-            onChange={() => {
-              refetch();
-            }}
-          />
+          {isComplete ? (
+            <BAIFetchKeyButton
+              size="middle"
+              value=""
+              loading={isRefreshing}
+              onChange={() => onRefresh(false)}
+            />
+          ) : (
+            <AutoUpdateFetchKeyButton
+              settingId="container-log"
+              // Logs are the archetypal live-watch surface: the modal is opened
+              // precisely to watch new lines arrive, so poll by default until
+              // the user picks their own interval (including "Off").
+              defaultAutoUpdateDelay={10_000}
+              size="middle"
+              value=""
+              loading={isRefreshing}
+              onChange={(_key, { isAuto }) => onRefresh(isAuto)}
+            />
+          )}
         </BAIFlex>
 
-        {displayedError ? (
+        {error ? (
           <BAIAlert
             type="error"
             style={{ alignSelf: 'stretch' }}
@@ -288,6 +300,12 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
           />
         ) : null}
 
+        {hasOlder ? (
+          <BAIButton style={{ alignSelf: 'center' }} action={loadOlder}>
+            {t('kernel.LoadOlderLogs')}
+          </BAIButton>
+        ) : null}
+
         {isViewerShown ? (
           <div
             style={{
@@ -301,31 +319,15 @@ const ContainerLogModal: React.FC<ContainerLogModalProps> = ({
               overflow: 'hidden',
             }}
           >
-            <ScrollFollow
-              key={dataUpdatedAt} // to scroll to bottom on new data
-              startFollowing={true}
-              render={({ follow, onScroll }) => (
-                <LazyLog
-                  caseInsensitive
-                  enableSearch
-                  enableSearchNavigation
-                  selectableLines
-                  text={sessionLogText(logs?.lines ?? [], (time) =>
-                    dayjs(time).format(LOG_TIME_FORMAT),
-                  )}
-                  highlight={lastLineNumbers.previous}
-                  extraLines={1}
-                  // url={signed.uri}
-                  // fetchOptions={
-                  //   {
-                  //     headers: signed.headers
-                  //   }
-                  // }
-                  // stream
-                  follow={follow}
-                  onScroll={onScroll}
-                />
-              )}
+            <SessionLogViewer
+              key={selectedKernelId}
+              text={sessionLogText(lines ?? [], formatTime)}
+              prependedRows={rowCount(olderCount)}
+              highlight={
+                addedCount === null
+                  ? undefined
+                  : rowCount((lines?.length ?? 0) - addedCount) || undefined
+              }
             />
           </div>
         ) : null}

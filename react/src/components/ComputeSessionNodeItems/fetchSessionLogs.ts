@@ -32,15 +32,19 @@ export const fetchSessionLogs = async (
     graphql`
       query fetchSessionLogsQuery(
         $scope: SessionLogScope!
+        $since: DateTime
         $kernelIds: [UUID!]
         $order: SessionLogOrder
         $first: Int
+        $after: String
       ) {
         scopedSessionLogConnection(
           scope: $scope
+          since: $since
           kernelIds: $kernelIds
           order: $order
           first: $first
+          after: $after
         ) {
           edges {
             cursor
@@ -59,6 +63,7 @@ export const fetchSessionLogs = async (
       }
     `,
     variables,
+    { fetchPolicy: 'network-only' },
   ).toPromise();
   const connection = data!.scopedSessionLogConnection;
 

@@ -2607,6 +2607,7 @@
     "Kernel": "เคอร์เนล",
     "KernelId": "ID เคอร์เนล",
     "Kernels": "เมล็ด",
+    "LoadOlderLogs": "โหลดบันทึกก่อนหน้า",
     "LogStoreNotConfigured": "เซิร์ฟเวอร์นี้ยังไม่ได้ตั้งค่าที่เก็บบันทึก",
     "LogStoreNotResponding": "ที่เก็บบันทึกไม่ตอบสนอง",
     "NoContainerLogs": "ไม่มีบันทึก",

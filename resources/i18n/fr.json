@@ -2615,6 +2615,7 @@
     "Kernel": "Noyau",
     "KernelId": "ID du noyau",
     "Kernels": "Graines",
+    "LoadOlderLogs": "Charger les journaux plus anciens",
     "LogStoreNotConfigured": "Aucun stockage de journaux n'est configuré sur ce serveur.",
     "LogStoreNotResponding": "Le stockage de journaux ne répond pas.",
     "NoContainerLogs": "Il n'y a aucun journal.",

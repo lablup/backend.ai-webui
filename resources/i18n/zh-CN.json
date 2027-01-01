@@ -2616,6 +2616,7 @@
     "Kernel": "核心",
     "KernelId": "内核ID",
     "Kernels": "内核",
+    "LoadOlderLogs": "加载更早的日志",
     "LogStoreNotConfigured": "此服务器未配置日志存储。",
     "LogStoreNotResponding": "日志存储没有响应。",
     "NoContainerLogs": "暂无日志。",

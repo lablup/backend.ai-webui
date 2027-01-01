@@ -2615,6 +2615,7 @@
     "Kernel": "Jądro",
     "KernelId": "ID jądra",
     "Kernels": "Jądra",
+    "LoadOlderLogs": "Wczytaj starsze logi",
     "LogStoreNotConfigured": "Na tym serwerze nie skonfigurowano magazynu logów.",
     "LogStoreNotResponding": "Magazyn logów nie odpowiada.",
     "NoContainerLogs": "Brak logów.",

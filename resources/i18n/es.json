@@ -2614,6 +2614,7 @@
     "Kernel": "Núcleo",
     "KernelId": "ID de núcleo",
     "Kernels": "Núcleo",
+    "LoadOlderLogs": "Cargar registros anteriores",
     "LogStoreNotConfigured": "No hay ningún almacén de registros configurado en este servidor.",
     "LogStoreNotResponding": "El almacén de registros no responde.",
     "NoContainerLogs": "No hay registros.",

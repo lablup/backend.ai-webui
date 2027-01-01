@@ -2615,6 +2615,7 @@
     "Kernel": "Цөм",
     "KernelId": "Цөмийн ID",
     "Kernels": "Кернел",
+    "LoadOlderLogs": "Өмнөх логуудыг ачаалах",
     "LogStoreNotConfigured": "Энэ сервер дээр логийн сан тохируулаагүй байна.",
     "LogStoreNotResponding": "Логийн сан хариу өгөхгүй байна.",
     "NoContainerLogs": "Лог алга.",

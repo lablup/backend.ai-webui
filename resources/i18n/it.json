@@ -2614,6 +2614,7 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel ID",
     "Kernels": "Kernels",
+    "LoadOlderLogs": "Carica log meno recenti",
     "LogStoreNotConfigured": "Su questo server non è configurato alcun archivio dei log.",
     "LogStoreNotResponding": "L'archivio dei log non risponde.",
     "NoContainerLogs": "Non ci sono log.",

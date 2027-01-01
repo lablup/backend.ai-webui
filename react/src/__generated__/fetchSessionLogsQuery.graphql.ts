@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<1685cdce2cd787086d0543e21b18d4ca>>
+ * @generated SignedSource<<2195dd2f3e083baf24003d63284ef762>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,10 +19,12 @@ export type SessionLogScope = {
   userId?: string | null | undefined;
 };
 export type fetchSessionLogsQuery$variables = {
+  after?: string | null | undefined;
   first?: number | null | undefined;
   kernelIds?: ReadonlyArray<string> | null | undefined;
   order?: SessionLogOrder | null | undefined;
   scope: SessionLogScope;
+  since?: string | null | undefined;
 };
 export type fetchSessionLogsQuery$data = {
   readonly scopedSessionLogConnection: {
@@ -50,27 +52,42 @@ const node: ConcreteRequest = (function(){
 var v0 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "first"
+  "name": "after"
 },
 v1 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "kernelIds"
+  "name": "first"
 },
 v2 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "order"
+  "name": "kernelIds"
 },
 v3 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "order"
+},
+v4 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "scope"
 },
-v4 = [
+v5 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
+  "name": "since"
+},
+v6 = [
   {
     "alias": null,
     "args": [
+      {
+        "kind": "Variable",
+        "name": "after",
+        "variableName": "after"
+      },
       {
         "kind": "Variable",
         "name": "first",
@@ -90,6 +107,11 @@ v4 = [
         "kind": "Variable",
         "name": "scope",
         "variableName": "scope"
+      },
+      {
+        "kind": "Variable",
+        "name": "since",
+        "variableName": "since"
       }
     ],
     "concreteType": "SessionLogConnection",
@@ -189,38 +211,42 @@ return {
       (v0/*: any*/),
       (v1/*: any*/),
       (v2/*: any*/),
-      (v3/*: any*/)
+      (v3/*: any*/),
+      (v4/*: any*/),
+      (v5/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "fetchSessionLogsQuery",
-    "selections": (v4/*: any*/),
+    "selections": (v6/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
+      (v4/*: any*/),
+      (v5/*: any*/),
+      (v2/*: any*/),
       (v3/*: any*/),
       (v1/*: any*/),
-      (v2/*: any*/),
       (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "fetchSessionLogsQuery",
-    "selections": (v4/*: any*/)
+    "selections": (v6/*: any*/)
   },
   "params": {
-    "cacheID": "c14ecef5fece6605a1702a654845d1cc",
+    "cacheID": "ed3172f2b7e85ccaccba14b79d76ac95",
     "id": null,
     "metadata": {},
     "name": "fetchSessionLogsQuery",
     "operationKind": "query",
-    "text": "query fetchSessionLogsQuery(\n  $scope: SessionLogScope!\n  $kernelIds: [UUID!]\n  $order: SessionLogOrder\n  $first: Int\n) {\n  scopedSessionLogConnection(scope: $scope, kernelIds: $kernelIds, order: $order, first: $first) {\n    edges {\n      cursor\n      node {\n        time\n        sessionId\n        kernelId\n        stream\n        body\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n"
+    "text": "query fetchSessionLogsQuery(\n  $scope: SessionLogScope!\n  $since: DateTime\n  $kernelIds: [UUID!]\n  $order: SessionLogOrder\n  $first: Int\n  $after: String\n) {\n  scopedSessionLogConnection(scope: $scope, since: $since, kernelIds: $kernelIds, order: $order, first: $first, after: $after) {\n    edges {\n      cursor\n      node {\n        time\n        sessionId\n        kernelId\n        stream\n        body\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "cc85583112b01ed28d29ead7ce0bdad7";
+(node as any).hash = "cac16b9653cb5a36fd40552accbebfaf";
 
 export default node;

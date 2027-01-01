@@ -2614,6 +2614,7 @@
     "Kernel": "Ядро",
     "KernelId": "Ядро идентификатор",
     "Kernels": "Ядра",
+    "LoadOlderLogs": "Загрузить более старые логи",
     "LogStoreNotConfigured": "На этом сервере не настроено хранилище журналов.",
     "LogStoreNotResponding": "Хранилище журналов не отвечает.",
     "NoContainerLogs": "Журналов нет.",

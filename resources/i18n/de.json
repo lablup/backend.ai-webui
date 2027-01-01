@@ -2616,6 +2616,7 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel ID",
     "Kernels": "Kerne",
+    "LoadOlderLogs": "Ältere Protokolle laden",
     "LogStoreNotConfigured": "Auf diesem Server ist kein Protokollspeicher eingerichtet.",
     "LogStoreNotResponding": "Der Protokollspeicher antwortet nicht.",
     "NoContainerLogs": "Es sind keine Protokolle vorhanden.",
