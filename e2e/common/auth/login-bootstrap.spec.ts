@@ -1,14 +1,12 @@
 /**
  * Login bootstrap (FR-2367)
  *
- * Page load used to probe the session with `POST /server/login-check` and
- * then fetch keypair, user and groups as three GraphQL queries. It now sends
- * one `loginBootstrapQuery` and reads "signed in" or "not signed in" off its
- * answer. These specs pin that contract against the real cluster:
- *   - no `/server/login-check` request on any path,
+ * A page load sends one `loginBootstrapQuery` and reads "signed in" or
+ * "not signed in" off its answer. These specs pin that contract against the
+ * real cluster:
+ *   - no v1 webserver request (`/server/*`, `/func/*`) on any path,
  *   - exactly one bootstrap query per page load,
- *   - no `/func/health` probe, and no `/server/login` call before the user
- *     submits the form,
+ *   - no `/api/v2/auth/login` call before the user submits the form,
  *   - the app still comes up as the user, and a session the server no
  *     longer holds lands back on the login form.
  */
@@ -23,31 +21,34 @@ import {
 } from '../../utils/test-util';
 import { expect, test, type Page } from '@playwright/test';
 
-const LOGIN_CHECK = `${webServerEndpoint}/server/login-check`;
-const GQL = `${webServerEndpoint}/func/admin/gql`;
+const GQL = `${webServerEndpoint}/api/admin/gql`;
+const LOGIN = `${webServerEndpoint}/api/v2/auth/login`;
+const LOGOUT = `${webServerEndpoint}/api/v2/auth/logout`;
 
 type ApiTrace = {
-  loginChecks: number;
+  v1Requests: number;
   bootstraps: number;
   myUserReads: number;
   loginPosts: number;
-  healthProbes: number;
 };
 
 /** Count the login flow's API calls from the moment `trace()` is attached. */
 function trace(page: Page): ApiTrace {
   const t: ApiTrace = {
-    loginChecks: 0,
+    v1Requests: 0,
     bootstraps: 0,
     myUserReads: 0,
     loginPosts: 0,
-    healthProbes: 0,
   };
   page.on('request', (request) => {
     const url = request.url();
-    if (url === LOGIN_CHECK) t.loginChecks += 1;
-    if (url === `${webServerEndpoint}/server/login`) t.loginPosts += 1;
-    if (url === `${webServerEndpoint}/func/health`) t.healthProbes += 1;
+    if (
+      url.startsWith(`${webServerEndpoint}/server/`) ||
+      url.startsWith(`${webServerEndpoint}/func/`)
+    ) {
+      t.v1Requests += 1;
+    }
+    if (url === LOGIN) t.loginPosts += 1;
     if (url === GQL) {
       const body = request.postData() ?? '';
       if (/query loginBootstrapQuery\b/.test(body)) t.bootstraps += 1;
@@ -91,7 +92,7 @@ async function failBootstrapWithNullIdentity(page: Page) {
 function countLogouts(page: Page) {
   const counter = { logouts: 0 };
   page.on('request', (request) => {
-    if (request.url() === `${webServerEndpoint}/server/logout`) {
+    if (request.url() === LOGOUT) {
       counter.logouts += 1;
     }
   });
@@ -107,7 +108,7 @@ test.describe(
   'Login bootstrap (FR-2367)',
   { tag: ['@regression', '@auth', '@functional'] },
   () => {
-    test('guest reaches the login form through one refused bootstrap query, without a login-check or a login call', async ({
+    test('guest reaches the login form through one refused bootstrap query, without a v1 request or a login call', async ({
       page,
     }) => {
       await seedStoredApiEndpoint(page);
@@ -115,12 +116,11 @@ test.describe(
       await page.goto(webuiEndpoint);
       await expect(loginForm(page)).toBeVisible({ timeout: 30_000 });
       await expect.poll(() => api.bootstraps, { timeout: 15_000 }).toBe(1);
-      expect(api.loginChecks).toBe(0);
+      expect(api.v1Requests).toBe(0);
       expect(api.loginPosts).toBe(0);
-      expect(api.healthProbes).toBe(0);
     });
 
-    test('user can sign in with one bootstrap query after /server/login and no login-check', async ({
+    test('user can sign in with one bootstrap query after the login request and no v1 request', async ({
       page,
       request,
     }) => {
@@ -132,7 +132,7 @@ test.describe(
       // the credentials go out; the accepted login then reads the user once.
       await expect.poll(() => api.myUserReads, { timeout: 15_000 }).toBe(1);
       expect(api.bootstraps).toBe(2);
-      expect(api.loginChecks).toBe(0);
+      expect(api.v1Requests).toBe(0);
     });
 
     test('signed-in user stays signed in across a reload with a single bootstrap query', async ({
@@ -146,12 +146,11 @@ test.describe(
       await page.reload();
       await expect(userMenu(page)).toBeVisible({ timeout: 30_000 });
       await expect.poll(() => api.bootstraps, { timeout: 15_000 }).toBe(1);
-      expect(api.loginChecks).toBe(0);
+      expect(api.v1Requests).toBe(0);
       expect(api.loginPosts).toBe(0);
-      expect(api.healthProbes).toBe(0);
     });
 
-    test('user lands on the login form after signing out, without a login-check', async ({
+    test('user lands on the login form after signing out, without a v1 request', async ({
       page,
       request,
     }) => {
@@ -164,7 +163,7 @@ test.describe(
       await page.reload();
       await expect(loginForm(page)).toBeVisible({ timeout: 30_000 });
       await expect.poll(() => api.bootstraps, { timeout: 15_000 }).toBe(1);
-      expect(api.loginChecks).toBe(0);
+      expect(api.v1Requests).toBe(0);
       await expect(userMenu(page)).toHaveCount(0);
     });
   },
@@ -221,7 +220,7 @@ test.describe(
       const dialog = accountInfoDialog(page);
       await expect(dialog).toBeVisible({ timeout: 30_000 });
       const logoutResponse = page.waitForResponse(
-        (response) => response.url() === `${webServerEndpoint}/server/logout`,
+        (response) => response.url() === LOGOUT,
       );
       await dialog
         .getByRole('button', { name: 'Log Out', exact: true })
@@ -239,8 +238,7 @@ test.describe(
         .fill(userInfo.user.password);
       const loginResponse = page.waitForResponse(
         (response) =>
-          response.url() === `${webServerEndpoint}/server/login` &&
-          response.request().method() === 'POST',
+          response.url() === LOGIN && response.request().method() === 'POST',
       );
       await page.getByRole('button', { name: 'Login', exact: true }).click();
       expect((await loginResponse).status()).toBe(200);
