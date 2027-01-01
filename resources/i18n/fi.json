@@ -2614,6 +2614,7 @@
     "Kernel": "Ytimen",
     "KernelId": "Ytimen tunnus",
     "Kernels": "Ytimet",
+    "LoadOlderLogs": "Lataa vanhemmat lokit",
     "LogStoreNotConfigured": "Tälle palvelimelle ei ole määritetty lokisäilöä.",
     "LogStoreNotResponding": "Lokisäilö ei vastaa.",
     "NoContainerLogs": "Lokeja ei ole.",

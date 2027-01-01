@@ -2616,6 +2616,7 @@
     "Kernel": "Kernel",
     "KernelId": "ID do kernel",
     "Kernels": "Kernels",
+    "LoadOlderLogs": "Carregar registos mais antigos",
     "LogStoreNotConfigured": "Não está configurado nenhum armazenamento de registos neste servidor.",
     "LogStoreNotResponding": "O armazenamento de registos não está a responder.",
     "NoContainerLogs": "Não há registos.",

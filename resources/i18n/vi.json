@@ -2616,6 +2616,7 @@
     "Kernel": "Kernel",
     "KernelId": "Kernel Id",
     "Kernels": "Hạt nhân",
+    "LoadOlderLogs": "Tải nhật ký cũ hơn",
     "LogStoreNotConfigured": "Máy chủ này chưa được thiết lập kho lưu trữ nhật ký.",
     "LogStoreNotResponding": "Kho lưu trữ nhật ký không phản hồi.",
     "NoContainerLogs": "Không có nhật ký.",

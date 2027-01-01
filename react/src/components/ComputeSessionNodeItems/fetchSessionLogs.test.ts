@@ -3,7 +3,11 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import { getErrorCode } from '../../helper/forbiddenError';
-import { fetchSessionLogs, sessionLogText } from './fetchSessionLogs';
+import {
+  fetchSessionLogs,
+  sessionLogRowCount,
+  sessionLogText,
+} from './fetchSessionLogs';
 import { createMockEnvironment } from 'relay-test-utils';
 import { describe, expect, it } from 'vitest';
 
@@ -22,7 +26,7 @@ const node = (body: string, time: string | null) => ({
   time,
   sessionId: SESSION_ID,
   kernelId: KERNEL_ID,
-  stream: time ? 'STDOUT' : null,
+  stream: time ? ('STDOUT' as const) : null,
   body,
 });
 
@@ -33,7 +37,11 @@ describe('fetchSessionLogs', () => {
 
     const operation = environment.mock.getMostRecentOperation();
     expect(operation.request.node.params.name).toBe('fetchSessionLogsQuery');
-    expect(operation.request.variables).toEqual(variables);
+    expect(operation.request.variables).toEqual({
+      ...variables,
+      since: null,
+      after: null,
+    });
     environment.mock.resolve(operation, {
       data: {
         scopedSessionLogConnection: {
@@ -73,5 +81,24 @@ describe('fetchSessionLogs', () => {
 
     const error = await result.catch((e) => e);
     expect(getErrorCode(error)).toBe('log-store_read_unavailable');
+  });
+});
+
+describe('sessionLogRowCount', () => {
+  const rows = (...bodies: Array<string>) =>
+    sessionLogRowCount(
+      bodies.map((body) => ({ ...node(body, null), cursor: null })),
+    );
+
+  it.each([
+    [[], 0],
+    [['a', 'b'], 2],
+    [['10%\r50%\r100%'], 3],
+    [['a\r\nb', 'c'], 3],
+    // A trailing `\r` joins the newline after it into one break.
+    [['a\r', 'b'], 2],
+    [['a\n', ''], 3],
+  ])('counts %j as %i rows', (bodies, count) => {
+    expect(rows(...bodies)).toBe(count);
   });
 });

@@ -2616,6 +2616,7 @@
     "Kernel": "カーネル",
     "KernelId": "カーネルID",
     "Kernels": "カーネル",
+    "LoadOlderLogs": "以前のログをさらに読み込む",
     "LogStoreNotConfigured": "このサーバーにはログストアが設定されていません。",
     "LogStoreNotResponding": "ログストアが応答していません。",
     "NoContainerLogs": "ログはありません。",

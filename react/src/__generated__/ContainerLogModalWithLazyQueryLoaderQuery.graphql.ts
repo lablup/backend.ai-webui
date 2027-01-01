@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f3abf17136d77dfd98dd5140dc57650a>>
+ * @generated SignedSource<<30a4c4a0789345de9278e54c026994ce>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -128,6 +128,13 @@ return {
               },
               {
                 "alias": null,
+                "args": null,
+                "kind": "ScalarField",
+                "name": "terminatedAt",
+                "storageKey": null
+              },
+              {
+                "alias": null,
                 "args": [
                   {
                     "kind": "Literal",
@@ -198,12 +205,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "9210e02c7eec2033799cdcc791bb3c04",
+    "cacheID": "7137ca1f7cbeda97c77ada9e3ef2fae5",
     "id": null,
     "metadata": {},
     "name": "ContainerLogModalWithLazyQueryLoaderQuery",
     "operationKind": "query",
-    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: UUID!\n  $skip: Boolean!\n) {\n  session(id: $sessionId) @skip(if: $skip) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n"
+    "text": "query ContainerLogModalWithLazyQueryLoaderQuery(\n  $sessionId: UUID!\n  $skip: Boolean!\n) {\n  session(id: $sessionId) @skip(if: $skip) {\n    ...ContainerLogModalFragment\n    id\n  }\n}\n\nfragment ContainerLogModalFragment on Session {\n  id\n  entityId\n  name\n  state\n  terminatedAt\n  kernels(limit: 100) {\n    items {\n      fieldId\n      containerId\n      clusterIdx\n      clusterRole\n      clusterHostname\n      id\n    }\n  }\n}\n"
   }
 };
 })();

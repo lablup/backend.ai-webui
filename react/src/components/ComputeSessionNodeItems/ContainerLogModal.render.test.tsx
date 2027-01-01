@@ -10,7 +10,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
-import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-i18next', async (importOriginal) => ({
@@ -38,6 +37,7 @@ vi.mock('react-relay', async (importOriginal) => ({
     },
   }),
   useRelayEnvironment: () => 'relay-environment',
+  fetchQuery: () => ({ subscribe: () => {} }),
 }));
 
 const getLogs = vi.fn();
@@ -76,8 +76,12 @@ vi.mock('backend.ai-ui', async (importOriginal) => ({
 }));
 
 vi.mock('../AutoUpdateFetchKeyButton', () => ({
-  default: ({ onChange }: { onChange: () => void }) => (
-    <button type="button" onClick={() => onChange()}>
+  default: ({
+    onChange,
+  }: {
+    onChange: (key: string, info: { isAuto: boolean }) => void;
+  }) => (
+    <button type="button" onClick={() => onChange('', { isAuto: false })}>
       refresh
     </button>
   ),
@@ -89,11 +93,6 @@ vi.mock('@melloware/react-logviewer', () => ({
   LazyLog: ({ text }: { text: string }) => (
     <pre data-testid="log-body">{text}</pre>
   ),
-  ScrollFollow: ({
-    render: renderProp,
-  }: {
-    render: (props: { follow: boolean; onScroll: () => void }) => ReactElement;
-  }) => renderProp({ follow: false, onScroll: () => {} }),
 }));
 
 /**

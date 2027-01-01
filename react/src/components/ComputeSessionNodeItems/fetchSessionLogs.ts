@@ -32,15 +32,19 @@ export const fetchSessionLogs = async (
     graphql`
       query fetchSessionLogsQuery(
         $scope: SessionLogScope!
+        $since: DateTime
         $kernelIds: [UUID!]
         $order: SessionLogOrder
         $first: Int
+        $after: String
       ) {
         scopedSessionLogConnection(
           scope: $scope
+          since: $since
           kernelIds: $kernelIds
           order: $order
           first: $first
+          after: $after
         ) {
           edges {
             cursor
@@ -59,6 +63,7 @@ export const fetchSessionLogs = async (
       }
     `,
     variables,
+    { fetchPolicy: 'network-only' },
   ).toPromise();
   const connection = data!.scopedSessionLogConnection;
 
@@ -76,3 +81,12 @@ export const sessionLogText = (
   lines
     .map(({ time, body }) => (time ? `${formatTime(time)} ${body}` : body))
     .join('\n');
+
+/** How many rows `LazyLog` shows the lines in: it also breaks at a lone `\r`. */
+export const sessionLogRowCount = (
+  lines: ReadonlyArray<SessionLogLine>,
+  formatTime?: (time: string) => string,
+): number =>
+  lines.length
+    ? `${sessionLogText(lines, formatTime)}\n`.split(/\r\n|\r|\n/).length - 1
+    : 0;

@@ -2616,6 +2616,7 @@
     "Kernel": "커널",
     "KernelId": "커널 ID",
     "Kernels": "커널",
+    "LoadOlderLogs": "이전 로그 더 보기",
     "LogStoreNotConfigured": "이 서버에는 로그 저장소가 설정되지 않았습니다.",
     "LogStoreNotResponding": "로그 저장소가 응답하지 않습니다.",
     "NoContainerLogs": "로그가 없습니다.",

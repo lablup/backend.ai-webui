@@ -2614,6 +2614,7 @@
     "Kernel": "Kernel",
     "KernelId": "ID Kernel",
     "Kernels": "Biji",
+    "LoadOlderLogs": "Muatkan log lama",
     "LogStoreNotConfigured": "Storan log tidak disediakan pada pelayan ini.",
     "LogStoreNotResponding": "Storan log tidak bertindak balas.",
     "NoContainerLogs": "Tiada log.",

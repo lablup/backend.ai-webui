@@ -2614,6 +2614,7 @@
     "Kernel": "Çekirdek",
     "KernelId": "Çekirdek kimliği",
     "Kernels": "Çekirdek",
+    "LoadOlderLogs": "Eski günlükleri yükle",
     "LogStoreNotConfigured": "Bu sunucuda günlük deposu ayarlanmamış.",
     "LogStoreNotResponding": "Günlük deposu yanıt vermiyor.",
     "NoContainerLogs": "Günlük yok.",
