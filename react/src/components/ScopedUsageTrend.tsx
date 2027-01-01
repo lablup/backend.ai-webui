@@ -23,6 +23,7 @@ import {
   BAIText,
   formatNumber,
   isPermissionDeniedCode,
+  PermissionDeniedError,
   useBAIBreakpoint,
 } from 'backend.ai-ui';
 import dayjs from 'dayjs';
@@ -60,12 +61,15 @@ const toScopedUsageQuery = (queryTemplate: string): string | null => {
 interface ScopedUsageTrendProps {
   scope: SessionMetricScope;
   fetchKey: string;
+  /** Throws a refusal as `PermissionDeniedError` in place of the notice. */
+  throwsOnDenial?: boolean;
 }
 
 /** The CPU and memory usage of the sessions of one scope over the last hour. */
 const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
   scope,
   fetchKey,
+  throwsOnDenial = false,
 }) => {
   'use memo';
   const { t } = useTranslation();
@@ -169,6 +173,11 @@ const ScopedUsageTrend: React.FC<ScopedUsageTrendProps> = ({
   if (query !== null && !metric) return <BAISkeleton />;
 
   const code = metric?.code ?? '';
+  if (throwsOnDenial && isPermissionDeniedCode(code)) {
+    // A remount reads the cached refusal again before it is decided.
+    if (isFetching) return <BAISkeleton />;
+    throw new PermissionDeniedError(code);
+  }
   if (isMetricStoreError(code)) {
     return (
       <MetricStoreErrorBanner

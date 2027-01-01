@@ -4,6 +4,10 @@
  */
 import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
+import {
+  DeniedPanelsContext,
+  PanelPermissionContext,
+} from '../panelPermission';
 import ProjectUsageTrendPanel from './ProjectUsageTrendPanel';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
@@ -23,21 +27,30 @@ vi.mock('../PanelDetailLinkButton', () => ({ default: () => null }));
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const renderCard = () => {
+  const reportDenied = vi.fn();
   const environment = createMockEnvironment();
   const queryClient = new QueryClient();
   const card = (projectId: string, fetchKey: string) => (
     <QueryClientProvider client={queryClient}>
       <RelayEnvironmentProvider environment={environment}>
-        <ProjectUsageTrendPanel
-          {...({
-            scope: {
-              kind: 'projects',
-              projectIds: [projectId],
-              domain: { id: 'domain-1', name: 'default' },
-            },
-            fetchKey,
-          } as unknown as React.ComponentProps<typeof ProjectUsageTrendPanel>)}
-        />
+        <DeniedPanelsContext value={reportDenied}>
+          <PanelPermissionContext
+            value={{ panelId: 'projectUsageTrend', noticeKey: null }}
+          >
+            <ProjectUsageTrendPanel
+              {...({
+                scope: {
+                  kind: 'projects',
+                  projectIds: [projectId],
+                  domain: { id: 'domain-1', name: 'default' },
+                },
+                fetchKey,
+              } as unknown as React.ComponentProps<
+                typeof ProjectUsageTrendPanel
+              >)}
+            />
+          </PanelPermissionContext>
+        </DeniedPanelsContext>
       </RelayEnvironmentProvider>
     </QueryClientProvider>
   );
@@ -53,6 +66,7 @@ const renderCard = () => {
     });
   return {
     environment,
+    reportDenied,
     pending,
     answerPreset: () =>
       answer('ScopedUsageTrendPresetQuery', {
@@ -60,9 +74,21 @@ const renderCard = () => {
           items: [{ queryTemplate: 'sum(backendai_container_utilization)' }],
         },
       }),
-    answerMetrics: () =>
-      answer('ScopedUsageTrendQuery', {
-        scopedSessionMetric: { result: [] },
+    answerMetrics: (result: Array<unknown> = []) =>
+      answer('ScopedUsageTrendQuery', { scopedSessionMetric: { result } }),
+    refuseMetrics: (code: string) =>
+      act(async () => {
+        environment.mock.resolve(pending('ScopedUsageTrendQuery')[0], {
+          data: null,
+          errors: [
+            {
+              message: code,
+              path: ['scopedSessionMetric'],
+              extensions: { code },
+            },
+          ],
+        } as any);
+        await tick();
       }),
     scopeRead: () =>
       pending('ScopedUsageTrendQuery')[0].request.variables.scope,
@@ -110,6 +136,36 @@ describe('ProjectUsageTrendPanel', () => {
 
     expect(
       screen.getByText('session.usageTrend.NoMetricsYet'),
+    ).toBeInTheDocument();
+  });
+
+  it('reports a refused read to the board, and draws it once granted', async () => {
+    const card = renderCard();
+    await card.answerPreset();
+    await card.refuseMetrics('session_read_forbidden');
+    expect(card.reportDenied).toHaveBeenCalledWith(
+      'projectUsageTrend',
+      'session_read_forbidden',
+    );
+    expect(
+      screen.queryByText('session.usageTrend.NoPermission'),
+    ).not.toBeInTheDocument();
+
+    await card.rerender('project-a', 'second');
+    if (card.pending('ScopedUsageTrendPresetQuery').length > 0)
+      await card.answerPreset();
+    await card.answerMetrics([
+      {
+        metric: [
+          { key: 'container_metric_name', value: 'cpu_util' },
+          { key: 'value_type', value: 'current' },
+        ],
+        values: [{ timestamp: 1000, value: '1000' }],
+      },
+    ]);
+
+    expect(
+      screen.getByText('session.usageTrend.CpuCoresUsed'),
     ).toBeInTheDocument();
   });
 });

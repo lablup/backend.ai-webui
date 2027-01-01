@@ -26,7 +26,11 @@ const ProjectUsageTrendPanel: React.FC<PanelComponentProps> = ({
     >
       {(key) =>
         projectId ? (
-          <ScopedUsageTrend scope={{ projectId }} fetchKey={key} />
+          <ScopedUsageTrend
+            scope={{ projectId }}
+            fetchKey={key}
+            throwsOnDenial
+          />
         ) : (
           <NoProjectText />
         )
