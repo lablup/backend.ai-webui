@@ -4388,6 +4388,7 @@
   "statistics": {
     "CPUDesc": "Laskenta-istunnoille varattujen suorittimen ytimien määrä.",
     "GPUDesc": "Laskentasessioille varattujen GPU-yksiköiden määrä. Jos Fractional GPU -ominaisuus on käytössä, se ei välttämättä vastaa fysiikan GPU:ta.",
+    "GPUMemoryDesc": "Laskenta-istunnoille varatun GPU-muistin määrä.",
     "IOReadDesc": "Tämä laskenta-istunnosta luetun datan määrä. (Ulkoisesti asennetuista laitteista, kuten tietokansioista, luetun datan määrää ei lasketa mukaan.)",
     "IOWriteDesc": "Laskenta-istunnosta kirjoitetun datan määrä. (Ulkoisesti asennetuista laitteista, kuten tietokansioista, kirjoitetun datan määrää ei oteta huomioon.)",
     "MemoryDesc": "Laskenta-istunnoille varatun muistin määrä.",

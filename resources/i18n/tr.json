@@ -4388,6 +4388,7 @@
   "statistics": {
     "CPUDesc": "Hesaplama oturumlarına tahsis edilen CPU çekirdeği sayısı.",
     "GPUDesc": "Hesaplama oturumlarına tahsis edilen GPU birimlerinin sayısı. Kesirli GPU özelliği etkinleştirilmişse, fizik GPU'su ile eşleşmeyebilir.",
+    "GPUMemoryDesc": "Hesaplama oturumlarına tahsis edilen GPU belleği miktarı.",
     "IOReadDesc": "Bu miktar, hesaplama oturumundan okunan veri miktarıdır. (Veri klasörleri gibi harici olarak bağlanan aygıtlardan okunan veri miktarı dahil değildir).",
     "IOWriteDesc": "Hesaplama oturumundan yazılan veri miktarı. (Veri klasörleri gibi harici olarak bağlanan aygıtlardan yazılan veri miktarı dahil değildir).",
     "MemoryDesc": "Hesaplama oturumlarına tahsis edilen bellek miktarı.",

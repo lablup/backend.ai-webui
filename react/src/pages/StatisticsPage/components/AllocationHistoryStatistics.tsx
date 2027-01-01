@@ -52,10 +52,13 @@ export interface DailyUsage {
   sessions: number;
   cpu: number;
   mem: number;
+  /** Accelerators counted in devices. */
   gpu: number;
+  /** Accelerators counted in bytes. */
+  gpuMem: number;
 }
 
-type DailyUsageKey = 'sessions' | 'cpu' | 'mem' | 'gpu';
+type DailyUsageKey = 'sessions' | 'cpu' | 'mem' | 'gpu' | 'gpuMem';
 
 type Bucket = NonNullable<
   AllocationHistoryStatisticsQuery['response']['scopedUserUsageBuckets']
@@ -66,7 +69,7 @@ dayjs.extend(utc);
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
-/** Sums the average allocation of every resource group per day (quantity x seconds / 86400); memory is in bytes, the accelerators together. */
+/** Sums the average allocation of every resource group per day (quantity x seconds / 86400); accelerator slots of type BYTES add to `gpuMem`, the others to `gpu`. */
 export const toDailyUsage = (
   buckets: ReadonlyArray<
     Pick<Bucket, 'periodStart'> & {
@@ -76,8 +79,16 @@ export const toDailyUsage = (
       }>;
     }
   >,
-): Array<DailyUsage> =>
-  _.sortBy(
+  slotTypes: ReadonlyArray<{
+    readonly slotName: string;
+    readonly slotType: string;
+  }>,
+): Array<DailyUsage> => {
+  const byteSlots = new Set(
+    slotTypes.filter((t) => t.slotType === 'BYTES').map((t) => t.slotName),
+  );
+  const isAccelerator = (slot: string) => slot !== 'cpu' && slot !== 'mem';
+  return _.sortBy(
     Object.entries(_.groupBy(buckets, (bucket) => bucket.periodStart)).map(
       ([day, dayBuckets]) => {
         const slots = dayBuckets.flatMap((bucket) => bucket.averageDailyUsage);
@@ -92,12 +103,14 @@ export const toDailyUsage = (
           sessions: 0,
           cpu: sumOf((slot) => slot === 'cpu'),
           mem: sumOf((slot) => slot === 'mem'),
-          gpu: sumOf((slot) => slot !== 'cpu' && slot !== 'mem'),
+          gpu: sumOf((slot) => isAccelerator(slot) && !byteSlots.has(slot)),
+          gpuMem: sumOf((slot) => isAccelerator(slot) && byteSlots.has(slot)),
         };
       },
     ),
     'date',
   );
+};
 
 interface GraphCardProps {
   title: string;
@@ -275,12 +288,12 @@ const BucketPages: React.FC<{
   );
 };
 
-/** The sessions created on each of the last days, one count each. */
-const useDailySessionCounts = (
+/** The sessions created on each of the last days, one count each, and the slot types. */
+const useSessionCountsAndSlotTypes = (
   userId: string,
   resourceGroupIds: ReadonlyArray<string>,
   fetchKey?: string,
-): Array<number> => {
+) => {
   'use memo';
   const today = dayjs.utc().startOf('day');
   const windows = _.range(HISTORY_DAYS).map((index) => {
@@ -335,6 +348,13 @@ const useDailySessionCounts = (
           @include(if: $hasScope) {
           totalCount
         }
+        publicResourceSlotTypes(limit: 100) {
+          items {
+            id
+            slotName
+            slotType
+          }
+        }
       }
     `,
     {
@@ -350,9 +370,18 @@ const useDailySessionCounts = (
     },
     { fetchPolicy: 'store-and-network', fetchKey },
   );
-  return [data.c0, data.c1, data.c2, data.c3, data.c4, data.c5, data.c6].map(
-    (page) => page?.totalCount ?? 0,
-  );
+  return {
+    sessionCounts: [
+      data.c0,
+      data.c1,
+      data.c2,
+      data.c3,
+      data.c4,
+      data.c5,
+      data.c6,
+    ].map((page) => page?.totalCount ?? 0),
+    slotTypes: data.publicResourceSlotTypes.items,
+  };
 };
 
 const AllocationHistoryStatistics: React.FC<
@@ -365,7 +394,7 @@ const AllocationHistoryStatistics: React.FC<
   const resourceGroupIds = (nonSftpResourceGroups ?? []).map(
     (group) => group.id,
   );
-  const sessionCounts = useDailySessionCounts(
+  const { sessionCounts, slotTypes } = useSessionCountsAndSlotTypes(
     userId,
     resourceGroupIds,
     fetchKey,
@@ -382,7 +411,7 @@ const AllocationHistoryStatistics: React.FC<
       {(buckets) => {
         const today = dayjs.utc().startOf('day');
         // Every day of the week gets a bar, also one without a bucket.
-        const byDay = _.keyBy(toDailyUsage(buckets), (day) =>
+        const byDay = _.keyBy(toDailyUsage(buckets, slotTypes), (day) =>
           dayjs.utc(day.date).format(DAY_FORMAT),
         );
         const daily = sessionCounts.map((sessions, index) => {
@@ -394,6 +423,7 @@ const AllocationHistoryStatistics: React.FC<
             cpu: usage?.cpu ?? 0,
             mem: usage?.mem ?? 0,
             gpu: usage?.gpu ?? 0,
+            gpuMem: usage?.gpuMem ?? 0,
           };
         });
         return (
@@ -421,6 +451,17 @@ const AllocationHistoryStatistics: React.FC<
             </GraphCard>
             <GraphCard title="GPU" tooltipText={t('statistics.GPUDesc')}>
               <UsageBarChart data={daily} dataKey="gpu" displayUnit="count" />
+            </GraphCard>
+            <GraphCard
+              title="GPU Memory"
+              tooltipText={t('statistics.GPUMemoryDesc')}
+            >
+              <UsageBarChart
+                data={daily}
+                dataKey="gpuMem"
+                targetUnit="g"
+                displayUnit="GiB"
+              />
             </GraphCard>
           </BAIFlex>
         );

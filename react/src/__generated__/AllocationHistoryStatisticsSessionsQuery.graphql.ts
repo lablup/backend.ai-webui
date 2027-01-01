@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<81cb198101c75e9afa9782c13a6d0fbe>>
+ * @generated SignedSource<<dfcd07e2771934ece3487d8e069fa9f5>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ResourceSlotKind = "BYTES" | "COUNT" | "UNIFIED" | "UNIQUE" | "%future added value";
 export type SessionDesiredState = "RUNNING" | "STOPPED" | "TERMINATED" | "%future added value";
 export type SessionNetworkType = "HOST" | "PERSISTENT" | "VOLATILE" | "%future added value";
 export type SessionResult = "FAILURE" | "SUCCESS" | "UNDEFINED" | "%future added value";
@@ -199,6 +200,13 @@ export type AllocationHistoryStatisticsSessionsQuery$data = {
   };
   readonly c6?: {
     readonly totalCount: number;
+  };
+  readonly publicResourceSlotTypes: {
+    readonly items: ReadonlyArray<{
+      readonly id: string;
+      readonly slotName: string;
+      readonly slotType: ResourceSlotKind;
+    }>;
   };
 };
 export type AllocationHistoryStatisticsSessionsQuery = {
@@ -404,6 +412,55 @@ v12 = [
         "storageKey": null
       }
     ]
+  },
+  {
+    "alias": null,
+    "args": [
+      {
+        "kind": "Literal",
+        "name": "limit",
+        "value": 100
+      }
+    ],
+    "concreteType": "ResourceSlotTypePage",
+    "kind": "LinkedField",
+    "name": "publicResourceSlotTypes",
+    "plural": false,
+    "selections": [
+      {
+        "alias": null,
+        "args": null,
+        "concreteType": "ResourceSlotType",
+        "kind": "LinkedField",
+        "name": "items",
+        "plural": true,
+        "selections": [
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "id",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "slotName",
+            "storageKey": null
+          },
+          {
+            "alias": null,
+            "args": null,
+            "kind": "ScalarField",
+            "name": "slotType",
+            "storageKey": null
+          }
+        ],
+        "storageKey": null
+      }
+    ],
+    "storageKey": "publicResourceSlotTypes(limit:100)"
   }
 ];
 return {
@@ -444,16 +501,16 @@ return {
     "selections": (v12/*: any*/)
   },
   "params": {
-    "cacheID": "db341cfb2c4328cc4e4ff710a282b1b0",
+    "cacheID": "da9d2d38621c391cc92373be5c8fdcd0",
     "id": null,
     "metadata": {},
     "name": "AllocationHistoryStatisticsSessionsQuery",
     "operationKind": "query",
-    "text": "query AllocationHistoryStatisticsSessionsQuery(\n  $scope: SessionScope!\n  $hasScope: Boolean!\n  $d0: ScopedSessionFilter\n  $d1: ScopedSessionFilter\n  $d2: ScopedSessionFilter\n  $d3: ScopedSessionFilter\n  $d4: ScopedSessionFilter\n  $d5: ScopedSessionFilter\n  $d6: ScopedSessionFilter\n) {\n  c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n}\n"
+    "text": "query AllocationHistoryStatisticsSessionsQuery(\n  $scope: SessionScope!\n  $hasScope: Boolean!\n  $d0: ScopedSessionFilter\n  $d1: ScopedSessionFilter\n  $d2: ScopedSessionFilter\n  $d3: ScopedSessionFilter\n  $d4: ScopedSessionFilter\n  $d5: ScopedSessionFilter\n  $d6: ScopedSessionFilter\n) {\n  c0: scopedSessions(scope: $scope, filter: $d0, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c1: scopedSessions(scope: $scope, filter: $d1, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c2: scopedSessions(scope: $scope, filter: $d2, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c3: scopedSessions(scope: $scope, filter: $d3, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c4: scopedSessions(scope: $scope, filter: $d4, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c5: scopedSessions(scope: $scope, filter: $d5, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  c6: scopedSessions(scope: $scope, filter: $d6, limit: 1) @include(if: $hasScope) {\n    totalCount\n  }\n  publicResourceSlotTypes(limit: 100) {\n    items {\n      id\n      slotName\n      slotType\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "446b5996d0d1c693885a2e3798cf9d80";
+(node as any).hash = "2dcba2cbee75cd2cd79c7668060f02e6";
 
 export default node;
