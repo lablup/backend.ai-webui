@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "fix/gh-11969-edu-app-launch",
+  "baseSha": "57651054ae3411ee8550c829677a1dfcb06690af",
+  "headSha": "6d8c6cbd08be3d8e6fef6b39c22e6fdf3d760ece",
+  "adrs": [
+    {
+      "id": "0022",
+      "status": "modified",
+      "title": "sToken login boundary for token URL entry points",
+      "files": {
+        "en": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0022-stoken-login-boundary-for-token-url-entry-points.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
