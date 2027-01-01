@@ -86,9 +86,9 @@ export const docs = {
     },
     {
       name: 'onUpload',
-      type: '(files: Array<RcFile>, currentPath: string) => void',
+      type: '(files: Array<RcFile>, currentPath: string, overwritingFiles?: Array<RcFile>) => void',
       description:
-        'Receives files chosen through the upload control or dropped onto the container, together with the path they belong in. Entries whose name is already taken are confirmed first, and only the ones the user chose to overwrite are included. The explorer performs no transfer of its own — the caller runs the upload.',
+        'Receives files chosen through the upload control or dropped onto the container, together with the path they belong in. Entries whose name is already taken are confirmed first, and only the ones the user chose to overwrite are included; their files are also listed in `overwritingFiles`, the only ones the caller may replace. The explorer performs no transfer of its own — the caller runs the upload.',
     },
     {
       name: 'tableProps',
@@ -197,8 +197,8 @@ export const docs = {
   enableEdit={canDownload && canUpload}
   enableDelete={canModify}
   enableDownload={canDownload}
-  onUpload={(files, currentPath) => {
-    uploadFiles(files, vfolderID, currentPath);
+  onUpload={(files, currentPath, overwritingFiles) => {
+    uploadFiles(files, vfolderID, currentPath, overwritingFiles);
   }}
 />`,
     },

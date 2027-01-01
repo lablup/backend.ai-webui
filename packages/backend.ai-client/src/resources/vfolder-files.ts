@@ -126,6 +126,19 @@ export class VFolderFiles {
   }
 
   /**
+   * Forget a token the Storage Proxy refused, so that the next `token()` issues
+   * a new one. A token that replaced it already is kept.
+   */
+  discardToken(
+    vfolderId: string,
+    operations: Array<VFolderFileOperation>,
+    issued: Promise<VFolderFileToken>,
+  ): void {
+    const key = this.cacheKey(vfolderId, operations);
+    if (this.tokens.get(key)?.issued === issued) this.tokens.delete(key);
+  }
+
+  /**
    * Send a request to the Storage Proxy of the folder, once more with a new
    * token on a 401. A refusal is thrown in the shape of a manager error. That
    * 401 is the token's, never the login session's.
@@ -138,12 +151,10 @@ export class VFolderFiles {
     route: string,
     init: RequestInit = {},
   ): Promise<Response> {
-    const key = this.cacheKey(vfolderId, operations);
     const issued = this.token(vfolderId, operations);
     let response = await this.send(await issued, route, init);
     if (response.status === 401) {
-      // A concurrent request may have replaced it already.
-      if (this.tokens.get(key)?.issued === issued) this.tokens.delete(key);
+      this.discardToken(vfolderId, operations, issued);
       response = await this.send(
         await this.token(vfolderId, operations),
         route,

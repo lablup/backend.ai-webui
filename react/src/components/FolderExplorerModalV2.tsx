@@ -396,8 +396,8 @@ const FolderExplorerBody: React.FC<{
       targetVFolderId={vfolderID}
       isDirectorySizeVisible={loginConfig.isDirectorySizeVisible}
       fetchKey={fetchKey}
-      onUpload={(files: RcFile[], currentPath: string) => {
-        uploadFiles(files, vfolderID, currentPath);
+      onUpload={(files: RcFile[], currentPath, overwritingFiles) => {
+        uploadFiles(files, vfolderID, currentPath, overwritingFiles);
       }}
       enableDownload={hasDownloadContentPermission}
       enableDelete={hasModifyContentPermission}

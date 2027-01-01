@@ -2,6 +2,8 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import type { BAIClient } from 'backend.ai-ui';
+
 export type UserStatsDataKey =
   | 'num_sessions'
   | 'cpu_allocated'
@@ -109,16 +111,12 @@ export type BackendAIClient = {
       name: string,
       overwrite?: boolean,
     ) => Promise<void>;
-    create_upload_session: (
-      path: string,
-      fs: object,
-      name?: string,
-    ) => Promise<any>;
     rename_file: (
       target_path: string,
       new_name: string,
       targetFolder: string,
     ) => Promise<void>;
+    files: BAIClient['vfolder']['files'];
   };
   supports: (feature: string) => boolean;
   [key: string]: any;
