@@ -780,5 +780,3 @@ In i18n resource (en.json):
 1. Copy `en.json` to target language file (e.g. `ko.json`) in `resources/i18n/`
 2. Translate all keys in the new language file
 3. Add language configuration in the settings component
-
-<!-- temporary: docs-only push -->

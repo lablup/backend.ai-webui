@@ -4,7 +4,7 @@ name: v2 post-merge checks
 
 on:
   push:
-    branches: [v2, chore/gh-11969-v2-post-merge-checks]
+    branches: [v2]
 
 # No `concurrency`: a group cancels the pending run even with
 # `cancel-in-progress: false`, and every commit needs its own result.
