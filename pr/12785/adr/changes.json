@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "chore/gh-11969-root-agents-direction",
+  "baseSha": "07811d1b358f6754ea080bc4e898cb7b4db7cbb3",
+  "headSha": "8743e8ecc856c6d9c9b07b72f60fcec4d0e4b678",
+  "adrs": [
+    {
+      "id": "0019",
+      "status": "modified",
+      "title": "Ant Design removal and its replacements",
+      "files": {
+        "en": {
+          "path": "adr/0019-ant-design-removal-and-its-replacements.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0019-ant-design-removal-and-its-replacements.ko.md",
+          "status": "modified"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "unchanged",
+    "ko": "unchanged"
+  }
+}
