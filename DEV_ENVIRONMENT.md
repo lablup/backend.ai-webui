@@ -246,6 +246,21 @@ pnpm --filter backend.ai-ui run storybook
 
 Runs behind Portless on a fixed internal port 6006. Open the printed `*.localhost:1355` URL.
 
+## Checks before a PR
+
+- Husky hooks: pre-commit runs lint-staged (`prettier --write` on the staged files only, no ESLint or type check); pre-push uploads Git LFS objects and refuses LFS-tracked files committed as raw bytes (`scripts/git-hooks/lfs-pre-push.sh`)
+- Before a PR, commit and run `devflow verify`: ESLint and the changed tests on what the branch changed against `v2` (`.devflow.yaml`). Install it with `go install github.com/lablup/devflow/cmd/devflow@main`. It runs only the ESLint of changed files and the changed tests; `scripts/verify.sh` covers Relay, types, format and the other gates.
+
+Run `bash scripts/verify.sh` from project root to check Relay, Lint, Format, and TypeScript (plus the Astryx, agent-CLI and terminology gates). Output ends with `=== ALL PASS ===` on success. Agents should use this script instead of running checks individually. Relay and the search index rebuild first; every other check is a parallel lane with its own log under `node_modules/.cache/verify/`, so a cold worktree finishes in ~10s and a warm checkout in ~6s. A passing lane prints its `>>` scope notes. Local verification runs only the lint of changed files and the related tests; check the full lint and tests in the PR CI results. CI lints the affected packages in full when a PR changes `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `packages/eslint-config-bai/`, or the lint config in `react/` or a `packages/backend.ai-*` folder. For a PR that changes only the root `package.json`, run `pnpm -r lint:ci` once before pushing. Lint, Format and the Vitest lanes look only at what the branch changed relative to the comparison base, also when lint config or dependencies changed; `backend.ai-client` and `backend.ai-agent-cli` are linted whole, only when either changed. The base is chosen automatically and printed: the merge-base with `origin/main` or `origin/v2`, whichever leaves fewer commits on HEAD (a tie picks `origin/main`), or with the local `main` when neither exists; `VERIFY_BASE=<ref>` overrides it (a stack parent). Without a base, the Lint and Vitest lanes fail. Type checking covers everything: run it once, before the push; the commit hook has none. `VERIFY_TESTS=1` adds the Vitest suites CI runs, limited to tests that import a changed file (Vitest still runs a whole suite when a `package.json` or a vite/vitest config changed) — worth running when you touched code that has tests; `VERIFY_SERIAL=1` runs the lanes one at a time. The `Compat floor` lane is report-only: it runs `pnpm run dev-env compat` (the supported manager floor from the team dev catalog and the version gates at or below it, ADR 0011) with a 4 s timeout, skips when `~/.config/fw/dev-gw.json` is absent (CI), and never affects `=== ALL PASS ===`.
+
+**The Astryx token gate is report-only in `verify.sh`**: it prints the counts and the undeclared usages but never affects `=== ALL PASS ===`, because it has pre-existing findings. The bar is **no new findings** — the list must not grow relative to `main`. After touching CSS, theme tokens, or any `var(--…)` — anywhere in the repository, `react/src` and `packages/backend.ai-ui/src` alike — run the full gate for the fix hints:
+
+```bash
+node scripts/migration-gates/astryx-token-gate.mjs --strict
+```
+
+It catches a failure mode nothing else reports: an **undeclared** `var(--name)` produces no compiler, lint or runtime error. With a fallback (`var(--radius-md, 6px)`) the literal wins forever and the token never participates in theming; without one the whole declaration is invalid at computed-value time. The declared set is not guessable — Astryx has no `--color-text-tertiary` (only the brand theme's custom vocabulary declares it), and `--color-text-error` exists only since Astryx 0.7.7 — so run the gate rather than assuming a name.
+
 ## Troubleshooting
 
 - **Browser cannot reach `*.localhost`** — run `sudo pnpm exec portless hosts sync`. Safari requires this; Chrome and Firefox usually work without it.

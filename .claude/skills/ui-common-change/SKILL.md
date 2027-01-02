@@ -108,8 +108,9 @@ committing.
 
 Implement and commit the webui side, then `bash scripts/verify.sh` (its
 `ui-common pin` lane notes the preview and passes), open the webui PR, boot the
-dev server, and run the walkthrough exactly as `CLAUDE.md` describes. The dev
-server and CI install the preview from npm like any other version.
+dev server, and run the walkthrough exactly as the `pr-workflow` skill
+describes. The dev server and CI install the preview from npm like any other
+version.
 
 In the webui PR body, right under `Resolves #N`:
 
