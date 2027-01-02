@@ -19,7 +19,10 @@ import {
   ResourcePreset,
   useResourceLimitAndRemaining,
 } from '../../hooks/useResourceLimitAndRemaining';
-import { useSessionResourcePresets } from '../../hooks/useSessionResourcePresets';
+import {
+  useResourceGroupIdByName,
+  useSessionResourcePresets,
+} from '../../hooks/useSessionResourcePresets';
 import { useEffectiveLoginConfig } from '../../hooks/useWebUIConfig';
 import type { Image, ImageEnvironmentFormInput } from '../../types/image';
 import { ProjectContext } from '../../types/projectContext';
@@ -249,13 +252,21 @@ const ResourceAllocationFormItems: React.FC<
       currentProjectId: project.id,
       currentResourceGroup: deferredResourceGroup || undefined, // global currentResourceGroup can be null
       currentImage: currentImage,
+      usableOnly: !hideResourceGroupFormItem,
     });
   // Shares its request with `ResourcePresetSelect`, which reads the same query.
   const sessionPresets = useSessionResourcePresets({
     projectId: project.id,
     resourceGroupName: deferredResourceGroup,
+    usableOnly: !hideResourceGroupFormItem,
     skip: !deferredResourceGroup,
   }).map(toSessionResourcePreset);
+  // Shares its request with `useSessionResourcePresets`.
+  const deferredResourceGroupId = useResourceGroupIdByName({
+    projectId: project.id,
+    resourceGroupName: deferredResourceGroup,
+    usableOnly: !hideResourceGroupFormItem,
+  });
 
   const [resourceSlots] = useResourceSlots();
   const validateMessages = useFormValidateMessages();
@@ -306,7 +317,11 @@ const ResourceAllocationFormItems: React.FC<
     slotsInRG: slotNamesInRG,
     acceleratorSlotsInRG: _.keys(acceleratorSlotsInRG),
     slots: mergedResourceSlots,
-    presets: sessionPresets,
+    // Unknown, not none, while the group to be auto-selected is not settled.
+    presets:
+      autoSelectFirstResourceGroup && !deferredResourceGroupId
+        ? undefined
+        : sessionPresets,
     allocatablePresetIds,
     resourceLimits,
     imageMinMem: currentImageMinM,
@@ -395,6 +410,8 @@ const ResourceAllocationFormItems: React.FC<
         <ProjectResourceGroupNameSelect
           projectId={project.id}
           autoSelectDefault={autoSelectFirstResourceGroup}
+          // A hidden group is the deployment's own: it must not be cleared.
+          usableOnly={!hideResourceGroupFormItem}
         />
       </Form.Item>
 
@@ -503,6 +520,7 @@ const ResourceAllocationFormItems: React.FC<
           ]}
         >
           <ResourcePresetSelect
+            usableOnly={!hideResourceGroupFormItem}
             showCustom={loginConfig.allowCustomResourceAllocation}
             showMinimumRequired={loginConfig.allowCustomResourceAllocation}
             onChange={(value) => {

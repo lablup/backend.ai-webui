@@ -94,6 +94,7 @@ const LaunchMultipleSessionsModal: React.FC<
   const [{ remaining: remainingResources }] = useResourceLimitAndRemaining({
     currentProjectId: currentProject.id ?? '',
     currentResourceGroup: resourceGroup,
+    usableOnly: true,
   });
 
   return (

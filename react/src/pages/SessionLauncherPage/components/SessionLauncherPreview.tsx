@@ -124,6 +124,7 @@ const SessionLauncherPreview: React.FC<{
   const resourcePresets = useSessionResourcePresets({
     projectId: currentProjectId,
     resourceGroupName: resourceGroup,
+    usableOnly: true,
     skip: !resourceGroup,
   });
   const allocationPreset = form.getFieldValue('allocationPreset');

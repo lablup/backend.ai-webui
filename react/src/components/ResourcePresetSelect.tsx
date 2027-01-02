@@ -168,6 +168,8 @@ export interface ResourcePresetSelectProps {
   autoSelectDefault?: boolean;
   disabled?: boolean;
   style?: CSSProperties;
+  /** Resolves `resourceGroup` among the groups the project can use only. */
+  usableOnly?: boolean;
 }
 const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   projectId,
@@ -179,6 +181,7 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   autoSelectDefault,
   disabled,
   style,
+  usableOnly,
   ...selectProps
 }) => {
   const [fetchKey, updateFetchKey] = useUpdatableState('first');
@@ -207,6 +210,7 @@ const ResourcePresetSelect: React.FC<ResourcePresetSelectProps> = ({
   const resource_presets = useSessionResourcePresets({
     projectId,
     resourceGroupName: resourceGroup,
+    usableOnly,
     skip: !resourceGroup,
     fetchKey,
     fetchPolicy: fetchKey === 'first' ? 'store-and-network' : 'network-only',

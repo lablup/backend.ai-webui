@@ -9,20 +9,31 @@
  * (render only when the project has no resource group) elsewhere.
  */
 import {
-  useCurrentProjectValue,
-  useCurrentResourceGroupValue,
-} from '../hooks/useCurrentProject';
+  type FakeResourceGroup,
+  fakeResourceGroupResolvers,
+} from '../../__test__/fakeResourceGroups';
+import { useCurrentProjectValue } from '../hooks/useCurrentProject';
 import NoResourceGroupAlert from './NoResourceGroupAlert';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { atom, createStore, useAtomValue } from 'jotai';
+import * as _ from 'lodash-es';
+import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { RelayEnvironmentProvider } from 'react-relay';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { type MockedFunction, describe, expect, it, vi } from 'vitest';
+import { createMockEnvironment, MockPayloadGenerator } from 'relay-test-utils';
+import {
+  type MockedFunction,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
-// Drive the resource-group source directly; the derivation chain behind it is
-// not under test.
 vi.mock('../hooks/useCurrentProject', () => ({
   useCurrentProjectValue: vi.fn(() => ({ name: 'default', id: 'p-1' })),
-  useCurrentResourceGroupValue: vi.fn(),
 }));
 
 // Deterministic translations: assert on the raw key. Partial mock — BAIAlert
@@ -36,11 +47,6 @@ vi.mock('react-i18next', async (importOriginal) => {
   };
 });
 
-const mockedUseCurrentResourceGroupValue =
-  useCurrentResourceGroupValue as unknown as MockedFunction<
-    () => string | null
-  >;
-
 const mockedUseCurrentProjectValue =
   useCurrentProjectValue as unknown as MockedFunction<
     () => { name: string | null; id: string | null }
@@ -48,42 +54,173 @@ const mockedUseCurrentProjectValue =
 
 const ALERT_TEXT = 'resourceGroup.NoScalingGroupAssignedToThisProject';
 
-const renderAt = (path: string, handle?: Record<string, unknown>) => {
+const USABLE: FakeResourceGroup[] = [{ name: 'default', usable: true }];
+const PROJECT_ONLY: FakeResourceGroup[] = [
+  { name: 'project-only', usable: false },
+];
+
+type Answer = FakeResourceGroup[] | 'unreadable' | 'failed';
+
+const renderAt = async (
+  path: string,
+  handle?: Record<string, unknown>,
+  answer: Answer = PROJECT_ONLY,
+) => {
+  const environment = createMockEnvironment();
+  const queries: string[] = [];
+  environment.mock.queueOperationResolver((operation) => {
+    queries.push(operation.request.node.params.text ?? '');
+    if (answer === 'unreadable') return { data: { project: null } };
+    if (answer === 'failed') {
+      return {
+        data: { project: null },
+        errors: [{ message: 'forbidden', path: ['project'] }],
+      };
+    }
+    return MockPayloadGenerator.generate(operation, {
+      ...fakeResourceGroupResolvers(answer),
+    });
+  });
   const router = createMemoryRouter(
-    [{ path, element: <NoResourceGroupAlert />, handle }],
+    [
+      {
+        path,
+        element: (
+          <Suspense fallback={null}>
+            <NoResourceGroupAlert />
+          </Suspense>
+        ),
+        handle,
+      },
+    ],
     { initialEntries: [path] },
   );
-  return render(<RouterProvider router={router} useTransitions={false} />);
+  await act(async () => {
+    render(
+      <RelayEnvironmentProvider environment={environment}>
+        <RouterProvider router={router} useTransitions={false} />
+      </RelayEnvironmentProvider>,
+    );
+  });
+  return { queries };
 };
 
-describe('NoResourceGroupAlert (FR-3414 project-agnostic gating)', () => {
-  it('renders on a general page when the project has no resource group', () => {
-    mockedUseCurrentResourceGroupValue.mockReturnValue(null);
-    renderAt('/project/default/session', {
-      scope: 'project',
-      menuKey: 'session',
+const SESSION_PAGE = { scope: 'project', menuKey: 'session' };
+
+describe('NoResourceGroupAlert', () => {
+  beforeEach(() => {
+    mockedUseCurrentProjectValue.mockImplementation(() => ({
+      name: 'default',
+      id: 'p-1',
+    }));
+  });
+
+  it('says there is none when the project has no usable resource group', async () => {
+    const { queries } = await renderAt(
+      '/project/default/session',
+      SESSION_PAGE,
+    );
+    expect(screen.getByText(ALERT_TEXT)).toBeInTheDocument();
+    expect(queries).toHaveLength(1);
+    expect(queries[0]).toContain('usableResourceGroups');
+  });
+
+  it.each<[string, Answer]>([
+    ['a usable resource group exists', USABLE],
+    ['the project is not readable', 'unreadable'],
+    ['the query fails', 'failed'],
+  ])('renders nothing when %s', async (_name, answer) => {
+    const { queries } = await renderAt(
+      '/project/default/session',
+      SESSION_PAGE,
+      answer,
+    );
+    expect(queries).toHaveLength(1);
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+  });
+
+  it('renders nothing when the project comes without its groups', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => ({
+      data: { project: { id: 'project-node-id' } },
+    }));
+    const onError = vi.fn();
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        element: (
+          <ErrorBoundary fallback={<div />} onError={onError}>
+            <Suspense fallback={null}>
+              <NoResourceGroupAlert />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+    ]);
+    await act(async () => {
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <RouterProvider router={router} useTransitions={false} />
+        </RelayEnvironmentProvider>,
+      );
+    });
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it('says there is none after a project switch that follows a failed request', async () => {
+    const environment = createMockEnvironment();
+    environment.mock.queueOperationResolver(() => new Error('no answer'));
+    environment.mock.queueOperationResolver((operation) =>
+      MockPayloadGenerator.generate(operation, {
+        ...fakeResourceGroupResolvers(PROJECT_ONLY),
+      }),
+    );
+    const projectAtom = atom({ name: 'default', id: 'p-1' });
+    const store = createStore();
+    mockedUseCurrentProjectValue.mockImplementation(() =>
+      useAtomValue(projectAtom, { store }),
+    );
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        // The boundary around the alert is not reset by the project switch.
+        element: (
+          <ErrorBoundary fallback={<div />}>
+            <Suspense fallback={null}>
+              <NoResourceGroupAlert />
+            </Suspense>
+          </ErrorBoundary>
+        ),
+      },
+    ]);
+    await act(async () => {
+      render(
+        <RelayEnvironmentProvider environment={environment}>
+          <RouterProvider router={router} useTransitions={false} />
+        </RelayEnvironmentProvider>,
+      );
+    });
+    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
+
+    await act(async () => {
+      store.set(projectAtom, { name: 'other', id: 'p-2' });
     });
     expect(screen.getByText(ALERT_TEXT)).toBeInTheDocument();
   });
 
-  it('renders nothing when no project is selected', () => {
+  it('asks nothing and renders nothing when no project is selected', async () => {
     mockedUseCurrentProjectValue.mockReturnValue({ name: null, id: null });
-    mockedUseCurrentResourceGroupValue.mockReturnValue(null);
-    renderAt('/dashboard', { scope: 'project', menuKey: 'dashboard' });
+    const { queries } = await renderAt('/dashboard', {
+      scope: 'project',
+      menuKey: 'dashboard',
+    });
+    expect(queries).toHaveLength(0);
     expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
     mockedUseCurrentProjectValue.mockReturnValue({
       name: 'default',
       id: 'p-1',
     });
-  });
-
-  it('renders nothing on a general page when a resource group exists', () => {
-    mockedUseCurrentResourceGroupValue.mockReturnValue('default');
-    renderAt('/project/default/session', {
-      scope: 'project',
-      menuKey: 'session',
-    });
-    expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
   });
 
   it.each([
@@ -103,16 +240,15 @@ describe('NoResourceGroupAlert (FR-3414 project-agnostic gating)', () => {
     ['/admin/dashboard', 'admin-dashboard'],
   ])(
     'renders nothing on the project-agnostic route %s even without a resource group',
-    (path, menuKey) => {
-      mockedUseCurrentResourceGroupValue.mockReturnValue(null);
-      renderAt(path, { scope: 'admin', menuKey });
+    async (path, menuKey) => {
+      const { queries } = await renderAt(path, { scope: 'admin', menuKey });
+      expect(_.isEmpty(queries)).toBe(true);
       expect(screen.queryByText(ALERT_TEXT)).not.toBeInTheDocument();
     },
   );
 
-  it('still renders on the project admin dashboard, which is project-scoped', () => {
-    mockedUseCurrentResourceGroupValue.mockReturnValue(null);
-    renderAt('/project/default/admin/dashboard', {
+  it('still renders on the project admin dashboard, which is project-scoped', async () => {
+    await renderAt('/project/default/admin/dashboard', {
       scope: 'projectAdmin',
       menuKey: 'admin-dashboard',
     });

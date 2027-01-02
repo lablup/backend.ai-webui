@@ -35,9 +35,10 @@ import {
   ScopedAgentFilter,
 } from '../__generated__/AgentSelectPaginatedQuery.graphql';
 import {
+  useCurrentProjectValue,
   useCurrentScope,
-  useResourceGroupsForCurrentProject,
 } from '../hooks/useCurrentProject';
+import { useResourceGroupIdByName } from '../hooks/useSessionResourcePresets';
 import {
   BAIComplexSelect,
   BAIFlex,
@@ -117,10 +118,12 @@ const AgentSelect: React.FC<Props> = ({
     project,
     domain,
   } = useCurrentScope();
-  const { nonSftpResourceGroups } = useResourceGroupsForCurrentProject();
-  const resourceGroupId = resourceGroup
-    ? _.find(nonSftpResourceGroups, { name: resourceGroup })?.id
-    : undefined;
+  const currentProject = useCurrentProjectValue();
+  const resourceGroupId = useResourceGroupIdByName({
+    projectId: currentProject.id ?? '',
+    resourceGroupName: resourceGroup,
+    usableOnly: true,
+  });
   const scope = resourceGroupId
     ? { resourceGroupIds: [resourceGroupId] }
     : (project ?? resourceGroupScope ?? domain);

@@ -1023,6 +1023,19 @@ describe('applyRule — data.changed', () => {
     ).toEqual({});
   });
 
+  it.each(['free', 'preset-only'] as const)(
+    '%s: auto-select waits while the presets are unknown',
+    (mode) => {
+      expect(
+        applyRule(
+          makeValues({ allocationPreset: 'auto-select' }),
+          dataChanged,
+          makeCtx({ mode, presets: undefined }),
+        ),
+      ).not.toHaveProperty('allocationPreset');
+    },
+  );
+
   it('preset-only: a restored custom matches only an allocatable preset', () => {
     expect(
       applyRule(

@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { App } from '../app-shim';
 import { Form, FormInstance, FormProps } from '../form-engine';
 import { useWebUINavigate } from '../hooks';
 import { useProjectPath } from '../hooks/useRouteScope';
@@ -22,6 +23,7 @@ import {
   BAIFlex,
   generateRandomString,
   useBAILogger,
+  useErrorMessageResolver,
   BAITextInput,
 } from 'backend.ai-ui';
 import { Ellipsis, FolderInput } from 'lucide-react';
@@ -60,6 +62,8 @@ const ImportNotebookForm: React.FC<ImportNotebookFormProps> = ({
   }> | null>(null);
 
   const { t } = useTranslation();
+  const app = App.useApp();
+  const { getErrorMessage } = useErrorMessageResolver();
   const webuiNavigate = useWebUINavigate();
   const buildProjectPath = useProjectPath();
   const loginConfig = useEffectiveLoginConfig();
@@ -77,23 +81,27 @@ const ImportNotebookForm: React.FC<ImportNotebookFormProps> = ({
       loginConfig.default_import_environment,
     );
 
-    const results = await startSessionWithDefault(launcherValue);
-    if (results.fulfilled && results.fulfilled.length > 0) {
-      // Handle successful result
-      upsertSessionNotification(results.fulfilled, [
-        {
-          extraData: {
-            appName: 'jupyter',
-            path: `/notebooks/${encodeURIComponent(fileName ?? '')}`,
-          } as PrimaryAppOption,
-        },
-      ]);
-      webuiNavigate(buildProjectPath('session'));
-    }
+    try {
+      const results = await startSessionWithDefault(launcherValue);
+      if (results.fulfilled && results.fulfilled.length > 0) {
+        // Handle successful result
+        upsertSessionNotification(results.fulfilled, [
+          {
+            extraData: {
+              appName: 'jupyter',
+              path: `/notebooks/${encodeURIComponent(fileName ?? '')}`,
+            } as PrimaryAppOption,
+          },
+        ]);
+        webuiNavigate(buildProjectPath('session'));
+      }
 
-    if (results?.rejected && results.rejected.length > 0) {
-      const error = results.rejected[0].reason;
-      showSessionCreationError(error);
+      if (results?.rejected && results.rejected.length > 0) {
+        const error = results.rejected[0].reason;
+        showSessionCreationError(error);
+      }
+    } catch (error) {
+      app.message.error(getErrorMessage(error));
     }
   };
 

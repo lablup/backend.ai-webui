@@ -987,6 +987,7 @@ const SessionLauncherPageContent: React.FC<{
                     enableAgentSelect={!loginConfig.hideAgents}
                     enableResourcePresets
                     showRemainingWarning
+                    autoSelectFirstResourceGroup
                   />
                 </StepCard>
                 <StepCard

@@ -23,45 +23,67 @@ export type PresetAvailabilityV2 = {
 /**
  * The `entityId` of the resource group named `resourceGroupName` among the
  * groups of the project. The form keeps the group by name, the v2 inputs take
- * the UUID. `undefined` while no name is given or no group matches.
+ * the UUID. `null` when the answer holds no such group, `undefined` while no
+ * name is given or the project could not be read.
+ * With `usableOnly`, a group must be linked to the project's domain too.
  */
 export const useResourceGroupIdByName = ({
   projectId,
   resourceGroupName,
+  usableOnly = false,
   fetchPolicy = 'store-or-network',
 }: {
   projectId: string;
   resourceGroupName?: string | null;
+  usableOnly?: boolean;
   fetchPolicy?: FetchPolicy;
-}): string | undefined => {
+}): string | null | undefined => {
   'use memo';
-  const { scopedResourceGroups } =
+  const skip = !resourceGroupName || !projectId;
+  const { scopedResourceGroups, project } =
     useLazyLoadQuery<useSessionResourcePresetsGroupQuery>(
       graphql`
         query useSessionResourcePresetsGroupQuery(
           $projectIds: [UUID!]!
+          $projectId: UUID!
           $name: String!
-          $skip: Boolean!
+          $skipLinked: Boolean!
+          $skipUsable: Boolean!
         ) {
           scopedResourceGroups(
             scope: { projectIds: $projectIds }
             filter: { name: { equals: $name } }
             limit: 1
-          ) @skip(if: $skip) {
+          ) @skip(if: $skipLinked) {
             items {
               entityId
+            }
+          }
+          project(id: $projectId) @skip(if: $skipUsable) {
+            usableResourceGroups(
+              filter: { name: { equals: $name } }
+              limit: 1
+            ) {
+              items {
+                entityId
+              }
             }
           }
         }
       `,
       {
         projectIds: [projectId],
+        projectId,
         name: resourceGroupName ?? '',
-        skip: !resourceGroupName || !projectId,
+        skipLinked: skip || usableOnly,
+        skipUsable: skip || !usableOnly,
       },
       { fetchPolicy },
     );
-  return scopedResourceGroups?.items[0]?.entityId;
+  const items = usableOnly
+    ? project?.usableResourceGroups?.items
+    : scopedResourceGroups?.items;
+  return items ? (items[0]?.entityId ?? null) : undefined;
 };
 
 /**
@@ -72,12 +94,14 @@ export const useResourceGroupIdByName = ({
 export const useSessionResourcePresets = ({
   projectId,
   resourceGroupName,
+  usableOnly,
   skip,
   fetchKey,
   fetchPolicy = 'store-or-network',
 }: {
   projectId: string;
   resourceGroupName?: string | null;
+  usableOnly?: boolean;
   skip: boolean;
   fetchKey?: string | number;
   fetchPolicy?: FetchPolicy;
@@ -86,6 +110,7 @@ export const useSessionResourcePresets = ({
   const resourceGroupId = useResourceGroupIdByName({
     projectId,
     resourceGroupName: skip ? undefined : resourceGroupName,
+    usableOnly,
   });
   const { resourcePresetAvailabilities } =
     useLazyLoadQuery<useSessionResourcePresetsQuery>(
