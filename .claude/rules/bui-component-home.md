@@ -1,3 +1,9 @@
+---
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # BUI Component Home Rule
 
 **A reusable component has one home: `@lablup/ui-common` when it is product

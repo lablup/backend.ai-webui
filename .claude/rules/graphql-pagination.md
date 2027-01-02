@@ -1,3 +1,9 @@
+---
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # GraphQL Pagination, Order and Filter Variables (v2 API)
 
 A v2 list field is one of two kinds. Its type decides the arguments; a field

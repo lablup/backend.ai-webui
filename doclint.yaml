@@ -1,0 +1,17 @@
+# Criteria of the rule document check (ADR 0080). Run: scripts/doclint.sh check --base <ref>
+documents:
+  extension: .md
+  translation_suffix: .ko.md
+
+rules:
+  # Blocks that a command writes into AGENTS.md are not counted.
+  generated:
+    begin: '^<!-- (UI-COMMON:START|BAI-AGENT:start) -->$'
+    end: '^<!-- (UI-COMMON:END|BAI-AGENT:end) -->$'
+  limits:
+    - paths:
+        - '(^|/)(AGENTS|CLAUDE)\.md$'
+        - '^\.claude/rules/'
+      max_rule_chars: 120
+      notice_file_chars: 8000
+      max_file_chars: 20000
