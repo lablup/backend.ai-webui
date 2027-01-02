@@ -10,7 +10,7 @@
 
 ## Context
 
-- **Rule documents**: agent는 작업을 시작할 때 `AGENTS.md`, `CLAUDE.md`, 그리고 `.claude/rules/`의 파일을 지시로 읽는다.
+- **Rule documents**: agent는 저장소에서 작업할 때 `AGENTS.md`, `CLAUDE.md`, 그리고 `.claude/rules/`의 파일을 지시로 읽는다.
 - **Path scope**: Claude Code는 `paths`가 있는 rule file을, 그 경로에 맞는 파일을 읽는 session에만 싣는다. `paths`가 없는 rule file은 모든 session에 싣는다.
 - **Unscoped rule files**: `paths`가 없는 rule file이 많아서, 문서만 고치는 session도 화면 component 규칙을 읽고 있었다.
 - **No length check**: 규칙 하나와 문서의 길이를 검사하는 것이 없다. 규칙 하나에 결정의 이유까지 적으면 agent가 매 session 읽는 글이 늘어난다.
@@ -35,11 +35,11 @@ flowchart LR
 
 대상은 모든 폴더의 `AGENTS.md`와 `CLAUDE.md`, 그리고 `.claude/rules/`의 문서다. 기준은 root `doclint.yaml`의 `rules`에 둔다.
 
-| 항목      | key                 | 값       | 결과                                                                                               |
-| --------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------- |
-| 규칙 하나 | `max_rule_chars`    | 120자    | 새로 쓰거나 바꾼 규칙이 넘으면 실패한다                                                            |
-| 문서 안내 | `notice_file_chars` | 8,000자  | 이 값을 처음 넘게 만든 PR은 실패한다. 이미 넘은 문서는 `review:` 줄로 알리기만 한다                |
-| 문서 상한 | `max_file_chars`    | 20,000자 | 이미 넘은 문서는 줄이거나 길이를 그대로 두는 PR만 이 검사를 통과한다. 더 길게 만드는 PR은 실패한다 |
+| 항목      | key                 | 값       | 결과                                                                                                                             |
+| --------- | ------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 규칙 하나 | `max_rule_chars`    | 120자    | 새로 쓰거나 바꾼 규칙이 넘으면 실패한다                                                                                          |
+| 문서 안내 | `notice_file_chars` | 8,000자  | 이 값을 처음 넘게 만든 PR은 실패한다. 이미 넘었고 20,000자 이하인 문서는 `review:` 줄로 알리기만 한다                            |
+| 문서 상한 | `max_file_chars`    | 20,000자 | 바뀐 후 이 값을 넘고 전보다 길어진 문서는 실패한다. 전에 이 값 이하였던 문서도 같다. 넘었지만 길어지지 않은 문서는 알리기만 한다 |
 
 `UI-COMMON`, `BAI-AGENT` 표시 사이의 생성 블록은 세지 않는다.
 
@@ -79,10 +79,10 @@ flowchart LR
 
 - **Smaller sessions**: 화면 파일을 읽지 않는 session은 화면 규칙을 읽지 않는다.
 - **New rule files**: rule file을 추가하는 PR은 `paths`를 정하거나 예외 표에 이유를 적어야 한다.
-- **Oversized documents**: 이미 20,000자를 넘은 문서는 줄이거나 길이를 그대로 두는 PR에서만 통과한다.
+- **Oversized documents**: PR은 결과가 20,000자를 넘게 되는 문서를 더 길게 만들 수 없다. 이미 넘은 문서는 줄이거나 길이를 그대로 두는 PR에서만 통과한다.
 - **Moved rules**: 비교는 문서마다 하므로, 긴 규칙을 다른 문서로 옮기면 새 규칙으로 검사받는다.
 - **Path coverage**: script는 `paths`가 비어 있지 않은지만 보고, 경로가 실제 파일과 맞는지는 검사하지 않는다.
-- **Merge block**: `ci-gate`는 head commit의 `pull_request` workflow가 실패하면 실패하므로, 이 검사의 실패는 merge를 막는다.
+- **Merge block**: `main`의 유일한 required check인 `ci-gate`는 head commit의 `pull_request` workflow 중 하나라도 실패하면 실패하므로, 이 검사의 실패는 `main`의 merge를 막는다. `v2`의 merge는 GitHub이 막지 않는다.
 - **Pin update**: 새 `doclint`를 쓰려면 `scripts/doclint.sh`의 commit을 바꾸고, 필요한 Go version이 올라가면 workflow의 `go-version`도 바꾼다.
 
 ## 출처
