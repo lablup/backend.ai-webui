@@ -22,6 +22,7 @@ import { useCurrentLanguage } from '../hooks/useCurrentLanguage';
 import { useThemeMode } from '../hooks/useThemeMode';
 import { useLoginConfig } from '../hooks/useWebUIConfig';
 import '../index.css';
+import ActAsRefusedNotifier from './ActAsRefusedNotifier';
 import I18nKeyMarkers, { appendI18nKeyMarker } from './I18nKeyMarkers';
 import LoginSessionExpiredNotifier from './LoginSessionExpiredNotifier';
 import NotificationHost from './NotificationHost';
@@ -295,6 +296,7 @@ export const DefaultProvidersForReactRoot: React.FC<{
                             in both anonymous and authenticated states. */}
                       <NotificationHost />
                       <LoginSessionExpiredNotifier />
+                      <ActAsRefusedNotifier />
                       {process.env.NODE_ENV === 'development' && (
                         <I18nKeyMarkers />
                       )}
