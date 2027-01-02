@@ -1,8 +1,13 @@
 // Scenario tests of the Sessions feature (rules: e2e/README.md).
+import { requireAddress } from '../../utils/app-address-env';
 import { apiGql, test } from '../../utils/scenario-api';
 import { imageId, resourceGroupId } from '../../utils/scenario-project';
 import { loginAsAdmin, navigateTo } from '../../utils/test-util';
-import { expect as baseExpect, type Page } from '@playwright/test';
+import {
+  expect as baseExpect,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 // The pages read the server after they open, which takes more than the
 // default 5 seconds when the stack is busy.
@@ -43,8 +48,8 @@ const sessionsNamed = async (name: string): Promise<SessionRow[]> => {
 const sessionState = async (name: string) =>
   (await sessionsNamed(name))[0]?.state;
 
-const waitForState = (name: string, state: string) =>
-  expect.poll(() => sessionState(name), { timeout: 60_000 }).toBe(state);
+const waitForState = (name: string, state: string, timeout = 60_000) =>
+  expect.poll(() => sessionState(name), { timeout }).toBe(state);
 
 /** Registered before a session is made: ends every session named like `name`. */
 const endSessionsAfter = (cleanup: Cleanup, name: string) =>
@@ -298,6 +303,82 @@ const openDrawer = async (page: Page, id: string) => {
   const drawer = page.getByRole('dialog', { name: 'Session Info' });
   await expect(drawer).toBeVisible();
   return drawer;
+};
+
+/** A READY image with the app `jupyter` that an agent of the stack can run. */
+const jupyterImageId = async () => {
+  const { adminAgents, adminImages } = await apiGql<{
+    adminAgents: { items: { architecture: string }[] };
+    adminImages: {
+      items: {
+        entityId: string;
+        name: string;
+        architecture: string;
+        labels: { key: string; value: string }[];
+      }[];
+    };
+  }>(
+    `{ adminAgents { items { architecture } }
+       adminImages(filter: { state: { equals: READY } }, limit: 100) {
+         items { entityId name architecture labels { key value } }
+       } }`,
+  );
+  const architectures = adminAgents.items.map((agent) => agent.architecture);
+  return adminImages.items.find(
+    (image) =>
+      architectures.includes(image.architecture) &&
+      !image.name.includes('e2e-') &&
+      image.labels.some(
+        (label) =>
+          label.key === 'ai.backend.service-ports' &&
+          /(^|,)jupyter:http:/.test(label.value),
+      ),
+  )?.entityId;
+};
+
+/** The ingress gateway group whose addresses are under `domain`. */
+const gatewayGroupId = async (domain: string) => {
+  const { adminIngressGatewayGroups } = await apiGql<{
+    adminIngressGatewayGroups: {
+      items: { entityId: string; wildcardDomain: string | null }[];
+    };
+  }>(
+    `{ adminIngressGatewayGroups(limit: 100) {
+         items { entityId wildcardDomain }
+       } }`,
+  );
+  return adminIngressGatewayGroups.items.find(
+    (group) => group.wildcardDomain === domain,
+  )?.entityId;
+};
+
+/** The app addresses the session still holds, on every gateway group. */
+const addressesOf = async (sessionId: string) => {
+  const { adminIngressGatewayGroups } = await apiGql<{
+    adminIngressGatewayGroups: {
+      items: { ingressFrontends: { items: { entityId: string }[] } }[];
+    };
+  }>(
+    `{ adminIngressGatewayGroups(limit: 100) {
+         items {
+           ingressFrontends(filter: { entityType: { equals: "session" } }, limit: 100) {
+             items { entityId }
+           }
+         }
+       } }`,
+  );
+  return adminIngressGatewayGroups.items
+    .flatMap((group) => group.ingressFrontends.items)
+    .filter((frontend) => frontend.entityId === sessionId).length;
+};
+
+/** The window a click on `button` opens once the app has its address. */
+const openedBy = async (page: Page, button: Locator) => {
+  const [opened] = await Promise.all([
+    page.context().waitForEvent('page', { timeout: 120_000 }),
+    button.click(),
+  ]);
+  return opened;
 };
 
 test.describe('Session scenarios', { tag: ['@session'] }, () => {
@@ -1018,19 +1099,96 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
     },
   );
 
-  test.fixme(
+  test(
     'A user can open an app such as a terminal or Jupyter from a session',
     {
       tag: ['@scenario', '@sc:session.launch-app'],
       annotation: [
         { type: 'route', description: '/project/:projectName/session' },
-        {
-          type: 'fixme',
-          description: 'Cannot run: Opening apps needs a running v2 session.',
-        },
       ],
     },
-    async () => {},
+    async ({ page, request, cleanup }) => {
+      const { domain } = requireAddress('A');
+      // The addresses of an ended session are released about a minute later.
+      test.setTimeout(6 * 60_000);
+      const imageId = await jupyterImageId();
+      test.skip(!imageId, 'needs a READY image with the app "jupyter"');
+      const group = await gatewayGroupId(domain);
+      test.skip(!group, `needs an ingress gateway group of ${domain}`);
+      await loginAsAdmin(page, request);
+      const name = uniqueName('apps');
+      let id: string | undefined;
+      // Registered first, so it runs after the session has ended.
+      cleanup(async () => {
+        if (!id) return;
+        await expect.poll(() => addressesOf(id!), { timeout: 150_000 }).toBe(0);
+      });
+      id = await createSession(cleanup, name, {
+        imageId,
+        resources: [
+          { slotName: 'cpu', quantity: '1' },
+          { slotName: 'mem', quantity: '536870912' },
+        ],
+        // The stack has no default group: an app without one does not start.
+        ingressFrontends: ['jupyter', 'ttyd'].map((appName) => ({
+          appName,
+          ingressGatewayGroupId: group,
+        })),
+      });
+      // backend.ai's stack smoke gives a session of this image 120 seconds.
+      await waitForState(name, 'RUNNING', 120_000);
+      const address = `^https://[a-z0-9-]+\\.${domain.replaceAll('.', '\\.')}`;
+
+      const drawer = await openDrawer(page, id);
+      await drawer.getByRole('button', { name: 'See App Dialog' }).click();
+      const jupyter = await openedBy(
+        page,
+        page
+          .getByRole('dialog', { name: 'App', exact: true })
+          .getByRole('button', { name: 'Jupyter Notebook' }),
+      );
+      await expect(jupyter).toHaveURL(new RegExp(`${address}/tree`));
+      // The gateway may not carry the new address yet: a user reloads.
+      await expect(async () => {
+        try {
+          await expect(
+            jupyter.getByRole('tab', { name: 'Running' }),
+          ).toBeVisible({ timeout: 10_000 });
+        } catch (error) {
+          await jupyter.reload();
+          throw error;
+        }
+      }).toPass({ timeout: 60_000 });
+
+      // A fresh page: the notice of the first app lies over the drawer.
+      const again = await openDrawer(page, id);
+      const terminal = await openedBy(
+        page,
+        again.getByRole('button', { name: 'Execute Terminal App' }),
+      );
+      await expect(terminal).toHaveURL(new RegExp(`${address}/`));
+      // The terminal is drawn on a canvas, so its socket is read, from a reload
+      // on. ttyd sends a title and preferences whether or not a shell runs: only
+      // output frames (type `0`) count, and the echo of the command does not
+      // hold its result.
+      await expect(async () => {
+        let output = '';
+        const watched = terminal
+          .waitForEvent('websocket', { timeout: 10_000 })
+          .then((socket) =>
+            socket.on('framereceived', ({ payload }) => {
+              const message = payload.toString();
+              if (message.startsWith('0')) output += message.slice(1);
+            }),
+          );
+        await Promise.all([watched, terminal.reload()]);
+        // Typed once the shell has written its prompt.
+        await expect.poll(() => output, { timeout: 10_000 }).not.toBe('');
+        await terminal.locator('.xterm-screen').click();
+        await terminal.keyboard.type('echo $((6*7*1000))\n');
+        await expect.poll(() => output, { timeout: 10_000 }).toContain('42000');
+      }).toPass({ timeout: 60_000 });
+    },
   );
 
   test.fixme(
@@ -1041,7 +1199,8 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
         { type: 'route', description: '/applauncher' },
         {
           type: 'fixme',
-          description: 'Cannot run: Apps cannot be opened on v2.',
+          description:
+            'Cannot run: The v2 server has no token login. The address signs in with POST /server/token-login, and internal/api/rest/auth/gen/auth.gen.go of the server has only /v2/auth/*.',
         },
       ],
     },
