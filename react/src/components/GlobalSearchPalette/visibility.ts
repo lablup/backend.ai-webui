@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import { isUserSettingsCategoryOffered } from '../../helper/userSettingsModal';
 import type { SearchContext, SearchHit } from './types';
 
 /** Route-only pages that are always reachable but never in the menu. */
@@ -20,10 +21,12 @@ export const tabGateKey = (
 /**
  * The one hand-maintained table in the search core: tabs whose strip is built
  * behind a runtime guard the extractor cannot see. Verified against the pages
- * themselves (`EnvironmentPage`).
+ * themselves (`EnvironmentPage`, `UserSettingsModal`).
  */
 export const TAB_GATES: Readonly<Record<string, TabGate>> = {
   [tabGateKey('environment', 'tab', 'registry')]: (ctx) => ctx.isSuperAdmin,
+  [tabGateKey('usersettings', 'settings', 'login-sessions')]: () =>
+    isUserSettingsCategoryOffered('login-sessions'),
 };
 
 /** Whether the menu still offers the page, i.e. neither blocked nor inactive. */

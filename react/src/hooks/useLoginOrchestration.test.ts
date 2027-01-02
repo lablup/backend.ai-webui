@@ -35,7 +35,7 @@ import {
   INTENTIONAL_LOGOUT_FLAG,
   SERVER_LOGOUT_FAILED_FLAG,
 } from './useLogout';
-import { renderHook, act } from '@testing-library/react';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import React from 'react';
 
@@ -600,5 +600,40 @@ describe('useLoginOrchestration - runs only once', () => {
 
     // onLogin should have been called exactly once despite re-renders
     expect(options.onLogin).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('useLoginOrchestration — auto-logout in an act-as tab', () => {
+  afterEach(() => sessionStorage.clear());
+
+  // Every auto-logout condition: single tab, fresh navigation, closed long ago.
+  const renderStale = async () => {
+    backendaiOptions.set('last_window_close_time', 1);
+    return renderOrchestrationHook(true, true, {
+      onCheckLogin: vi.fn().mockResolvedValue(true),
+    });
+  };
+
+  it("never logs the super admin's session out", async () => {
+    sessionStorage.setItem(
+      'backendaiwebui.actAs',
+      JSON.stringify({ userId: 'u', email: 'u@example.com', name: 'U' }),
+    );
+
+    const { options } = await renderStale();
+
+    await waitFor(() => expect(options.onLogin).toHaveBeenCalledWith(false));
+    expect(options.onCheckLogin).not.toHaveBeenCalled();
+    expect(options.onLogoutSession).not.toHaveBeenCalled();
+    expect(options.onOpen).not.toHaveBeenCalled();
+  });
+
+  it('logs a normal tab out as before', async () => {
+    const { options } = await renderStale();
+
+    await waitFor(() =>
+      expect(options.onLogoutSession).toHaveBeenCalledTimes(1),
+    );
+    expect(options.onLogin).not.toHaveBeenCalled();
   });
 });

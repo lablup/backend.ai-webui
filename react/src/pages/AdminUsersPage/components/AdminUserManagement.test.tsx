@@ -6,6 +6,7 @@ import '../../../../__test__/matchMedia.mock.js';
 import '../../../../__test__/resizeObserver.mock.js';
 import type { AdminUserManagementQuery as QueryType } from '../../../__generated__/AdminUserManagementQuery.graphql';
 import AdminUserManagement from './AdminUserManagement';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -17,14 +18,21 @@ const viewer = vi.hoisted(() => ({
   isSuperAdmin: false,
   isDomainAdmin: false,
 }));
-const actAs = vi.hoisted(() => ({ forceSupport: false }));
-vi.mock('../../../helper/actAsSupport', async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import('../../../helper/actAsSupport')>();
-  return {
-    isActAsSupported: () => actAs.forceSupport || actual.isActAsSupported(),
-  };
-});
+// One client, as signed in: it answers the act-as probe.
+const actAs = vi.hoisted(() => ({
+  isSupported: false,
+  probes: vi.fn(),
+}));
+const client = vi.hoisted(() => ({
+  is_superadmin: false,
+  user_uuid: 'self',
+  newSignedRequest: () => ({ headers: new Headers() }),
+  _wrapWithPromise: async () => {
+    actAs.probes();
+    if (!actAs.isSupported) return { data: {} };
+    throw { statusCode: 400, error_code: 'auth_act_as_bad-request' };
+  },
+}));
 
 // The mock environment answers a lazy query, not a preloaded one.
 vi.mock('react-relay', async (importOriginal) => {
@@ -43,10 +51,10 @@ vi.mock('react-i18next', async (importOriginal) => ({
 }));
 vi.mock('../../../hooks', () => ({
   useCurrentDomainValue: () => 'default',
-  useSuspendedBackendaiClient: () => ({
-    is_superadmin: viewer.isSuperAdmin,
-    user_uuid: 'self',
-  }),
+  useSuspendedBackendaiClient: () => {
+    client.is_superadmin = viewer.isSuperAdmin;
+    return client;
+  },
 }));
 vi.mock('../../../hooks/useIsDomainAdmin', () => ({
   useIsDomainAdmin: () => viewer.isDomainAdmin,
@@ -149,22 +157,25 @@ const renderList = async ({
       ...queryVariables,
     },
   } as unknown as PreloadedQuery<QueryType>;
+  const queryClient = new QueryClient();
   const listOf = (page: number) => (
-    <RelayEnvironmentProvider environment={environment}>
-      <Suspense fallback={null}>
-        <AdminUserManagement
-          queryRef={queryRef}
-          listState={{
-            status: 'ACTIVE',
-            filter: null,
-            order: null,
-            current: page,
-            pageSize: 10,
-          }}
-          onReload={onReload}
-        />
-      </Suspense>
-    </RelayEnvironmentProvider>
+    <QueryClientProvider client={queryClient}>
+      <RelayEnvironmentProvider environment={environment}>
+        <Suspense fallback={null}>
+          <AdminUserManagement
+            queryRef={queryRef}
+            listState={{
+              status: 'ACTIVE',
+              filter: null,
+              order: null,
+              current: page,
+              pageSize: 10,
+            }}
+            onReload={onReload}
+          />
+        </Suspense>
+      </RelayEnvironmentProvider>
+    </QueryClientProvider>
   );
   const { rerender } = render(listOf(current));
   await screen.findAllByText('member@example.com');
@@ -217,31 +228,28 @@ describe('AdminUserManagement', () => {
   });
 
   it.each([
-    ['offers no', false],
-    ['offers', true],
+    ['offers no', 'ignores', false],
+    ['offers', 'reads', true],
   ])(
-    '%s "use as this user" to a superadmin (forced support: %s)',
-    async (_name, forceSupport) => {
+    '%s "use as this user" when the server %s the header',
+    async (_name, _reads, isSupported) => {
       viewer.isSuperAdmin = true;
       viewer.isDomainAdmin = false;
-      actAs.forceSupport = forceSupport;
-      try {
-        await renderList();
+      actAs.isSupported = isSupported;
+      // A client of its own, as another sign-in: the answer is kept per client.
+      vi.mocked(actAs.probes).mockClear();
+      await renderList();
+      await waitFor(() => expect(actAs.probes).toHaveBeenCalledTimes(1));
 
-        const row = screen
-          .getAllByText('member@example.com')[0]
-          .closest('tr') as HTMLElement;
-        await userEvent.click(
-          within(row).getByRole('button', { name: /more/i }),
-        );
-        await screen.findByRole('menuitem', { name: /DeleteUser|Delete/i });
+      const row = screen
+        .getAllByText('member@example.com')[0]
+        .closest('tr') as HTMLElement;
+      await userEvent.click(within(row).getByRole('button', { name: /more/i }));
+      await screen.findByRole('menuitem', { name: /DeleteUser|Delete/i });
 
-        expect(
-          screen.queryAllByRole('menuitem', { name: 'actAs.UseAsThisUser' }),
-        ).toHaveLength(forceSupport ? 1 : 0);
-      } finally {
-        actAs.forceSupport = false;
-      }
+      expect(
+        screen.queryAllByRole('menuitem', { name: 'actAs.UseAsThisUser' }),
+      ).toHaveLength(isSupported ? 1 : 0);
     },
   );
 

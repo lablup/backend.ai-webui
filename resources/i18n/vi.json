@@ -4,12 +4,14 @@
     "AppSignsInAsAdmin": "Bạn không thể mở ứng dụng này tại đây: ứng dụng sẽ đăng nhập bằng tài khoản quản trị của bạn, không phải với tư cách người dùng của tab này.",
     "BannerDescription": "Mọi thao tác trong tab này được thực hiện với tư cách người dùng này và được ghi vào nhật ký kiểm tra. Các tab khác của bạn vẫn giữ giao diện quản trị.",
     "BannerTitle": "Đang sử dụng với tư cách {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Không thể dùng với tư cách người dùng này",
     "ConfirmDescription": "Làm việc với quyền và giao diện của {{email}} trong một tab mới. Mọi thao tác trong tab đó được thực hiện với tư cách người dùng này, và nhật ký kiểm tra cũng ghi lại tài khoản quản trị của bạn. Tab này vẫn giữ giao diện quản trị.",
     "ConfirmTitle": "Sử dụng với tư cách {{name}}",
     "DebugMode": "Chế độ gỡ lỗi",
     "Exit": "Thoát",
     "FailedToOpen": "Không thể mở tab mới.",
     "OpenInNewTab": "Mở trong tab mới",
+    "ServerNotSupported": "Máy chủ này không hỗ trợ dùng bảng điều khiển với tư cách người dùng khác.",
     "UseAsThisUser": "Sử dụng với tư cách người dùng này"
   },
   "adminDeploymentPreset": {

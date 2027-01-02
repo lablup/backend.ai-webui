@@ -12,8 +12,6 @@ import {
   openActAsTab,
 } from './actAs';
 
-vi.mock('./actAsSupport', () => ({ isActAsSupported: () => true }));
-
 const TARGET = {
   userId: 'f38dea23-50fa-42a0-b5ae-338f5f4693f4',
   email: 'user@lablup.com',

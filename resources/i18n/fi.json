@@ -4,12 +4,14 @@
     "AppSignsInAsAdmin": "Et voi avata tätä sovellusta täällä: siihen kirjauduttaisiin ylläpitäjätililläsi, ei tämän välilehden käyttäjänä.",
     "BannerDescription": "Kaikki tässä välilehdessä suoritetaan tämän käyttäjän nimissä ja kirjataan tarkastuslokiin. Muut välilehtesi pysyvät järjestelmänvalvojan näkymässä.",
     "BannerTitle": "Käytössä käyttäjänä {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Käyttö tänä käyttäjänä ei onnistu",
     "ConfirmDescription": "Työskentele käyttäjän {{email}} oikeuksilla ja näkymällä uudessa välilehdessä. Kaikki tuossa välilehdessä tehty suoritetaan tämän käyttäjän nimissä, ja tarkastuslokiin kirjataan myös järjestelmänvalvojan tilisi. Tämä välilehti pysyy järjestelmänvalvojan näkymässä.",
     "ConfirmTitle": "Käytä käyttäjänä {{name}}",
     "DebugMode": "Virheenkorjaustila",
     "Exit": "Lopeta",
     "FailedToOpen": "Uutta välilehteä ei voitu avata.",
     "OpenInNewTab": "Avaa uudessa välilehdessä",
+    "ServerNotSupported": "Tämä palvelin ei tue konsolin käyttämistä toisena käyttäjänä.",
     "UseAsThisUser": "Käytä tämän käyttäjän nimissä"
   },
   "adminDeploymentPreset": {

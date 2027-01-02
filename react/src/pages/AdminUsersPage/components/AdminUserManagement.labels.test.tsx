@@ -43,6 +43,9 @@ vi.mock('../../../hooks', () => ({
     user_uuid: 'self',
   }),
 }));
+vi.mock('../../../hooks/useActAsSupport', () => ({
+  useActAsSupport: () => false,
+}));
 vi.mock('../../../hooks/useIsDomainAdmin', () => ({
   useIsDomainAdmin: () => viewer.isDomainAdmin,
 }));

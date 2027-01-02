@@ -3,6 +3,7 @@
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
 import type { BackendAIClient } from '../types/backendAIClient';
+import { ActAsRefusedError } from './actAsRefusal';
 import {
   LoginBootstrapIncompleteError,
   UnsupportedManagerVersionError,
@@ -116,6 +117,44 @@ describe('isSessionAuthFailure', () => {
 });
 
 describe('probeLoginSession', () => {
+  it.each([
+    [400, 'auth_act_as_bad-request'],
+    [403, 'auth_act_as_forbidden'],
+    [404, 'auth_act_as_not-found'],
+  ])(
+    'rejects with the reason of a %i to the act-as header of an act-as tab',
+    async (statusCode, error_code) => {
+      const client = makeClient({
+        actAsUserId: 'uuid-2',
+        _wrapWithPromise: vi.fn().mockRejectedValue({
+          isError: true,
+          statusCode,
+          error_code,
+          description: 'refused by the server',
+        }),
+      });
+
+      const error = await probeLoginSession(client).catch((e) => e);
+
+      // Not `null`, which would show the login form.
+      expect(error).toBeInstanceOf(ActAsRefusedError);
+      expect(error.reason).toBe('refused by the server');
+      expect(client.logout).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reads a 403 that is not about the header as no session', async () => {
+    const client = makeClient({
+      actAsUserId: 'uuid-2',
+      _wrapWithPromise: vi.fn().mockRejectedValue({
+        isError: true,
+        statusCode: 403,
+        error_code: 'user_read_forbidden',
+      }),
+    });
+    await expect(probeLoginSession(client)).resolves.toBeNull();
+  });
+
   it('sends the compiled bootstrap document once and adopts the session', async () => {
     const client = makeClient();
     const data = await probeLoginSession(client);

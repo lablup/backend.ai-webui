@@ -4,6 +4,7 @@
  */
 import { RelayEnvironment } from '../RelayEnvironment';
 import myUserQueryNode from '../__generated__/loginSessionAuthMyUserQuery.graphql';
+import { ActAsRefusedError } from './actAsRefusal';
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
@@ -160,6 +161,64 @@ describe('connectViaGQL', () => {
     delete g.backendaiutils;
     delete g.backendaiclient;
   });
+
+  const ADMIN_UUID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const actingAs = (userId: string) => ({
+    ...makeClient(),
+    actAsUserId: userId,
+  });
+
+  test('opens an act-as tab whose myUser is the target, in any letter case', async () => {
+    queueResponses([meWith({ default: [[PROJECT_A, 'alpha']] })]);
+    const client = actingAs(USER_UUID.toUpperCase());
+
+    await connectViaGQL(client, cfg, []);
+
+    expect(g.backendaiclient).toBe(client);
+    expect(g.backendaiclient.email).toBe('me@example.com');
+  });
+
+  test('refuses an act-as tab the server answered as the admin', async () => {
+    queueResponses([meWith({ default: [[PROJECT_A, 'alpha']] })]);
+    const previous = {};
+    g.backendaiclient = previous;
+    const client = actingAs(ADMIN_UUID) as Record<string, any>;
+
+    const error = await connectViaGQL(client, cfg, []).catch((e) => e);
+
+    expect(error).toBeInstanceOf(ActAsRefusedError);
+    expect(error.reason).toBeNull();
+    expect(g.backendaiclient).toBe(previous);
+    expect(client.email).toBeUndefined();
+    expect(client.ready).toBeUndefined();
+    expect(client.is_superadmin).toBeUndefined();
+    expect(client.logout).not.toHaveBeenCalled();
+    expect(g.backendaioptions.set).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    [403, 'auth_act_as_forbidden', 'the user to act as may not log in'],
+    [404, 'auth_act_as_not-found', 'the user to act as does not exist'],
+  ])(
+    'passes on the reason of a %i to the act-as header',
+    async (statusCode, error_code, description) => {
+      environment.mock.queueOperationResolver(() =>
+        Object.assign(new Error(description), {
+          statusCode,
+          error_code,
+          description,
+        }),
+      );
+      const client = actingAs(ADMIN_UUID);
+
+      const error = await connectViaGQL(client, cfg, []).catch((e) => e);
+
+      expect(error).toBeInstanceOf(ActAsRefusedError);
+      expect(error.reason).toBe(description);
+      expect(g.backendaiclient).toBeUndefined();
+      expect(client.logout).not.toHaveBeenCalled();
+    },
+  );
 
   test("layers the domain's settings document from the same read onto the config", async () => {
     const { jotaiStore } = await import('../jotaiStore');

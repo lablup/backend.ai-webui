@@ -11,6 +11,8 @@ import { App } from '../app-shim';
 // Ticket 34: `Form` is the self-hosted engine (was the antd SHIM).
 import { Form } from '../form-engine';
 import { extractErrorType } from '../helper';
+import { exitActAs } from '../helper/actAs';
+import { ActAsRefusedError } from '../helper/actAsRefusal';
 import {
   LoginBootstrapIncompleteError,
   probeLoginSession,
@@ -80,6 +82,11 @@ export type STokenLoginError =
   | { kind: 'concurrent-session'; cause: unknown }
   /** A live session whose user the manager could not return; retry may help. */
   | { kind: 'account-unavailable'; cause: unknown }
+  /**
+   * An act-as tab the server would not run as the target; it can only exit.
+   * `reason` is the server's text, null when it ignored the header.
+   */
+  | { kind: 'act-as-refused'; reason: string | null }
   /** The manager is below the supported line (ADR 0052); a retry cannot help. */
   | {
       kind: 'unsupported-manager';
@@ -339,6 +346,10 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
     try {
       probed = await probeLoginSession(client);
     } catch (cause) {
+      if (cause instanceof ActAsRefusedError) {
+        surfaceError({ kind: 'act-as-refused', reason: cause.reason });
+        return;
+      }
       if (cause instanceof UnsupportedManagerVersionError) {
         surfaceError({
           kind: 'unsupported-manager',
@@ -445,6 +456,10 @@ const STokenLoginBoundaryInner: React.FC<STokenLoginBoundaryProps> = ({
       }
     } catch (cause) {
       logger.error('[STokenLoginBoundary] token_login failed', cause);
+      if (cause instanceof ActAsRefusedError) {
+        surfaceError({ kind: 'act-as-refused', reason: cause.reason });
+        return;
+      }
       // Signed in, but the manager failed afterwards: not a token problem.
       surfaceError(
         cause instanceof UnsupportedManagerVersionError
@@ -626,19 +641,23 @@ const DefaultErrorCard: React.FC<{
   const kindKey = kindToI18nKey(error.kind);
   // Shares LoginView's copy for the same failure.
   const title =
-    error.kind === 'account-unavailable'
-      ? t('login.AccountInfoLoadFailed')
-      : error.kind === 'unsupported-manager'
-        ? t('login.UnsupportedManagerVersion')
-        : t(`sTokenLoginBoundary.Error${kindKey}Title`);
+    error.kind === 'act-as-refused'
+      ? t('actAs.CannotUseAsThisUser')
+      : error.kind === 'account-unavailable'
+        ? t('login.AccountInfoLoadFailed')
+        : error.kind === 'unsupported-manager'
+          ? t('login.UnsupportedManagerVersion')
+          : t(`sTokenLoginBoundary.Error${kindKey}Title`);
   const description =
-    error.kind === 'account-unavailable'
-      ? t('login.AccountInfoLoadFailedDesc')
-      : error.kind === 'unsupported-manager'
-        ? t('login.UnsupportedManagerVersionDesc', {
-            minVersion: error.minManagerLine,
-          })
-        : t(`sTokenLoginBoundary.Error${kindKey}Description`);
+    error.kind === 'act-as-refused'
+      ? (error.reason ?? t('actAs.ServerNotSupported'))
+      : error.kind === 'account-unavailable'
+        ? t('login.AccountInfoLoadFailedDesc')
+        : error.kind === 'unsupported-manager'
+          ? t('login.UnsupportedManagerVersionDesc', {
+              minVersion: error.minManagerLine,
+            })
+          : t(`sTokenLoginBoundary.Error${kindKey}Description`);
   const causeDetail =
     'cause' in error && error.cause
       ? String((error.cause as Error)?.message ?? error.cause)
@@ -737,7 +756,16 @@ const DefaultErrorCard: React.FC<{
                 label={t('login.Login')}
               />
             </BAIFlex>
-          ) : error.kind === 'unsupported-manager' ? null : (
+          ) : error.kind === 'unsupported-manager' ? null : error.kind ===
+            'act-as-refused' ? (
+            <BAIFlex justify="end">
+              <Button
+                variant="primary"
+                onClick={exitActAs}
+                label={t('actAs.Exit')}
+              />
+            </BAIFlex>
+          ) : (
             <BAIFlex direction="row" gap="sm" justify="end">
               <Button
                 clickAction={handleCopy}

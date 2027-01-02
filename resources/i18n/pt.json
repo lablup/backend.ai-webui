@@ -4,12 +4,14 @@
     "AppSignsInAsAdmin": "Não é possível abrir esta aplicação aqui: a sessão seria iniciada com a sua conta de administrador e não como o utilizador deste separador.",
     "BannerDescription": "Tudo neste separador é executado como este utilizador e registado no registo de auditoria. Os seus outros separadores mantêm-se na vista de administrador.",
     "BannerTitle": "A utilizar como {{name}} ({{email}})",
+    "CannotUseAsThisUser": "Não é possível utilizar como este utilizador",
     "ConfirmDescription": "Trabalhe com as permissões e a vista de {{email}} num novo separador. Tudo o que fizer nesse separador é executado como este utilizador, e o registo de auditoria também regista a sua conta de administrador. Este separador mantém-se na vista de administrador.",
     "ConfirmTitle": "Utilizar como {{name}}",
     "DebugMode": "Modo de depuração",
     "Exit": "Sair",
     "FailedToOpen": "Não foi possível abrir um novo separador.",
     "OpenInNewTab": "Abrir num novo separador",
+    "ServerNotSupported": "Este servidor não suporta a utilização da consola como outro utilizador.",
     "UseAsThisUser": "Utilizar como este utilizador"
   },
   "adminDeploymentPreset": {
