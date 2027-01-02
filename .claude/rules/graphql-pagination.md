@@ -2,6 +2,8 @@
 paths:
   - "react/**/*.{tsx,ts}"
   - "packages/backend.ai-ui/**/*.{tsx,ts}"
+  - "e2e/**/*.ts"
+  - "e2e-agent/**/*.ts"
 ---
 
 # GraphQL Pagination, Order and Filter Variables (v2 API)

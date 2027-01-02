@@ -35,11 +35,11 @@ flowchart LR
 
 The check covers `AGENTS.md` and `CLAUDE.md` in every folder, and the documents of `.claude/rules/`. The limits are in `rules` of the root `doclint.yaml`.
 
-| Item            | Key                 | Value             | Result                                                                                                                                    |
-| --------------- | ------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| One rule        | `max_rule_chars`    | 120 characters    | A new or changed rule over the value fails.                                                                                               |
-| Document notice | `notice_file_chars` | 8,000 characters  | The PR that first takes a document over the value fails. A document already over it is only reported on a `review:` line.                 |
-| Document limit  | `max_file_chars`    | 20,000 characters | For a document already over the value, only a PR that shortens it or keeps its length passes this check. A PR that makes it longer fails. |
+| Item            | Key                 | Value             | Result                                                                                                                                                                            |
+| --------------- | ------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One rule        | `max_rule_chars`    | 120 characters    | A new or changed rule over the value fails.                                                                                                                                       |
+| Document notice | `notice_file_chars` | 8,000 characters  | The PR that first takes a document over the value fails. A document already over it and at most 20,000 characters is only reported on a `review:` line.                           |
+| Document limit  | `max_file_chars`    | 20,000 characters | A document that is over the value after the change and longer than before fails, also one that was at or under it before. One over the value that is not longer is only reported. |
 
 The check does not count the generated blocks between the `UI-COMMON` and `BAI-AGENT` markers.
 
@@ -79,10 +79,10 @@ The check does not count the generated blocks between the `UI-COMMON` and `BAI-A
 
 - **Smaller sessions**: A session that reads no screen file does not read the screen rules.
 - **New rule files**: A PR that adds a rule file sets `paths` or adds the reason to the exemption table.
-- **Oversized documents**: A document already over 20,000 characters passes only in a PR that shortens it or keeps its length.
+- **Oversized documents**: A PR cannot make a document longer when the result is over 20,000 characters. A document already over it passes only in a PR that shortens it or keeps its length.
 - **Moved rules**: The check compares each document with its own previous text, so a long rule moved to another document is checked as a new rule.
 - **Path coverage**: The script checks only that `paths` is not empty. It does not check that a path matches a file.
-- **Merge block**: `ci-gate` fails when a `pull_request` workflow on the head commit failed, so a failure of this check blocks the merge.
+- **Merge block**: `ci-gate`, the one required check on `main`, fails when any `pull_request` workflow on the head commit failed, so a failure of this check blocks a merge into `main`. GitHub does not block a merge into `v2`.
 - **Pin update**: A newer `doclint` needs a new commit in `scripts/doclint.sh`. When the required Go version rises, the `go-version` of the workflow changes too.
 
 ## Sources
