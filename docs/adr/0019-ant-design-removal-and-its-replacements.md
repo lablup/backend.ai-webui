@@ -129,7 +129,7 @@ flowchart LR
 
 - **Loud failure**: An attempt to re-add an antd import fails at type-check time, because the package is not installed. The failure does not depend on a lint rule.
 - **Stale lint entries**: The project-agnostic override block in `react/eslint.config.js` still names `antd-style` (`useThemeMode`) and `@lobehub/fluent-emoji` in its `no-restricted-imports` lists. These entries are leftovers, not the guard, and removing them changes nothing.
-- **antd-shaped code remains**: Files from the antd era keep `className`, inline `style`, and `useTheme().token('--…')` reads. `CLAUDE.md`'s MIGRATION RELAXATION lets them stay until a file is edited for another reason.
+- **antd-shaped code remains**: Files from the antd era keep `className`, inline `style`, and `useTheme().token('--…')` reads. `react/AGENTS.md`'s MIGRATION RELAXATION lets them stay until a file is edited for another reason.
 - **E2E backlog**: The legacy `.ant-*` locators in `e2e/` keep failing until a change touches their files.
 
 ## Sources

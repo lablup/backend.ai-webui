@@ -129,7 +129,7 @@ flowchart LR
 
 - **Loud failure**: 패키지가 설치되어 있지 않으므로 antd import를 다시 추가하면 type check 단계에서 실패한다. 이 실패는 lint rule에 의존하지 않는다.
 - **Stale lint entries**: `react/eslint.config.js`의 project-agnostic override 블록은 `no-restricted-imports` 목록에 아직 `antd-style`(`useThemeMode`)과 `@lobehub/fluent-emoji`를 적고 있다. 이 항목은 막는 장치가 아니라 남은 흔적이고, 지워도 달라지는 것은 없다.
-- **antd-shaped code remains**: antd 시절 파일은 `className`, inline `style`, `useTheme().token('--…')` 읽기를 유지한다. `CLAUDE.md`의 MIGRATION RELAXATION은 그 파일을 다른 이유로 고칠 때까지 이것들을 남겨 두도록 허용한다.
+- **antd-shaped code remains**: antd 시절 파일은 `className`, inline `style`, `useTheme().token('--…')` 읽기를 유지한다. `react/AGENTS.md`의 MIGRATION RELAXATION은 그 파일을 다른 이유로 고칠 때까지 이것들을 남겨 두도록 허용한다.
 - **E2E backlog**: `e2e/`의 예전 `.ant-*` locator는 어떤 변경이 그 파일을 건드릴 때까지 계속 실패한다.
 
 ## 출처
