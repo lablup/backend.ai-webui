@@ -126,9 +126,13 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
         onScroll={() => {
           const list = containerRef.current?.querySelector('.react-lazylog');
           if (!list) return;
+          const { top, isAtBottom } = positionRef.current;
           positionRef.current.top = list.scrollTop;
+          // At the same position only the height changed, as when a horizontal
+          // scrollbar appears under the last rows.
           positionRef.current.isAtBottom =
-            list.scrollHeight - list.scrollTop - list.clientHeight < 2;
+            list.scrollHeight - list.scrollTop - list.clientHeight < 2 ||
+            (isAtBottom && list.scrollTop === top);
         }}
       />
     </div>

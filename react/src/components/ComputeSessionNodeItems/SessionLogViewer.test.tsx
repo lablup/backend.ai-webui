@@ -101,6 +101,16 @@ describe('SessionLogViewer', () => {
     );
   });
 
+  it('keeps following when the height changes at the same position', async () => {
+    const { list } = await renderViewer();
+
+    size.clientHeight = 485;
+    listProps.mock.lastCall?.[0].onScroll();
+    resize();
+
+    expect(list.scrollTop).toBe(515);
+  });
+
   it('does not follow once the user moves up, until back at the bottom', async () => {
     const { list, setText } = await renderViewer();
 
