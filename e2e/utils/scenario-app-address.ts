@@ -462,7 +462,12 @@ export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
   cleanup(async () => {
     // Read before the removal, which purges the deployment.
     const id = await deploymentId();
-    await settleAll([waitForNoAddresses(account, id), removeDeployment(name)]);
+    // The server refuses the purge while an address is left.
+    const removed = waitForNoAddresses(account, id);
+    await settleAll([
+      removed,
+      removed.catch(() => {}).then(() => removeDeployment(name)),
+    ]);
   });
   cleanup(() => terminateDeployment(name));
   cleanup(async () => releaseAddresses(account, await deploymentId()));
