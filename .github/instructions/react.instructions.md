@@ -39,7 +39,7 @@ canonical reference, and each BAI wrapper's file header documents its deliberate
   `pnpm exec ui-common …` from `react/`, `pnpm run ui-common …` from the repository root,
   and `pnpm -w run ui-common …` from anywhere else (BUI included) — `pnpm exec` finds no
   binary outside `react/`.
-  See the `UI-COMMON` block in `AGENTS.md` / `react/AGENTS.md`.
+  See the `UI-COMMON` block in `react/AGENTS.md`.
 - **antd is not a dependency.** `import … from 'antd'` does not resolve and fails `tsc`;
   the workspace is exact-pinned so it cannot re-enter transitively. Never add one.
 - `antd-style` (`createStyles` / `createGlobalStyle`) is also gone. Styling that props and

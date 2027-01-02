@@ -11,7 +11,7 @@
 - **Dependency form**: `react/` and BUI install `@lablup/ui-common` from the registry at an exact version, and they do not link a ui-common checkout. The `ui-common` CLI is a separate package, `@lablup/ui-common-cli`, which is released together at the same version and is a devDependency of `react/`. `@astryxdesign/core` and `@astryxdesign/cli` stay as exact-pinned devDependencies so that pnpm installs only one copy of core.
 - **BAI adapters**: A component that moved from BUI to ui-common has Astryx-shaped props in ui-common. BUI keeps a `BAI*` component of the same name as a thin [adapter](#glossary) that maps the frozen antd-v6 prop vocabulary onto the ui-common props, and the call sites do not change.
 - **Strings**: Astryx `useTranslator()` looks up the strings of ui-common components. BUI's `loadBAILocale` merges the ui-common translations into `BAILocale.astryxLocale`, and `BAIConfigProvider` passes that value once to Astryx `InternationalizationProvider`.
-- **Layers and agent docs**: The cascade layer order gains `ui-common` after `astryx-theme`. In the agent instructions, the `ASTRYX` block is replaced by the `UI-COMMON` block that `ui-common agents` generates.
+- **Layers and agent docs**: The cascade layer order gains `ui-common` after `astryx-theme`. In the agent instructions, the `ASTRYX` block is replaced by the `UI-COMMON` block that `ui-common agents` generates, kept in `react/AGENTS.md`.
 - **Out of scope**: The [`theme-shim`](#glossary) replacement track, the per-component move order (FR-4087), and ui-common's internal design (theme, CLI, admission rule) are out of scope. The ui-common side's decisions are in ui-common's `CONTRIBUTING.md` and `docs/astryx.md`.
 
 ## Context
@@ -175,9 +175,9 @@ All four layer order declarations become the statement below.
 
 ### 7. ui-common generates the agent instructions and the token gate input
 
-- **Agent block**: The `ASTRYX:START`/`ASTRYX:END` block in `AGENTS.md` (`CLAUDE.md` is a symlink to this file) and `react/AGENTS.md` becomes the `UI-COMMON:START`/`UI-COMMON:END` block that `ui-common agents --write <file>` generates. This block is the output of `astryx init --features agents` with the import paths rewritten to ui-common. The markers differ, so `astryx init` and `astryx upgrade` do not overwrite it.
-- **Project lines**: The MIGRATION RELAXATION, STATUS SEMANTICS (ADR 0007), and BUI INTEGRATION lines that were attached to the `ASTRYX` block go in the PROJECT LINES right after the UI-COMMON block's END marker, outside the markers. So they survive when `ui-common agents --write` regenerates the block. The regeneration note below the block changes to tell the reader to run `ui-common agents` again.
-- **Staleness gate**: `scripts/verify.sh` runs `ui-common agents --check` on both files, so it fails when a developer bumps ui-common and does not regenerate the block.
+- **Agent block**: The `ASTRYX:START`/`ASTRYX:END` block becomes the `UI-COMMON:START`/`UI-COMMON:END` block that `ui-common agents --write <file>` generates. Only `react/AGENTS.md` (`react/CLAUDE.md` is a symlink to it) holds the block; the root and `packages/backend.ai-ui` `AGENTS.md` point there. This block is the output of `astryx init --features agents` with the import paths rewritten to ui-common. The markers differ, so `astryx init` and `astryx upgrade` do not overwrite it.
+- **Project lines**: The MIGRATION RELAXATION, STATUS SEMANTICS (ADR 0007), and BUI INTEGRATION lines that were attached to the `ASTRYX` block go in the PROJECT LINES of `react/AGENTS.md` right after the UI-COMMON block's END marker, outside the markers. So they survive when `ui-common agents --write` regenerates the block. The regeneration note below the block changes to tell the reader to run `ui-common agents` again.
+- **Staleness gate**: `scripts/verify.sh` runs `ui-common agents --check` on `react/AGENTS.md`, so it fails when a developer bumps ui-common and does not regenerate the block.
 - **Token gate**: In `DEFAULT_DECLARED_CSS` of `scripts/migration-gates/astryx-token-gate.mjs`, the core and theme-neutral entries change to the same CSS files that ui-common ships. The `react/src/astryx-theme/built/backendai-default-built.css` entry stays as is.
 
 ## Rejected alternatives
