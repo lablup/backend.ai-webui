@@ -67,8 +67,10 @@ scenario carries its tag, in a scenario file
 No command compares them:
 
 - A tagged scenario missing from the list: register it if it is to be
-  guaranteed; otherwise remove the tags and move the test to a spec that is not a
-  scenario file.
+  guaranteed; otherwise remove both the `@scenario` and `@sc:` tags and move the
+  test to a spec that is not a scenario file. If it was the only scenario of a
+  route, add the route to `e2e/scenario-exclusions.json` only when the screen
+  needs no scenario; otherwise keep another scenario or a `test.fixme` for it.
 - A listed scenario with no test: it stays in the list. Use the list's name when
   you write the test.
 

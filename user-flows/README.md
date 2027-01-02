@@ -5,7 +5,7 @@ Each flow is one file, `user-flows/<flow>.md`. Flow files are written in Korean.
 
 ## Scenarios
 
-The scenarios are the tests in `e2e/**/*.scenario.spec.ts`; no table lists them here. Their rules are in [`e2e/README.md`](../e2e/README.md#scenarios).
+The scenario tests are `e2e/**/*.scenario.spec.ts`; the list of scenarios to guarantee is in hejo, the team's internal work platform ([ADR 0079](../docs/adr/0079-guaranteed-scenario-list-in-hejo.md)). Their rules are in [`e2e/README.md`](../e2e/README.md#scenarios).
 
 ```bash
 pnpm run e2e:scenarios list [--json]   # name, description, routes, test, status
