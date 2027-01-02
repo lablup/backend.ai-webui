@@ -20,6 +20,11 @@ import {
   findDeployment,
   removeDeployment,
 } from './scenario-deployment';
+import {
+  allowIngressGroup,
+  createIngressGateway,
+  createIngressGroup,
+} from './scenario-ingress';
 import { resourceGroupId } from './scenario-project';
 import { expect, test } from '@playwright/test';
 
@@ -460,10 +465,11 @@ export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
   // Newest first: both are asked for before either is waited for.
   const deploymentId = async () => (await findDeployment(name))?.entityId;
   cleanup(async () => {
-    // Read before the removal, which purges the deployment.
-    const id = await deploymentId();
-    // The server refuses the purge while an address is left.
-    const removed = waitForNoAddresses(account, id);
+    // The server refuses the purge while an address is left. The ID is read
+    // before the removal, which purges the deployment.
+    const removed = deploymentId().then((id) =>
+      waitForNoAddresses(account, id),
+    );
     await settleAll([
       removed,
       removed.catch(() => {}).then(() => removeDeployment(name)),
@@ -532,87 +538,16 @@ export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
  * that it is removed after the addresses are released.
  */
 export async function createUnappliedGroup(cleanup: Cleanup) {
-  const { adminIngressGateways } = await apiGql<{
-    adminIngressGateways: {
-      items: {
-        executionEnvironmentId: string;
-        gateway: { namespace: string } | null;
-      }[];
-    };
-  }>(
-    `query ($groupId: UUID!) {
-       adminIngressGateways(
-         filter: { ingressGatewayGroupId: { equals: $groupId } }
-         limit: 1
-       ) { items { executionEnvironmentId gateway { namespace } } }
-     }`,
-    {
-      groupId: (await ingressGatewayGroup(requireAddress('A').domain)).entityId,
-    },
-  );
-  const [stack] = adminIngressGateways.items;
-  const name = uniqueName('grp');
-  const { adminCreateIngressGatewayGroup } = await apiGql<{
-    adminCreateIngressGatewayGroup: { entityId: string };
-  }>(
-    `mutation ($input: CreateIngressGatewayGroupInput!) {
-       adminCreateIngressGatewayGroup(input: $input) { entityId }
-     }`,
-    {
-      input: {
-        name,
-        purpose: 'AUTHENTICATED',
-        network: 'EXTERNAL',
-        wildcardDomain: `${name}.bai-local.test`,
-      },
-    },
-  );
-  const groupId = adminCreateIngressGatewayGroup.entityId;
-  cleanup(() =>
-    apiGql(
-      `mutation ($id: UUID!) { purgeIngressGatewayGroup(id: $id) { entityId } }`,
-      { id: groupId },
-    ),
-  );
-  const { adminCreateIngressGateway } = await apiGql<{
-    adminCreateIngressGateway: { entityId: string };
-  }>(
-    `mutation ($input: CreateIngressGatewayInput!) {
-       adminCreateIngressGateway(input: $input) { entityId }
-     }`,
-    {
-      input: {
-        ingressGatewayGroupId: groupId,
-        executionEnvironmentId: stack.executionEnvironmentId,
-        kind: 'kubernetes',
-        gateway: { namespace: stack.gateway!.namespace, name },
-      },
-    },
-  );
-  cleanup(() =>
-    apiGql(
-      `mutation ($id: UUID!) { purgeIngressGateway(id: $id) { entityId } }`,
-      { id: adminCreateIngressGateway.entityId },
-    ),
-  );
-  await apiGql(
-    `mutation ($input: DomainIngressGatewayGroupPairInput!) {
-       linkDomainIngressGatewayGroup(input: $input) { domainId }
-     }`,
-    { input: { domainId: await domainId(), ingressGatewayGroupId: groupId } },
-  );
-  await apiGql(
-    `mutation ($input: ProjectIngressGatewayGroupPairInput!) {
-       linkProjectIngressGatewayGroup(input: $input) { projectId }
-     }`,
-    {
-      input: {
-        projectId: (await deploymentContext()).projectId,
-        ingressGatewayGroupId: groupId,
-      },
-    },
-  );
-  return { entityId: groupId, name };
+  // Without the address variables the deployment skips the test.
+  requireAddress('A');
+  const group = await createIngressGroup(cleanup, 'grp', {
+    purpose: 'AUTHENTICATED',
+  });
+  await createIngressGateway(group.entityId);
+  await allowIngressGroup('Domain', await domainId(), group.entityId);
+  const { projectId } = await deploymentContext();
+  await allowIngressGroup('Project', projectId, group.entityId);
+  return group;
 }
 
 /** The shares of the app, as its owner reads them. */

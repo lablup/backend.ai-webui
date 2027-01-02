@@ -73,8 +73,12 @@ export async function removeIngressGroup(name: string) {
 
 export const wildcardDomainOf = (name: string) => `${name}.example.test`;
 
-/** A public group: the server writes no auth settings to its Gateways. */
-export async function createIngressGroup(cleanup: Cleanup, label: string) {
+/** A public group by default: the server writes no auth settings to its Gateways. */
+export async function createIngressGroup(
+  cleanup: Cleanup,
+  label: string,
+  { purpose = 'PUBLIC' }: { purpose?: 'PUBLIC' | 'AUTHENTICATED' } = {},
+) {
   const name = uniqueName(label);
   const wildcardDomain = wildcardDomainOf(name);
   cleanup(() => removeIngressGroup(name));
@@ -87,7 +91,7 @@ export async function createIngressGroup(cleanup: Cleanup, label: string) {
     {
       input: {
         name,
-        purpose: 'PUBLIC',
+        purpose,
         network: 'EXTERNAL',
         wildcardDomain,
       },
