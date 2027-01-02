@@ -1,8 +1,8 @@
 /**
  * What the App Addresses scenarios prepare and read through the v2 API: an
- * account of the test with a session that serves apps at addresses of the local
- * stack. The stack's kernel image answers `main1 <port>` on the ports 8000 and
- * 8001. Everything is removed after the test.
+ * account of the test with a session or a deployment that serves apps at
+ * addresses of the local stack. The stack's kernel image answers `main1 <port>`
+ * on the ports 8000 and 8001. Everything is removed after the test.
  */
 import {
   type AddressEndpoint,
@@ -12,8 +12,14 @@ import {
 } from './app-address-env';
 import { extendTestTimeout } from './login-state';
 import { createAccount, type ScenarioAccount } from './scenario-account';
-import { uniqueName } from './scenario-admin';
+import { domainId, uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
+import {
+  createModelFolder,
+  deploymentContext,
+  findDeployment,
+  removeDeployment,
+} from './scenario-deployment';
 import { resourceGroupId } from './scenario-project';
 import { expect } from '@playwright/test';
 
@@ -98,20 +104,16 @@ async function kernelImageId(): Promise<string> {
   return adminImages.items[0].entityId;
 }
 
-/**
- * The addresses of one session or deployment, as the account's pages read them.
- * A superadmin reads the addresses of other tests in the project too.
- */
+/** The addresses of the account's project that it reads, as its pages do. */
 export async function listFrontends(
   account: ScenarioAccount,
-  entityId: string,
 ): Promise<ServerFrontend[]> {
   const { project } = await apiGql<{
     project: { ingressFrontends: { items: ServerFrontend[] } };
   }>(
     `query ($id: UUID!) {
        project(id: $id) {
-         ingressFrontends(limit: 100, orderBy: [{ createdAt: DESC }]) {
+         ingressFrontends(limit: 100) {
            items {
              fieldId ingressId appName subdomain url state failureReason
              ingressGatewayGroupName ingressGatewayGroupPurpose port entityId
@@ -123,9 +125,7 @@ export async function listFrontends(
     { id: account.projectId },
     account,
   );
-  return project.ingressFrontends.items.filter(
-    (item) => item.entityId === entityId,
-  );
+  return project.ingressFrontends.items;
 }
 
 /** The access tokens of the ingress, without their texts. */
@@ -201,12 +201,8 @@ async function removeTokens(account: ScenarioAccount, ingressId: string) {
 }
 
 /** Asks for the release; the worker removes an address after a minute. */
-async function releaseAddresses(
-  account: ScenarioAccount,
-  entityId: string | undefined,
-) {
-  if (!entityId) return;
-  for (const { fieldId, state } of await listFrontends(account, entityId)) {
+async function releaseAddresses(account: ScenarioAccount) {
+  for (const { fieldId, state } of await listFrontends(account)) {
     if (state === 'RELEASING') continue;
     await apiGql(
       `mutation ($id: UUID!) { purgeIngressFrontend(id: $id) { fieldId } }`,
@@ -215,7 +211,8 @@ async function releaseAddresses(
   }
 }
 
-async function findSession(name: string) {
+/** The session of the name while it has not finished. */
+async function runningSession(name: string) {
   const { adminSessions } = await apiGql<{
     adminSessions: { items: { entityId: string; state: string }[] };
   }>(
@@ -226,13 +223,7 @@ async function findSession(name: string) {
      }`,
     { name },
   );
-  return adminSessions.items[0];
-}
-
-/** The session of the name while it has not finished. */
-async function runningSession(name: string) {
-  const session = await findSession(name);
-  return session && !FINISHED.includes(session.state) ? session : undefined;
+  return adminSessions.items.find(({ state }) => !FINISHED.includes(state));
 }
 
 async function terminateSession(name: string) {
@@ -244,21 +235,24 @@ async function terminateSession(name: string) {
   );
 }
 
-async function waitForNoAddresses(
-  account: ScenarioAccount,
-  entityId: string | undefined,
-) {
-  if (!entityId) return;
-  await expect
-    .poll(async () => (await listFrontends(account, entityId)).length, {
+const waitForNoAddresses = (account: ScenarioAccount) =>
+  expect
+    .poll(async () => (await listFrontends(account)).length, {
       timeout: 120_000,
     })
     .toBe(0);
-}
 
-/** Waits for each to its end: one failing must not cut the others short. */
-async function settleAll(waits: Promise<unknown>[]) {
-  const results = await Promise.allSettled(waits);
+/** Waits until the addresses are removed and the session has finished. */
+async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
+  // Both run to their end: one failing must not cut the other short.
+  const results = await Promise.allSettled([
+    waitForNoAddresses(account),
+    expect
+      .poll(async () => (await runningSession(sessionName))?.state, {
+        timeout: 60_000,
+      })
+      .toBeUndefined(),
+  ]);
   const failures = results.flatMap((result) =>
     result.status === 'rejected' ? [result.reason] : [],
   );
@@ -267,30 +261,25 @@ async function settleAll(waits: Promise<unknown>[]) {
   }
 }
 
-/** Waits until the addresses are removed and the session has finished. */
-async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
-  const sessionId = (await findSession(sessionName))?.entityId;
-  await settleAll([
-    waitForNoAddresses(account, sessionId),
-    expect
-      .poll(async () => (await runningSession(sessionName))?.state, {
-        timeout: 60_000,
-      })
-      .toBeUndefined(),
-  ]);
+async function terminateDeployment(name: string) {
+  const deployment = await findDeployment(name);
+  if (!deployment || deployment.desiredState === 'TERMINATED') return;
+  await apiGql(
+    `mutation ($id: UUID!) { terminateDeployment(id: $id) { entityId } }`,
+    { id: deployment.entityId },
+  );
 }
 
-/** Waits until the worker has applied the addresses of the target. */
+/** Waits until the worker has applied the account's addresses. */
 async function appliedFrontends(
   account: ScenarioAccount,
-  entityId: string,
   count: number,
 ): Promise<ServerFrontend[]> {
   let frontends: ServerFrontend[] = [];
   await expect
     .poll(
       async () => {
-        frontends = await listFrontends(account, entityId);
+        frontends = await listFrontends(account);
         return frontends
           .map(({ state, failureReason }) => failureReason ?? state)
           .join();
@@ -337,9 +326,7 @@ export async function createAppSession(
   // Newest first: both are asked for before either is waited for.
   cleanup(() => waitForRemoval(account, sessionName));
   cleanup(() => terminateSession(sessionName));
-  cleanup(async () =>
-    releaseAddresses(account, (await findSession(sessionName))?.entityId),
-  );
+  cleanup(() => releaseAddresses(account));
   const { createSession } = await apiGql<{
     createSession: { entityId: string };
   }>(
@@ -372,11 +359,7 @@ export async function createAppSession(
     },
   );
 
-  const frontends = await appliedFrontends(
-    account,
-    createSession.entityId,
-    planned.length,
-  );
+  const frontends = await appliedFrontends(account, planned.length);
   const addresses: AppAddress[] = planned.map(({ port, endpoint }) =>
     appAddressOf(
       frontends.find((f) => f.appName === String(port))!,
@@ -400,4 +383,207 @@ export async function createAppSession(
     sessionName,
     addresses,
   };
+}
+
+/**
+ * A new account and its deployment of one replica that serves port 8000 at a
+ * public address, ready to answer. Skips the test without the address variables.
+ */
+export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
+  const endpoint = requireAddress(set);
+  // The removal alone takes more than a minute.
+  extendTestTimeout(150_000);
+  const account = await createAccount(cleanup);
+  const folder = await createModelFolder(cleanup);
+  const { adminRuntimeVariants } = await apiGql<{
+    adminRuntimeVariants: { items: { entityId: string; name: string }[] };
+  }>(`{ adminRuntimeVariants(limit: 100) { items { entityId name } } }`);
+  // `cmd` runs the image's command, serves port 8000 and has no health check.
+  const variant = adminRuntimeVariants.items.find((v) => v.name === 'cmd')!;
+  const name = uniqueName('app');
+  // Registered before the create, so a create that fails leaves nothing.
+  // Newest first: both are asked for before either is waited for.
+  cleanup(() =>
+    Promise.all([waitForNoAddresses(account), removeDeployment(name)]),
+  );
+  cleanup(() => terminateDeployment(name));
+  cleanup(() => releaseAddresses(account));
+  const { createModelDeployment } = await apiGql<{
+    createModelDeployment: { entityId: string };
+  }>(
+    `mutation ($input: CreateModelDeploymentInput!) {
+       createModelDeployment(input: $input) { entityId }
+     }`,
+    {
+      input: {
+        projectId: account.projectId,
+        resourceGroupId: await resourceGroupId(),
+        name,
+        replicaCount: 1,
+        ingressFrontends: [
+          {
+            targetPort: 8000,
+            ingressGatewayGroupId: (await ingressGatewayGroup(endpoint.domain))
+              .entityId,
+            subdomain: name,
+          },
+        ],
+        initialRevision: {
+          runtimeVariantId: variant.entityId,
+          imageId: await kernelImageId(),
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
+          resourceSlots: [
+            { slotName: 'cpu', quantity: '0.1' },
+            { slotName: 'mem', quantity: '67108864' },
+          ],
+          modelMountConfig: { vfolderId: folder.id },
+        },
+      },
+    },
+    account,
+  );
+  const [frontend] = await appliedFrontends(account, 1);
+  const address = appAddressOf(frontend, endpoint, 8000);
+  cleanup(() => removeTokens(account, address.ingressId));
+  // The address answers once the replica runs.
+  await expect
+    .poll(() => addressStatus(address), { timeout: 90_000 })
+    .toBe(200);
+  return {
+    account,
+    deploymentId: createModelDeployment.entityId,
+    deploymentName: name,
+    address,
+  };
+}
+
+/**
+ * A group of this test that a move to never finishes: it takes a token or a
+ * login, and its ingress gateway names a Gateway that does not exist, so the
+ * address waits for the ext_authz settings. Make it before the deployment, so
+ * that it is removed after the addresses are released.
+ */
+export async function createUnappliedGroup(cleanup: Cleanup) {
+  const { adminIngressGateways } = await apiGql<{
+    adminIngressGateways: {
+      items: {
+        executionEnvironmentId: string;
+        gateway: { namespace: string } | null;
+      }[];
+    };
+  }>(
+    `query ($groupId: UUID!) {
+       adminIngressGateways(
+         filter: { ingressGatewayGroupId: { equals: $groupId } }
+         limit: 1
+       ) { items { executionEnvironmentId gateway { namespace } } }
+     }`,
+    {
+      groupId: (await ingressGatewayGroup(requireAddress('A').domain)).entityId,
+    },
+  );
+  const [stack] = adminIngressGateways.items;
+  const name = uniqueName('grp');
+  const { adminCreateIngressGatewayGroup } = await apiGql<{
+    adminCreateIngressGatewayGroup: { entityId: string };
+  }>(
+    `mutation ($input: CreateIngressGatewayGroupInput!) {
+       adminCreateIngressGatewayGroup(input: $input) { entityId }
+     }`,
+    {
+      input: {
+        name,
+        purpose: 'AUTHENTICATED',
+        network: 'EXTERNAL',
+        wildcardDomain: `${name}.bai-local.test`,
+      },
+    },
+  );
+  const groupId = adminCreateIngressGatewayGroup.entityId;
+  cleanup(() =>
+    apiGql(
+      `mutation ($id: UUID!) { purgeIngressGatewayGroup(id: $id) { entityId } }`,
+      { id: groupId },
+    ),
+  );
+  const { adminCreateIngressGateway } = await apiGql<{
+    adminCreateIngressGateway: { entityId: string };
+  }>(
+    `mutation ($input: CreateIngressGatewayInput!) {
+       adminCreateIngressGateway(input: $input) { entityId }
+     }`,
+    {
+      input: {
+        ingressGatewayGroupId: groupId,
+        executionEnvironmentId: stack.executionEnvironmentId,
+        kind: 'kubernetes',
+        gateway: { namespace: stack.gateway!.namespace, name },
+      },
+    },
+  );
+  cleanup(() =>
+    apiGql(
+      `mutation ($id: UUID!) { purgeIngressGateway(id: $id) { entityId } }`,
+      { id: adminCreateIngressGateway.entityId },
+    ),
+  );
+  await apiGql(
+    `mutation ($input: DomainIngressGatewayGroupPairInput!) {
+       linkDomainIngressGatewayGroup(input: $input) { domainId }
+     }`,
+    { input: { domainId: await domainId(), ingressGatewayGroupId: groupId } },
+  );
+  await apiGql(
+    `mutation ($input: ProjectIngressGatewayGroupPairInput!) {
+       linkProjectIngressGatewayGroup(input: $input) { projectId }
+     }`,
+    {
+      input: {
+        projectId: (await deploymentContext()).projectId,
+        ingressGatewayGroupId: groupId,
+      },
+    },
+  );
+  return { entityId: groupId, name };
+}
+
+/** The shares of the app, as its owner reads them. */
+export async function listShares(account: ScenarioAccount, ingressId: string) {
+  const { scopedEntityShares } = await apiGql<{
+    scopedEntityShares: {
+      items: {
+        entityId: string;
+        status: string;
+        recipientEntityId: string | null;
+        permissions: string[];
+      }[];
+    };
+  }>(
+    `query ($scope: EntityShareScope!) {
+       scopedEntityShares(scope: $scope, limit: 10) {
+         items { entityId status recipientEntityId permissions }
+       }
+     }`,
+    { scope: { targets: [{ entityType: 'ingress', entityId: ingressId }] } },
+    account,
+  );
+  return scopedEntityShares.items;
+}
+
+/** Cancels the pending shares of the app and revokes the accepted ones. */
+export async function withdrawShares(
+  account: ScenarioAccount,
+  ingressId: string,
+) {
+  for (const { entityId, status } of await listShares(account, ingressId)) {
+    if (status !== 'PENDING' && status !== 'ACCEPTED') continue;
+    const mutation =
+      status === 'PENDING' ? 'cancelEntityShare' : 'revokeEntityShare';
+    await apiGql(
+      `mutation ($id: UUID!) { ${mutation}(id: $id) { id } }`,
+      { id: entityId },
+      account,
+    );
+  }
 }
