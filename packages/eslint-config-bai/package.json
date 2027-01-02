@@ -10,6 +10,9 @@
   "files": [
     "*.js"
   ],
+  "dependencies": {
+    "eslint-plugin-devflow": "github:lablup/devflow#2750ea2f286b968ef0c3b8d1fc376b0facd1875f"
+  },
   "peerDependencies": {
     "eslint": "catalog:",
     "@eslint/js": "catalog:",

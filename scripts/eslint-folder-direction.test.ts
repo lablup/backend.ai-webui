@@ -1,18 +1,19 @@
-import { ESLint, RuleTester } from "eslint";
-import { folderDirectionRule } from "eslint-config-bai";
+import { ESLint, Linter, RuleTester } from "eslint";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import tseslint from "typescript-eslint";
+import { expect, test } from "vitest";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-// The layer tables the two packages lint with.
-const optionsOf = async (workspace: string) => {
+// The rule and the layer tables the two packages lint with.
+const lintedWith = async (workspace: string) => {
   const eslint = new ESLint({ cwd: resolve(root, workspace) });
   const config = await eslint.calculateConfigForFile("src/hooks/x.ts");
-  const [severity, options] = config.rules["bai/folder-direction"];
+  const [severity, options] = config.rules["devflow/folder-direction"];
   if (severity !== 2) throw new Error(`not an error in ${workspace}`);
-  return options;
+  const rule = config.plugins.devflow.rules["folder-direction"];
+  return { rule, options };
 };
 
 const ruleTester = new RuleTester({
@@ -20,7 +21,7 @@ const ruleTester = new RuleTester({
 });
 
 const casesOf = async (workspace: string) => {
-  const options = await optionsOf(workspace);
+  const { rule, options } = await lintedWith(workspace);
   const at = (file: string, code: string) => ({
     code,
     filename: resolve(root, workspace, "src", file),
@@ -30,12 +31,31 @@ const casesOf = async (workspace: string) => {
     ...at(file, code),
     errors: messageIds.map((messageId) => ({ messageId })),
   });
-  return { at, fails };
+  return { rule, at, fails };
 };
 
 const react = await casesOf("react");
 
-ruleTester.run("folder-direction in react", folderDirectionRule, {
+test("a message gives the address of ADR 0073", () => {
+  const linter = new Linter();
+  const { code, filename, options } = react.at(
+    "helper/a.ts",
+    "import x from '../components/A'",
+  );
+  const [{ message }] = linter.verify(
+    code,
+    {
+      files: ["**/*.ts"],
+      languageOptions: { parser: tseslint.parser },
+      plugins: { devflow: { rules: { "folder-direction": react.rule } } },
+      rules: { "devflow/folder-direction": ["error", ...options] },
+    },
+    { filename },
+  );
+  expect(message).toContain("docs/adr/0073-folder-dependency-direction.md");
+});
+
+ruleTester.run("folder-direction in react", react.rule, {
   valid: [
     react.at("components/A.tsx", "import x from '../hooks/useX'"),
     react.at("components/A.tsx", "import x from './B'"),
@@ -127,7 +147,7 @@ ruleTester.run("folder-direction in react", folderDirectionRule, {
 
 const bui = await casesOf("packages/backend.ai-ui");
 
-ruleTester.run("folder-direction in backend.ai-ui", folderDirectionRule, {
+ruleTester.run("folder-direction in backend.ai-ui", bui.rule, {
   valid: [
     bui.at("index.ts", "export * from './components'"),
     bui.at("index.ts", "export * from './tests'"),
