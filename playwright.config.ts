@@ -4,6 +4,7 @@ import {
   resolveE2EEnvFile,
   resolveE2EParts,
 } from "./e2e/e2e-parts";
+import { addressBrowserArgs } from "./e2e/utils/app-address-env";
 import { defineConfig, devices } from "@playwright/test";
 import * as dotenv from "dotenv";
 import * as path from "path";
@@ -57,6 +58,9 @@ const htmlReporter: [string, Record<string, unknown>] = [
 if (!process.env.TEST_WORKER_INDEX && !process.env.E2E_LOGIN_STATE_RUN) {
   process.env.E2E_LOGIN_STATE_RUN = `${Date.now()}-${process.pid}`;
 }
+
+// Resolves the local app address domains; none without E2E_ADDRESS_*.
+const addressArgs = addressBrowserArgs();
 
 const teardownSpec = /global-cleanup\.teardown\.ts/;
 const partFilter = e2ePartFilter(e2eParts, path.join(__dirname, "e2e"));
@@ -115,7 +119,11 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      use: { ...devices["Desktop Chrome"], locale: "en-US" },
+      use: {
+        ...devices["Desktop Chrome"],
+        locale: "en-US",
+        ...(addressArgs.length ? { launchOptions: { args: addressArgs } } : {}),
+      },
       // The global cleanup runs as a dedicated teardown project, not as a
       // regular test in the suite. E2E_PART narrows this project rather than
       // adding one per part, so `--project chromium` keeps working.
