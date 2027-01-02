@@ -415,7 +415,26 @@ export class Client {
           new CustomEvent('backend-ai-login-session-expired'),
         );
       }
-      if (retry > 0 && !isSessionExpired) {
+      // A refused act-as request (#11969): every later one of the tab is refused
+      // alike. The sign-in shows its own, and the support probe sends another value.
+      const isActAsRefused =
+        this.ready &&
+        !!this.actAsUserId &&
+        (resp?.status === 400 ||
+          resp?.status === 403 ||
+          resp?.status === 404) &&
+        String(errorCode).startsWith('auth_act_as_') &&
+        rqst.headers.get('X-BackendAI-Act-As') === this.actAsUserId;
+      if (isActAsRefused) {
+        document?.dispatchEvent(
+          new CustomEvent('backend-ai-act-as-refused', {
+            detail: {
+              reason: body?.msg ?? body?.errors?.[0]?.message ?? errorCode,
+            },
+          }),
+        );
+      }
+      if (retry > 0 && !isSessionExpired && !isActAsRefused) {
         await new Promise((r) => setTimeout(r, 2000)); // Retry after 2 seconds.
         return this._wrapWithPromise(
           rqst,
