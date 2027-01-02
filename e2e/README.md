@@ -288,6 +288,16 @@ Run tests that change the same document or image with one worker
 (`--workers 1`): `capture()` refuses a target another live worker holds a
 snapshot of, since interleaved restores would undo each other.
 
+### App addresses of a local stack
+
+Tests that call an app address need the domains of backend.ai's local stack.
+Give each `BAI_LOCAL_ADDRESS_<name>` of `scripts/k8s-local-stack.sh env` as
+`E2E_ADDRESS_<name>` (`CA`, `A_DOMAIN`, `A_PORT`, `B_DOMAIN`, `B_PORT`,
+`AUTH_DOMAIN`, `AUTH_PORT`). With them Chromium resolves the domains to
+127.0.0.1 and accepts the certificate's key; without them, or when
+`E2E_ADDRESS_CA` is not a file, `requireAddress` of
+`utils/app-address-env.ts` skips the test.
+
 ### Smoke run against an installed cluster
 
 `e2e/playwright.smoke.config.ts` runs the `@smoke` subset against an already
