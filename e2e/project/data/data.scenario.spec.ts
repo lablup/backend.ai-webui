@@ -3,6 +3,10 @@
 // sharing is checked by a second account in a browser context of its own.
 import { apiGql, test } from '../../utils/scenario-api';
 import {
+  createSession,
+  waitForSessionState,
+} from '../../utils/scenario-project';
+import {
   getVFolderRow,
   loginAsUser,
   loginAsUser2,
@@ -875,19 +879,63 @@ test.describe('Data scenarios', { tag: ['@data'] }, () => {
     async () => {},
   );
 
-  test.fixme(
+  test(
     'A user can upload a file',
-    {
-      tag: ['@scenario', '@sc:data.upload-file'],
-      annotation: [
-        { type: 'route', description: '/project/:projectName/data' },
+    { tag: ['@scenario', '@sc:data.upload-file'], annotation: ROUTE },
+    async ({ page, request, cleanup }) => {
+      const account = await signIn(page, request);
+      const folder = await createFolder(cleanup);
+      const fileName = 'upload.txt';
+      const lines = [`uploaded to ${folder.name}`, 'the second line'];
+      const explorer = await openFolder(page, account.personal.name, folder);
+
+      await explorer
+        .getByRole('button', { name: 'Upload', exact: true })
+        .click();
+      const chooser = page.waitForEvent('filechooser');
+      await page.getByRole('menuitem', { name: 'Upload Files' }).click();
+      await (
+        await chooser
+      ).setFiles({
+        name: fileName,
+        mimeType: 'text/plain',
+        buffer: Buffer.from(`${lines.join('\n')}\n`),
+      });
+      await expect(
+        explorer.getByRole('cell', { name: new RegExp(`^${fileName}`) }),
+      ).toBeVisible(PAGE_LOAD);
+
+      // A session prints the file between two marks, apart from what else it logs.
+      const [begin, end] = [`begin ${folder.name}`, `end ${folder.name}`];
+      const session = await createSession(
+        cleanup,
+        account.shared.entityId,
+        'upload',
         {
-          type: 'fixme',
-          description: 'Cannot run: File operations are turned off on v2.',
+          sessionType: 'BATCH',
+          batch: {
+            startupCommand: `echo '${begin}'; cat /home/work/uploaded/${fileName}; echo '${end}'`,
+          },
+          mounts: [
+            {
+              vfolderId: folder.id,
+              mountDestination: '/home/work/uploaded',
+              mountPermission: 'READ_ONLY',
+            },
+          ],
         },
-      ],
+      );
+      await waitForSessionState(session.entityId, 'TERMINATED');
+      await expect
+        .poll(
+          async () => {
+            const output = await stdoutOf(session.entityId);
+            return output.slice(output.indexOf(begin) + 1, output.indexOf(end));
+          },
+          { timeout: 60_000 },
+        )
+        .toEqual(lines);
     },
-    async () => {},
   );
 });
 
@@ -926,4 +974,19 @@ async function labelsOf(folderId: string) {
     userInfo.user,
   );
   return vfolder.entityLabels.items;
+}
+
+/** The standard output lines of a session, oldest first. */
+async function stdoutOf(sessionId: string) {
+  const { scopedSessionLogConnection } = await apiGql<{
+    scopedSessionLogConnection: { edges: { node: { body: string } }[] };
+  }>(
+    `query ($scope: SessionLogScope!) {
+       scopedSessionLogConnection(scope: $scope, stream: STDOUT) {
+         edges { node { body } }
+       }
+     }`,
+    { scope: { sessionId } },
+  );
+  return scopedSessionLogConnection.edges.map((edge) => edge.node.body);
 }
