@@ -10,11 +10,12 @@ import {
   getAddress,
   requireAddress,
 } from './app-address-env';
+import { extendTestTimeout } from './login-state';
 import { createAccount, type ScenarioAccount } from './scenario-account';
 import { uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
 import { resourceGroupId } from './scenario-project';
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -219,7 +220,8 @@ async function terminateSession(name: string) {
 
 /** Waits until the addresses are removed and the session has finished. */
 async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
-  await Promise.all([
+  // Both run to their end: one failing must not cut the other short.
+  const results = await Promise.allSettled([
     expect
       .poll(async () => (await listFrontends(account)).length, {
         timeout: 120_000,
@@ -231,6 +233,12 @@ async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
       })
       .toBeUndefined(),
   ]);
+  const failures = results.flatMap((result) =>
+    result.status === 'rejected' ? [result.reason] : [],
+  );
+  if (failures.length) {
+    throw new AggregateError(failures, failures.join('\n'));
+  }
 }
 
 /**
@@ -247,7 +255,7 @@ export async function createAppSession(
     endpoint: requireAddress(app.set),
   }));
   // The removal alone takes more than a minute.
-  test.info().setTimeout(test.info().timeout + 150_000);
+  extendTestTimeout(150_000);
   const account = await createAccount(cleanup);
   const sessionName = uniqueName('app');
   const subdomain = (port: number) => `${sessionName}-${port}`;
