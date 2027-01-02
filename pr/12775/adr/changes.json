@@ -1,0 +1,42 @@
+{
+  "base": "v2",
+  "head": "chore/gh-11969-scenario-list-adr",
+  "baseSha": "b92ae5df3ace16f98147b8bb1fdc623de342f794",
+  "headSha": "f19c54c68b3a7abc1db441aba1c6136afaaa21b9",
+  "adrs": [
+    {
+      "id": "0071",
+      "status": "modified",
+      "title": "E2E scenarios as tagged tests in scenario files",
+      "files": {
+        "en": {
+          "path": "adr/0071-e2e-scenarios-as-tagged-tests.md",
+          "status": "modified"
+        },
+        "ko": {
+          "path": "adr/0071-e2e-scenarios-as-tagged-tests.ko.md",
+          "status": "modified"
+        }
+      }
+    },
+    {
+      "id": "0079",
+      "status": "added",
+      "title": "Guaranteed scenario list in hejo",
+      "files": {
+        "en": {
+          "path": "adr/0079-guaranteed-scenario-list-in-hejo.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0079-guaranteed-scenario-list-in-hejo.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
