@@ -1056,6 +1056,9 @@ importers:
       eslint:
         specifier: 'catalog:'
         version: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
+      eslint-plugin-devflow:
+        specifier: github:lablup/devflow#2750ea2f286b968ef0c3b8d1fc376b0facd1875f
+        version: https://codeload.github.com/lablup/devflow/tar.gz/2750ea2f286b968ef0c3b8d1fc376b0facd1875f(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))
       eslint-plugin-import:
         specifier: 'catalog:'
         version: 2.32.0(@typescript-eslint/parser@8.66.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)
@@ -6801,6 +6804,12 @@ packages:
         optional: true
       eslint-import-resolver-webpack:
         optional: true
+
+  eslint-plugin-devflow@https://codeload.github.com/lablup/devflow/tar.gz/2750ea2f286b968ef0c3b8d1fc376b0facd1875f:
+    resolution: {gitHosted: true, integrity: sha512-vJcMcdkeYkLgIUoQaH+Ncs228frfwn6zPfTbewg1sn/QSjBvQR8a0ybDZUYrZcWomLljey+wxdWxh2VbkgK6tQ==, tarball: https://codeload.github.com/lablup/devflow/tar.gz/2750ea2f286b968ef0c3b8d1fc376b0facd1875f}
+    version: 0.0.0
+    peerDependencies:
+      eslint: ^10.0.0
 
   eslint-plugin-import@2.32.0:
     resolution: {integrity: sha512-whOE1HFo/qJDyX4SnXzP4N6zOWn79WhnCUY/iDR0mPfQZO8wcYE4JClzI2oZrhBnnMUCBCHZhO6VQyoBU95mZA==}
@@ -17231,6 +17240,10 @@ snapshots:
       eslint-import-resolver-node: 0.3.10(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
+
+  eslint-plugin-devflow@https://codeload.github.com/lablup/devflow/tar.gz/2750ea2f286b968ef0c3b8d1fc376b0facd1875f(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1)):
+    dependencies:
+      eslint: 10.16.0(jiti@2.7.0)(supports-color@8.1.1)
 
   eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.66.0(@typescript/typescript6@6.0.2)(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1))(eslint@10.16.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1):
     dependencies:
