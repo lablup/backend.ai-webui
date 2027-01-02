@@ -1,0 +1,7 @@
+/*
+ * A horizontal scrollbar that came and went with the drawn rows would resize the
+ * list. `!important` answers the one in LazyLog's own stylesheet.
+ */
+.session-log-viewer .react-lazylog {
+  overflow-x: scroll !important;
+}

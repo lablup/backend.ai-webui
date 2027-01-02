@@ -2,11 +2,15 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import './SessionLogViewer.css';
 import { LazyLog } from '@melloware/react-logviewer';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 
 const ROW_HEIGHT = 19;
+// `LazyLog` hands its props to react-window, which assumes 50px for a row it has
+// not drawn yet.
+const LIST_PROPS = { estimatedItemSize: ROW_HEIGHT };
 
 export interface SessionLogViewerProps {
   text: string;
@@ -67,6 +71,9 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<LazyLog>(null);
   const positionRef = useRef({ top: 0, isAtBottom: true, prependedRows });
+  const resizeObserverRef = useRef<ResizeObserver>(null);
+
+  useEffect(() => () => resizeObserverRef.current?.disconnect(), []);
 
   useLayoutEffect(() => {
     const { top, isAtBottom, prependedRows: before } = positionRef.current;
@@ -78,6 +85,14 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
       const list = containerRef.current?.querySelector('.react-lazylog');
       const viewer = viewerRef.current as SearchableLazyLog | null;
       if (!list || !viewer) return;
+      // The dialog can still shrink the list, which sends no scroll event.
+      resizeObserverRef.current ??= new ResizeObserver(([{ target }]) => {
+        if (positionRef.current.isAtBottom) {
+          target.scrollTop = target.scrollHeight;
+          positionRef.current.top = target.scrollTop;
+        }
+      });
+      resizeObserverRef.current.observe(list);
       const shown = searchAgain(viewer, rowsInFront);
       list.scrollTop = isAtBottom
         ? list.scrollHeight
@@ -97,7 +112,11 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
   }, [highlight]);
 
   return (
-    <div ref={containerRef} style={{ height: '100%' }}>
+    <div
+      ref={containerRef}
+      className="session-log-viewer"
+      style={{ height: '100%' }}
+    >
       <LazyLog
         ref={viewerRef}
         caseInsensitive
@@ -108,6 +127,7 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
         highlight={highlight}
         extraLines={1}
         rowHeight={ROW_HEIGHT}
+        {...LIST_PROPS}
         onScroll={() => {
           const list = containerRef.current?.querySelector('.react-lazylog');
           if (!list) return;
