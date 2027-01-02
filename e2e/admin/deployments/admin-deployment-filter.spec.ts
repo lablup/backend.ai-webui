@@ -1,31 +1,107 @@
 // Covers the filters on Admin Settings > Deployments > Deployments tab: the
-// Owner (`createdUserId`) filter added in #9639 (FR-3914) and the Label key /
+// Owner (`creatorId`) filter added in #9639 (FR-3914) and the Label key /
 // Label value filters added in #10166, and the Serving / Paused / Terminated
 // status tabs added in #10662.
-import {
-  createAdminApiContext,
-  deleteDeploymentViaApi,
-  listDeploymentsByPattern,
-} from '../../utils/admin-api';
-import {
-  createDeploymentShell,
-  escapeForRegExp,
-} from '../../utils/deployment-fixtures';
-import { skipUnlessLabelableEntityType } from '../../utils/feature-gate-util';
+import { escapeForRegExp } from '../../utils/deployment-fixtures';
+import { apiGql, test } from '../../utils/scenario-api';
+import { imageId } from '../../utils/scenario-project';
 import {
   loginAsAdmin,
   navigateTo,
   userInfo,
   webuiEndpoint,
 } from '../../utils/test-util';
-import { test, expect, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
-const ADMIN_DEPLOYMENTS_URL = `${webuiEndpoint}/admin/deployments?tab=deployments`;
+const ADMIN_DEPLOYMENTS_URL = `${webuiEndpoint}/admin/deployments?tab=deployments&kind=general`;
 
-// The `e2e-plan-` prefix is what `sweepLeftoverDeploymentsViaApi` (global
-// teardown) removes, so an interrupted run cannot leak this deployment.
 const DEPLOYMENT_PREFIX = 'e2e-plan-owner-';
 const LABEL_DEPLOYMENT_PREFIX = 'e2e-plan-label-';
+
+type Cleanup = (remove: () => Promise<unknown>) => void;
+
+const deploymentState = async (id: string) =>
+  (
+    await apiGql<{
+      adminDeployments: {
+        items: { state: string; desiredState: string | null }[];
+      };
+    }>(
+      `query ($id: UUID!) {
+         adminDeployments(filter: { entityId: { equals: $id } }, limit: 1) {
+           items { state desiredState }
+         }
+       }`,
+      { id },
+    )
+  ).adminDeployments.items[0];
+
+/**
+ * A deployment of the admin in the `default` project with one desired replica,
+ * terminated when the test ends.
+ */
+async function createDeployment(
+  cleanup: Cleanup,
+  name: string,
+): Promise<string> {
+  const { myProjects } = await apiGql<{
+    myProjects: { items: { entityId: string; name: string }[] };
+  }>(`{ myProjects { items { entityId name } } }`);
+  const projectId = myProjects.items.find(
+    (project) => project.name === 'default',
+  )!.entityId;
+  const { scopedResourceGroups } = await apiGql<{
+    scopedResourceGroups: { items: { entityId: string; name: string }[] };
+  }>(
+    `query ($projectIds: [UUID!]) {
+       scopedResourceGroups(scope: { projectIds: $projectIds }, limit: 100) {
+         items { entityId name }
+       }
+     }`,
+    { projectIds: [projectId] },
+  );
+  const { createDeployment: created } = await apiGql<{
+    createDeployment: { entityId: string };
+  }>(
+    `mutation ($input: CreateDeploymentInput!) {
+       createDeployment(input: $input) { entityId }
+     }`,
+    {
+      input: {
+        projectId,
+        resourceGroupId: scopedResourceGroups.items.find(
+          (group) => group.name === 'default',
+        )!.entityId,
+        name,
+        replicaCount: 1,
+        initialRevision: {
+          imageId: await imageId(),
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
+          resourceSlots: [
+            { slotName: 'cpu', quantity: '1' },
+            { slotName: 'mem', quantity: '268435456' },
+          ],
+        },
+      },
+    },
+  );
+  const id = created.entityId;
+  cleanup(async () => {
+    if ((await deploymentState(id))?.desiredState !== 'TERMINATED') {
+      await apiGql(
+        `mutation ($id: UUID!) { terminateDeployment(id: $id) { entityId } }`,
+        { id },
+      );
+    }
+    await expect
+      .poll(async () => (await deploymentState(id))?.state ?? 'TERMINATED', {
+        timeout: 60_000,
+      })
+      .toBe('TERMINATED');
+  });
+  return id;
+}
 
 // The Owner filter value is a `BAIUserSelect` rendered inside the PowerSearch
 // edit popover; it stages the picked user and the popover's Apply commits it.
@@ -47,7 +123,7 @@ async function applyOwnerFilter(page: Page, email: string): Promise<void> {
     .getByRole('option', { name: new RegExp(`^${escapeForRegExp(email)}`) })
     .click();
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
-  await expect(page).toHaveURL(/createdUserId/);
+  await expect(page).toHaveURL(/creatorId/);
   // Committing hands focus back to the search bar, which reopens the field
   // typeahead over the table; close it so it does not cover the rows.
   await page.keyboard.press('Escape');
@@ -118,38 +194,18 @@ test.describe(
   },
   () => {
     let deploymentName: string;
-    // Further deployments a test creates; afterEach removes them too.
-    let extraDeploymentNames: string[];
 
     test.beforeEach(async ({ page, request }) => {
       deploymentName = `${DEPLOYMENT_PREFIX}${Date.now()}-${Math.random()
         .toString(36)
         .slice(2, 6)}`;
-      extraDeploymentNames = [];
       await loginAsAdmin(page, request);
-    });
-
-    test.afterEach(async () => {
-      const api = await createAdminApiContext();
-      try {
-        for (const name of [deploymentName, ...extraDeploymentNames]) {
-          const leftovers = await listDeploymentsByPattern(
-            api,
-            new RegExp(`^${escapeForRegExp(name)}$`),
-          ).catch(() => []);
-          for (const { id } of leftovers) {
-            await deleteDeploymentViaApi(api, id).catch(() => {});
-          }
-        }
-      } finally {
-        await api.dispose();
-      }
     });
 
     test(
       'Admin can switch the admin deployment list between Serving, Paused and Terminated tabs',
       { tag: ['@functional', '@requires-manager-v26.10'] },
-      async ({ page }) => {
+      async ({ page, cleanup }) => {
         // The superadmin intro tour (AdminViewSwitchTour) otherwise covers
         // the list.
         await page.addInitScript(() => {
@@ -163,8 +219,8 @@ test.describe(
           );
         });
         // Arrange: a deployment whose Desired Replicas is set to 0.
-        await navigateTo(page, 'deployments');
-        await createDeploymentShell(page, deploymentName);
+        const id = await createDeployment(cleanup, deploymentName);
+        await navigateTo(page, `admin/deployments/${id}`);
         await pauseDeploymentFromDetailPage(page);
 
         // A tab's accessible name carries its help tooltip after the label.
@@ -219,10 +275,9 @@ test.describe(
       },
     );
 
-    test('Admin can filter deployments by owner', async ({ page }) => {
+    test('Admin can filter deployments by owner', async ({ page, cleanup }) => {
       // Arrange: a deployment owned by the admin account.
-      await navigateTo(page, 'deployments');
-      await createDeploymentShell(page, deploymentName);
+      await createDeployment(cleanup, deploymentName);
 
       await page.goto(ADMIN_DEPLOYMENTS_URL);
       const createdRow = page.getByRole('row', {
@@ -251,13 +306,14 @@ test.describe(
           headers.findIndex((h) => h.textContent?.trim() === 'Owner'),
         );
       expect(ownerHeaderIndex).toBeGreaterThanOrEqual(0);
+      // Visible text only: each cell also holds a "Created by" tooltip.
       const ownerCells = page
         .locator('tbody tr')
         .locator(`td:nth-child(${ownerHeaderIndex + 1})`);
       // The table keeps the previous rows on screen until the refetch lands.
       await expect(async () => {
         await expect(ownerCells.first()).toBeVisible();
-        for (const owner of await ownerCells.allTextContents()) {
+        for (const owner of await ownerCells.allInnerTexts()) {
           expect(owner.trim()).toBe(userInfo.admin.email);
         }
       }).toPass({ timeout: 30000 });
@@ -266,11 +322,11 @@ test.describe(
       await filterGroup
         .getByRole('button', { name: 'Remove Owner: equals' })
         .click();
-      await expect(page).not.toHaveURL(/createdUserId/);
+      await expect(page).not.toHaveURL(/creatorId/);
       await applyOwnerFilter(page, userInfo.user.email);
       await expect(filterGroup).toContainText(userInfo.user.email);
       await expect(createdRow).toBeHidden({ timeout: 30000 });
-      for (const owner of await ownerCells.allTextContents()) {
+      for (const owner of await ownerCells.allInnerTexts()) {
         expect(owner.trim()).not.toBe(userInfo.admin.email);
       }
     });
@@ -278,22 +334,15 @@ test.describe(
     test(
       'Admin can filter deployments by label',
       { tag: ['@functional', '@requires-manager-v26.9'] },
-      async ({ page }) => {
-        await skipUnlessLabelableEntityType(
-          page,
-          'deployment',
-          'Deployment labels require a manager that accepts deployment labels (#10166)',
-        );
+      async ({ page, cleanup }) => {
         // Arrange: a deployment with a label no other deployment carries.
         const suffix = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const labelDeploymentName = `${LABEL_DEPLOYMENT_PREFIX}${suffix}`;
-        extraDeploymentNames.push(labelDeploymentName);
         const labelKey = `e2e-env-${suffix}`;
         const labelValue = 'prod';
         const labelText = `${labelKey}=${labelValue}`;
-        await navigateTo(page, 'deployments');
-        await createDeploymentShell(page, labelDeploymentName);
-        const detailUrl = page.url();
+        const id = await createDeployment(cleanup, labelDeploymentName);
+        const detailUrl = `${webuiEndpoint}/admin/deployments/${id}`;
 
         await page.goto(ADMIN_DEPLOYMENTS_URL);
         const row = page.getByRole('row', {

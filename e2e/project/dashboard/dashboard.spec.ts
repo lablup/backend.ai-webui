@@ -5,7 +5,12 @@
 //            12 (Board Layout), plus the custom panel add flow.
 // The member dashboard reads only the viewer's own data (#10584). The superadmin
 // dashboard is in e2e/admin/dashboard/, the project admin one in e2e/project-admin/dashboard/.
-import { WIDGET_TIMEOUT, setFailuresOnly } from '../../utils/dashboard-util';
+import {
+  APP_CONFIG_WRITE_OPERATIONS,
+  WIDGET_TIMEOUT,
+  setFailuresOnly,
+  waitForGraphQL,
+} from '../../utils/dashboard-util';
 import { loginAsAdmin, loginAsUser, navigateTo } from '../../utils/test-util';
 import { test, expect, type Page } from '@playwright/test';
 
@@ -54,6 +59,15 @@ async function mockUserConfig(
     await route.fulfill({ response, json });
   });
 }
+
+/**
+ * Resolves when the board write that adds the panel lands. Start it before
+ * adding: a panel deleted within the 500ms debounce is never written at all.
+ */
+const waitForPanelAdded = (page: Page, panelTitle: string) =>
+  waitForGraphQL(page, APP_CONFIG_WRITE_OPERATIONS, (variables) =>
+    JSON.stringify(variables).includes(panelTitle),
+  );
 
 /**
  * Deletes a custom panel from the account's saved board, if it is on it, and
@@ -713,8 +727,10 @@ test.describe(
           .fill(panelTitle);
 
         // 5. Confirm — the modal's OK button is labelled "Add" in create mode
+        const panelAdded = waitForPanelAdded(page, panelTitle);
         await modal.getByRole('button', { name: 'Add', exact: true }).click();
         await expect(modal).toBeHidden();
+        await panelAdded;
 
         // 6. The new panel appears as a board item titled with the panel title.
         await expect(
@@ -759,8 +775,10 @@ test.describe(
         await modal
           .getByRole('textbox', { name: 'Title', exact: true })
           .fill(panelTitle);
+        const panelAdded = waitForPanelAdded(page, panelTitle);
         await modal.getByRole('button', { name: 'Add', exact: true }).click();
         await expect(modal).toBeHidden();
+        await panelAdded;
 
         // 4. The new panel is an audit log table: Time, Action and Result columns
         const panel = page
@@ -839,19 +857,31 @@ test.describe(
         await page.keyboard.press('Escape');
         await expect(modal).toBeVisible();
 
-        // 6. Action and Operation are free-text conditions
-        for (const property of ['Action', 'Operation']) {
-          await field.click();
-          await page
-            .getByRole('option', { name: property, exact: true })
-            .click();
-          await expect(field).toHaveText(property);
-          await expect(
-            modal.getByRole('textbox', { name: 'Value' }),
-          ).toBeVisible();
-        }
+        // 6. Action is a free-text condition
+        await field.click();
+        await page.getByRole('option', { name: 'Action', exact: true }).click();
+        await expect(field).toHaveText('Action');
+        await expect(
+          modal.getByRole('textbox', { name: 'Value' }),
+        ).toBeVisible();
 
-        // 7. Cancel closes the modal without adding a panel
+        // 7. Operation is picked from a list
+        await field.click();
+        await page
+          .getByRole('option', { name: 'Operation', exact: true })
+          .click();
+        await expect(field).toHaveText('Operation');
+        await modal.getByRole('combobox', { name: 'Value' }).click();
+        await expect(
+          page.getByRole('option', { name: 'CREATE', exact: true }),
+        ).toBeVisible();
+        await page.keyboard.press('Escape');
+        await expect(modal).toBeVisible();
+        await expect(modal.getByRole('textbox', { name: 'Value' })).toHaveCount(
+          0,
+        );
+
+        // 8. Cancel closes the modal without adding a panel
         await modal.getByRole('button', { name: 'Cancel' }).last().click();
         await expect(modal).toBeHidden();
       });
