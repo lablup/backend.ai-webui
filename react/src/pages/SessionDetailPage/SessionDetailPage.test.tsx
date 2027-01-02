@@ -8,7 +8,7 @@ import { useWebUINavigate } from '../../hooks';
 import SessionDetailPage from './SessionDetailPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '@testing-library/jest-dom';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { Suspense } from 'react';
@@ -208,7 +208,8 @@ const resolveSession = (
 const TEMPLATE =
   'sum by (value_type) (backendai_container_utilization{value_type!=""})';
 
-// react-query notifies its observers in a timer.
+// react-query notifies its observers in a timer, which a busy machine can run
+// after this one: wait for what an answered metrics read shows.
 const tick = () => new Promise((resolve) => setTimeout(resolve, 10));
 
 const resolvePreset = (
@@ -409,7 +410,7 @@ describe('SessionDetailPage', () => {
       series('cuda_mem', 'a', '88'),
     ]);
 
-    expect(screen.getByText('session.launcher.CPU')).toBeInTheDocument();
+    expect(await screen.findByText('session.launcher.CPU')).toBeInTheDocument();
     expect(screen.getByText('session.launcher.Memory')).toBeInTheDocument();
     expect(
       screen.getByText('session.usageTrend.AcceleratorMemory'),
@@ -437,7 +438,9 @@ describe('SessionDetailPage', () => {
     await resolvePreset(environment);
     await failMetrics(environment, code);
 
-    expect(screen.getByText(`session.usageTrend.${key}`)).toBeInTheDocument();
+    expect(
+      await screen.findByText(`session.usageTrend.${key}`),
+    ).toBeInTheDocument();
     expect(
       screen.getByText('session.launcher.ResourceAllocation'),
     ).toBeInTheDocument();
@@ -485,7 +488,7 @@ describe('SessionDetailPage', () => {
     });
     await resolveMetrics(environment, []);
     expect(
-      screen.getByText('session.usageTrend.NoMetricsInRange'),
+      await screen.findByText('session.usageTrend.NoMetricsInRange'),
     ).toBeInTheDocument();
     expect(
       screen.getByText('session.usageTrend.HourBeforeEnd'),
@@ -504,7 +507,7 @@ describe('SessionDetailPage', () => {
       await tick();
     });
     expect(
-      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+      await screen.findByRole('heading', { name: 'errorBoundary.Title' }),
     ).toBeInTheDocument();
 
     await answerRefresh(environment);
@@ -513,7 +516,9 @@ describe('SessionDetailPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":20'),
+    );
   });
 
   it('shows the refreshed session while the metrics do not answer', async () => {
@@ -525,7 +530,9 @@ describe('SessionDetailPage', () => {
     await answerRefresh(environment, { priority: 42 });
 
     expect(screen.getByText('42')).toBeInTheDocument();
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":20'),
+    );
     // The read in flight is not repeated by the next refresh.
     expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(1);
     await answerRefresh(environment, { priority: 43 });
@@ -549,7 +556,9 @@ describe('SessionDetailPage', () => {
     ).not.toBeInTheDocument();
     await answerMetrics(environment, '20');
 
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":20'),
+    );
   });
 
   it('reads an ended session once, unless the read was refused', async () => {
@@ -564,10 +573,13 @@ describe('SessionDetailPage', () => {
 
     await answerRefresh(environment, ended);
     await answerMetrics(environment, '20');
+    await screen.findByTestId('points');
     await answerRefresh(environment, ended);
 
     expect(pending(environment, 'SessionUsageTrendQuery')).toHaveLength(0);
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":20'),
+    );
   });
 
   it('leaves the values that are not finite out of the graph', async () => {
@@ -584,8 +596,10 @@ describe('SessionDetailPage', () => {
       },
     ]);
 
-    expect(screen.getByTestId('points').textContent).toBe(
-      JSON.stringify([{ timestamp: 1000, value: 20 }]),
+    await waitFor(() =>
+      expect(screen.getByTestId('points').textContent).toBe(
+        JSON.stringify([{ timestamp: 1000, value: 20 }]),
+      ),
     );
   });
 
@@ -600,6 +614,7 @@ describe('SessionDetailPage', () => {
       );
       await tick();
     });
+    await screen.findByRole('heading', { name: 'errorBoundary.Title' });
 
     await userEvent.click(
       screen.getByRole('button', { name: 'kernel.Kernels' }),
@@ -612,7 +627,9 @@ describe('SessionDetailPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":20');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":20'),
+    );
   });
 
   it('recovers on the next refresh from a refresh that failed', async () => {
@@ -630,7 +647,7 @@ describe('SessionDetailPage', () => {
       await tick();
     });
     expect(
-      screen.getByRole('heading', { name: 'errorBoundary.Title' }),
+      await screen.findByRole('heading', { name: 'errorBoundary.Title' }),
     ).toBeInTheDocument();
 
     await answerRefresh(environment);
@@ -639,7 +656,9 @@ describe('SessionDetailPage', () => {
     expect(
       screen.queryByRole('heading', { name: 'errorBoundary.Title' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId('points')).toHaveTextContent('"value":30');
+    await waitFor(() =>
+      expect(screen.getByTestId('points')).toHaveTextContent('"value":30'),
+    );
   });
 
   const attempt = (attempts: number) => ({
