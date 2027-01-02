@@ -33,6 +33,11 @@ export interface ServerFrontend {
   ingressGatewayGroupPurpose: string;
   port: number;
   entityId: string;
+  previousAddress: {
+    ingressGatewayGroupName: string;
+    subdomain: string;
+    port: number;
+  } | null;
 }
 
 export interface AppAddress {
@@ -57,21 +62,26 @@ export interface TokenRow {
 /** The body the kernel serves at an address of the app. */
 export const appBody = (address: AppAddress) => `main1 ${address.appPort}\n`;
 
-async function ingressGatewayGroupId(domain: string): Promise<string> {
+/** The stack's group of the domain; the scenarios only read it. */
+export async function ingressGatewayGroup(domain: string) {
   const { adminIngressGatewayGroups } = await apiGql<{
     adminIngressGatewayGroups: {
-      items: { entityId: string; wildcardDomain: string | null }[];
+      items: {
+        entityId: string;
+        name: string;
+        wildcardDomain: string | null;
+      }[];
     };
   }>(
     `{ adminIngressGatewayGroups(limit: 100) {
-         items { entityId wildcardDomain }
+         items { entityId name wildcardDomain }
        } }`,
   );
   const group = adminIngressGatewayGroups.items.find(
     (item) => item.wildcardDomain === domain,
   );
   if (!group) throw new Error(`no ingress gateway group of ${domain}`);
-  return group.entityId;
+  return group;
 }
 
 async function kernelImageId(): Promise<string> {
@@ -88,19 +98,24 @@ async function kernelImageId(): Promise<string> {
   return adminImages.items[0].entityId;
 }
 
-/** The addresses of the account's project that it reads, as its pages do. */
+/**
+ * The addresses of one session or deployment, as the account's pages read them.
+ * A superadmin reads the addresses of other tests in the project too.
+ */
 export async function listFrontends(
   account: ScenarioAccount,
+  entityId: string,
 ): Promise<ServerFrontend[]> {
   const { project } = await apiGql<{
     project: { ingressFrontends: { items: ServerFrontend[] } };
   }>(
     `query ($id: UUID!) {
        project(id: $id) {
-         ingressFrontends(limit: 100) {
+         ingressFrontends(limit: 100, orderBy: [{ createdAt: DESC }]) {
            items {
              fieldId ingressId appName subdomain url state failureReason
              ingressGatewayGroupName ingressGatewayGroupPurpose port entityId
+             previousAddress { ingressGatewayGroupName subdomain port }
            }
          }
        }
@@ -108,7 +123,9 @@ export async function listFrontends(
     { id: account.projectId },
     account,
   );
-  return project.ingressFrontends.items;
+  return project.ingressFrontends.items.filter(
+    (item) => item.entityId === entityId,
+  );
 }
 
 /** The access tokens of the ingress, without their texts. */
@@ -184,8 +201,12 @@ async function removeTokens(account: ScenarioAccount, ingressId: string) {
 }
 
 /** Asks for the release; the worker removes an address after a minute. */
-async function releaseAddresses(account: ScenarioAccount) {
-  for (const { fieldId, state } of await listFrontends(account)) {
+async function releaseAddresses(
+  account: ScenarioAccount,
+  entityId: string | undefined,
+) {
+  if (!entityId) return;
+  for (const { fieldId, state } of await listFrontends(account, entityId)) {
     if (state === 'RELEASING') continue;
     await apiGql(
       `mutation ($id: UUID!) { purgeIngressFrontend(id: $id) { fieldId } }`,
@@ -194,8 +215,7 @@ async function releaseAddresses(account: ScenarioAccount) {
   }
 }
 
-/** The session of the name while it has not finished. */
-async function runningSession(name: string) {
+async function findSession(name: string) {
   const { adminSessions } = await apiGql<{
     adminSessions: { items: { entityId: string; state: string }[] };
   }>(
@@ -206,7 +226,13 @@ async function runningSession(name: string) {
      }`,
     { name },
   );
-  return adminSessions.items.find(({ state }) => !FINISHED.includes(state));
+  return adminSessions.items[0];
+}
+
+/** The session of the name while it has not finished. */
+async function runningSession(name: string) {
+  const session = await findSession(name);
+  return session && !FINISHED.includes(session.state) ? session : undefined;
 }
 
 async function terminateSession(name: string) {
@@ -218,21 +244,21 @@ async function terminateSession(name: string) {
   );
 }
 
-/** Waits until the addresses are removed and the session has finished. */
-async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
-  // Both run to their end: one failing must not cut the other short.
-  const results = await Promise.allSettled([
-    expect
-      .poll(async () => (await listFrontends(account)).length, {
-        timeout: 120_000,
-      })
-      .toBe(0),
-    expect
-      .poll(async () => (await runningSession(sessionName))?.state, {
-        timeout: 60_000,
-      })
-      .toBeUndefined(),
-  ]);
+async function waitForNoAddresses(
+  account: ScenarioAccount,
+  entityId: string | undefined,
+) {
+  if (!entityId) return;
+  await expect
+    .poll(async () => (await listFrontends(account, entityId)).length, {
+      timeout: 120_000,
+    })
+    .toBe(0);
+}
+
+/** Waits for each to its end: one failing must not cut the others short. */
+async function settleAll(waits: Promise<unknown>[]) {
+  const results = await Promise.allSettled(waits);
   const failures = results.flatMap((result) =>
     result.status === 'rejected' ? [result.reason] : [],
   );
@@ -240,6 +266,54 @@ async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
     throw new AggregateError(failures, failures.join('\n'));
   }
 }
+
+/** Waits until the addresses are removed and the session has finished. */
+async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
+  const sessionId = (await findSession(sessionName))?.entityId;
+  await settleAll([
+    waitForNoAddresses(account, sessionId),
+    expect
+      .poll(async () => (await runningSession(sessionName))?.state, {
+        timeout: 60_000,
+      })
+      .toBeUndefined(),
+  ]);
+}
+
+/** Waits until the worker has applied the addresses of the target. */
+async function appliedFrontends(
+  account: ScenarioAccount,
+  entityId: string,
+  count: number,
+): Promise<ServerFrontend[]> {
+  let frontends: ServerFrontend[] = [];
+  await expect
+    .poll(
+      async () => {
+        frontends = await listFrontends(account, entityId);
+        return frontends
+          .map(({ state, failureReason }) => failureReason ?? state)
+          .join();
+      },
+      { timeout: 90_000 },
+    )
+    .toBe(Array(count).fill('APPLIED').join());
+  return frontends;
+}
+
+const appAddressOf = (
+  frontend: ServerFrontend,
+  endpoint: AddressEndpoint,
+  appPort: number,
+): AppAddress => ({
+  fieldId: frontend.fieldId,
+  ingressId: frontend.ingressId,
+  subdomain: frontend.subdomain,
+  url: frontend.url!,
+  appPort,
+  endpoint,
+  host: `${frontend.subdomain}.${endpoint.domain}`,
+});
 
 /**
  * A new account and its session with an address for each app, ready to answer:
@@ -263,7 +337,9 @@ export async function createAppSession(
   // Newest first: both are asked for before either is waited for.
   cleanup(() => waitForRemoval(account, sessionName));
   cleanup(() => terminateSession(sessionName));
-  cleanup(() => releaseAddresses(account));
+  cleanup(async () =>
+    releaseAddresses(account, (await findSession(sessionName))?.entityId),
+  );
   const { createSession } = await apiGql<{
     createSession: { entityId: string };
   }>(
@@ -287,7 +363,8 @@ export async function createAppSession(
         ingressFrontends: await Promise.all(
           planned.map(async ({ port, endpoint }) => ({
             appName: String(port),
-            ingressGatewayGroupId: await ingressGatewayGroupId(endpoint.domain),
+            ingressGatewayGroupId: (await ingressGatewayGroup(endpoint.domain))
+              .entityId,
             subdomain: subdomain(port),
           })),
         ),
@@ -295,31 +372,18 @@ export async function createAppSession(
     },
   );
 
-  let frontends: ServerFrontend[] = [];
-  await expect
-    .poll(
-      async () => {
-        frontends = await listFrontends(account);
-        return frontends
-          .map(({ state, failureReason }) => failureReason ?? state)
-          .join();
-      },
-      { timeout: 90_000 },
-    )
-    .toBe(planned.map(() => 'APPLIED').join());
-
-  const addresses: AppAddress[] = planned.map(({ port, endpoint }) => {
-    const frontend = frontends.find((f) => f.appName === String(port))!;
-    return {
-      fieldId: frontend.fieldId,
-      ingressId: frontend.ingressId,
-      subdomain: frontend.subdomain,
-      url: frontend.url!,
-      appPort: port,
+  const frontends = await appliedFrontends(
+    account,
+    createSession.entityId,
+    planned.length,
+  );
+  const addresses: AppAddress[] = planned.map(({ port, endpoint }) =>
+    appAddressOf(
+      frontends.find((f) => f.appName === String(port))!,
       endpoint,
-      host: `${subdomain(port)}.${endpoint.domain}`,
-    };
-  });
+      port,
+    ),
+  );
   for (const { ingressId } of addresses) {
     cleanup(() => removeTokens(account, ingressId));
   }

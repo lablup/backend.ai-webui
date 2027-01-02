@@ -129,7 +129,7 @@ test(
 
     await navigateTo(page, LIST_PATH);
 
-    const frontends = await listFrontends(account);
+    const frontends = await listFrontends(account, sessionId);
     expect(frontends).toHaveLength(2);
     // One row with a link for each address: the account has no other.
     await expect(
@@ -224,12 +224,10 @@ test(
   'User can view an app address',
   { tag: ['@scenario', '@sc:app-address.view'], annotation: DETAIL },
   async ({ page, request, cleanup }) => {
-    const { account, sessionName, addresses } = await createAppSession(
-      cleanup,
-      [{ set: 'A', port: 8000 }],
-    );
+    const { account, sessionName, sessionId, addresses } =
+      await createAppSession(cleanup, [{ set: 'A', port: 8000 }]);
     const [address] = addresses;
-    const [frontend] = await listFrontends(account);
+    const [frontend] = await listFrontends(account, sessionId);
     await signIn(page, request, account);
 
     await openDetail(page, address);
