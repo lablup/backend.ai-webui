@@ -20,9 +20,16 @@ vi.mock('@melloware/react-logviewer', async () => {
       onScroll: () => void;
     }> {
       state = {};
+      offset = 0;
+      // As react-window, which reports only a new position.
+      handleScroll = ({ currentTarget }: { currentTarget: HTMLElement }) => {
+        if (currentTarget.scrollTop === this.offset) return;
+        this.offset = currentTarget.scrollTop;
+        this.props.onScroll();
+      };
       render() {
         listProps(this.props);
-        return <div className="react-lazylog" onScroll={this.props.onScroll} />;
+        return <div className="react-lazylog" onScroll={this.handleScroll} />;
       }
     },
   };
@@ -94,16 +101,6 @@ describe('SessionLogViewer', () => {
     );
   });
 
-  it('keeps following after the content grows without moving the list', async () => {
-    const { list, setText } = await renderViewer();
-
-    size.scrollHeight = 1250;
-    fireEvent.scroll(list);
-    await setText('three');
-
-    expect(list.scrollTop).toBe(750);
-  });
-
   it('does not follow once the user moves up, until back at the bottom', async () => {
     const { list, setText } = await renderViewer();
 
@@ -122,5 +119,23 @@ describe('SessionLogViewer', () => {
     await setText('four');
 
     expect(list.scrollTop).toBe(1044);
+  });
+
+  it('stays put when the user moves down after the filter is turned off', async () => {
+    const { list, setText } = await renderViewer();
+
+    // The filtered lines fit in the list.
+    size.scrollHeight = 500;
+    list.scrollTop = 0;
+    fireEvent.scroll(list);
+    // All the lines come back without a scroll event.
+    size.scrollHeight = 1000;
+    list.scrollTop = 100;
+    fireEvent.scroll(list);
+    resize();
+    size.scrollHeight = 1250;
+    await setText('three');
+
+    expect(list.scrollTop).toBe(100);
   });
 });

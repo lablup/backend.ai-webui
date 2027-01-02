@@ -126,12 +126,9 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
         onScroll={() => {
           const list = containerRef.current?.querySelector('.react-lazylog');
           if (!list) return;
-          const { top, isAtBottom } = positionRef.current;
           positionRef.current.top = list.scrollTop;
-          // A height change leaves a gap too, but only the user moves up.
           positionRef.current.isAtBottom =
-            list.scrollHeight - list.scrollTop - list.clientHeight < 2 ||
-            (isAtBottom && list.scrollTop >= top);
+            list.scrollHeight - list.scrollTop - list.clientHeight < 2;
         }}
       />
     </div>
