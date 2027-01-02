@@ -48,8 +48,8 @@ const sessionsNamed = async (name: string): Promise<SessionRow[]> => {
 const sessionState = async (name: string) =>
   (await sessionsNamed(name))[0]?.state;
 
-const waitForState = (name: string, state: string) =>
-  expect.poll(() => sessionState(name), { timeout: 60_000 }).toBe(state);
+const waitForState = (name: string, state: string, timeout = 60_000) =>
+  expect.poll(() => sessionState(name), { timeout }).toBe(state);
 
 /** Registered before a session is made: ends every session named like `name`. */
 const endSessionsAfter = (cleanup: Cleanup, name: string) =>
@@ -1135,7 +1135,8 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
           ingressGatewayGroupId: group,
         })),
       });
-      await waitForState(name, 'RUNNING');
+      // backend.ai's stack smoke gives a session of this image 120 seconds.
+      await waitForState(name, 'RUNNING', 120_000);
       const address = `^https://[a-z0-9-]+\\.${domain.replaceAll('.', '\\.')}`;
 
       const drawer = await openDrawer(page, id);
@@ -1166,19 +1167,27 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
         again.getByRole('button', { name: 'Execute Terminal App' }),
       );
       await expect(terminal).toHaveURL(new RegExp(`${address}/`));
-      // The terminal is drawn on a canvas: output from its socket shows that a
-      // shell answers. The socket is watched from a reload on.
+      // The terminal is drawn on a canvas, so its socket is read, from a reload
+      // on. ttyd sends a title and preferences whether or not a shell runs: only
+      // output frames (type `0`) count, and the echo of the command does not
+      // hold its result.
       await expect(async () => {
-        await Promise.all([
-          terminal
-            .waitForEvent('websocket', { timeout: 10_000 })
-            .then((socket) =>
-              socket.waitForEvent('framereceived', { timeout: 10_000 }),
-            ),
-          terminal.reload(),
-        ]);
+        let output = '';
+        const watched = terminal
+          .waitForEvent('websocket', { timeout: 10_000 })
+          .then((socket) =>
+            socket.on('framereceived', ({ payload }) => {
+              const message = payload.toString();
+              if (message.startsWith('0')) output += message.slice(1);
+            }),
+          );
+        await Promise.all([watched, terminal.reload()]);
+        // Typed once the shell has written its prompt.
+        await expect.poll(() => output, { timeout: 10_000 }).not.toBe('');
+        await terminal.locator('.xterm-screen').click();
+        await terminal.keyboard.type('echo $((6*7*1000))\n');
+        await expect.poll(() => output, { timeout: 10_000 }).toContain('42000');
       }).toPass({ timeout: 60_000 });
-      await expect(terminal.locator('.xterm-screen')).toBeVisible();
     },
   );
 
@@ -1191,7 +1200,7 @@ test.describe('Session scenarios', { tag: ['@session'] }, () => {
         {
           type: 'fixme',
           description:
-            'Cannot run: The v2 server has no token login. The address signs in with POST /server/token-login, which it does not serve.',
+            'Cannot run: The v2 server has no token login. The address signs in with POST /server/token-login, and internal/api/rest/auth/gen/auth.gen.go of the server has only /v2/auth/*.',
         },
       ],
     },
