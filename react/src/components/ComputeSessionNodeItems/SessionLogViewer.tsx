@@ -2,6 +2,7 @@
  @license
  Copyright (c) 2015-2026 Lablup Inc. All rights reserved.
  */
+import './SessionLogViewer.css';
 import { LazyLog } from '@melloware/react-logviewer';
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
@@ -111,7 +112,11 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
   }, [highlight]);
 
   return (
-    <div ref={containerRef} style={{ height: '100%' }}>
+    <div
+      ref={containerRef}
+      className="session-log-viewer"
+      style={{ height: '100%' }}
+    >
       <LazyLog
         ref={viewerRef}
         caseInsensitive
@@ -126,13 +131,9 @@ const SessionLogViewer: React.FC<SessionLogViewerProps> = ({
         onScroll={() => {
           const list = containerRef.current?.querySelector('.react-lazylog');
           if (!list) return;
-          const { top, isAtBottom } = positionRef.current;
           positionRef.current.top = list.scrollTop;
-          // At the same position only the height changed, as when a horizontal
-          // scrollbar appears under the last rows.
           positionRef.current.isAtBottom =
-            list.scrollHeight - list.scrollTop - list.clientHeight < 2 ||
-            (isAtBottom && list.scrollTop === top);
+            list.scrollHeight - list.scrollTop - list.clientHeight < 2;
         }}
       />
     </div>
