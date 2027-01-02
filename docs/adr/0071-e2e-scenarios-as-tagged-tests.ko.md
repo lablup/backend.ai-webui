@@ -1,5 +1,7 @@
 # 0071 — E2E scenarios as tagged tests in scenario files
 
+> [ADR 0079](0079-guaranteed-scenario-list-in-hejo.ko.md)는 이 문서에서 태그만 시나리오의 원본으로 두는 부분인 Summary의 **시나리오 목록을 따로 두지 않는다**, Decision 1절의 **시나리오의 원본은 테스트다**, 기각한 대안 **A scenario list in a document**를 대신한다. 태그, `test.fixme`, Decision 2절과 3절은 그대로 발효 중이다.
+
 ## Summary
 
 > 낯선 용어는 문서 맨 아래 [용어](#용어)에 모아 두었다.

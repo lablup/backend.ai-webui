@@ -60,8 +60,18 @@ e2e/
 
 ## Scenarios
 
-A scenario is one thing a user does. Its source is the test that carries its
-tag, in a scenario file `<console>/<page>/<name>.scenario.spec.ts` (ADR 0071).
+A scenario is one thing a user does. The list of scenarios to guarantee is in
+hejo, the team's internal work platform (ADR 0079). The test of a screen
+scenario carries its tag, in a scenario file
+`<console>/<page>/<name>.scenario.spec.ts` (ADR 0071); the name links the two.
+No command compares them:
+
+- A tagged scenario missing from the list: register it if it is to be
+  guaranteed; otherwise remove the tags and move the test to a spec that is not a
+  scenario file.
+- A listed scenario with no test: it stays in the list. Use the list's name when
+  you write the test.
+
 Scenario tests are written for the scenario, apart from the other specs: every
 test in a scenario file is a scenario, and no test outside one carries the tags.
 `e2e-agent/` holds none.
@@ -84,9 +94,9 @@ test in a scenario file is a scenario, and no test outside one carries the tags.
 - **Route**: an annotation with at least one route, the full path as
   `react/src/routes.tsx` declares it (an optional param may be left out). A
   screen without a route (a modal, the header) names the route that opens it.
-- **Pending**: a scenario with no test yet, or one that cannot run, is a
-  `test.fixme` with its tags and a `fixme` annotation that says why; the body
-  may be empty.
+- **Pending**: a scenario that cannot run is a `test.fixme` with its tags and a
+  `fixme` annotation that says why; the body may be empty. A scenario with no
+  test yet needs one only when `check` needs it for a route.
 - **Not scenarios**: details such as sorting, pagination or input validation;
   they stay in the other specs.
 - **Data**: a test prepares what it needs through the API and cleans it up

@@ -1,5 +1,7 @@
 # 0071 — E2E scenarios as tagged tests in scenario files
 
+> [ADR 0079](0079-guaranteed-scenario-list-in-hejo.md) replaces the parts of this document that make the tags the only source of scenarios: **There is no separate list of scenarios** in Summary, **The test is the source of the scenario** in Decision section 1, and the rejected alternative **A scenario list in a document**. The tags, `test.fixme`, and Decision sections 2 and 3 stay in force.
+
 ## Summary
 
 > Unfamiliar terms are collected in the [Glossary](#glossary) at the end.
