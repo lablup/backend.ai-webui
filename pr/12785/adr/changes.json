@@ -2,7 +2,7 @@
   "base": "v2",
   "head": "chore/gh-11969-root-agents-direction",
   "baseSha": "07811d1b358f6754ea080bc4e898cb7b4db7cbb3",
-  "headSha": "8743e8ecc856c6d9c9b07b72f60fcec4d0e4b678",
+  "headSha": "995aab3e042a0d83c011ac3ad88375cb93969650",
   "adrs": [
     {
       "id": "0019",
