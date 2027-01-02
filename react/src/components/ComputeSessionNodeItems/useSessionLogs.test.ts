@@ -34,6 +34,7 @@ const line = (body: string, time: string | null, cursor = body) => ({
   time,
   sessionId: 'session',
   kernelId: 'kernel-1',
+  replicaId: null,
   stream: 'STDOUT' as const,
   body,
   cursor,

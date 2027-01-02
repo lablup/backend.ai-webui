@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<2855c9b172502a057ebf5e4dfac64c32>>
+ * @generated SignedSource<<0f89a310c0b90b6c5287ef3515605792>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,9 +10,11 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type IngressFrontendState = "APPLIED" | "FAILED" | "PENDING" | "RELEASING" | "%future added value";
+export type IngressPortEnforcement = "PREFERRED" | "STRICT" | "%future added value";
 export type CreateIngressFrontendInput = {
   ingressGatewayGroupId: string;
   port?: number | null | undefined;
+  portEnforcement?: IngressPortEnforcement | null | undefined;
   subdomain?: string | null | undefined;
 };
 export type DeploymentAddressAddModalMutation$variables = {

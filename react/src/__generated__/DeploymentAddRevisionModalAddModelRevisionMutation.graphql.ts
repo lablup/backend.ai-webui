@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<737633375753154a81aa7284008a3a5c>>
+ * @generated SignedSource<<93ca2de8cf6cc3dcae440e498bd663ee>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -17,12 +17,14 @@ export type AddModelRevisionInput = {
   activate?: boolean | null | undefined;
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: unknown | null | undefined;
   imageId?: string | null | undefined;
   modelDefinition?: unknown | null | undefined;
-  modelMountConfig: ModelMountConfigInput;
+  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
   presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
+  recipe?: RecipeStartInput | null | undefined;
   resourceOpts?: unknown | null | undefined;
   resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
   revisionPresetId?: string | null | undefined;
@@ -48,6 +50,13 @@ export type DeploymentRevisionMountInput = {
   mountPermission?: VFolderMountPermission | null | undefined;
   subpath?: string | null | undefined;
   vfolderId: string;
+};
+export type RecipeStartInput = {
+  configurationId?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
+  inputs?: unknown | null | undefined;
+  recipeId: string;
+  revisionId?: string | null | undefined;
 };
 export type DeploymentAddRevisionModalAddModelRevisionMutation$variables = {
   input: AddModelRevisionInput;

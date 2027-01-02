@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a636482c3ca5f48b1479f1900fde6a4c>>
+ * @generated SignedSource<<fb9587a0a7be4681fc99a07fe8e08370>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type ProjectType = "GENERAL" | "MODEL_STORE" | "PERSONAL" | "%future added value";
 export type CreateProjectInput = {
   description?: string | null | undefined;
   domainId: string;
@@ -18,6 +19,7 @@ export type CreateProjectInput = {
   sessionProfileId?: string | null | undefined;
   storagePolicyId?: string | null | undefined;
   storageProfileId?: string | null | undefined;
+  type?: ProjectType | null | undefined;
 };
 export type BAIProjectSettingModalCreateMutation$variables = {
   input: CreateProjectInput;

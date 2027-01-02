@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<38e3a134d5f451ff96902d49e0a18d33>>
+ * @generated SignedSource<<4150849f9f0106b303d0a18690178633>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,6 +20,7 @@ export type CreateUserInput = {
   description?: string | null | undefined;
   domainId: string;
   email: string;
+  emailOwnershipVerified?: boolean | null | undefined;
   emailVerified?: boolean | null | undefined;
   fullName?: string | null | undefined;
   integrationName?: string | null | undefined;

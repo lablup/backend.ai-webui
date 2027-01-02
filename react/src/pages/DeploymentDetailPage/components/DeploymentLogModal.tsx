@@ -12,7 +12,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { graphql, useFragment } from 'react-relay';
 
-// No session id is this.
+// No replica id is this.
 const ALL_REPLICAS = 'all';
 
 export interface DeploymentLogModalProps extends BAIModalProps {
@@ -37,23 +37,18 @@ const DeploymentLogModal: React.FC<DeploymentLogModalProps> = ({
     deploymentFrgmt,
   );
   const [selected, setSelected] = useState(ALL_REPLICAS);
-  const [lineSessionIds, setLineSessionIds] = useState<Array<string>>([]);
+  const [lineReplicaIds, setLineReplicaIds] = useState<Array<string>>([]);
   const { replicas, labelOf, reload } = useDeploymentLogReplicas(
     deployment.entityId,
-    lineSessionIds,
+    lineReplicaIds,
   );
 
   const scope = { deploymentId: deployment.entityId };
-  const kernelIds = _.find(replicas, { sessionId: selected })?.kernelIds;
-  // Without kernel ids the server reads every replica, so a replica with no
-  // kernel reads nothing.
   const source = !modalProps.open
     ? null
     : selected === ALL_REPLICAS
       ? { scope }
-      : kernelIds?.length
-        ? { scope, kernelIds }
-        : null;
+      : { scope, replicaIds: [selected] };
 
   return (
     <LogViewerModal
@@ -68,27 +63,26 @@ const DeploymentLogModal: React.FC<DeploymentLogModalProps> = ({
             { label: t('deployment.AllReplicas'), value: ALL_REPLICAS },
             ...replicas.map((replica) => ({
               label: replica.label,
-              value: replica.sessionId,
+              value: replica.replicaId,
             })),
           ]}
         />
       }
       source={source}
       endedAt={deployment.terminatedAt}
-      lineLabel={(line) => labelOf(line.sessionId)}
+      lineLabel={(line) =>
+        line.replicaId
+          ? labelOf(line.replicaId)
+          : t('deployment.UnknownReplica')
+      }
       onLinesRead={(lines) =>
-        setLineSessionIds(_.uniq(lines.map((line) => line.sessionId)))
+        setLineReplicaIds(
+          _.uniq(_.compact(lines.map((line) => line.replicaId))),
+        )
       }
       fileName={`${deployment.name}-logs-${selected}`}
-      onRefresh={() =>
-        void reload(selected === ALL_REPLICAS ? undefined : selected)
-      }
+      onRefresh={() => void reload()}
       noPermissionDescription={t('deployment.NoPermissionToReadLogs')}
-      noSourceDescription={
-        selected === ALL_REPLICAS
-          ? undefined
-          : t('deployment.ReplicaHasNoContainerLogs')
-      }
       notice={
         <Text color="secondary" size="sm">
           {t('deployment.MigratedReplicaLogsHint')}

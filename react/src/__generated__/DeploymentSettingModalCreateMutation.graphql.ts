@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<99254d5760b8e6a3e2cd07212415aba6>>
+ * @generated SignedSource<<82ad0aa46abeaabef5ca6f38f4a62bb8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,11 +15,12 @@ export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%fut
 export type CreateModelDeploymentInput = {
   agentIds?: ReadonlyArray<string> | null | undefined;
   ingressFrontends?: ReadonlyArray<DeploymentIngressFrontendInput> | null | undefined;
-  initialRevision: InitialModelRevisionInput;
+  initialRevision?: InitialModelRevisionInput | null | undefined;
   name: string;
   projectId: string;
+  recipe?: RecipeStartInput | null | undefined;
   replicaCount?: number | null | undefined;
-  resourceGroupId: string;
+  resourceGroupId?: string | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
@@ -35,10 +36,11 @@ export type DeploymentIngressFrontendInput = {
 export type InitialModelRevisionInput = {
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: unknown | null | undefined;
   imageId?: string | null | undefined;
   modelDefinition?: unknown | null | undefined;
-  modelMountConfig: ModelMountConfigInput;
+  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
   presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
   resourceOpts?: unknown | null | undefined;
@@ -66,6 +68,13 @@ export type DeploymentRevisionMountInput = {
   mountPermission?: VFolderMountPermission | null | undefined;
   subpath?: string | null | undefined;
   vfolderId: string;
+};
+export type RecipeStartInput = {
+  configurationId?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
+  inputs?: unknown | null | undefined;
+  recipeId: string;
+  revisionId?: string | null | undefined;
 };
 export type DeploymentSettingModalCreateMutation$variables = {
   input: CreateModelDeploymentInput;

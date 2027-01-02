@@ -37,6 +37,7 @@ export const fetchSessionLogs = async (
         $stream: SessionLogStream
         $contains: String
         $kernelIds: [UUID!]
+        $replicaIds: [UUID!]
         $order: SessionLogOrder
         $first: Int
         $after: String
@@ -48,6 +49,7 @@ export const fetchSessionLogs = async (
           stream: $stream
           contains: $contains
           kernelIds: $kernelIds
+          replicaIds: $replicaIds
           order: $order
           first: $first
           after: $after
@@ -58,6 +60,7 @@ export const fetchSessionLogs = async (
               time
               sessionId
               kernelId
+              replicaId
               stream
               body
             }

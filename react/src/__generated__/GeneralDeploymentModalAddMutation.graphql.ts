@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<f58b0e2932347a73df5ac2e3545a778a>>
+ * @generated SignedSource<<aa1d988c9064c396fd34f167c603ce1d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -20,36 +20,29 @@ export type AddDeploymentRevisionInput = {
   callbackUrl?: string | null | undefined;
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: unknown | null | undefined;
   healthCheck?: DeploymentHealthCheckInput | null | undefined;
   imageId?: string | null | undefined;
   metricsEndpoint?: DeploymentMetricsEndpointInput | null | undefined;
-  modelDefinition?: unknown | null | undefined;
-  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
   ports?: ReadonlyArray<DeploymentRevisionPortInput> | null | undefined;
-  presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
+  recipe?: RecipeStartInput | null | undefined;
   resourceOpts?: unknown | null | undefined;
   resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
-  revisionPresetId?: string | null | undefined;
-  runtimeVariantId?: string | null | undefined;
   startupCommand?: string | null | undefined;
   terminationGracePeriod?: number | null | undefined;
+};
+export type RecipeStartInput = {
+  configurationId?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
+  inputs?: unknown | null | undefined;
+  recipeId: string;
+  revisionId?: string | null | undefined;
 };
 export type ResourceSlotQuantityInput = {
   quantity: string;
   slotName: string;
-};
-export type RuntimeVariantPresetValueInput = {
-  runtimeVariantPresetId: string;
-  value: string;
-};
-export type ModelMountConfigInput = {
-  definitionPath?: string | null | undefined;
-  mountDestination?: string | null | undefined;
-  permission?: VFolderMountPermission | null | undefined;
-  subpath?: string | null | undefined;
-  vfolderId: string;
 };
 export type DeploymentRevisionPortInput = {
   port: number;

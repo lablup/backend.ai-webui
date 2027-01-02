@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<6754eff19d153bbf50fce59ef096935e>>
+ * @generated SignedSource<<3afac596bffb741bedd94e9f7a45047e>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -10,6 +10,10 @@
 
 import { ConcreteRequest } from 'relay-runtime';
 export type AdminIngressGatewayFilter = {
+  AND?: ReadonlyArray<AdminIngressGatewayFilter> | null | undefined;
+  NOT?: ReadonlyArray<AdminIngressGatewayFilter> | null | undefined;
+  OR?: ReadonlyArray<AdminIngressGatewayFilter> | null | undefined;
+  createdAt?: DateTimeFilter | null | undefined;
   executionEnvironmentId?: UUIDFilter | null | undefined;
   gatewayName?: StringFilter | null | undefined;
   ingressGatewayGroupId?: UUIDFilter | null | undefined;
@@ -41,6 +45,12 @@ export type StringFilter = {
   notIn?: ReadonlyArray<string> | null | undefined;
   notStartsWith?: string | null | undefined;
   startsWith?: string | null | undefined;
+};
+export type DateTimeFilter = {
+  after?: string | null | undefined;
+  before?: string | null | undefined;
+  equals?: string | null | undefined;
+  notEquals?: string | null | undefined;
 };
 export type IngressGatewaySettingModalConflictQuery$variables = {
   isCreate: boolean;

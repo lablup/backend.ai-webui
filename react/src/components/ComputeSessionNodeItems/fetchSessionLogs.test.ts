@@ -26,6 +26,7 @@ const node = (body: string, time: string | null) => ({
   time,
   sessionId: SESSION_ID,
   kernelId: KERNEL_ID,
+  replicaId: null,
   stream: time ? ('STDOUT' as const) : null,
   body,
 });
@@ -39,6 +40,7 @@ describe('fetchSessionLogs', () => {
     expect(operation.request.node.params.name).toBe('fetchSessionLogsQuery');
     expect(operation.request.variables).toEqual({
       ...variables,
+      replicaIds: null,
       since: null,
       until: null,
       stream: null,

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<8d716f261b1f16a418f832203f5f5819>>
+ * @generated SignedSource<<cd132ca278357302e9b786e408a7acac>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -18,6 +18,7 @@ export type UpdateUserInput = {
   description?: string | null | undefined;
   domainId?: string | null | undefined;
   email?: string | null | undefined;
+  emailOwnershipVerified?: boolean | null | undefined;
   emailVerified?: boolean | null | undefined;
   fullName?: string | null | undefined;
   integrationName?: string | null | undefined;

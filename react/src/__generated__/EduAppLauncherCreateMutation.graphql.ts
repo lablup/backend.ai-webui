@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<42e7bf999c993f5caeb3fb177558f860>>
+ * @generated SignedSource<<84037ad3bb055e32f3f5ffe952c4c026>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -11,6 +11,7 @@
 import { ConcreteRequest } from 'relay-runtime';
 export type AgentSelectionPolicy = "PREFERRED" | "STRICT" | "%future added value";
 export type ClusterMode = "MULTI_NODE" | "SINGLE_NODE" | "%future added value";
+export type IngressPortEnforcement = "PREFERRED" | "STRICT" | "%future added value";
 export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%future added value";
 export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%future added value";
 export type CreateSessionInput = {
@@ -22,8 +23,10 @@ export type CreateSessionInput = {
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
   dependencies?: ReadonlyArray<string> | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: ReadonlyArray<KernelGroupEnvironInput> | null | undefined;
   imageId?: string | null | undefined;
+  ingressFrontends?: ReadonlyArray<SessionIngressFrontendInput> | null | undefined;
   interpolation?: ServiceArgumentInterpolationInput | null | undefined;
   isPreemptible?: boolean | null | undefined;
   kernelGroups?: ReadonlyArray<CreateSessionKernelGroupInput> | null | undefined;
@@ -33,8 +36,10 @@ export type CreateSessionInput = {
   preopenPorts?: ReadonlyArray<number> | null | undefined;
   priority?: number | null | undefined;
   projectId: string;
+  recipe?: RecipeStartInput | null | undefined;
   resourceGroupId?: string | null | undefined;
   resources?: ReadonlyArray<KernelGroupResourceSlotInput> | null | undefined;
+  runsImageCommand?: boolean | null | undefined;
   sessionGroupId?: string | null | undefined;
   sessionTemplateId?: string | null | undefined;
   sessionType?: SessionType | null | undefined;
@@ -60,8 +65,16 @@ export type KernelGroupVFolderMountInput = {
   subpath?: string | null | undefined;
   vfolderId: string;
 };
+export type SessionIngressFrontendInput = {
+  appName: string;
+  ingressGatewayGroupId: string;
+  port?: number | null | undefined;
+  portEnforcement?: IngressPortEnforcement | null | undefined;
+  subdomain?: string | null | undefined;
+};
 export type CreateSessionKernelGroupInput = {
   bootstrapScript?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: ReadonlyArray<KernelGroupEnvironInput> | null | undefined;
   imageId?: string | null | undefined;
   mounts?: ReadonlyArray<KernelGroupVFolderMountInput> | null | undefined;
@@ -82,6 +95,13 @@ export type SessionBatchInput = {
   startsAt?: string | null | undefined;
   startupCommand: string;
   timeoutSec?: number | null | undefined;
+};
+export type RecipeStartInput = {
+  configurationId?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
+  inputs?: unknown | null | undefined;
+  recipeId: string;
+  revisionId?: string | null | undefined;
 };
 export type EduAppLauncherCreateMutation$variables = {
   input: CreateSessionInput;

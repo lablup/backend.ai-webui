@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<3fd2d0590c2755c44a7a514b999e3f05>>
+ * @generated SignedSource<<4df79de1ffca452bbe32d3c8e94b65f4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -12,6 +12,8 @@ import { ConcreteRequest } from 'relay-runtime';
 export type IngressGatewayAuthState = "APPLIED" | "FAILED" | "PENDING" | "%future added value";
 export type UpdateIngressGatewayInput = {
   gateway?: KubernetesGatewayInput | null | undefined;
+  kind?: string | null | undefined;
+  settings?: unknown | null | undefined;
 };
 export type KubernetesGatewayInput = {
   name: string;

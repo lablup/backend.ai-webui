@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<190c8bee5046ddd2454d203dbd8bb6a2>>
+ * @generated SignedSource<<d64c42557e954589b235a5cc0971b2c8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,10 +14,8 @@ export type UpdateDeploymentInput = {
   agentSelectionPolicy?: AgentSelectionPolicy | null | undefined;
   deployingTimeoutSeconds?: number | null | undefined;
   name?: string | null | undefined;
-  openToPublic?: boolean | null | undefined;
   replicaCount?: number | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
-  routePort?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;

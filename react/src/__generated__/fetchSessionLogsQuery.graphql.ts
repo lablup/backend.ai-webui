@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<9a514e4186dc65928516936bb2e94bd4>>
+ * @generated SignedSource<<f628cc982b4a6c897e8dcbb19d75448a>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -24,6 +24,7 @@ export type fetchSessionLogsQuery$variables = {
   first?: number | null | undefined;
   kernelIds?: ReadonlyArray<string> | null | undefined;
   order?: SessionLogOrder | null | undefined;
+  replicaIds?: ReadonlyArray<string> | null | undefined;
   scope: SessionLogScope;
   since?: string | null | undefined;
   stream?: SessionLogStream | null | undefined;
@@ -35,8 +36,9 @@ export type fetchSessionLogsQuery$data = {
       readonly cursor: string | null | undefined;
       readonly node: {
         readonly body: string;
-        readonly kernelId: string;
-        readonly sessionId: string;
+        readonly kernelId: string | null | undefined;
+        readonly replicaId: string | null | undefined;
+        readonly sessionId: string | null | undefined;
         readonly stream: SessionLogStream | null | undefined;
         readonly time: string | null | undefined;
       };
@@ -80,24 +82,29 @@ v4 = {
 v5 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "scope"
+  "name": "replicaIds"
 },
 v6 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "since"
+  "name": "scope"
 },
 v7 = {
   "defaultValue": null,
   "kind": "LocalArgument",
-  "name": "stream"
+  "name": "since"
 },
 v8 = {
   "defaultValue": null,
   "kind": "LocalArgument",
+  "name": "stream"
+},
+v9 = {
+  "defaultValue": null,
+  "kind": "LocalArgument",
   "name": "until"
 },
-v9 = [
+v10 = [
   {
     "alias": null,
     "args": [
@@ -125,6 +132,11 @@ v9 = [
         "kind": "Variable",
         "name": "order",
         "variableName": "order"
+      },
+      {
+        "kind": "Variable",
+        "name": "replicaIds",
+        "variableName": "replicaIds"
       },
       {
         "kind": "Variable",
@@ -200,6 +212,13 @@ v9 = [
                 "alias": null,
                 "args": null,
                 "kind": "ScalarField",
+                "name": "replicaId",
+                "storageKey": null
+              },
+              {
+                "alias": null,
+                "args": null,
+                "kind": "ScalarField",
                 "name": "stream",
                 "storageKey": null
               },
@@ -249,43 +268,45 @@ return {
       (v5/*: any*/),
       (v6/*: any*/),
       (v7/*: any*/),
-      (v8/*: any*/)
+      (v8/*: any*/),
+      (v9/*: any*/)
     ],
     "kind": "Fragment",
     "metadata": null,
     "name": "fetchSessionLogsQuery",
-    "selections": (v9/*: any*/),
+    "selections": (v10/*: any*/),
     "type": "Query",
     "abstractKey": null
   },
   "kind": "Request",
   "operation": {
     "argumentDefinitions": [
-      (v5/*: any*/),
       (v6/*: any*/),
-      (v8/*: any*/),
       (v7/*: any*/),
+      (v9/*: any*/),
+      (v8/*: any*/),
       (v1/*: any*/),
       (v3/*: any*/),
+      (v5/*: any*/),
       (v4/*: any*/),
       (v2/*: any*/),
       (v0/*: any*/)
     ],
     "kind": "Operation",
     "name": "fetchSessionLogsQuery",
-    "selections": (v9/*: any*/)
+    "selections": (v10/*: any*/)
   },
   "params": {
-    "cacheID": "2abfc30f8a8f8f735bdefd0771f601d3",
+    "cacheID": "95bba4ab71669f83eedef3a3a7e2c7ea",
     "id": null,
     "metadata": {},
     "name": "fetchSessionLogsQuery",
     "operationKind": "query",
-    "text": "query fetchSessionLogsQuery(\n  $scope: SessionLogScope!\n  $since: DateTime\n  $until: DateTime\n  $stream: SessionLogStream\n  $contains: String\n  $kernelIds: [UUID!]\n  $order: SessionLogOrder\n  $first: Int\n  $after: String\n) {\n  scopedSessionLogConnection(scope: $scope, since: $since, until: $until, stream: $stream, contains: $contains, kernelIds: $kernelIds, order: $order, first: $first, after: $after) {\n    edges {\n      cursor\n      node {\n        time\n        sessionId\n        kernelId\n        stream\n        body\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n"
+    "text": "query fetchSessionLogsQuery(\n  $scope: SessionLogScope!\n  $since: DateTime\n  $until: DateTime\n  $stream: SessionLogStream\n  $contains: String\n  $kernelIds: [UUID!]\n  $replicaIds: [UUID!]\n  $order: SessionLogOrder\n  $first: Int\n  $after: String\n) {\n  scopedSessionLogConnection(scope: $scope, since: $since, until: $until, stream: $stream, contains: $contains, kernelIds: $kernelIds, replicaIds: $replicaIds, order: $order, first: $first, after: $after) {\n    edges {\n      cursor\n      node {\n        time\n        sessionId\n        kernelId\n        replicaId\n        stream\n        body\n      }\n    }\n    pageInfo {\n      hasNextPage\n    }\n  }\n}\n"
   }
 };
 })();
 
-(node as any).hash = "37d99c849f15b4e100ae9f3786477563";
+(node as any).hash = "581916ce79fa818e0fe74f04b301d0db";
 
 export default node;

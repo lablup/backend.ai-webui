@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<b11d6eb3a07ac7ae302c7c8816510afe>>
+ * @generated SignedSource<<a9f7a88d222d822811dadee28fc353de>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -13,11 +13,13 @@ export type SessionType = "BATCH" | "INFERENCE" | "INTERACTIVE" | "SYSTEM" | "%f
 export type CreateResourceGroupInput = {
   allowedSessionTypes?: ReadonlyArray<SessionType> | null | undefined;
   description?: string | null | undefined;
+  executionEnvironmentId?: string | null | undefined;
   isActive?: boolean | null | undefined;
   isDefault?: boolean | null | undefined;
   isPublic?: boolean | null | undefined;
   name: string;
   networkDriver?: string | null | undefined;
+  nodeLabelValues?: ReadonlyArray<string> | null | undefined;
   schedulingProfileId?: string | null | undefined;
   sessionProfileId?: string | null | undefined;
   useHostNetwork?: boolean | null | undefined;

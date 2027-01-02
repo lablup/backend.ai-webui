@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<25a500210492acab1df5c3352a6417e8>>
+ * @generated SignedSource<<f1389b0f803c9dafc35cd787f00cbbd2>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -14,6 +14,7 @@ export type CreateIngressGatewayInput = {
   gateway?: KubernetesGatewayInput | null | undefined;
   ingressGatewayGroupId: string;
   kind: string;
+  settings?: unknown | null | undefined;
 };
 export type KubernetesGatewayInput = {
   name: string;
