@@ -12,11 +12,14 @@ const PAGE_SIZE = 100;
 // A longer name is cut in the middle; a v2 replica session is `replica-<uuid>`.
 const NAME_LENGTH = 20;
 
+const shortName = (name: string) =>
+  name.length > NAME_LENGTH ? `${name.slice(0, 8)}…${name.slice(-6)}` : name;
+
 interface FoundReplica {
   replicaId: string;
   sessionId: string | null;
-  /** Of its session; `replica-<replicaId>` when it runs without one. */
-  name: string | null;
+  /** Of its session; `replica-<replicaId>` when none can be read. */
+  name: string;
   createdAt: string;
 }
 
@@ -88,9 +91,7 @@ export const useDeploymentLogReplicas = (
         replicas[replica.fieldId] = {
           replicaId: replica.fieldId,
           sessionId: replica.sessionId ?? null,
-          name: replica.sessionId
-            ? (replica.session?.name ?? null)
-            : `replica-${replica.fieldId}`,
+          name: replica.session?.name || `replica-${replica.fieldId}`,
           createdAt: replica.createdAt,
         };
       }
@@ -142,13 +143,7 @@ export const useDeploymentLogReplicas = (
     lookUpMissing();
   }, [missingKey]);
 
-  const shortName = ({ name, sessionId, replicaId }: FoundReplica) =>
-    !name
-      ? (sessionId ?? replicaId).slice(0, 8)
-      : name.length > NAME_LENGTH
-        ? `${name.slice(0, 8)}…${name.slice(-6)}`
-        : name;
-  const nameCounts = _.countBy(_.values(found), shortName);
+  const nameCounts = _.countBy(_.values(found), ({ name }) => shortName(name));
   const replicas: ReadonlyArray<DeploymentLogReplica> = _.orderBy(
     _.values(found),
     'createdAt',
@@ -156,17 +151,17 @@ export const useDeploymentLogReplicas = (
   ).map((replica) => ({
     ...replica,
     label:
-      nameCounts[shortName(replica)] > 1
-        ? `${shortName(replica)} (${(replica.sessionId ?? replica.replicaId).slice(-6)})`
-        : shortName(replica),
+      nameCounts[shortName(replica.name)] > 1
+        ? `${shortName(replica.name)} (${(replica.sessionId ?? replica.replicaId).slice(-6)})`
+        : shortName(replica.name),
   }));
 
   return {
     replicas,
-    /** `sessionId` is the line's, for a replica that was not read. */
-    labelOf: (replicaId: string, sessionId?: string | null) =>
+    // The end of the id: ids made together start alike (UUIDv7).
+    labelOf: (replicaId: string) =>
       _.find(replicas, { replicaId })?.label ??
-      (sessionId ?? replicaId).slice(0, 8),
+      shortName(`replica-${replicaId}`),
     reload,
   };
 };

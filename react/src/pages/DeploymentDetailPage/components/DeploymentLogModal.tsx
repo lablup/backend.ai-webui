@@ -72,7 +72,7 @@ const DeploymentLogModal: React.FC<DeploymentLogModalProps> = ({
       endedAt={deployment.terminatedAt}
       lineLabel={(line) =>
         line.replicaId
-          ? labelOf(line.replicaId, line.sessionId)
+          ? labelOf(line.replicaId)
           : t('deployment.UnknownReplica')
       }
       onLinesRead={(lines) =>

@@ -361,7 +361,7 @@ describe('DeploymentLogModal', () => {
 
     await waitFor(() =>
       expect(body().textContent).toBe(
-        `${shown(1)} [${LABEL_A}] new\n${shown(2)} [${LABEL_B}] older\n${shown(3)} [cccccccc] gone`,
+        `${shown(1)} [${LABEL_A}] new\n${shown(2)} [${LABEL_B}] older\n${shown(3)} [replica-…00000c] gone`,
       ),
     );
     await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
@@ -370,6 +370,27 @@ describe('DeploymentLogModal', () => {
     expect(replicaReads.filter((read) => read.replicaIds)).toEqual([
       { replicaIds: [REPLICA_B, REPLICA_OLD].toSorted() },
     ]);
+  });
+
+  it('tells apart replicas that could not be read by the end of their ids', async () => {
+    // Made together, so their ids start alike.
+    const twins = [
+      '01a2d3d4-0000-7000-8000-000000aaaaa1',
+      '01a2d3d4-0000-7000-8000-000000aaaaa2',
+    ];
+    newest = [replica(REPLICA_A, SESSION_A, NAME_A)];
+    failedLookUps = 1;
+    getLogs.mockResolvedValue(
+      page(line(twins[1], null, 'two', 2), line(twins[0], null, 'one', 1)),
+    );
+    renderModal();
+
+    await waitFor(() => expect(replicaReads).toHaveLength(2));
+    await waitFor(() =>
+      expect(body().textContent).toBe(
+        `${shown(1)} [replica-…aaaaa1] one\n${shown(2)} [replica-…aaaaa2] two`,
+      ),
+    );
   });
 
   it('looks up a failed replica again on the next refresh only', async () => {
@@ -381,7 +402,9 @@ describe('DeploymentLogModal', () => {
     renderModal();
 
     await waitFor(() => expect(replicaReads).toHaveLength(2));
-    await waitFor(() => expect(body().textContent).toContain('[bbbbbbbb]'));
+    await waitFor(() =>
+      expect(body().textContent).toContain('[replica-…00000b]'),
+    );
     expect(replicaReads).toHaveLength(2);
 
     await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
