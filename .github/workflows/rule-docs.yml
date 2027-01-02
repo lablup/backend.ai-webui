@@ -1,0 +1,41 @@
+# Length of the rules in the agent rule documents and `paths` on the rule files
+# (ADR 0080).
+name: Rule documents
+
+on:
+  pull_request:
+    paths:
+      - '**/AGENTS.md'
+      - '**/CLAUDE.md'
+      - .claude/rules/**
+      - doclint.yaml
+      - scripts/doclint.sh
+      - scripts/check-rule-paths.mjs
+      - .github/workflows/rule-docs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  # Keyed by PR number, not branch name — see vitest-react.yml for why.
+  group: rule-docs-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rule-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The merge commit and its first parent, the base of the PR diff.
+          fetch-depth: 2
+      - uses: actions/setup-go@v7
+        with:
+          # The version in go.mod of the commit that scripts/doclint.sh pins.
+          go-version: 1.27.5
+          cache: false
+      - name: Check the length of new and changed rules
+        run: scripts/doclint.sh check --base HEAD^1
+      - name: Check `paths` on the rule files
+        if: ${{ !cancelled() }}
+        run: node scripts/check-rule-paths.mjs

@@ -1,3 +1,9 @@
+---
+paths:
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # Extracting Functions, Inner Components and Hooks
 
 Read this before you move code out of a component into a function, an inner

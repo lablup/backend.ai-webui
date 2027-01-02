@@ -433,6 +433,8 @@ start_lane gate "Terminology" check_terminology_drift
 start_lane gate "E2E scenarios" node scripts/e2e-scenarios/index.mjs check
 # ADR 0018: every ADR and docs/ARCHITECTURE.md has a Korean `.ko.md` companion.
 start_lane gate "ADR pairs" node scripts/check-adr-pairs.mjs
+# ADR 0080: every rule file says which files load it.
+start_lane gate "Rule file paths" node scripts/check-rule-paths.mjs
 # Gates the non-English avoid-row DATA, a separate axis from CHECK 1 above; the
 # hard gate is terminology-selftest.yml (FR-3051).
 start_lane report "Terminology self-test (report-only here; hard gate in CI)" \

@@ -1,3 +1,12 @@
+---
+paths:
+  - "**/eslint.config.*"
+  - "**/eslint-suppressions.json"
+  - "packages/eslint-config-bai/**"
+  - "react/**/*.{tsx,ts}"
+  - "packages/backend.ai-ui/**/*.{tsx,ts}"
+---
+
 # ESLint Bulk Suppressions Baseline
 
 **A lint rule that existing code already violates is turned on as `error` with a
