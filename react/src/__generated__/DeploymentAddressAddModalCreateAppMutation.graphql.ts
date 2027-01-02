@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<aca3c0df7de4e7581bb22b384b519d7a>>
+ * @generated SignedSource<<bf8d9827d42a974dc0999ce916056750>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -9,6 +9,7 @@
 // @ts-nocheck
 
 import { ConcreteRequest } from 'relay-runtime';
+export type IngressPortEnforcement = "PREFERRED" | "STRICT" | "%future added value";
 export type CreateDeploymentIngressInput = {
   frontends: ReadonlyArray<CreateIngressFrontendInput>;
   targetPort?: number | null | undefined;
@@ -16,6 +17,7 @@ export type CreateDeploymentIngressInput = {
 export type CreateIngressFrontendInput = {
   ingressGatewayGroupId: string;
   port?: number | null | undefined;
+  portEnforcement?: IngressPortEnforcement | null | undefined;
   subdomain?: string | null | undefined;
 };
 export type DeploymentAddressAddModalCreateAppMutation$variables = {

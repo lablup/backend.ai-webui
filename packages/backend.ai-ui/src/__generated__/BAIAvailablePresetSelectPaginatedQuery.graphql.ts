@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<a1925a85c4e81051dddd83f029284545>>
+ * @generated SignedSource<<88ed8425e30084662bf32f8aa89bf1b7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -15,7 +15,6 @@ export type DeploymentRevisionPresetFilter = {
   entityId?: UUIDFilter | null | undefined;
   imageId?: UUIDFilter | null | undefined;
   name?: StringFilter | null | undefined;
-  openToPublic?: boolean | null | undefined;
   replicaCount?: IntFilter | null | undefined;
   runtimeVariantId?: UUIDFilter | null | undefined;
   strategy?: StringFilter | null | undefined;

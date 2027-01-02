@@ -60,7 +60,7 @@ export interface LogViewerModalProps extends Omit<BAIModalProps, 'title'> {
   /** Picks what of the logs is read. */
   selector: React.ReactNode;
   /** What is read besides the conditions; `null` reads nothing. */
-  source: Pick<SessionLogSource, 'scope' | 'kernelIds'> | null;
+  source: Pick<SessionLogSource, 'scope' | 'kernelIds' | 'replicaIds'> | null;
   endedAt?: string | null;
   /** Name shown between the time and the text of a line. */
   lineLabel?: (line: SessionLogLine) => string;
@@ -70,8 +70,6 @@ export interface LogViewerModalProps extends Omit<BAIModalProps, 'title'> {
   /** Reads what else a refresh needs. */
   onRefresh: () => void;
   noPermissionDescription: string;
-  /** Why nothing is read while `source` is `null`. */
-  noSourceDescription?: string;
   notice?: React.ReactNode;
 }
 
@@ -86,7 +84,6 @@ const LogViewerModal: React.FC<LogViewerModalProps> = ({
   fileName,
   onRefresh,
   noPermissionDescription,
-  noSourceDescription,
   notice,
   ...modalProps
 }) => {
@@ -144,13 +141,12 @@ const LogViewerModal: React.FC<LogViewerModalProps> = ({
         : errorCode === 'session-log_read_too-many-requests'
           ? t('kernel.TooManyLogRequests')
           : getErrorMessage(error);
-  const hasNoSource = !source && !!noSourceDescription;
   const hasNoLines = lines?.length === 0;
   // A stored output is filtered by the text only.
   const hasConditions = isStored
     ? !!conditions.contains
     : !!(conditions.period || conditions.stream || conditions.contains);
-  const isViewerShown = !hasNoSource && (lines ? !hasNoLines : !error);
+  const isViewerShown = lines ? !hasNoLines : !error;
 
   return (
     <BAIModal
@@ -226,14 +222,7 @@ const LogViewerModal: React.FC<LogViewerModalProps> = ({
 
         {notice}
 
-        {hasNoSource ? (
-          <BAIAlert
-            type="info"
-            style={{ alignSelf: 'stretch' }}
-            title={t('kernel.NoContainerLogs')}
-            description={noSourceDescription}
-          />
-        ) : error ? (
+        {error ? (
           <BAIAlert
             type="error"
             style={{ alignSelf: 'stretch' }}

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<66abd2a04c22d67f194f7e15ba79e530>>
+ * @generated SignedSource<<debab07a8547d5cf7aae15807267781f>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -117,11 +117,8 @@ export type DeploymentRevisionFilter = {
   deploymentId?: UUIDFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   imageId?: UUIDFilter | null | undefined;
-  modelVfolderId?: UUIDFilter | null | undefined;
   resourceGroupId?: UUIDFilter | null | undefined;
   revisionNumber?: IntFilter | null | undefined;
-  revisionPresetId?: UUIDFilter | null | undefined;
-  runtimeVariantId?: UUIDFilter | null | undefined;
 };
 export type ClusterModeEnumFilter = {
   equals?: ClusterMode | null | undefined;

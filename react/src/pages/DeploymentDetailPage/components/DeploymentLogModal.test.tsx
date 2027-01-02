@@ -71,33 +71,39 @@ const NAME_B = 'replica-11111111-2222-3333-4444-555555bbbbbb';
 const LABEL_A = 'replica-…aaaaaa';
 const LABEL_B = 'replica-…bbbbbb';
 
+const REPLICA_A = 'a1111111-0000-0000-0000-00000000000a';
+const REPLICA_B = 'b1111111-0000-0000-0000-00000000000b';
+const REPLICA_OLD = 'c1111111-0000-0000-0000-00000000000c';
+// Replicas that run without a session.
+const BARE_A = 'e1111111-0000-0000-0000-00000000000e';
+const BARE_B = 'f1111111-0000-0000-0000-00000000000f';
+const BARE_LABEL_A = 'replica-…00000e';
+const BARE_LABEL_B = 'replica-…00000f';
+
 const replica = (
-  sessionId: string,
+  fieldId: string,
+  sessionId: string | null,
   name: string | null,
-  kernelIds: Array<string>,
 ) => ({
-  id: `replica-${sessionId}`,
+  id: `replica-${fieldId}`,
+  fieldId,
   sessionId,
   createdAt: '2027-01-02T00:00:00Z',
-  session:
-    name === null
-      ? null
-      : {
-          id: `session-${sessionId}`,
-          name,
-          kernels: { items: kernelIds.map((fieldId) => ({ fieldId })) },
-        },
+  session: name === null ? null : { id: `session-${sessionId}`, name },
 });
 type ReplicaRow = ReturnType<typeof replica>;
+const bare = (fieldId: string) => replica(fieldId, null, null);
 
 const line = (
-  sessionId: string,
+  replicaId: string | null,
+  sessionId: string | null,
   body: string,
   second: number,
 ): SessionLogLine => ({
   time: `2027-01-02T03:04:0${second}.000Z`,
   sessionId,
-  kernelId: 'kernel',
+  kernelId: sessionId && 'kernel',
+  replicaId,
   stream: 'STDOUT',
   body,
   cursor: null,
@@ -113,7 +119,7 @@ const page = (...lines: Array<SessionLogLine>) => ({
 /** The replica reads asked for, and what answers them. */
 let newest: Array<ReplicaRow> = [];
 let older: Array<ReplicaRow> = [];
-const replicaReads: Array<{ sessionIds: Array<string> | null }> = [];
+const replicaReads: Array<{ replicaIds: Array<string> | null }> = [];
 let failedLookUps = 0;
 
 const network = Network.create((request, variables) => {
@@ -129,10 +135,9 @@ const network = Network.create((request, variables) => {
       },
     };
   }
-  const sessionIds: Array<string> | null =
-    variables.filter?.sessionId.in ?? null;
-  replicaReads.push({ sessionIds });
-  if (sessionIds && failedLookUps > 0) {
+  const replicaIds: Array<string> | null = variables.filter?.fieldId.in ?? null;
+  replicaReads.push({ replicaIds });
+  if (replicaIds && failedLookUps > 0) {
     failedLookUps -= 1;
     throw new Error('unavailable');
   }
@@ -142,8 +147,8 @@ const network = Network.create((request, variables) => {
         id: 'deployment-node',
         terminatedAt: null,
         replicas: {
-          items: sessionIds
-            ? older.filter((item) => sessionIds.includes(item.sessionId))
+          items: replicaIds
+            ? older.filter((item) => replicaIds.includes(item.fieldId))
             : newest,
         },
       },
@@ -200,11 +205,14 @@ afterEach(() => {
 describe('DeploymentLogModal', () => {
   it('reads every replica in the scope of the deployment and names each line', async () => {
     newest = [
-      replica(SESSION_A, NAME_A, ['kernel-a']),
-      replica(SESSION_B, NAME_B, ['kernel-b']),
+      replica(REPLICA_A, SESSION_A, NAME_A),
+      replica(REPLICA_B, SESSION_B, NAME_B),
     ];
     getLogs.mockResolvedValue(
-      page(line(SESSION_B, 'second', 2), line(SESSION_A, 'first', 1)),
+      page(
+        line(REPLICA_B, SESSION_B, 'second', 2),
+        line(REPLICA_A, SESSION_A, 'first', 1),
+      ),
     );
     renderModal();
 
@@ -231,82 +239,124 @@ describe('DeploymentLogModal', () => {
     );
   });
 
-  it('reads all the kernels of the picked replica, sorted', async () => {
-    newest = [
-      replica(SESSION_A, NAME_A, ['kernel-2', 'kernel-1']),
-      replica(SESSION_B, NAME_B, ['kernel-b']),
-    ];
-    getLogs.mockResolvedValue(page(line(SESSION_A, 'a', 1)));
+  it('names each line of replicas that run without a session', async () => {
+    newest = [bare(BARE_A), bare(BARE_B)];
+    getLogs.mockResolvedValue(
+      page(line(BARE_B, null, 'same', 1), line(BARE_A, null, 'same', 1)),
+    );
     renderModal();
-    await waitFor(() => expect(body().textContent).toContain(LABEL_A));
-
-    await pick(LABEL_A);
 
     await waitFor(() =>
-      expect(getLogs.mock.lastCall?.[1]).toEqual({
-        scope: { deploymentId: DEPLOYMENT_ID },
-        kernelIds: ['kernel-1', 'kernel-2'],
-        order: 'NEWEST_FIRST',
-        first: 500,
-      }),
-    );
-  });
-
-  it('starts over on refresh only when the kernels of the pick changed', async () => {
-    newest = [replica(SESSION_A, NAME_A, ['kernel-1', 'kernel-2'])];
-    getLogs.mockResolvedValue(page(line(SESSION_A, 'a', 1)));
-    renderModal();
-    await waitFor(() => expect(body().textContent).toContain(LABEL_A));
-    await pick(LABEL_A);
-    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(2));
-
-    newest = [replica(SESSION_A, NAME_A, ['kernel-2', 'kernel-1'])];
-    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
-    await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(3));
-    // Reads on from the newest line.
-    expect(getLogs.mock.calls[2][1]).toMatchObject({ order: 'OLDEST_FIRST' });
-
-    newest = [replica(SESSION_A, NAME_A, ['kernel-1', 'kernel-3'])];
-    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
-    await waitFor(() =>
-      expect(getLogs.mock.lastCall?.[1]).toMatchObject({
-        kernelIds: ['kernel-1', 'kernel-3'],
-        order: 'NEWEST_FIRST',
-      }),
-    );
-  });
-
-  it('reads nothing for a picked replica with no kernel', async () => {
-    newest = [
-      replica(SESSION_A, NAME_A, ['kernel-a']),
-      replica(SESSION_B, NAME_B, []),
-    ];
-    getLogs.mockResolvedValue(page(line(SESSION_A, 'of a', 1)));
-    renderModal();
-    await waitFor(() => expect(body().textContent).toContain('of a'));
-
-    await pick(LABEL_B);
-
-    expect(
-      await screen.findByText('deployment.ReplicaHasNoContainerLogs'),
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId('log-body')).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
-    await waitFor(() => expect(replicaReads.length).toBeGreaterThan(1));
-    expect(getLogs).toHaveBeenCalledTimes(1);
-  });
-
-  it('looks up a session outside the list once, and shows the id of one not found', async () => {
-    newest = [replica(SESSION_A, NAME_A, ['kernel-a'])];
-    older = [replica(SESSION_B, NAME_B, ['kernel-b'])];
-    getLogs.mockResolvedValueOnce(
-      page(
-        line(SESSION_OLD, 'gone', 3),
-        line(SESSION_B, 'older', 2),
-        line(SESSION_A, 'new', 1),
+      expect(body().textContent).toBe(
+        `${shown(1)} [${BARE_LABEL_A}] same\n${shown(1)} [${BARE_LABEL_B}] same`,
       ),
     );
-    getLogs.mockResolvedValue(page(line(SESSION_OLD, 'gone again', 4)));
+  });
+
+  it('keeps both of two equal lines read on from the newest one', async () => {
+    newest = [bare(BARE_A), bare(BARE_B)];
+    getLogs.mockResolvedValueOnce(page(line(BARE_A, null, 'same', 1)));
+    getLogs.mockResolvedValue(
+      page(line(BARE_A, null, 'same', 1), line(BARE_B, null, 'same', 1)),
+    );
+    renderModal();
+    await waitFor(() => expect(body().textContent).toContain(BARE_LABEL_A));
+
+    await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+
+    await waitFor(() =>
+      expect(body().textContent).toBe(
+        `${shown(1)} [${BARE_LABEL_A}] same\n${shown(1)} [${BARE_LABEL_B}] same`,
+      ),
+    );
+  });
+
+  it('shows replicas with and without a session in time order', async () => {
+    newest = [replica(REPLICA_A, SESSION_A, NAME_A), bare(BARE_A)];
+    getLogs.mockResolvedValue(
+      page(
+        line(REPLICA_A, SESSION_A, 'third', 3),
+        line(BARE_A, null, 'second', 2),
+        line(REPLICA_A, SESSION_A, 'first', 1),
+      ),
+    );
+    renderModal();
+
+    await waitFor(() =>
+      expect(body().textContent).toBe(
+        `${shown(1)} [${LABEL_A}] first\n${shown(2)} [${BARE_LABEL_A}] second\n${shown(3)} [${LABEL_A}] third`,
+      ),
+    );
+  });
+
+  it('says a line of no replica is of an unknown one', async () => {
+    newest = [bare(BARE_A)];
+    getLogs.mockResolvedValue(
+      page(line(null, null, 'orphan', 2), line(BARE_A, null, 'a', 1)),
+    );
+    renderModal();
+
+    await waitFor(() =>
+      expect(body().textContent).toBe(
+        `${shown(1)} [${BARE_LABEL_A}] a\n${shown(2)} [deployment.UnknownReplica] orphan`,
+      ),
+    );
+    expect(replicaReads).toHaveLength(1);
+  });
+
+  it.each([
+    ['with a session', REPLICA_B, SESSION_B, LABEL_B],
+    ['without a session', BARE_A, null, BARE_LABEL_A],
+  ])(
+    'reads a picked replica %s by its id',
+    async (_kind, replicaId, sessionId, label) => {
+      newest = [
+        replica(REPLICA_A, SESSION_A, NAME_A),
+        replica(REPLICA_B, SESSION_B, NAME_B),
+        bare(BARE_A),
+      ];
+      getLogs.mockResolvedValueOnce(
+        page(line(REPLICA_A, SESSION_A, 'other', 2)),
+      );
+      getLogs.mockResolvedValue(page(line(replicaId, sessionId, 'picked', 1)));
+      renderModal();
+      await waitFor(() => expect(body().textContent).toContain('other'));
+
+      await pick(label);
+
+      await waitFor(() =>
+        expect(body().textContent).toBe(`${shown(1)} [${label}] picked`),
+      );
+      expect(getLogs.mock.lastCall?.[1]).toEqual({
+        scope: { deploymentId: DEPLOYMENT_ID },
+        replicaIds: [replicaId],
+        order: 'NEWEST_FIRST',
+        first: 500,
+      });
+
+      await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
+      await waitFor(() => expect(getLogs).toHaveBeenCalledTimes(3));
+      // Reads on from the newest line.
+      expect(getLogs.mock.lastCall?.[1]).toMatchObject({
+        replicaIds: [replicaId],
+        order: 'OLDEST_FIRST',
+      });
+    },
+  );
+
+  it('looks up a replica outside the list once, and shows the id of one not found', async () => {
+    newest = [replica(REPLICA_A, SESSION_A, NAME_A)];
+    older = [replica(REPLICA_B, SESSION_B, NAME_B)];
+    getLogs.mockResolvedValueOnce(
+      page(
+        line(REPLICA_OLD, SESSION_OLD, 'gone', 3),
+        line(REPLICA_B, SESSION_B, 'older', 2),
+        line(REPLICA_A, SESSION_A, 'new', 1),
+      ),
+    );
+    getLogs.mockResolvedValue(
+      page(line(REPLICA_OLD, SESSION_OLD, 'gone again', 4)),
+    );
     renderModal();
 
     await waitFor(() =>
@@ -317,16 +367,16 @@ describe('DeploymentLogModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
     await waitFor(() => expect(body().textContent).toContain('gone again'));
 
-    expect(replicaReads.filter((read) => read.sessionIds)).toEqual([
-      { sessionIds: [SESSION_OLD, SESSION_B].toSorted() },
+    expect(replicaReads.filter((read) => read.replicaIds)).toEqual([
+      { replicaIds: [REPLICA_B, REPLICA_OLD].toSorted() },
     ]);
   });
 
-  it('looks up a failed session again on the next refresh only', async () => {
-    newest = [replica(SESSION_A, NAME_A, ['kernel-a'])];
-    older = [replica(SESSION_B, NAME_B, ['kernel-b'])];
+  it('looks up a failed replica again on the next refresh only', async () => {
+    newest = [replica(REPLICA_A, SESSION_A, NAME_A)];
+    older = [replica(REPLICA_B, SESSION_B, NAME_B)];
     failedLookUps = 1;
-    getLogs.mockResolvedValueOnce(page(line(SESSION_B, 'older', 1)));
+    getLogs.mockResolvedValueOnce(page(line(REPLICA_B, SESSION_B, 'older', 1)));
     getLogs.mockResolvedValue(page());
     renderModal();
 
@@ -337,16 +387,19 @@ describe('DeploymentLogModal', () => {
     await userEvent.click(screen.getByRole('button', { name: 'refresh' }));
 
     await waitFor(() => expect(body().textContent).toContain(`[${LABEL_B}]`));
-    expect(replicaReads.filter((read) => read.sessionIds)).toHaveLength(2);
+    expect(replicaReads.filter((read) => read.replicaIds)).toHaveLength(2);
   });
 
   it('tells apart replicas whose shortened names are the same', async () => {
     newest = [
-      replica(SESSION_A, NAME_A, ['kernel-a']),
-      replica(SESSION_B, NAME_A, ['kernel-b']),
+      replica(REPLICA_A, SESSION_A, NAME_A),
+      replica(REPLICA_B, SESSION_B, NAME_A),
     ];
     getLogs.mockResolvedValue(
-      page(line(SESSION_B, 'b', 2), line(SESSION_A, 'a', 1)),
+      page(
+        line(REPLICA_B, SESSION_B, 'b', 2),
+        line(REPLICA_A, SESSION_A, 'a', 1),
+      ),
     );
     renderModal();
 

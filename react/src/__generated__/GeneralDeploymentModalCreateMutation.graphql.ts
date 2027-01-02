@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<445719e45dc1be8448dc1e27102cc320>>
+ * @generated SignedSource<<c2403c21f6413710b6f482c3b1375fd4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -16,15 +16,23 @@ export type VFolderMountPermission = "NONE" | "READ_ONLY" | "READ_WRITE" | "%fut
 export type CreateDeploymentInput = {
   agentIds?: ReadonlyArray<string> | null | undefined;
   ingressFrontends?: ReadonlyArray<DeploymentIngressFrontendInput> | null | undefined;
-  initialRevision: InitialDeploymentRevisionInput;
+  initialRevision?: InitialDeploymentRevisionInput | null | undefined;
   name: string;
   projectId: string;
+  recipe?: RecipeStartInput | null | undefined;
   replicaCount?: number | null | undefined;
-  resourceGroupId: string;
+  resourceGroupId?: string | null | undefined;
   revisionHistoryLimit?: number | null | undefined;
   strategy?: string | null | undefined;
   strategySettings?: unknown | null | undefined;
   tags?: ReadonlyArray<string> | null | undefined;
+};
+export type RecipeStartInput = {
+  configurationId?: string | null | undefined;
+  deviceModelId?: string | null | undefined;
+  inputs?: unknown | null | undefined;
+  recipeId: string;
+  revisionId?: string | null | undefined;
 };
 export type DeploymentIngressFrontendInput = {
   ingressGatewayGroupId: string;
@@ -38,36 +46,21 @@ export type InitialDeploymentRevisionInput = {
   callbackUrl?: string | null | undefined;
   clusterMode?: ClusterMode | null | undefined;
   clusterSize?: number | null | undefined;
+  deviceModelId?: string | null | undefined;
   environ?: unknown | null | undefined;
   healthCheck?: DeploymentHealthCheckInput | null | undefined;
   imageId?: string | null | undefined;
   metricsEndpoint?: DeploymentMetricsEndpointInput | null | undefined;
-  modelDefinition?: unknown | null | undefined;
-  modelMountConfig?: ModelMountConfigInput | null | undefined;
   mounts?: ReadonlyArray<DeploymentRevisionMountInput> | null | undefined;
   ports?: ReadonlyArray<DeploymentRevisionPortInput> | null | undefined;
-  presetValues?: ReadonlyArray<RuntimeVariantPresetValueInput> | null | undefined;
   resourceOpts?: unknown | null | undefined;
   resourceSlots?: ReadonlyArray<ResourceSlotQuantityInput> | null | undefined;
-  revisionPresetId?: string | null | undefined;
-  runtimeVariantId?: string | null | undefined;
   startupCommand?: string | null | undefined;
   terminationGracePeriod?: number | null | undefined;
 };
 export type ResourceSlotQuantityInput = {
   quantity: string;
   slotName: string;
-};
-export type RuntimeVariantPresetValueInput = {
-  runtimeVariantPresetId: string;
-  value: string;
-};
-export type ModelMountConfigInput = {
-  definitionPath?: string | null | undefined;
-  mountDestination?: string | null | undefined;
-  permission?: VFolderMountPermission | null | undefined;
-  subpath?: string | null | undefined;
-  vfolderId: string;
 };
 export type DeploymentRevisionPortInput = {
   port: number;

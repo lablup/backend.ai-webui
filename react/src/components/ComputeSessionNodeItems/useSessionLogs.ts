@@ -14,7 +14,13 @@ import { useRelayEnvironment } from 'react-relay';
 /** What is read. A change of it starts over. */
 export type SessionLogSource = Pick<
   fetchSessionLogsQuery$variables,
-  'scope' | 'kernelIds' | 'since' | 'until' | 'stream' | 'contains'
+  | 'scope'
+  | 'kernelIds'
+  | 'replicaIds'
+  | 'since'
+  | 'until'
+  | 'stream'
+  | 'contains'
 >;
 
 /** What the user asks the server to filter by, as the inputs hold it. */
@@ -71,7 +77,7 @@ interface SessionLogState {
   shownAtSince: Readonly<Record<string, number>>;
   /** Lines the latest refresh added; `null` before the first refresh. */
   addedCount: number | null;
-  /** Scope and kernels `isStored` was judged for. */
+  /** Scope, kernels and replicas `isStored` was judged for. */
   target: string | null;
   /**
    * A stored output of a v1 session: no line has a time. Judged by a read with
@@ -106,8 +112,15 @@ const emptyState = (
   error: null,
 });
 
-const lineKey = ({ time, sessionId, kernelId, stream, body }: SessionLogLine) =>
-  JSON.stringify([time, sessionId, kernelId, stream, body]);
+const lineKey = ({
+  time,
+  sessionId,
+  kernelId,
+  replicaId,
+  stream,
+  body,
+}: SessionLogLine) =>
+  JSON.stringify([time, sessionId, kernelId, replicaId, stream, body]);
 
 const countAt = (
   counts: Readonly<Record<string, number>>,
@@ -135,7 +148,7 @@ export const useSessionLogs = (
   const environment = useRelayEnvironment();
   const key = source ? JSON.stringify(source) : null;
   const target = source
-    ? JSON.stringify([source.scope, source.kernelIds])
+    ? JSON.stringify([source.scope, source.kernelIds, source.replicaIds])
     : null;
   const [state, setState] = useState(() => emptyState(key));
   // The reads decide on the latest state, not on the one of their render.
@@ -161,12 +174,13 @@ export const useSessionLogs = (
     const startedAt = dayjs().valueOf();
     commit({ isRefreshing: true });
     try {
-      const { scope, kernelIds, ...conditions } = source;
+      const { scope, kernelIds, replicaIds, ...conditions } = source;
       const hasConditions = Object.values(conditions).some(Boolean);
       if (hasConditions && stateRef.current.isStored === null) {
         const probe = await fetchSessionLogs(environment, {
           scope,
           kernelIds,
+          replicaIds,
           order: 'NEWEST_FIRST',
           first: 1,
         });

@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<fb90aa7c2f52c4457804d0725e65fe87>>
+ * @generated SignedSource<<aabb7db732fd87cf0d3aa260178fdba4>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -19,11 +19,8 @@ export type DeploymentRevisionFilter = {
   deploymentId?: UUIDFilter | null | undefined;
   fieldId?: UUIDFilter | null | undefined;
   imageId?: UUIDFilter | null | undefined;
-  modelVfolderId?: UUIDFilter | null | undefined;
   resourceGroupId?: UUIDFilter | null | undefined;
   revisionNumber?: IntFilter | null | undefined;
-  revisionPresetId?: UUIDFilter | null | undefined;
-  runtimeVariantId?: UUIDFilter | null | undefined;
 };
 export type UUIDFilter = {
   equals?: string | null | undefined;
