@@ -1,0 +1,27 @@
+{
+  "base": "v2",
+  "head": "chore/gh-11969-rule-doc-checks",
+  "baseSha": "07811d1b358f6754ea080bc4e898cb7b4db7cbb3",
+  "headSha": "901f794203cc6d5f2e3ef51be0ff0fdd8c8ae1f1",
+  "adrs": [
+    {
+      "id": "0080",
+      "status": "added",
+      "title": "CI check of agent rule documents",
+      "files": {
+        "en": {
+          "path": "adr/0080-ci-check-of-agent-rule-documents.md",
+          "status": "added"
+        },
+        "ko": {
+          "path": "adr/0080-ci-check-of-agent-rule-documents.ko.md",
+          "status": "added"
+        }
+      }
+    }
+  ],
+  "architecture": {
+    "en": "modified",
+    "ko": "modified"
+  }
+}
