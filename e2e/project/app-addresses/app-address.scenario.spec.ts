@@ -31,6 +31,9 @@ const LIST = {
   description: '/project/:projectName/app-addresses',
 };
 
+// A trace records the answer that holds an issued token.
+test.use({ trace: 'off' });
+
 const linkRow = (page: Page, url: string) =>
   page
     .getByRole('row')
@@ -81,7 +84,17 @@ async function takeIssuedToken(page: Page) {
     .getByRole('dialog')
     .filter({ hasText: 'The access token was created.' });
   await expect(dialog).toBeVisible();
-  const token = await dialog.locator('code').innerText();
+  // Read and blanked in one step, so no failure after this records the text.
+  const token = await dialog.locator('code').evaluate((code) => {
+    const walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+    let text = '';
+    while (walker.nextNode()) {
+      const node = walker.currentNode as Text;
+      text += node.data;
+      node.data = '';
+    }
+    return text;
+  });
   await dialog.getByRole('button', { name: 'Close' }).click();
   await expect(dialog).toBeHidden();
   // Only whether it looks like one: the text is not for a failure message.
@@ -319,7 +332,10 @@ test(
     ]);
     const [address] = addresses;
     const { token, fieldId } = await createToken(account, address.ingressId);
-    expect(await addressStatus(address, token)).toBe(200);
+    // A token call can answer 503 until the app is ready.
+    await expect
+      .poll(() => addressStatus(address, token), { timeout: 60_000 })
+      .toBe(200);
     await signIn(page, request, account);
 
     await openDetail(page, address);
@@ -361,11 +377,19 @@ test(
       .click();
     const token = await takeIssuedToken(page);
 
-    const answer = await getAddress(address.endpoint, address.host, '/', {
-      Authorization: `Bearer ${token}`,
-    });
-    expect(answer.status).toBe(200);
-    expect(answer.body).toBe(appBody(address));
+    // A token call can answer 503 until the app is ready.
+    await expect
+      .poll(
+        () =>
+          getAddress(address.endpoint, address.host, '/', {
+            Authorization: `Bearer ${token}`,
+          }).then(
+            ({ status, body }) => ({ status, body }),
+            (error: Error) => error.message,
+          ),
+        { timeout: 60_000 },
+      )
+      .toEqual({ status: 200, body: appBody(address) });
     const tokens = await listTokens(account, address.ingressId);
     expect(tokens).toHaveLength(1);
     await expect(rowOf(page, tokens[0].fieldId)).toContainText(

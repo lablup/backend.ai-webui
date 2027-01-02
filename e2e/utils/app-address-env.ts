@@ -6,7 +6,7 @@
  */
 import { test } from '@playwright/test';
 import { createHash, X509Certificate } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import type { IncomingHttpHeaders } from 'node:http';
 import { request } from 'node:https';
 
@@ -24,9 +24,17 @@ function endpointOf(set: AddressSet): AddressEndpoint | undefined {
   return domain && port ? { domain, port } : undefined;
 }
 
+/** The certificate file, when the variable names one that exists. */
+function caFile(): string | undefined {
+  const path = process.env.E2E_ADDRESS_CA;
+  return path && statSync(path, { throwIfNoEntry: false })?.isFile()
+    ? path
+    : undefined;
+}
+
 /**
  * Chromium switches that resolve the address domains to their ports and accept
- * the key of their certificate only; none without the variables.
+ * the key of their certificate only; none without the variables or the file.
  */
 export function addressBrowserArgs(): string[] {
   const rules = SETS.flatMap((set) => {
@@ -35,27 +43,28 @@ export function addressBrowserArgs(): string[] {
       ? [`MAP *.${endpoint.domain}:443 127.0.0.1:${endpoint.port}`]
       : [];
   });
-  if (!rules.length) return [];
-  const args = [`--host-resolver-rules=${rules.join(', ')}`];
-  const ca = process.env.E2E_ADDRESS_CA;
-  if (ca) {
-    const key = new X509Certificate(readFileSync(ca)).publicKey.export({
-      type: 'spki',
-      format: 'der',
-    });
-    args.push(
-      `--ignore-certificate-errors-spki-list=${createHash('sha256').update(key).digest('base64')}`,
-    );
-  }
-  return args;
+  const ca = caFile();
+  if (!rules.length || !ca) return [];
+  const key = new X509Certificate(readFileSync(ca)).publicKey.export({
+    type: 'spki',
+    format: 'der',
+  });
+  return [
+    `--host-resolver-rules=${rules.join(', ')}`,
+    `--ignore-certificate-errors-spki-list=${createHash('sha256').update(key).digest('base64')}`,
+  ];
 }
 
-/** The set's endpoint; skips the running test without its variables. */
+/** The set's endpoint; skips the running test without its variables or file. */
 export function requireAddress(set: AddressSet): AddressEndpoint {
   const endpoint = endpointOf(set);
   test.skip(
     !endpoint || !process.env.E2E_ADDRESS_CA,
     `needs E2E_ADDRESS_CA, E2E_ADDRESS_${set}_DOMAIN and E2E_ADDRESS_${set}_PORT`,
+  );
+  test.skip(
+    !caFile(),
+    `E2E_ADDRESS_CA is not a file: ${process.env.E2E_ADDRESS_CA}`,
   );
   return endpoint!;
 }

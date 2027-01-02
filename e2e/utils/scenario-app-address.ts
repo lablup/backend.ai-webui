@@ -13,8 +13,8 @@ import {
 import { createAccount, type ScenarioAccount } from './scenario-account';
 import { uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
-import { resourceGroupId, sessionState } from './scenario-project';
-import { expect } from '@playwright/test';
+import { resourceGroupId } from './scenario-project';
+import { expect, test } from '@playwright/test';
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -182,7 +182,7 @@ async function removeTokens(account: ScenarioAccount, ingressId: string) {
   }
 }
 
-/** Releases the addresses and waits until the worker has removed them. */
+/** Asks for the release; the worker removes an address after a minute. */
 async function releaseAddresses(account: ScenarioAccount) {
   for (const { fieldId, state } of await listFrontends(account)) {
     if (state === 'RELEASING') continue;
@@ -191,14 +191,10 @@ async function releaseAddresses(account: ScenarioAccount) {
       { id: fieldId },
     );
   }
-  await expect
-    .poll(async () => (await listFrontends(account)).length, {
-      timeout: 60_000,
-    })
-    .toBe(0);
 }
 
-async function endSession(name: string) {
+/** The session of the name while it has not finished. */
+async function runningSession(name: string) {
   const { adminSessions } = await apiGql<{
     adminSessions: { items: { entityId: string; state: string }[] };
   }>(
@@ -209,17 +205,32 @@ async function endSession(name: string) {
      }`,
     { name },
   );
-  const session = adminSessions.items[0];
-  if (!session || FINISHED.includes(session.state)) return;
+  return adminSessions.items.find(({ state }) => !FINISHED.includes(state));
+}
+
+async function terminateSession(name: string) {
+  const session = await runningSession(name);
+  if (!session) return;
   await apiGql(
     `mutation ($id: UUID!) { terminateSession(id: $id, force: true) { entityId } }`,
     { id: session.entityId },
   );
-  await expect
-    .poll(async () => FINISHED.includes(await sessionState(session.entityId)), {
-      timeout: 60_000,
-    })
-    .toBe(true);
+}
+
+/** Waits until the addresses are removed and the session has finished. */
+async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
+  await Promise.all([
+    expect
+      .poll(async () => (await listFrontends(account)).length, {
+        timeout: 120_000,
+      })
+      .toBe(0),
+    expect
+      .poll(async () => (await runningSession(sessionName))?.state, {
+        timeout: 60_000,
+      })
+      .toBeUndefined(),
+  ]);
 }
 
 /**
@@ -235,11 +246,15 @@ export async function createAppSession(
     ...app,
     endpoint: requireAddress(app.set),
   }));
+  // The removal alone takes more than a minute.
+  test.info().setTimeout(test.info().timeout + 150_000);
   const account = await createAccount(cleanup);
   const sessionName = uniqueName('app');
   const subdomain = (port: number) => `${sessionName}-${port}`;
   // Registered before the create, so a create that fails leaves nothing.
-  cleanup(() => endSession(sessionName));
+  // Newest first: both are asked for before either is waited for.
+  cleanup(() => waitForRemoval(account, sessionName));
+  cleanup(() => terminateSession(sessionName));
   cleanup(() => releaseAddresses(account));
   const { createSession } = await apiGql<{
     createSession: { entityId: string };
