@@ -1,8 +1,8 @@
 /**
  * What the App Addresses scenarios prepare and read through the v2 API: an
- * account of the test with a session that serves apps at addresses of the local
- * stack. The stack's kernel image answers `main1 <port>` on the ports 8000 and
- * 8001. Everything is removed after the test.
+ * account of the test with a session or a deployment that serves apps at
+ * addresses of the local stack. The stack's kernel image answers `main1 <port>`
+ * on the ports 8000 and 8001. Everything is removed after the test.
  */
 import {
   type AddressEndpoint,
@@ -12,10 +12,21 @@ import {
 } from './app-address-env';
 import { extendTestTimeout } from './login-state';
 import { createAccount, type ScenarioAccount } from './scenario-account';
-import { uniqueName } from './scenario-admin';
+import { domainId, uniqueName } from './scenario-admin';
 import { apiGql } from './scenario-api';
+import {
+  createModelFolder,
+  deploymentContext,
+  findDeployment,
+  removeDeployment,
+} from './scenario-deployment';
+import {
+  allowIngressGroup,
+  createIngressGateway,
+  createIngressGroup,
+} from './scenario-ingress';
 import { resourceGroupId } from './scenario-project';
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -280,6 +291,15 @@ async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
   ]);
 }
 
+async function terminateDeployment(name: string) {
+  const deployment = await findDeployment(name);
+  if (!deployment || deployment.desiredState === 'TERMINATED') return;
+  await apiGql(
+    `mutation ($id: UUID!) { terminateDeployment(id: $id) { entityId } }`,
+    { id: deployment.entityId },
+  );
+}
+
 /** Waits until the worker has applied the addresses of the target. */
 async function appliedFrontends(
   account: ScenarioAccount,
@@ -400,4 +420,172 @@ export async function createAppSession(
     sessionName,
     addresses,
   };
+}
+
+/** An existing storage policy that lets its users mount folders in sessions. */
+async function mountingStoragePolicyId() {
+  const { adminStoragePolicies } = await apiGql<{
+    adminStoragePolicies: {
+      items: { entityId: string; permissions: string[] }[];
+    };
+  }>(`{ adminStoragePolicies(limit: 100) { items { entityId permissions } } }`);
+  return adminStoragePolicies.items.find(({ permissions }) =>
+    permissions.includes('MOUNT_IN_SESSION'),
+  )?.entityId;
+}
+
+/**
+ * A new superadmin and its deployment of one replica that serves port 8000 at a
+ * public address, ready to answer. Only a superadmin may name the stack's image,
+ * which no role reads. Skips the test without the address variables or a
+ * storage policy that allows the mount of the model folder.
+ */
+export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
+  const endpoint = requireAddress(set);
+  const storagePolicyId = await mountingStoragePolicyId();
+  test.skip(
+    !storagePolicyId,
+    'no storage policy allows mount_in_session for the model folder',
+  );
+  // The removal alone takes more than a minute.
+  extendTestTimeout(150_000);
+  // Registered first, so the account is removed after what it made.
+  const account = await createAccount(cleanup, {
+    role: 'SUPERADMIN',
+    storagePolicyId,
+  });
+  const folder = await createModelFolder(cleanup);
+  const { adminRuntimeVariants } = await apiGql<{
+    adminRuntimeVariants: { items: { entityId: string; name: string }[] };
+  }>(`{ adminRuntimeVariants(limit: 100) { items { entityId name } } }`);
+  // `cmd` runs the image's command, serves port 8000 and has no health check.
+  const variant = adminRuntimeVariants.items.find((v) => v.name === 'cmd')!;
+  const name = uniqueName('app');
+  // Registered before the create, so a create that fails leaves nothing.
+  // Newest first: both are asked for before either is waited for.
+  const deploymentId = async () => (await findDeployment(name))?.entityId;
+  cleanup(async () => {
+    // The server refuses the purge while an address is left. The ID is read
+    // before the removal, which purges the deployment.
+    const removed = deploymentId().then((id) =>
+      waitForNoAddresses(account, id),
+    );
+    await settleAll([
+      removed,
+      removed.catch(() => {}).then(() => removeDeployment(name)),
+    ]);
+  });
+  cleanup(() => terminateDeployment(name));
+  cleanup(async () => releaseAddresses(account, await deploymentId()));
+  const { createModelDeployment } = await apiGql<{
+    createModelDeployment: { entityId: string };
+  }>(
+    `mutation ($input: CreateModelDeploymentInput!) {
+       createModelDeployment(input: $input) { entityId }
+     }`,
+    {
+      input: {
+        projectId: account.projectId,
+        resourceGroupId: await resourceGroupId(),
+        name,
+        replicaCount: 1,
+        ingressFrontends: [
+          {
+            targetPort: 8000,
+            ingressGatewayGroupId: (await ingressGatewayGroup(endpoint.domain))
+              .entityId,
+            subdomain: name,
+          },
+        ],
+        initialRevision: {
+          runtimeVariantId: variant.entityId,
+          imageId: await kernelImageId(),
+          clusterMode: 'SINGLE_NODE',
+          clusterSize: 1,
+          resourceSlots: [
+            { slotName: 'cpu', quantity: '0.1' },
+            { slotName: 'mem', quantity: '67108864' },
+          ],
+          modelMountConfig: { vfolderId: folder.id },
+        },
+      },
+    },
+    account,
+  );
+  const [frontend] = await appliedFrontends(
+    account,
+    createModelDeployment.entityId,
+    1,
+  );
+  const address = appAddressOf(frontend, endpoint, 8000);
+  cleanup(() => removeTokens(account, address.ingressId));
+  // The address answers once the replica runs.
+  await expect
+    .poll(() => addressStatus(address), { timeout: 90_000 })
+    .toBe(200);
+  return {
+    account,
+    deploymentId: createModelDeployment.entityId,
+    deploymentName: name,
+    address,
+  };
+}
+
+/**
+ * A group of this test that a move to never finishes: it takes a token or a
+ * login, and its ingress gateway names a Gateway that does not exist, so the
+ * address waits for the ext_authz settings. Make it before the deployment, so
+ * that it is removed after the addresses are released.
+ */
+export async function createUnappliedGroup(cleanup: Cleanup) {
+  // Without the address variables the deployment skips the test.
+  requireAddress('A');
+  const group = await createIngressGroup(cleanup, 'grp', {
+    purpose: 'AUTHENTICATED',
+  });
+  await createIngressGateway(group.entityId);
+  await allowIngressGroup('Domain', await domainId(), group.entityId);
+  const { projectId } = await deploymentContext();
+  await allowIngressGroup('Project', projectId, group.entityId);
+  return group;
+}
+
+/** The shares of the app, as its owner reads them. */
+export async function listShares(account: ScenarioAccount, ingressId: string) {
+  const { scopedEntityShares } = await apiGql<{
+    scopedEntityShares: {
+      items: {
+        entityId: string;
+        status: string;
+        recipientEntityId: string | null;
+        permissions: string[];
+      }[];
+    };
+  }>(
+    `query ($scope: EntityShareScope!) {
+       scopedEntityShares(scope: $scope, limit: 10) {
+         items { entityId status recipientEntityId permissions }
+       }
+     }`,
+    { scope: { targets: [{ entityType: 'ingress', entityId: ingressId }] } },
+    account,
+  );
+  return scopedEntityShares.items;
+}
+
+/** Cancels the pending shares of the app and revokes the accepted ones. */
+export async function withdrawShares(
+  account: ScenarioAccount,
+  ingressId: string,
+) {
+  for (const { entityId, status } of await listShares(account, ingressId)) {
+    if (status !== 'PENDING' && status !== 'ACCEPTED') continue;
+    const mutation =
+      status === 'PENDING' ? 'cancelEntityShare' : 'revokeEntityShare';
+    await apiGql(
+      `mutation ($id: UUID!) { ${mutation}(id: $id) { id } }`,
+      { id: entityId },
+      account,
+    );
+  }
 }
