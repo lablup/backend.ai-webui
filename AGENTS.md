@@ -5,7 +5,7 @@
 A React 19 + Astryx + Relay 20 (GraphQL) web app, also built as an Electron app.
 
 - Dependency direction: `react/` -> `backend.ai-ui` -> `@lablup/ui-common` -> Astryx
-- Import Astryx only through `@lablup/ui-common`. antd is not used (ADR 0009)
+- Import Astryx only through `@lablup/ui-common` (ADR 0009). antd is not used (ADR 0019)
 - In `react/src` and BUI `src`, a file imports only its own layer and the layers below it (ADR 0073)
 
 | Path | Content |
@@ -58,14 +58,15 @@ Before changing UI in `react/` or `packages/backend.ai-ui/`, read `react/AGENTS.
 
 ## Pull Requests
 
-- Read the `pr-workflow` skill (`.claude/skills/pr-workflow/SKILL.md`) before creating a branch or PR
+- Read the `pr-workflow` skill (`.claude/skills/pr-workflow/SKILL.md`) before creating an issue, a branch or a PR
 - Read it before editing a PR or marking it ready
+- Create new work items as GitHub issues, never in Jira
 - PR title: `prefix(#N): title`. Prefixes: feat, fix, refactor, style, chore
+- Never run `gt` (Graphite)
 
 ## Rules No Tool Enforces
 
 - The repository is public. Never write a Teams thread URL in an issue, a PR or a comment
-- Never run `gt` (Graphite)
 - Edit the user manual only when a task asks for documentation work
 - Take a PR from draft to ready only through `fw:pr-ready-gate`, never with a bare `gh pr ready`
 

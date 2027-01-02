@@ -1,10 +1,10 @@
 ---
 name: pr-workflow
 description: >
-  Issue, branch and pull request rules of this repository. Read before creating a
-  branch or a PR, before editing a PR or marking it ready, and before reviewing
-  one. Covers title, body and branch formats, gh stack, e2e-flow, the dev server
-  and walkthrough, and the draft to ready gate.
+  Issue, branch and pull request rules of this repository. Read before creating
+  an issue, a branch or a PR, before editing a PR or marking it ready, and before
+  reviewing one. Covers title, body and branch formats, gh stack, e2e-flow, the
+  dev server and walkthrough, and the draft to ready gate.
 ---
 
 # PR Workflow
