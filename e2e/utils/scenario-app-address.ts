@@ -21,7 +21,7 @@ import {
   removeDeployment,
 } from './scenario-deployment';
 import { resourceGroupId } from './scenario-project';
-import { expect } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
 type Cleanup = (remove: () => Promise<unknown>) => void;
 
@@ -104,16 +104,20 @@ async function kernelImageId(): Promise<string> {
   return adminImages.items[0].entityId;
 }
 
-/** The addresses of the account's project that it reads, as its pages do. */
+/**
+ * The addresses of one session or deployment, as the account's pages read them.
+ * A superadmin reads the addresses of other tests in the project too.
+ */
 export async function listFrontends(
   account: ScenarioAccount,
+  entityId: string,
 ): Promise<ServerFrontend[]> {
   const { project } = await apiGql<{
     project: { ingressFrontends: { items: ServerFrontend[] } };
   }>(
     `query ($id: UUID!) {
        project(id: $id) {
-         ingressFrontends(limit: 100) {
+         ingressFrontends(limit: 100, orderBy: [{ createdAt: DESC }]) {
            items {
              fieldId ingressId appName subdomain url state failureReason
              ingressGatewayGroupName ingressGatewayGroupPurpose port entityId
@@ -125,7 +129,9 @@ export async function listFrontends(
     { id: account.projectId },
     account,
   );
-  return project.ingressFrontends.items;
+  return project.ingressFrontends.items.filter(
+    (item) => item.entityId === entityId,
+  );
 }
 
 /** The access tokens of the ingress, without their texts. */
@@ -201,8 +207,12 @@ async function removeTokens(account: ScenarioAccount, ingressId: string) {
 }
 
 /** Asks for the release; the worker removes an address after a minute. */
-async function releaseAddresses(account: ScenarioAccount) {
-  for (const { fieldId, state } of await listFrontends(account)) {
+async function releaseAddresses(
+  account: ScenarioAccount,
+  entityId: string | undefined,
+) {
+  if (!entityId) return;
+  for (const { fieldId, state } of await listFrontends(account, entityId)) {
     if (state === 'RELEASING') continue;
     await apiGql(
       `mutation ($id: UUID!) { purgeIngressFrontend(id: $id) { fieldId } }`,
@@ -211,8 +221,7 @@ async function releaseAddresses(account: ScenarioAccount) {
   }
 }
 
-/** The session of the name while it has not finished. */
-async function runningSession(name: string) {
+async function findSession(name: string) {
   const { adminSessions } = await apiGql<{
     adminSessions: { items: { entityId: string; state: string }[] };
   }>(
@@ -223,7 +232,13 @@ async function runningSession(name: string) {
      }`,
     { name },
   );
-  return adminSessions.items.find(({ state }) => !FINISHED.includes(state));
+  return adminSessions.items[0];
+}
+
+/** The session of the name while it has not finished. */
+async function runningSession(name: string) {
+  const session = await findSession(name);
+  return session && !FINISHED.includes(session.state) ? session : undefined;
 }
 
 async function terminateSession(name: string) {
@@ -235,30 +250,40 @@ async function terminateSession(name: string) {
   );
 }
 
-const waitForNoAddresses = (account: ScenarioAccount) =>
-  expect
-    .poll(async () => (await listFrontends(account)).length, {
+async function waitForNoAddresses(
+  account: ScenarioAccount,
+  entityId: string | undefined,
+) {
+  if (!entityId) return;
+  await expect
+    .poll(async () => (await listFrontends(account, entityId)).length, {
       timeout: 120_000,
     })
     .toBe(0);
+}
 
-/** Waits until the addresses are removed and the session has finished. */
-async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
-  // Both run to their end: one failing must not cut the other short.
-  const results = await Promise.allSettled([
-    waitForNoAddresses(account),
-    expect
-      .poll(async () => (await runningSession(sessionName))?.state, {
-        timeout: 60_000,
-      })
-      .toBeUndefined(),
-  ]);
+/** Waits for each to its end: one failing must not cut the others short. */
+async function settleAll(waits: Promise<unknown>[]) {
+  const results = await Promise.allSettled(waits);
   const failures = results.flatMap((result) =>
     result.status === 'rejected' ? [result.reason] : [],
   );
   if (failures.length) {
     throw new AggregateError(failures, failures.join('\n'));
   }
+}
+
+/** Waits until the addresses are removed and the session has finished. */
+async function waitForRemoval(account: ScenarioAccount, sessionName: string) {
+  const sessionId = (await findSession(sessionName))?.entityId;
+  await settleAll([
+    waitForNoAddresses(account, sessionId),
+    expect
+      .poll(async () => (await runningSession(sessionName))?.state, {
+        timeout: 60_000,
+      })
+      .toBeUndefined(),
+  ]);
 }
 
 async function terminateDeployment(name: string) {
@@ -270,16 +295,17 @@ async function terminateDeployment(name: string) {
   );
 }
 
-/** Waits until the worker has applied the account's addresses. */
+/** Waits until the worker has applied the addresses of the target. */
 async function appliedFrontends(
   account: ScenarioAccount,
+  entityId: string,
   count: number,
 ): Promise<ServerFrontend[]> {
   let frontends: ServerFrontend[] = [];
   await expect
     .poll(
       async () => {
-        frontends = await listFrontends(account);
+        frontends = await listFrontends(account, entityId);
         return frontends
           .map(({ state, failureReason }) => failureReason ?? state)
           .join();
@@ -326,7 +352,9 @@ export async function createAppSession(
   // Newest first: both are asked for before either is waited for.
   cleanup(() => waitForRemoval(account, sessionName));
   cleanup(() => terminateSession(sessionName));
-  cleanup(() => releaseAddresses(account));
+  cleanup(async () =>
+    releaseAddresses(account, (await findSession(sessionName))?.entityId),
+  );
   const { createSession } = await apiGql<{
     createSession: { entityId: string };
   }>(
@@ -359,7 +387,11 @@ export async function createAppSession(
     },
   );
 
-  const frontends = await appliedFrontends(account, planned.length);
+  const frontends = await appliedFrontends(
+    account,
+    createSession.entityId,
+    planned.length,
+  );
   const addresses: AppAddress[] = planned.map(({ port, endpoint }) =>
     appAddressOf(
       frontends.find((f) => f.appName === String(port))!,
@@ -385,15 +417,38 @@ export async function createAppSession(
   };
 }
 
+/** An existing storage policy that lets its users mount folders in sessions. */
+async function mountingStoragePolicyId() {
+  const { adminStoragePolicies } = await apiGql<{
+    adminStoragePolicies: {
+      items: { entityId: string; permissions: string[] }[];
+    };
+  }>(`{ adminStoragePolicies(limit: 100) { items { entityId permissions } } }`);
+  return adminStoragePolicies.items.find(({ permissions }) =>
+    permissions.includes('MOUNT_IN_SESSION'),
+  )?.entityId;
+}
+
 /**
- * A new account and its deployment of one replica that serves port 8000 at a
- * public address, ready to answer. Skips the test without the address variables.
+ * A new superadmin and its deployment of one replica that serves port 8000 at a
+ * public address, ready to answer. Only a superadmin may name the stack's image,
+ * which no role reads. Skips the test without the address variables or a
+ * storage policy that allows the mount of the model folder.
  */
 export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
   const endpoint = requireAddress(set);
+  const storagePolicyId = await mountingStoragePolicyId();
+  test.skip(
+    !storagePolicyId,
+    'no storage policy allows mount_in_session for the model folder',
+  );
   // The removal alone takes more than a minute.
   extendTestTimeout(150_000);
-  const account = await createAccount(cleanup);
+  // Registered first, so the account is removed after what it made.
+  const account = await createAccount(cleanup, {
+    role: 'SUPERADMIN',
+    storagePolicyId,
+  });
   const folder = await createModelFolder(cleanup);
   const { adminRuntimeVariants } = await apiGql<{
     adminRuntimeVariants: { items: { entityId: string; name: string }[] };
@@ -403,11 +458,14 @@ export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
   const name = uniqueName('app');
   // Registered before the create, so a create that fails leaves nothing.
   // Newest first: both are asked for before either is waited for.
-  cleanup(() =>
-    Promise.all([waitForNoAddresses(account), removeDeployment(name)]),
-  );
+  const deploymentId = async () => (await findDeployment(name))?.entityId;
+  cleanup(async () => {
+    // Read before the removal, which purges the deployment.
+    const id = await deploymentId();
+    await settleAll([waitForNoAddresses(account, id), removeDeployment(name)]);
+  });
   cleanup(() => terminateDeployment(name));
-  cleanup(() => releaseAddresses(account));
+  cleanup(async () => releaseAddresses(account, await deploymentId()));
   const { createModelDeployment } = await apiGql<{
     createModelDeployment: { entityId: string };
   }>(
@@ -443,7 +501,11 @@ export async function createAppDeployment(cleanup: Cleanup, set: 'A' | 'B') {
     },
     account,
   );
-  const [frontend] = await appliedFrontends(account, 1);
+  const [frontend] = await appliedFrontends(
+    account,
+    createModelDeployment.entityId,
+    1,
+  );
   const address = appAddressOf(frontend, endpoint, 8000);
   cleanup(() => removeTokens(account, address.ingressId));
   // The address answers once the replica runs.

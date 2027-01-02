@@ -1,6 +1,5 @@
 // Scenario tests of the App Addresses feature (rules: e2e/README.md). Each test
-// makes its own account and session or deployment, so it reads no address of
-// another test.
+// makes its own account and session or deployment and picks only its addresses.
 import { getAddress, requireAddress } from '../../utils/app-address-env';
 import { createAccount, signIn } from '../../utils/scenario-account';
 import { apiGql, test } from '../../utils/scenario-api';
@@ -100,6 +99,16 @@ async function expectApp(address: AppAddress, token?: string) {
   expect(answer.body).toBe(appBody(address));
 }
 
+/** Picks the one option the search of an open select leaves. */
+async function pickFound(page: Page, text: string) {
+  await page.getByRole('combobox', { name: 'Search options' }).fill(text);
+  // The server answers the search; a click before that can miss the option.
+  const options = page.getByRole('option');
+  await expect(options).toHaveCount(1);
+  await expect(options).toContainText(text);
+  await options.click();
+}
+
 /** Opens the move dialog and asks for the move to the group. */
 async function moveTo(page: Page, groupName: string) {
   await page.getByRole('button', { name: 'Move', exact: true }).click();
@@ -109,8 +118,7 @@ async function moveTo(page: Page, groupName: string) {
   await dialog
     .getByRole('combobox', { name: /ingress gateway group/i })
     .click();
-  await page.getByRole('combobox', { name: 'Search options' }).fill(groupName);
-  await page.getByRole('option').filter({ hasText: groupName }).click();
+  await pickFound(page, groupName);
   await dialog.getByRole('button', { name: 'Move', exact: true }).click();
   await expect(dialog).toBeHidden();
 }
@@ -308,7 +316,10 @@ test(
   'User can edit an app address',
   { tag: ['@scenario', '@sc:app-address.edit'], annotation: DETAIL },
   async ({ page, request, cleanup }) => {
-    const { account, address } = await createAppDeployment(cleanup, 'A');
+    const { account, deploymentId, address } = await createAppDeployment(
+      cleanup,
+      'A',
+    );
     const renamed = at(address, `${address.subdomain}-new`);
     await signIn(page, request, account);
 
@@ -324,8 +335,11 @@ test(
     await expect(
       page.getByRole('heading', { name: renamed.subdomain, exact: true }),
     ).toBeVisible();
-    await expect(field(page, 'Status')).toHaveText('Applied');
-    const [frontend] = await listFrontends(account);
+    // The worker looks again after 45 seconds.
+    await expect(field(page, 'Status')).toHaveText('Applied', {
+      timeout: 90_000,
+    });
+    const [frontend] = await listFrontends(account, deploymentId);
     expect(frontend).toMatchObject({
       subdomain: renamed.subdomain,
       url: `https://${renamed.host}`,
@@ -344,7 +358,10 @@ test(
   { tag: ['@scenario', '@sc:app-address.move'], annotation: DETAIL },
   async ({ page, request, cleanup }) => {
     const target = requireAddress('B');
-    const { account, address } = await createAppDeployment(cleanup, 'A');
+    const { account, deploymentId, address } = await createAppDeployment(
+      cleanup,
+      'A',
+    );
     const moved = at(address, address.subdomain, target);
     const group = await ingressGatewayGroup(target.domain);
     await signIn(page, request, account);
@@ -352,14 +369,17 @@ test(
     await openDetail(page, address);
     await moveTo(page, group.name);
 
-    await expect(field(page, 'Status')).toHaveText('Applied');
+    // The worker looks again after 45 seconds.
+    await expect(field(page, 'Status')).toHaveText('Applied', {
+      timeout: 90_000,
+    });
     await expect(
       page.getByRole('link', { name: `https://${moved.host}` }),
     ).toBeVisible();
     await tab(page, 'Ingress gateway');
     await expect(field(page, 'Ingress gateway group')).toHaveText(group.name);
     await expect(field(page, 'Domain')).toHaveText(`*.${target.domain}`);
-    const [frontend] = await listFrontends(account);
+    const [frontend] = await listFrontends(account, deploymentId);
     expect(frontend).toMatchObject({
       ingressGatewayGroupName: group.name,
       url: `https://${moved.host}`,
@@ -377,8 +397,11 @@ test(
   { tag: ['@scenario', '@sc:app-address.view-previous'], annotation: DETAIL },
   async ({ page, request, cleanup }) => {
     const target = await createUnappliedGroup(cleanup);
-    const { account, address } = await createAppDeployment(cleanup, 'A');
-    const [before] = await listFrontends(account);
+    const { account, deploymentId, address } = await createAppDeployment(
+      cleanup,
+      'A',
+    );
+    const [before] = await listFrontends(account, deploymentId);
     await signIn(page, request, account);
 
     await openDetail(page, address);
@@ -388,16 +411,19 @@ test(
     await expect
       .poll(
         async () => {
-          const [{ state, failureReason }] = await listFrontends(account);
+          const [{ state, failureReason }] = await listFrontends(
+            account,
+            deploymentId,
+          );
           return [state, failureReason];
         },
-        { timeout: 60_000 },
+        { timeout: 90_000 },
       )
       .toEqual([
         'PENDING',
         'the ext_authz settings of the ingress gateway are not applied',
       ]);
-    const [frontend] = await listFrontends(account);
+    const [frontend] = await listFrontends(account, deploymentId);
     expect(frontend).toMatchObject({
       ingressGatewayGroupName: target.name,
       url: before.url,
@@ -445,7 +471,7 @@ test(
     await expect(page).toHaveURL(new RegExp(`/deployments/${deploymentId}`), {
       timeout: 120_000,
     });
-    expect(await listFrontends(account)).toEqual([]);
+    expect(await listFrontends(account, deploymentId)).toEqual([]);
     await expect
       .poll(() => addressStatus(address), { timeout: 60_000 })
       .toBe(404);
@@ -586,11 +612,11 @@ test(
   'User can share an app from its address',
   { tag: ['@scenario', '@sc:app-address.share'], annotation: DETAIL },
   async ({ page, request, browser, cleanup }) => {
+    const other = await createAccount(cleanup);
     const { account, deploymentName, address } = await createAppDeployment(
       cleanup,
       'A',
     );
-    const other = await createAccount(cleanup);
     cleanup(() => withdrawShares(account, address.ingressId));
     const { myProjects } = await apiGql<{
       myProjects: { items: { name: string; type: string }[] };
@@ -609,10 +635,7 @@ test(
     await page.getByRole('button', { name: 'Share', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: 'Share app' });
     await dialog.getByRole('combobox', { name: 'Email' }).click();
-    await page
-      .getByRole('combobox', { name: 'Search options' })
-      .fill(other.email);
-    await page.getByRole('option').filter({ hasText: other.email }).click();
+    await pickFound(page, other.email);
     await dialog.getByRole('button', { name: 'Invite' }).click();
 
     await expect(

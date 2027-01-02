@@ -31,7 +31,13 @@ export async function createAccount(
   {
     role = 'USER',
     extraProjectIds = [],
-  }: { role?: 'USER' | 'SUPERADMIN'; extraProjectIds?: string[] } = {},
+    storagePolicyId,
+  }: {
+    role?: 'USER' | 'SUPERADMIN';
+    extraProjectIds?: string[];
+    /** Without one the server picks its default policy, if it has one. */
+    storagePolicyId?: string;
+  } = {},
 ): Promise<ScenarioAccount> {
   const { myUser } = await apiGql<{
     myUser: { domain: { entityId: string } };
@@ -65,6 +71,7 @@ export async function createAccount(
         role,
         domainId,
         projectIds: [projectId, ...extraProjectIds],
+        ...(storagePolicyId && { storagePolicyId }),
       },
     },
   );
